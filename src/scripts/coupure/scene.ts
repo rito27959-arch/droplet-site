@@ -88,6 +88,7 @@ const FACES = /* glsl */ `
   uniform float uAberration;
   uniform vec3 uLum;
   uniform float uLumForce;
+  uniform float uBalayage;
   uniform sampler2D uEnv;
   uniform float uReflet;
   vec3 studio(vec3 d) {
@@ -115,6 +116,9 @@ const FACES = /* glsl */ `
       c = lire(uPage1, vUv);
     } else {
       c = lire(uPage2, vUv);
+      // Un éclat de lumière qui balaie le titre recomposé.
+      float bande = exp(-pow((vUv.x + vUv.y * 0.35 - uBalayage) * 9.0, 2.0));
+      c += vec3(0.7, 0.9, 1.0) * bande * smoothstep(0.45, 0.9, dot(c, vec3(0.333))) * 1.2;
     }
     float d = distance(vMonde, uLum);
     float lum = uLumForce / (1.0 + d * d * 0.55);
@@ -193,6 +197,7 @@ export class Coupure {
     uLumForce: { value: 0 },
     uEnv: { value: null as THREE.Texture | null },
     uReflet: { value: 0 },
+    uBalayage: { value: -2 },
   };
   private composeur: EffectComposer;
   private halo2!: BloomEffect;
@@ -836,6 +841,7 @@ export class Coupure {
     const w = k > 0 ? ease(entree) : 1;
     this.onEtape?.(formeB, pB);
 
+    if (casse && formeB === 'cache' && (formeA === 'cache' || entree >= 1)) return;
     const eA = this.etatDe(formeA, pA);
     const eB = this.etatDe(formeB, pB);
     // La chute, juste après la cassure, l'emporte sur le défilement.
@@ -1001,7 +1007,7 @@ export class Coupure {
     // le message, le prisme marque la cassure.
     const halo = casse ? THREE.MathUtils.lerp(0.4, 1.35, 1 - lisse(0.7, 1, this.uniformes.uExpo.value)) * lumiere : 0;
     this.halo2.intensity = (formeB === 'fin' ? THREE.MathUtils.lerp(halo, 0.35, w) : halo) * (0.4 + 0.6 * this.uniformes.uRelief.value);
-    this.uniformes.uReflet.value = casse ? 0.15 + 0.85 * lumiere : 0;
+    this.uniformes.uReflet.value = (casse ? 0.15 + 0.85 * lumiere : 0) * (formeB === 'fin' ? 1 - w : 1);
     if (this.flou) {
       const net = formeB === 'fin' || formeB === 'secret' ? w : 0;
       this.flou.bokehScale = casse ? 3.2 * lisse(0.6, 2.2, tc) * (1 - net) : 0;
@@ -1009,6 +1015,7 @@ export class Coupure {
     }
     const p = flash * 0.0035 + (casse ? 0.0005 : 0);
     this.prisme.offset.set(p, p * 0.6);
+    this.uniformes.uBalayage.value = formeB === 'fin' && w > 0.97 ? ((t * 0.32) % 1.9) - 0.4 : -2;
     this.composeur.render(dt);
   }
 }

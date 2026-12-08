@@ -8,6 +8,7 @@
 import { LIEN_ANDROID } from '../../config';
 import type { Textes } from '../../i18n/fr';
 import EssaiSon from './EssaiSon.astro';
+import FonctionsVivantes from './FonctionsVivantes.astro';
 
 interface Props { t: Textes }
 const { t } = Astro.props;
@@ -150,32 +151,20 @@ const cles = [
     </div>
   </section>
 
-  <!-- 4. Les fonctions : une seule ligne de texte géant, qui défile. -->
-  <section id="fonctions" class="ch ch--fonctions" data-forme="vide" aria-labelledby="titre-fonctions">
-    <div class="ch__colle">
-      <h2 id="titre-fonctions" class="fonctions__titre">{t.fonctionsTitre}</h2>
-      <ul class="piste" data-piste>
-        {fonctions.map((f) => (
-          <li class="piste__fonction">
-            <h3>{f.titre}</h3>
-            <p>{f.texte}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
+  <!-- 4. Les fonctions, montrées en marche. -->
+  <FonctionsVivantes t={t} />
 
   <!-- 5. L'essai en mode avion. -->
-  <section id="essai" class="ch ch--essai" data-forme="vide" aria-labelledby="titre-essai">
+  <section id="essai" class="ch ch--essai" data-forme="cache" aria-labelledby="titre-essai">
     <EssaiSon t={t} />
   </section>
 
   <!-- 6. Les moments où le réseau lâche. -->
-  <section id="usages" class="ch ch--usages" data-forme="vide" aria-labelledby="titre-usages">
+  <section id="usages" class="ch ch--usages" data-forme="cache" aria-labelledby="titre-usages">
     <h2 id="titre-usages" class="titre-ch usages__titre">{t.usagesTitre}</h2>
     <ul class="usages">
       {usages.map((u) => (
-        <li class="usage">
+        <li class="usage" data-vivant>
           <span class:list={['signal', { 'signal--sature': u.barres < 0 }]} aria-hidden="true">
             {[1, 2, 3, 4].map((b) => <i class:list={{ allume: u.barres >= b || u.barres < 0 }}></i>)}
           </span>
@@ -209,6 +198,8 @@ const cles = [
         <h2 id="titre-fin" class="fin__titre">{t.finTitre}</h2>
         <p class="fin__texte">{t.finTexte}</p>
       </div>
+      <p class="fin__reseau" aria-hidden="true"><span class="statut__barres"><i></i><i></i><i></i><i></i></span>4G</p>
+      <div class="fin__ondes" aria-hidden="true"><span></span><span></span><span></span></div>
       <a class="bouton-goutte fin__bouton" href={LIEN_ANDROID} data-fin-bouton>{t.telechargerAndroid}</a>
     </div>
   </section>
@@ -323,7 +314,79 @@ const cles = [
   .ch--ouverture { height: 240svh; }
   .ch--chemin { height: 560svh; }
   .ch--secret { height: 380svh; }
-  .ch--fonctions { height: 520svh; }
+  .ch--essai, .ch--usages { background: #000; }
+
+  /* La fin : le réseau revient (les barres se remplissent), et des ondes
+     partent du bouton, comme d'un téléphone qui capte à nouveau. */
+  .fin__reseau {
+    position: absolute;
+    left: 50%;
+    top: max(96px, 14vh);
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px 8px 14px;
+    border-radius: 999px;
+    background: rgba(111, 211, 255, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(111, 211, 255, 0.35), 0 0 40px rgba(111, 211, 255, 0.2);
+    color: #6fd3ff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  .fin__reseau .statut__barres i { opacity: 0.18; }
+  :global(html.fin-visible) .fin__reseau { opacity: 1; }
+  :global(html.fin-visible) .fin__reseau .statut__barres i { animation: capte 0.4s forwards; }
+  :global(html.fin-visible) .fin__reseau .statut__barres i:nth-child(2) { animation-delay: 0.25s; }
+  :global(html.fin-visible) .fin__reseau .statut__barres i:nth-child(3) { animation-delay: 0.5s; }
+  :global(html.fin-visible) .fin__reseau .statut__barres i:nth-child(4) { animation-delay: 0.75s; }
+  @keyframes capte { to { opacity: 1; } }
+  .fin__ondes {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--fin-bouton, 72%) + 26px);
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .fin__ondes span {
+    position: absolute;
+    left: -130px;
+    top: -40px;
+    width: 260px;
+    height: 80px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(10, 132, 255, 0.6);
+    opacity: 0;
+  }
+  :global(html.fin-visible) .fin__ondes span { animation: ondeFin 2.8s cubic-bezier(0.2, 0.6, 0.3, 1) 0.6s infinite; }
+  :global(html.fin-visible) .fin__ondes span:nth-child(2) { animation-delay: 1.5s; }
+  :global(html.fin-visible) .fin__ondes span:nth-child(3) { animation-delay: 2.4s; }
+  @keyframes ondeFin { from { transform: scale(0.85); opacity: 0.9; } to { transform: scale(2.6, 3.4); opacity: 0; } }
+  :global(html:not(.gl)) .fin__reseau, :global(html:not(.gl)) .fin__ondes { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.fin-visible) .fin__ondes span { animation: none; }
+  }
+
+  /* Les usages entrent un à un, leur barre de signal raconte la situation. */
+  .usage { opacity: 0; transform: translateY(30px); transition: opacity 0.8s var(--ease-sortie, ease), transform 1s var(--ease-sortie, ease); }
+  .usage.joue { opacity: 1; transform: none; }
+  .usage:nth-child(2) { transition-delay: 0.08s; }
+  .usage:nth-child(3) { transition-delay: 0.16s; }
+  .usage:nth-child(4) { transition-delay: 0.24s; }
+  .usage.joue .signal:not(.signal--sature) i:not(.allume) { animation: perd 2.4s ease-in-out infinite; }
+  @keyframes perd { 0%, 40% { background: var(--cyan); } 60%, 100% { background: rgba(255, 255, 255, 0.16); } }
+  .usage.joue .signal i:nth-child(2) { animation-delay: 0.1s; }
+  .usage.joue .signal i:nth-child(3) { animation-delay: 0.2s; }
+  .usage.joue .signal i:nth-child(4) { animation-delay: 0.3s; }
+  @media (prefers-reduced-motion: reduce) { .usage { opacity: 1; transform: none; } }
+
+  /* Les questions s'ouvrent en douceur. */
+  .faq { interpolate-size: allow-keywords; }
+  .faq details::details-content { height: 0; overflow: clip; transition: height 0.45s var(--ease-sortie, ease), content-visibility 0.45s allow-discrete; }
+  .faq details[open]::details-content { height: auto; }
   .ch--fin { height: 260svh; }
 
   .titre-ch {
@@ -908,7 +971,6 @@ const cles = [
   :global(html:not(.gl)) .ch__colle { position: relative; height: auto; min-height: 100svh; }
   :global(html:not(.gl)) .chemin,
   :global(html:not(.gl)) .secret { position: relative; top: auto; transform: none; width: auto; max-width: 36rem; padding: 120px 0; }
-  :global(html:not(.gl)) .ch--fonctions { height: auto; }
   :global(html:not(.gl)) .piste { position: relative; transform: none; flex-direction: column; padding-top: 220px; padding-bottom: 80px; gap: 48px; }
   :global(html:not(.gl)) .piste__fonction h3 { color: var(--encre); white-space: normal; font-size: clamp(2.4rem, 7vw, 5rem); }
   :global(html:not(.gl)) .statut { display: none; }

@@ -225,7 +225,13 @@ export async function demarrerAccueil() {
     etapes.forEach((e, j) => e.classList.toggle('est-active', j === i));
   };
   const boutonFin = racine.querySelector<HTMLElement>('[data-fin-bouton]')!;
-  scene.onFin = (v) => boutonFin.classList.toggle('est-visible', v);
+  scene.onFin = (v) => {
+    boutonFin.classList.toggle('est-visible', v);
+    html.classList.toggle('fin-visible', v);
+  };
+  // Les lignes des usages entrent quand elles arrivent à l'écran.
+  const vu = new IntersectionObserver((e) => e.forEach((x) => x.isIntersecting && x.target.classList.add('joue')), { threshold: 0.3 });
+  racine.querySelectorAll('.usage[data-vivant]').forEach((u) => vu.observe(u));
 
   // ---- Taille de l'écran : on redécoupe, sans recasser.
   let largeur = innerWidth;
