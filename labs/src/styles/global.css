@@ -1,27 +1,29 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/schibsted-grotesk';
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
 
-/* ── Deep water ────────────────────────────────────────────────────────
-   The site lives under the surface: a deep blue body of water, light
-   coming down through it in aqua, and each project glowing in its own
-   brand colour, as it does in its own interface.                        */
+/* ── The black of a laboratory, and one drop of light ─────────────────
+   Deep black everywhere. The only light comes from the liquid drawn
+   behind the pages (scripts/liquide.ts): studio reflections, a rainbow
+   film on its edge, and each project glowing in its own brand colour.  */
 @theme {
-  --color-abyss: #03111a;
-  --color-trench: #071c28;
-  --color-shelf: #0c2836;
-  --color-foam: #e9f3f6;
-  --color-haze: #94aab4;
-  --color-ice: #8eeaf5;
-  --color-current: #22b4cb;
+  --color-abyss: #000000;
+  --color-trench: #07080b;
+  --color-shelf: #101218;
+  --color-foam: #f2f4f8;
+  --color-haze: #8b919e;
+  --color-ice: #9fe8ff;
+  --color-current: #5ccfe6;
 
   /* The depths of the hero gradients, and the colours the canvases draw
      with (as r,g,b so they can take an opacity). Swapped in light mode. */
-  --color-deep: #0d3a4c;
-  --color-deeper: #06202d;
-  --color-lit: #13506a;
-  --color-photo: #0f4356;
+  --color-deep: #0b1220;
+  --color-deeper: #05070b;
+  --color-lit: #142033;
+  --color-photo: #0e1622;
 
   --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
 
   --text-hero: clamp(3.1rem, 1.2rem + 8.4vw, 10.5rem);
   --text-hero--line-height: 0.9;
@@ -36,7 +38,7 @@
   --text-lead--line-height: 1.5;
 }
 
-:root { --rgb-ice: 142, 234, 245; --rgb-foam: 233, 243, 246; --rgb-glint: 233, 243, 245; --rgb-abyss: 3, 17, 26; --grain: 0.045; }
+:root { --rgb-ice: 159, 232, 255; --rgb-foam: 242, 244, 248; --rgb-glint: 242, 244, 248; --rgb-abyss: 0, 0, 0; --grain: 0.05; }
 
 /* ── Surface water ─────────────────────────────────────────────────────
    Light mode, for reading in full sun: the same water seen from the
@@ -76,6 +78,11 @@
   ::selection { background: var(--color-ice); color: var(--color-abyss); }
   :focus-visible { outline: 2px solid var(--color-ice); outline-offset: 3px; border-radius: 6px; }
   h1, h2, h3 { font-weight: 480; text-wrap: balance; }
+  /* The display face: Bricolage, narrowed and set at its largest optical size. */
+  h1, h2, .text-hero, .text-mega, .text-title, .display {
+    font-family: var(--font-display);
+    font-variation-settings: 'opsz' 96, 'wdth' 84;
+  }
   p { text-wrap: pretty; }
   img, video { display: block; max-width: 100%; }
 }
@@ -188,3 +195,7 @@ header > div:first-child { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3,
 
 /* Glows are drawn in `currentColor`: in light mode, sunlit water rather than ink. */
 :root[data-theme='light'] .glow { color: var(--color-current); opacity: 0.5; }
+
+/* With the drop drawn behind the page, the old header washes step back:
+   they would otherwise hide it. */
+html.liquide-actif main .absolute.inset-0.\-z-10 { opacity: 0.35; }

@@ -1,9 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import MeshCanvas from '../components/MeshCanvas.astro';
 import Story from '../components/Story.astro';
 import Rise from '../components/Rise.astro';
-import ProductMedia from '../components/ProductMedia.astro';
 import Portrait from '../components/Portrait.astro';
 import { products } from '../products';
 import { t, href, type Lang } from '../i18n';
@@ -15,75 +13,86 @@ const d = t[lang];
 const h = d.home;
 const country = lang === 'fr' ? 'Cameroun' : site.country;
 ---
-<Base lang={lang} title={h.title} description={h.description}>
-  <!-- ── Hero: the mesh, alive ─────────────────────────────────────── -->
-  <section class="relative isolate flex min-h-[100svh] items-end overflow-hidden">
-    <div class="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_70%_0%,var(--color-deep)_0%,var(--color-deeper)_38%,var(--color-abyss)_75%)]"></div>
-    <div class="glow -z-10 left-[55%] top-[-10%] h-[38rem] w-[38rem] bg-current/40"></div>
-    <MeshCanvas />
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 -z-0 h-[40%] bg-gradient-to-t from-abyss to-transparent"></div>
-
-    <div class="wrap relative pb-14 pt-36 md:pb-20">
-      <p class="mb-8 inline-flex items-center gap-2.5 rounded-full bg-foam/[0.06] py-1.5 pl-2 pr-4 text-[0.88rem] text-haze ring-1 ring-foam/10 backdrop-blur" data-reveal>
-        <span class="relative flex size-2.5"><span class="absolute inset-0 animate-ping rounded-full bg-ice/60 motion-reduce:animate-none"></span><span class="relative size-2.5 rounded-full bg-ice"></span></span>
+<Base lang={lang} title={h.title} description={h.description} accueil>
+  <!-- ── Hero: one drop of liquid, the name seen through it ───────────
+       The giant « Droplet Labs » is drawn by the WebGL scene behind the
+       page (scripts/liquide.ts), bent and split into colours by the drop.
+       Without WebGL, the same words are set in HTML.                  -->
+  <section class="relative flex min-h-[100svh] flex-col justify-between overflow-hidden" data-scene="heros">
+    <div class="wrap flex items-start justify-between pt-28 text-[0.85rem] text-haze md:pt-32">
+      <p data-reveal class="flex items-center gap-2.5">
+        <span class="relative flex size-2"><span class="absolute inset-0 animate-ping rounded-full bg-ice/60 motion-reduce:animate-none"></span><span class="relative size-2 rounded-full bg-ice"></span></span>
         {site.city}, {country}
       </p>
-      <Rise as="h1" text={h.headline} class="relative max-w-[12ch] text-hero font-[500] [text-shadow:0_2px_40px_rgba(var(--rgb-abyss),0.6)]" />
-      <div class="mt-10 grid gap-10 md:mt-14 md:grid-cols-12 md:items-end">
-        <p class="md:col-span-6 max-w-[46ch] text-lead text-haze" data-reveal style="--d:500ms">{h.lead}</p>
-        <div class="md:col-span-6 flex flex-wrap gap-3 md:justify-end" data-reveal style="--d:650ms">
-          <a class="btn btn-light" href={href(lang, '/products')} data-magnet>{h.ctaProducts}</a>
+      <p data-reveal style="--d:120ms" class="text-right tabular-nums">{site.coordinates.lat}<br />{site.coordinates.lon}</p>
+    </div>
+
+    <p class="marque-secours" aria-hidden="true">Droplet<br />Labs</p>
+
+    <div class="wrap mt-[40svh] grid gap-8 pb-12 md:mt-0 md:grid-cols-12 md:items-end md:pb-16">
+      <div class="md:col-span-6">
+        <Rise as="h1" text={h.headline} class="max-w-[16ch] text-[clamp(2rem,1.2rem+2.6vw,3.6rem)] leading-[1.02] tracking-[-0.035em] font-[600]" />
+      </div>
+      <div class="md:col-span-5 md:col-start-8">
+        <p class="max-w-[44ch] text-haze" data-reveal style="--d:400ms">{h.lead}</p>
+        <p class="mt-4 max-w-[44ch] text-[0.85rem] text-haze/70" data-reveal style="--d:480ms">{d.status}</p>
+        <div class="mt-7 flex flex-wrap gap-3" data-reveal style="--d:550ms">
+          <a class="btn btn-light" href="#projets" data-magnet>{h.ctaProducts}</a>
           <a class="btn btn-glass" href={href(lang, '/founder')} data-magnet>{h.ctaFounder}</a>
         </div>
       </div>
-      <p class="mt-14 max-w-[52ch] border-t border-foam/10 pt-5 text-[0.88rem] text-haze/80" data-reveal style="--d:800ms">{d.status}</p>
     </div>
+    <span class="defile" aria-hidden="true"></span>
   </section>
 
   <!-- ── Manifesto: words light up as you read ─────────────────────── -->
-  <section class="wrap py-28 md:py-44">
+  <section class="wrap py-28 md:py-44" data-scene="manifeste">
     <p class="lit-words max-w-[24ch] text-[clamp(1.9rem,1.1rem+3.4vw,4.4rem)] leading-[1.08] tracking-[-0.035em] font-[480]">
       {h.manifesto.split(' ').map((w) => <><span class="w">{w}</span>{' '}</>)}
     </p>
   </section>
 
   <!-- ── The story, pinned to the screen as you scroll ─────────────── -->
-  <Story lang={lang} />
+  <div data-scene="histoire"><Story lang={lang} /></div>
 
-  <!-- ── The projects, one chapter each ────────────────────────────── -->
-  <section aria-labelledby="projects-title" class="relative">
-    <div class="wrap flex flex-wrap items-end justify-between gap-6 pb-16">
-      <Rise text={h.productsTitle} class="text-mega" />
-      <p class="max-w-[32ch] text-haze" data-reveal>{h.productsLead}</p>
-    </div>
-    <h2 id="projects-title" class="sr-only">{h.productsTitle}</h2>
-
-    {products.map((p, i) => (
-      <article class="relative isolate overflow-hidden border-t border-foam/[0.08] py-20 md:py-32" style={`--accent:${p.accent}`}>
-        <div class:list={['glow -z-10 top-[10%] h-[30rem] w-[30rem] opacity-25', i % 2 ? 'left-[-10%]' : 'right-[-10%]']} style={`background:${p.accent}`}></div>
-        <div class="wrap grid items-center gap-12 md:grid-cols-12 md:gap-10">
-          <div class:list={['md:col-span-5', i % 2 ? 'md:order-2 md:col-start-8' : '']}>
-            <p class="flex items-center gap-3 text-[0.92rem] text-haze" data-reveal>
-              <span class="size-2 rounded-full" style={`background:${p.accent};box-shadow:0 0 18px ${p.accent}`}></span>
-              {p.stage[lang]}
-            </p>
-            <Rise as="h3" text={p.name} class="mt-5 text-title" />
-            <p class="mt-6 max-w-[40ch] text-lead text-haze" data-reveal>{p.line[lang]}</p>
-            <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3" data-reveal style="--d:120ms">
-              <a class="btn btn-glass" href={href(lang, `/products/${p.slug}`)} data-magnet>{h.discover} {p.name}</a>
-              {p.website && <a class="link text-[0.95rem] text-haze hover:text-foam" href={p.website} rel="noopener">{new URL(p.website).host}</a>}
-            </div>
-          </div>
-          <div class:list={['md:col-span-7', i % 2 ? 'md:order-1 md:col-start-1' : '']} data-lift>
-            <ProductMedia slug={p.slug} lang={lang} />
-          </div>
+  <!-- ── The projects: five drops, one per project ─────────────────────
+       The section is pinned while it scrolls; the drop of the project being
+       read grows and lights up in its brand colour, the others orbit it. -->
+  <section id="projets" aria-labelledby="projects-title" class="specimens relative" data-scene="specimens" data-actif="0" style={`--n:${products.length}`}>
+    <div class="specimens__scene">
+      <div class="wrap grid h-full items-center gap-10 md:grid-cols-12">
+        <div class="md:col-span-5">
+          <p class="text-[0.85rem] text-haze" data-reveal>{h.productsLead}</p>
+          <h2 id="projects-title" class="mt-4 text-[clamp(2.2rem,1.4rem+2.6vw,4rem)] leading-[0.95] tracking-[-0.04em] font-[650]" data-reveal>{h.productsTitle}</h2>
+          <ol class="specimens__noms mt-10">
+            {products.map((p, i) => (
+              <li style={`--accent:${p.accent}`}>
+                <a href={href(lang, `/products/${p.slug}`)} data-aller-specimen={i} class="specimens__nom">
+                  <span class="specimens__point" aria-hidden="true"></span>{p.name}
+                </a>
+              </li>
+            ))}
+          </ol>
         </div>
-      </article>
-    ))}
+        <div class="specimens__fiches md:col-span-4 md:col-start-9">
+          {products.map((p, i) => (
+            <article class="specimens__fiche" data-specimen={i} data-accent={p.accent} style={`--accent:${p.accent}`}>
+              <p class="text-[0.85rem] text-haze">{p.stage[lang]}</p>
+              <h3 class="mt-3 text-[clamp(1.8rem,1.3rem+1.6vw,2.8rem)] leading-[1] tracking-[-0.035em] font-[650] display">{p.name}</h3>
+              <p class="mt-4 text-haze">{p.line[lang]}</p>
+              <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <a class="btn btn-glass" href={href(lang, `/products/${p.slug}`)}>{h.discover} {p.name}</a>
+                {p.website && <a class="link text-[0.92rem] text-haze hover:text-foam" href={p.website} rel="noopener">{new URL(p.website).host}</a>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ── Real numbers ──────────────────────────────────────────────── -->
-  <section class="border-t border-foam/[0.08] bg-trench/60">
+  <section class="border-t border-foam/[0.08] bg-trench/40 backdrop-blur-sm" data-scene="chiffres">
     <div class="wrap py-24 md:py-32">
       <Rise text={h.statsTitle} class="text-title max-w-[14ch]" />
       <dl class="mt-16 grid gap-px overflow-hidden rounded-[28px] bg-foam/[0.08] sm:grid-cols-2 lg:grid-cols-4">
@@ -133,7 +142,7 @@ const country = lang === 'fr' ? 'Cameroun' : site.country;
   </section>
 
   <!-- ── Vision and contact ────────────────────────────────────────── -->
-  <section class="border-t border-foam/[0.08]">
+  <section class="border-t border-foam/[0.08]" data-scene="fin">
     <div class="wrap grid gap-20 py-24 md:grid-cols-2 md:gap-10 md:py-32">
       <div>
         <Rise text={h.visionTitle} class="text-title max-w-[12ch]" />
@@ -175,4 +184,110 @@ const country = lang === 'fr' ? 'Cameroun' : site.country;
     }
     document.addEventListener('astro:page-load', counters);
   </script>
+<style>
+  /* Sans WebGL : le nom en très grand, en HTML. */
+  .marque-secours {
+    display: none;
+    margin: auto;
+    text-align: center;
+    font-family: var(--font-display);
+    font-variation-settings: 'opsz' 96, 'wdth' 84;
+    font-weight: 800;
+    font-size: clamp(4rem, 2rem + 14vw, 17rem);
+    line-height: 0.86;
+    letter-spacing: -0.05em;
+  }
+  :global(html.sans-liquide) .marque-secours,
+  :global(html:not(.js)) .marque-secours { display: block; }
+
+  .defile {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    width: 1px;
+    height: 44px;
+    background: linear-gradient(transparent, var(--color-foam));
+    animation: defile 2.2s ease-in-out infinite;
+  }
+  @keyframes defile {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* Les projets : la section reste à l'écran pendant qu'on lit les cinq. */
+  .specimens { height: calc(var(--n) * 90svh + 100svh); }
+  .specimens__scene { position: sticky; top: 0; height: 100svh; }
+  .specimens__noms { list-style: none; padding: 0; display: grid; gap: 4px; }
+  .specimens__nom {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 0;
+    font-family: var(--font-display);
+    font-variation-settings: 'opsz' 96, 'wdth' 84;
+    font-weight: 600;
+    font-size: clamp(1.3rem, 1rem + 1vw, 1.9rem);
+    letter-spacing: -0.03em;
+    color: color-mix(in oklab, var(--color-foam) 32%, transparent);
+    transition: color 0.4s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .specimens__nom:hover { color: var(--color-foam); }
+  .specimens__point {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.35;
+    transition: opacity 0.4s, box-shadow 0.4s, transform 0.4s;
+  }
+  .specimens__fiches { position: relative; min-height: 18rem; }
+  .specimens__fiche {
+    position: absolute;
+    inset: 0 0 auto 0;
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(8px);
+    pointer-events: none;
+    transition: opacity 0.6s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s;
+  }
+  .specimens__fiche h3 { color: color-mix(in oklab, var(--accent) 35%, var(--color-foam)); }
+  /* Le projet lu : son nom s'allume, sa fiche apparaît. */
+  .specimens[data-actif='0'] .specimens__fiche[data-specimen='0'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  .specimens[data-actif='0'] li:nth-child(1) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
+  .specimens[data-actif='0'] li:nth-child(1) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
+  .specimens[data-actif='1'] .specimens__fiche[data-specimen='1'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  .specimens[data-actif='1'] li:nth-child(2) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
+  .specimens[data-actif='1'] li:nth-child(2) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
+  .specimens[data-actif='2'] .specimens__fiche[data-specimen='2'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  .specimens[data-actif='2'] li:nth-child(3) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
+  .specimens[data-actif='2'] li:nth-child(3) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
+  .specimens[data-actif='3'] .specimens__fiche[data-specimen='3'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  .specimens[data-actif='3'] li:nth-child(4) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
+  .specimens[data-actif='3'] li:nth-child(4) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
+  .specimens[data-actif='4'] .specimens__fiche[data-specimen='4'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  .specimens[data-actif='4'] li:nth-child(5) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
+  .specimens[data-actif='4'] li:nth-child(5) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
+  .specimens[data-actif='5'] .specimens__fiche[data-specimen='5'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  .specimens[data-actif='5'] li:nth-child(6) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
+  .specimens[data-actif='5'] li:nth-child(6) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
+  .specimens[data-actif='6'] .specimens__fiche[data-specimen='6'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  .specimens[data-actif='6'] li:nth-child(7) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
+  .specimens[data-actif='6'] li:nth-child(7) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
+  .specimens[data-actif='7'] .specimens__fiche[data-specimen='7'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  .specimens[data-actif='7'] li:nth-child(8) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
+  .specimens[data-actif='7'] li:nth-child(8) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
+  @media (max-width: 47.99rem) {
+    .specimens__scene .wrap { align-content: end; padding-bottom: 7svh; }
+    .specimens__noms { display: none; }
+    .specimens__fiches { min-height: 15rem; }
+  }
+  :global(html.sans-liquide) .specimens,
+  :global(html:not(.js)) .specimens { height: auto; }
+  :global(html.sans-liquide) .specimens__scene,
+  :global(html:not(.js)) .specimens__scene { position: relative; height: auto; padding: 6rem 0; }
+  :global(html.sans-liquide) .specimens__fiche,
+  :global(html:not(.js)) .specimens__fiche { position: relative; opacity: 1; transform: none; filter: none; pointer-events: auto; margin-bottom: 3rem; }
+</style>
 </Base>

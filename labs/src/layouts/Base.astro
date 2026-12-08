@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Liquide from '../components/Liquide.astro';
 import { cleanPath, t, switchHref, type Lang } from '../i18n';
 import { founder, site } from '../config';
 
@@ -12,8 +13,12 @@ interface Props {
   description: string;
   /** Extra JSON-LD, only for facts that can be checked. */
   jsonLd?: Record<string, unknown>;
+  /** The home page: the drop splits into the five projects. */
+  accueil?: boolean;
+  /** The colour of the drop on this page (#rrggbb). */
+  goutte?: string;
 }
-const { lang, title, description, jsonLd } = Astro.props;
+const { lang, title, description, jsonLd, accueil = false, goutte } = Astro.props;
 const d = t[lang];
 const path = cleanPath(Astro.url.pathname);
 const canonical = new URL(path, Astro.site).href;
@@ -46,7 +51,7 @@ const website = {
     <link rel="alternate" hreflang="x-default" href={enUrl} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#03111a" />
+    <meta name="theme-color" content="#000000" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
@@ -73,7 +78,7 @@ const website = {
           var el = document.documentElement;
           if (t === 'light') el.dataset.theme = 'light'; else delete el.dataset.theme;
           var m = document.querySelector('meta[name="theme-color"]');
-          if (m) m.setAttribute('content', t === 'light' ? '#eef5f7' : '#03111a');
+          if (m) m.setAttribute('content', t === 'light' ? '#eef5f7' : '#000000');
         };
         document.documentElement.classList.add('js');
         apply();
@@ -86,8 +91,9 @@ const website = {
   <body class="min-h-dvh flex flex-col overflow-x-clip">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn btn-light">{d.skip}</a>
     <div id="progress" aria-hidden="true"></div>
+    <Liquide />
     <Header lang={lang} />
-    <main id="main" class="flex-1">
+    <main id="main" class="flex-1" data-accueil={accueil ? 'oui' : 'non'} data-goutte={goutte}>
       <slot />
     </main>
     <Footer lang={lang} />

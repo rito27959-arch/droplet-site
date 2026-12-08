@@ -1,0 +1,32 @@
+---
+// La goutte, derrière toutes les pages (scripts/liquide.ts, scripts/scenes.ts).
+// Elle survit aux changements de page : le liquide coule d'une page à l'autre.
+---
+<canvas id="liquide" class="liquide" aria-hidden="true" transition:persist></canvas>
+
+<script>
+  import { demarrerScenes, allerAuSpecimen } from '../scripts/scenes';
+  demarrerScenes();
+  // Les noms des projets mènent à leur goutte.
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-aller-specimen]');
+    if (!b) return;
+    e.preventDefault();
+    allerAuSpecimen(Number(b.dataset.allerSpecimen));
+  });
+</script>
+
+<style>
+  .liquide {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100lvh;
+    z-index: -1;
+    display: block;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  :global(html.liquide-actif) .liquide { opacity: 1; }
+</style>

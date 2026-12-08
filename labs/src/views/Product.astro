@@ -39,10 +39,10 @@ const phone = {
     alt: fr ? 'Parole : une question du jury, tirée de la page 18 du rapport' : 'Parole: a jury question, taken from page 18 of the report' },
 }[p.slug as 'parole'];
 ---
-<Base lang={lang} title={p.name} description={p.line[lang]} jsonLd={jsonLd}>
+<Base lang={lang} title={p.name} description={p.line[lang]} jsonLd={jsonLd} goutte={p.accent}>
   <!-- A hero lit in the project's own colour. -->
   <header class="relative isolate overflow-hidden">
-    <div class="absolute inset-0 -z-10" style={`background:radial-gradient(80% 70% at 75% 10%, color-mix(in oklab, ${p.accent} 30%, var(--color-abyss)) 0%, var(--color-abyss) 70%)`}></div>
+    <div class="absolute inset-0 -z-10" style={`background:radial-gradient(80% 70% at 75% 10%, color-mix(in oklab, ${p.accent} 18%, transparent) 0%, transparent 70%)`}></div>
     <div class="wrap pt-36 md:pt-48">
       <a class="link text-[0.95rem] text-haze hover:text-foam" href={href(lang, '/products')} data-reveal>{d.back}</a>
       <p class="mt-10 flex items-center gap-3 text-[0.95rem] text-haze" data-reveal>
