@@ -154,4 +154,7 @@ export const hi: Textes = {
   essaiRecu: "बिना नेटवर्क के मिला",
   essaiMicro: "प्राप्त करने के लिए माइक्रोफ़ोन की अनुमति दें।",
   essaiImpossible: "यह ब्राउज़र यह प्रयोग नहीं चला सकता।",
+  sonActiver: "आवाज़ चालू करें",
+  sonCouper: "आवाज़ बंद करें",
+  curseurCouper: "नेटवर्क काटें",
 };

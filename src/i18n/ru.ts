@@ -154,4 +154,7 @@ export const ru: Textes = {
   essaiRecu: "Получено без сети",
   essaiMicro: "Разрешите микрофон, чтобы принять.",
   essaiImpossible: "Этот браузер не поддерживает демонстрацию.",
+  sonActiver: "Включить звук",
+  sonCouper: "Выключить звук",
+  curseurCouper: "Оборвите сеть",
 };

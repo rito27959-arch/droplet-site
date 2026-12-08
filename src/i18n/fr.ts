@@ -156,6 +156,9 @@ export const fr = {
   essaiRecu: "Reçu, sans réseau",
   essaiMicro: "Autorisez le micro pour recevoir.",
   essaiImpossible: "Ce navigateur ne permet pas l’essai.",
+  sonActiver: "Activer le son",
+  sonCouper: "Couper le son",
+  curseurCouper: "Coupez le réseau",
 };
 
 export type Textes = typeof fr;

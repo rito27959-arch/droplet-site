@@ -3,6 +3,7 @@
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { Coupure, type TextesScene } from './scene';
+import { Son } from './son';
 
 function webglDisponible() {
   try {
@@ -18,8 +19,9 @@ export async function demarrerAccueil() {
   if (!racine) return;
   const html = document.documentElement;
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const film = new URLSearchParams(location.search).has('film');
 
-  const lenis = calme ? null : new Lenis({ anchors: true, lerp: 0.09 });
+  const lenis = calme || film ? null : new Lenis({ anchors: true, lerp: 0.09 });
   if (lenis) {
     const boucle = (t: number) => {
       lenis.raf(t);
@@ -62,6 +64,41 @@ export async function demarrerAccueil() {
   const t = JSON.parse(racine.dataset.scene!) as TextesScene;
   const modeste = matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency ?? 8) <= 4;
   const scene = new Coupure(toile, t, modeste ? { eclats: 64, dpr: 1.5, poussiere: 220 } : { eclats: 120, dpr: 2, poussiere: 520 });
+  scene.film = film;
+
+  // ---- Le son, coupé par défaut.
+  const son = new Son();
+  const boutonSon = racine.querySelector<HTMLButtonElement>('[data-son]')!;
+  boutonSon.addEventListener('click', async () => {
+    if (son.actif) {
+      son.couper();
+    } else {
+      await son.activer(!scene.estCassee);
+    }
+    boutonSon.setAttribute('aria-pressed', String(son.actif));
+    boutonSon.setAttribute('aria-label', (son.actif ? boutonSon.dataset.couper : boutonSon.dataset.activer) ?? '');
+  });
+  scene.onSaut = () => son.saut();
+
+  // ---- Le curseur.
+  const curseur = racine.querySelector<HTMLElement>('[data-curseur]')!;
+  const ouverture = racine.querySelector<HTMLElement>('.ch--ouverture')!;
+  let cx = -100, cy = -100, vx = -100, vy = -100;
+  addEventListener('pointermove', (e) => {
+    cx = e.clientX;
+    cy = e.clientY;
+    const cible = e.target as HTMLElement;
+    curseur.classList.toggle('sur-lien', !!cible.closest('a, button, summary, input'));
+    curseur.classList.toggle('en-haut', ouverture.contains(cible) && !cible.closest('a, button'));
+  });
+  const suivre = () => {
+    vx += (cx - vx) * 0.22;
+    vy += (cy - vy) * 0.22;
+    curseur.style.setProperty('--cx', `${vx.toFixed(1)}px`);
+    curseur.style.setProperty('--cy', `${vy.toFixed(1)}px`);
+    requestAnimationFrame(suivre);
+  };
+  if (!film) requestAnimationFrame(suivre);
 
   // Les polices doivent être là avant de dessiner la page sur le canvas.
   try {
@@ -95,6 +132,7 @@ export async function demarrerAccueil() {
     minuteries.forEach(clearTimeout);
     barres(0);
     scene.casser(impact);
+    son.casser();
   };
   scene.onCasse = () => {
     html.classList.add('cassee');
@@ -110,7 +148,20 @@ export async function demarrerAccueil() {
     minuteries.push(window.setTimeout(() => casser(), 1300 + 4 * 420 + 500));
   };
 
-  if (scrollY > innerHeight * 0.5 || calme) {
+  if (film) {
+    // La vidéo de présentation : le temps avance image par image.
+    let ft = 0;
+    barres(4);
+    (window as any).__film = {
+      avancer(dt: number) {
+        ft += dt;
+        const n = ft < 1.3 ? 4 : Math.max(0, 3 - Math.floor((ft - 1.3) / 0.42));
+        if (!scene.estCassee) barres(n);
+        if (!scene.estCassee && ft >= 1.3 + 4 * 0.42 + 0.5) casser();
+        scene.avancer(dt);
+      },
+    };
+  } else if (scrollY > innerHeight * 0.5 || calme) {
     barres(0);
     scene.dejaCassee();
     html.classList.add('cassee');

@@ -151,4 +151,7 @@ export const zh: Textes = {
   essaiRecu: "无网络收到",
   essaiMicro: "请允许使用麦克风以接收。",
   essaiImpossible: "此浏览器无法运行该演示。",
+  sonActiver: "打开声音",
+  sonCouper: "关闭声音",
+  curseurCouper: "切断网络",
 };

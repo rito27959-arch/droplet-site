@@ -4,6 +4,15 @@
 // qui se retourne pour montrer le chiffré, puis se recomposent à la fin.
 
 import * as THREE from 'three';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import {
+  BloomEffect,
+  ChromaticAberrationEffect,
+  DepthOfFieldEffect,
+  EffectComposer,
+  EffectPass,
+  RenderPass,
+} from 'postprocessing';
 import { briser, aretes, hasardFixe, type Eclat, type Point } from './voronoi';
 import * as P from './textures';
 
@@ -78,6 +87,12 @@ const FACES = /* glsl */ `
   uniform float uAberration;
   uniform vec3 uLum;
   uniform float uLumForce;
+  uniform sampler2D uEnv;
+  uniform float uReflet;
+  vec3 studio(vec3 d) {
+    vec2 uv = vec2(atan(d.z, d.x) * 0.15915 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31831 + 0.5);
+    return texture2D(uEnv, uv).rgb;
+  }
   varying vec2 vUv;
   varying vec2 vCentre;
   varying vec3 vMonde;
@@ -108,6 +123,11 @@ const FACES = /* glsl */ `
     // Un reflet sur la tranche du verre quand l'éclat tourne.
     float reflet = pow(1.0 - abs(vNormale.z), 3.0) * uRelief;
     col += vec3(0.6, 0.85, 1.0) * reflet * (0.12 + lum);
+    // Le verre : le studio s'y reflète, surtout en incidence rasante.
+    vec3 vue = normalize(vMonde - cameraPosition);
+    vec3 n = normalize(vNormale);
+    float fresnel = 0.04 + 0.96 * pow(1.0 - abs(dot(vue, n)), 5.0);
+    col += studio(reflect(vue, n)) * fresnel * uReflet;
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -117,13 +137,25 @@ const TRANCHES = /* glsl */ `
   uniform float uRelief;
   uniform vec3 uLum;
   uniform float uLumForce;
+  uniform sampler2D uEnv;
+  uniform float uReflet;
+  vec3 studio(vec3 d) {
+    vec2 uv = vec2(atan(d.z, d.x) * 0.15915 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31831 + 0.5);
+    return texture2D(uEnv, uv).rgb;
+  }
   varying vec3 vMonde;
   varying vec3 vNormale;
   void main() {
+    // La tranche d'un verre épais : elle renvoie le studio et laisse passer
+    // une lumière teintée de bleu, comme le bord d'une vitre.
     float d = distance(vMonde, uLum);
     float lum = uLumForce / (1.0 + d * d * 0.55);
-    float bord = 0.04 + 0.5 * pow(abs(vNormale.y), 2.0);
-    vec3 col = vec3(0.55, 0.82, 1.0) * (bord * (0.25 + uExpo) * uRelief + lum * 0.9);
+    vec3 vue = normalize(vMonde - cameraPosition);
+    vec3 n = normalize(vNormale);
+    vec3 reflet = studio(reflect(vue, n));
+    vec3 traverse = studio(refract(vue, n, 0.66)) * vec3(0.45, 0.8, 1.0);
+    vec3 col = (reflet * 0.9 + traverse * 0.5) * uReflet * uRelief
+      + vec3(0.43, 0.83, 1.0) * (0.05 * uRelief + lum * 0.9);
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -157,7 +189,20 @@ export class Coupure {
     uAberration: { value: 0 },
     uLum: { value: new THREE.Vector3(0, 0, 50) },
     uLumForce: { value: 0 },
+    uEnv: { value: null as THREE.Texture | null },
+    uReflet: { value: 0 },
   };
+  private composeur: EffectComposer;
+  private halo2!: BloomEffect;
+  private flou: DepthOfFieldEffect | null = null;
+  private prisme!: ChromaticAberrationEffect;
+  /** Le mode film : le temps avance image par image (vidéo de présentation). */
+  film = false;
+  filmT = 0;
+  private dernierSaut = -1;
+  /** La page entière, d'un seul tenant : sans joints visibles tant qu'elle est intacte. */
+  private plaque!: THREE.Mesh;
+  onSaut?: () => void;
   private uFissure = { uFissure: { value: 0 }, uFin: { value: 0 } };
   private matFaces: THREE.ShaderMaterial;
   private matTranches: THREE.ShaderMaterial;
@@ -200,6 +245,32 @@ export class Coupure {
     this.scene.add(this.groupe);
     this.creerBulle();
     this.creerPoussiere();
+
+    // L'éclairage de studio, rendu dans Blender (outils/blender/studio_nuit.py).
+    const noir = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+    noir.needsUpdate = true;
+    this.uniformes.uEnv.value = noir;
+    const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
+    new HDRLoader().load(`${base}/coupure/studio-nuit.hdr`, (tex) => {
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      this.uniformes.uEnv.value = tex;
+    });
+
+    // La finition d'image : halo des lumières, profondeur de champ, prisme.
+    const modeste = qualite.dpr <= 1.5;
+    this.composeur = new EffectComposer(this.rendu, { frameBufferType: THREE.HalfFloatType, multisampling: modeste ? 0 : 4 });
+    this.composeur.addPass(new RenderPass(this.scene, this.camera));
+    this.halo2 = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 0.62, luminanceSmoothing: 0.25, intensity: 0, radius: 0.72 });
+    this.prisme = new ChromaticAberrationEffect({ offset: new THREE.Vector2(0, 0), radialModulation: true, modulationOffset: 0.2 });
+    const effets: any[] = [this.halo2];
+    if (!modeste) {
+      this.flou = new DepthOfFieldEffect(this.camera, { focusDistance: 8, focusRange: 3.5, bokehScale: 0, resolutionScale: 0.5 });
+      effets.push(this.flou);
+    }
+    this.composeur.addPass(new EffectPass(this.camera, ...effets));
+    this.composeur.addPass(new EffectPass(this.camera, this.prisme));
     addEventListener('pointermove', (e) => {
       this.pointeur.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
     });
@@ -232,6 +303,7 @@ export class Coupure {
     const dpr = Math.min(devicePixelRatio || 1, this.qualite.dpr);
     this.rendu.setPixelRatio(dpr);
     this.rendu.setSize(l, h, false);
+    this.composeur.setSize(l, h, false);
     this.camera.aspect = l / h;
     this.camera.updateProjectionMatrix();
     this.H = 2 * this.distance * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
@@ -258,6 +330,15 @@ export class Coupure {
     document.documentElement.style.setProperty('--fin-bouton', `${Math.round(fin.basTexte + 36)}px`);
 
     this.decouper(l, h);
+
+    if (this.plaque) {
+      this.scene.remove(this.plaque);
+      this.plaque.geometry.dispose();
+    }
+    const gp = new THREE.PlaneGeometry(this.L, this.H);
+    gp.setAttribute('aCentre', new THREE.BufferAttribute(new Float32Array(gp.attributes.position.count * 2).fill(0.5), 2));
+    this.plaque = new THREE.Mesh(gp, this.matFaces);
+    this.scene.add(this.plaque);
   }
 
   private versMonde(x: number, y: number) {
@@ -279,7 +360,15 @@ export class Coupure {
         const p = this.versMonde(x, y);
         return new THREE.Vector2(p.x - c.x, p.y - c.y);
       }));
-      const geo = new THREE.ExtrudeGeometry(forme, { depth: epaisseur, bevelEnabled: false });
+      const biseau = Math.min(epaisseur * 0.45, Math.sqrt(e.aire) * (this.L / l) * 0.04);
+      const geo = new THREE.ExtrudeGeometry(forme, {
+        depth: epaisseur,
+        bevelEnabled: true,
+        bevelThickness: biseau,
+        bevelSize: biseau,
+        bevelSegments: 2,
+        curveSegments: 1,
+      });
       geo.translate(0, 0, -epaisseur);
       // Coordonnées de texture : la position dans la page, pour chaque sommet.
       const pos = geo.attributes.position;
@@ -363,7 +452,7 @@ export class Coupure {
         blending: THREE.AdditiveBlending,
         vertexShader: `attribute float aD; varying float vD; void main(){ vD=aD; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
         fragmentShader: `uniform float uFissure; uniform float uFin; varying float vD;
-          void main(){ float a = smoothstep(uFissure, uFissure - 0.04, vD) * (1.0 - uFin);
+          void main(){ float a = (1.0 - smoothstep(uFissure - 0.04, uFissure, vD)) * step(0.001, uFissure) * (1.0 - uFin);
           gl_FragColor = vec4(vec3(0.75,0.92,1.0) * a, a); }`,
       }),
     );
@@ -424,7 +513,7 @@ export class Coupure {
   casser(impact?: Point) {
     if (this.cassure !== null) return;
     if (impact) this.construire(impact);
-    this.cassure = this.horloge.getElapsedTime();
+    this.cassure = this.temps();
     if (this.calme) this.cassure -= 10;
     this.onCasse?.();
   }
@@ -437,7 +526,7 @@ export class Coupure {
 
   /** Montre directement la page déjà cassée (retour en milieu de page). */
   dejaCassee() {
-    if (this.cassure === null) this.cassure = this.horloge.getElapsedTime() - 10;
+    if (this.cassure === null) this.cassure = this.temps() - 10;
   }
 
   arreter() {
@@ -447,12 +536,23 @@ export class Coupure {
   demarrer() {
     if (this.enMarche) return;
     this.enMarche = true;
-    this.dernier = this.horloge.getElapsedTime();
+    this.dernier = this.temps();
     requestAnimationFrame(this.image);
   }
 
   lancer() {
-    requestAnimationFrame(this.image);
+    if (!this.film) requestAnimationFrame(this.image);
+  }
+
+  private temps() {
+    return this.film ? this.filmT : this.horloge.getElapsedTime();
+  }
+
+  /** En mode film : avance d'une image et dessine. */
+  avancer(dt: number) {
+    this.filmT += dt;
+    this.enMarche = true;
+    this.dessiner();
   }
 
   // ---------------------------------------------------------------- formes
@@ -548,6 +648,10 @@ export class Coupure {
         const f = clamp01(p) * n;
         const j = Math.min(n - 1, Math.floor(f));
         const saut = lisse(0.35, 1, f - j);
+        if (saut > 0.5 && this.dernierSaut !== 1000 + j) {
+          this.dernierSaut = 1000 + j;
+          this.onSaut?.();
+        }
         const a = this.courbe(j / n);
         const b = this.courbe((j + 1) / n);
         const bulle = a.clone().lerp(b, saut);
@@ -585,9 +689,13 @@ export class Coupure {
   // ---------------------------------------------------------------- image
 
   private image = () => {
-    if (!this.enMarche) return;
+    if (!this.enMarche || this.film) return;
     requestAnimationFrame(this.image);
-    const t = this.horloge.getElapsedTime();
+    this.dessiner();
+  };
+
+  private dessiner() {
+    const t = this.temps();
     const dt = Math.min(0.05, Math.max(0, t - this.dernier));
     this.dernier = t;
 
@@ -630,7 +738,7 @@ export class Coupure {
     const eA = this.etatDe(formeA, pA);
     const eB = this.etatDe(formeB, pB);
     // La chute, juste après la cassure, l'emporte sur le défilement.
-    const chute = casse ? 1 - lisse(1.5, 3.8, tc) : 0;
+    const chute = casse ? 1 - lisse(1.0, 2.7, tc) : 0;
     const lumiere = casse ? lisse(0.2, 1.1, tc) : 0;
 
     const expo = THREE.MathUtils.lerp(eA.expo, eB.expo, w);
@@ -672,12 +780,21 @@ export class Coupure {
       }
     });
 
+    // Intacte (avant la cassure, ou recomposée à la fin) : une seule plaque.
+    const entiere = !casse || tc < 0.02 || (formeB === 'fin' && entree >= 1 && chute === 0);
+    this.plaque.visible = entiere;
+    this.groupe.visible = !entiere;
+
     // Le message.
     const cible = (w > 0.5 ? eB.bulle : eA.bulle) ?? eB.bulle;
     const taille = casse ? THREE.MathUtils.lerp(eA.bulleTaille, eB.bulleTaille, w) * lisse(0.9, 1.6, tc) : 0;
     if (casse && tc < 3.2 && this.morceaux.length) {
       // Pendant la chute, il saute d'éclat en éclat.
       const n = Math.floor(Math.max(0, tc - 0.6) / 0.32);
+      if (tc > 0.9 && chute > 0.4 && n !== this.dernierSaut) {
+        this.dernierSaut = n;
+        this.onSaut?.();
+      }
       const m = this.morceaux[(n * 7 + 3) % this.morceaux.length];
       const sur = m.mesh.position.clone().add(new THREE.Vector3(0, 0.35, 0.3));
       const vers = cible ?? sur;
@@ -747,6 +864,18 @@ export class Coupure {
       this.onFin?.(finVisible);
     }
 
-    this.rendu.render(this.scene, this.camera);
-  };
+    // La finition : le halo s'allume avec la coupure, la mise au point suit
+    // le message, le prisme marque la cassure.
+    const halo = casse ? THREE.MathUtils.lerp(0.4, 1.35, 1 - lisse(0.7, 1, this.uniformes.uExpo.value)) * lumiere : 0;
+    this.halo2.intensity = formeB === 'fin' ? THREE.MathUtils.lerp(halo, 0.35, w) : halo;
+    this.uniformes.uReflet.value = casse ? 0.15 + 0.85 * lumiere : 0;
+    if (this.flou) {
+      const net = formeB === 'fin' || formeB === 'secret' ? w : 0;
+      this.flou.bokehScale = casse ? 3.2 * lisse(0.6, 2.2, tc) * (1 - net) : 0;
+      this.flou.target = this.bulleEchelle > 0.1 ? this.bullePos : null;
+    }
+    const p = flash * 0.0035 + (casse ? 0.0005 : 0);
+    this.prisme.offset.set(p, p * 0.6);
+    this.composeur.render(dt);
+  }
 }

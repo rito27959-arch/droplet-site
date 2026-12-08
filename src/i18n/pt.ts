@@ -154,4 +154,7 @@ export const pt: Textes = {
   essaiRecu: "Recebida, sem rede",
   essaiMicro: "Permita o microfone para receber.",
   essaiImpossible: "Este navegador não permite o teste.",
+  sonActiver: "Ativar o som",
+  sonCouper: "Desativar o som",
+  curseurCouper: "Corte a rede",
 };

@@ -154,4 +154,7 @@ export const ar: Textes = {
   essaiRecu: "وصلت بلا شبكة",
   essaiMicro: "اسمح باستخدام الميكروفون للاستقبال.",
   essaiImpossible: "هذا المتصفح لا يدعم التجربة.",
+  sonActiver: "تشغيل الصوت",
+  sonCouper: "إيقاف الصوت",
+  curseurCouper: "اقطع الشبكة",
 };

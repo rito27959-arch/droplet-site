@@ -154,4 +154,7 @@ export const de: Textes = {
   essaiRecu: "Empfangen, ohne Netz",
   essaiMicro: "Erlauben Sie das Mikrofon zum Empfangen.",
   essaiImpossible: "Dieser Browser unterstützt den Test nicht.",
+  sonActiver: "Ton einschalten",
+  sonCouper: "Ton ausschalten",
+  curseurCouper: "Netz kappen",
 };

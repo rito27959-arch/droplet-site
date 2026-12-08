@@ -154,4 +154,7 @@ export const en: Textes = {
   essaiRecu: "Received, no network",
   essaiMicro: "Allow the microphone to receive.",
   essaiImpossible: "This browser can’t run the demo.",
+  sonActiver: "Turn sound on",
+  sonCouper: "Turn sound off",
+  curseurCouper: "Cut the network",
 };
