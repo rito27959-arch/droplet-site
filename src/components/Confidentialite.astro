@@ -47,7 +47,7 @@ const cles = [
         <p class="demonstration__legende">{t.confVuRelais}</p>
         <div class="bulle-chiffree" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-          <code>{brouille}</code>
+          <code data-chiffre data-clair={t.confClair}>{brouille}</code>
         </div>
       </div>
     </div>
@@ -63,10 +63,49 @@ const cles = [
   </div>
 </section>
 
+<script>
+  // Au premier passage, la phrase claire se brouille lettre par lettre
+  // jusqu'au chiffré : c'est ce qu'un relais voit. Sans JavaScript, ou
+  // avec les animations réduites, le chiffré final est affiché d'emblée.
+  const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-chiffre]').forEach((el) => {
+    if (reduit) return;
+    const final = el.textContent ?? '';
+    const clair = el.dataset.clair ?? '';
+    const n = final.length;
+    const depart = clair.padEnd(n, ' ').slice(0, n);
+    el.textContent = depart;
+    const obs = new IntersectionObserver((entrees) => {
+      if (!entrees.some((e) => e.isIntersecting)) return;
+      obs.disconnect();
+      const t0 = performance.now();
+      const duree = 1600;
+      const pas = (t: number) => {
+        const p = Math.min(1, (t - t0) / duree);
+        let s = '';
+        for (let i = 0; i < n; i++) {
+          // Une vague de gauche à droite : chaque lettre passe par le
+          // bruit avant de se figer dans le chiffré.
+          const local = p * 1.6 - (i / n) * 0.6;
+          if (local >= 1) s += final[i];
+          else if (local > 0.15) s += ALPHA[(Math.random() * 64) | 0];
+          else s += depart[i];
+        }
+        el.textContent = s;
+        if (p < 1) requestAnimationFrame(pas);
+        else el.textContent = final;
+      };
+      requestAnimationFrame(pas);
+    }, { threshold: 0.6 });
+    obs.observe(el);
+  });
+</script>
+
 <style>
   .conf {
     padding: clamp(96px, 12vw, 170px) 0;
-    background: radial-gradient(60% 40% at 50% 0%, color-mix(in srgb, var(--goutte) 12%, transparent), transparent 70%), #000;
+    background: radial-gradient(60% 40% at 50% 0%, rgba(111, 211, 255, 0.1), transparent 70%), #03050b;
   }
   .conf .contenu {
     width: min(100% - 2 * var(--gouttiere), 1100px);
@@ -75,6 +114,8 @@ const cles = [
     text-align: center;
   }
   .conf__titre {
+    font-family: var(--f-titre);
+    font-variation-settings: 'flar' 60, 'volm' 20;
     max-width: 15ch;
     margin: 0 auto;
     color: #fff;
@@ -97,7 +138,8 @@ const cles = [
     gap: 24px;
     padding: clamp(28px, 4vw, 48px);
     border-radius: 30px;
-    background: #1c1c1e;
+    background: rgba(255, 255, 255, 0.035);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   }
   .demonstration__cote {
     display: flex;
@@ -105,7 +147,7 @@ const cles = [
     gap: 10px;
   }
   .demonstration__fleche {
-    color: var(--signal);
+    color: #6fd3ff;
     width: 100%;
   }
   :global([dir='rtl']) .demonstration__fleche {
@@ -130,9 +172,9 @@ const cles = [
     align-items: flex-start;
     padding: 14px 16px;
     border-radius: 18px;
-    background: #000;
-    box-shadow: inset 0 0 0 1px rgba(76, 195, 255, 0.3);
-    color: var(--signal);
+    background: #03050b;
+    box-shadow: inset 0 0 0 1px rgba(111, 211, 255, 0.3), 0 0 40px -12px rgba(111, 211, 255, 0.35);
+    color: #6fd3ff;
   }
   .bulle-chiffree svg {
     flex: none;

@@ -8,9 +8,27 @@ import type { Textes } from '../i18n/fr';
 
 interface Props { t: Textes; langue: Langue }
 const { t, langue } = Astro.props;
+
+// La ville, une dernière fois : les mêmes lumières chaudes, plus denses au
+// centre, là où la goutte arrive.
+let graine = 29;
+const hasard = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
+const lampes = Array.from({ length: 160 }, () => {
+  const a = hasard() * Math.PI * 2;
+  const d = Math.pow(hasard(), 0.7) * 520;
+  return {
+    x: Math.round(600 + Math.cos(a) * d * 1.15),
+    y: Math.round(360 + Math.sin(a) * d * 0.62),
+    r: +(0.7 + hasard() * 1.4).toFixed(2),
+    o: +(0.18 + hasard() * 0.5).toFixed(2),
+  };
+});
 ---
 <section class="fin fond-noir" aria-labelledby="fin-titre">
-  <div class="fin__ondes" aria-hidden="true">
+  <svg class="fin__ville" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    {lampes.map((l) => <circle cx={l.x} cy={l.y} r={l.r} opacity={l.o} />)}
+  </svg>
+  <div class="fin__ondes" aria-hidden="true" data-ondes>
     <span></span><span></span><span></span>
   </div>
   <div class="fin__dedans contenu">
@@ -21,16 +39,42 @@ const { t, langue } = Astro.props;
   </div>
 </section>
 
+<script>
+  // Un seul moment : quand la fin entre à l'écran, la goutte tombe et
+  // trois ondes partent du logo.
+  document.querySelectorAll<HTMLElement>('[data-ondes]').forEach((el) => {
+    const obs = new IntersectionObserver((e) => {
+      if (!e.some((x) => x.isIntersecting)) return;
+      el.classList.add('est-tombee');
+      obs.disconnect();
+    }, { threshold: 0.5 });
+    obs.observe(el);
+  });
+</script>
 
 <style>
   .fin {
+    background: radial-gradient(50% 45% at 50% 50%, #0b1733 0%, transparent 75%), #03050b;
     position: relative;
     overflow: hidden;
     padding: clamp(110px, 14vw, 190px) 0;
     text-align: center;
     isolation: isolate;
   }
-  /* Trois ondes concentriques, immobiles : la goutte vient de tomber. */
+  .fin__ville {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    /* Le texte reste net : la ville s'éteint au centre. */
+    -webkit-mask: radial-gradient(38% 34% at 50% 50%, transparent 55%, #000 100%);
+    mask: radial-gradient(38% 34% at 50% 50%, transparent 55%, #000 100%);
+  }
+  .fin__ville circle {
+    fill: #ffb547;
+  }
+  /* Trois ondes concentriques : la goutte vient de tomber. */
   .fin__ondes {
     position: absolute;
     inset: 0;
@@ -41,7 +85,23 @@ const { t, langue } = Astro.props;
   .fin__ondes span {
     grid-area: 1 / 1;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1.5px rgba(111, 211, 255, 0.35);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fin__ondes span {
+      transform: scale(0.2);
+      opacity: 0;
+    }
+    .fin__ondes.est-tombee span {
+      animation: tombe 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+    }
+    .fin__ondes.est-tombee span:nth-child(2) { animation-delay: 0.25s; }
+    .fin__ondes.est-tombee span:nth-child(3) { animation-delay: 0.5s; }
+  }
+  @keyframes tombe {
+    0% { transform: scale(0.2); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: scale(1); opacity: var(--o, 1); }
   }
   .fin__ondes span:nth-child(1) {
     width: 360px;
@@ -50,12 +110,14 @@ const { t, langue } = Astro.props;
   .fin__ondes span:nth-child(2) {
     width: 640px;
     height: 640px;
-    opacity: 0.7;
+    --o: 0.6;
+    opacity: 0.6;
   }
   .fin__ondes span:nth-child(3) {
     width: 980px;
     height: 980px;
-    opacity: 0.45;
+    --o: 0.35;
+    opacity: 0.35;
   }
   .fin__dedans {
     display: flex;
@@ -67,12 +129,11 @@ const { t, langue } = Astro.props;
     font-size: var(--t-6);
     line-height: 1.04;
     letter-spacing: -0.028em;
-    font-weight: 650;
+    font-family: var(--f-titre);
+    font-variation-settings: 'flar' 60, 'volm' 20;
+    font-weight: 700;
     max-width: 13ch;
-    background: linear-gradient(180deg, #fff 30%, #a1a1a6 120%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: #fff;
   }
   .fin__texte {
     margin: 22px 0 36px;
