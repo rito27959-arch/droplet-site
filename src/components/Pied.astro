@@ -124,15 +124,15 @@ const colonnes = [
 
 <style>
   .pied {
-    background: var(--gris);
-    color: #6e6e73;
+    background: #000;
+    color: #5d6373;
     font-size: 0.75rem;
     line-height: 1.33;
     letter-spacing: -0.01em;
     padding: 18px 0 calc(22px + env(safe-area-inset-bottom));
   }
   .pied a {
-    color: #424245;
+    color: #8d93a3;
     text-decoration: none;
   }
   .pied a:hover {
@@ -145,8 +145,8 @@ const colonnes = [
     align-items: center;
     gap: 10px;
     padding-bottom: 14px;
-    border-bottom: 1px solid #d2d2d7;
-    color: #1d1d1f;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f5f7fb;
   }
   .pied__ariane a {
     display: inline-flex;
@@ -187,7 +187,7 @@ const colonnes = [
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: #1d1d1f;
+    color: #f5f7fb;
     margin-bottom: 10px;
   }
   .pied__colonne ul {
@@ -206,7 +206,7 @@ const colonnes = [
     align-items: center;
     gap: 8px 20px;
     padding-top: 14px;
-    border-top: 1px solid #d2d2d7;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
   .pied__legaux {
     display: flex;
@@ -217,7 +217,7 @@ const colonnes = [
     margin-inline-end: auto;
   }
   .pied__legaux li + li {
-    border-inline-start: 1px solid #d2d2d7;
+    border-inline-start: 1px solid rgba(255, 255, 255, 0.1);
     margin-inline-start: 9px;
     padding-inline-start: 9px;
   }
@@ -232,7 +232,7 @@ const colonnes = [
     align-items: center;
     gap: 6px;
     cursor: pointer;
-    color: #424245;
+    color: #8d93a3;
     padding: 4px 0;
   }
   .pied__langue summary::-webkit-details-marker {
@@ -255,7 +255,7 @@ const colonnes = [
     padding: 6px;
     list-style: none;
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(20, 22, 28, 0.96);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     box-shadow:
@@ -274,11 +274,11 @@ const colonnes = [
     padding: 8px 12px;
     border-radius: 9px;
     font-size: 0.8125rem;
-    color: #1d1d1f;
+    color: #f5f7fb;
   }
   .pied__langue li a:hover {
     text-decoration: none;
-    background: rgba(0, 0, 0, 0.05);
+    background: rgba(255, 255, 255, 0.08);
   }
   .pied__langue li a[aria-current='true'] {
     font-weight: 600;
@@ -292,7 +292,7 @@ const colonnes = [
       padding: 6px 0 14px;
     }
     .pied__colonne {
-      border-bottom: 1px solid #d2d2d7;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
     .pied__colonne summary {
       pointer-events: auto;
@@ -319,7 +319,7 @@ const colonnes = [
     .pied__colonne h3 {
       margin: 0;
       font-weight: 400;
-      color: #424245;
+      color: #8d93a3;
     }
     .pied__colonne ul {
       margin: 0 0 12px;

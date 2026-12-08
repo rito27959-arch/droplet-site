@@ -267,7 +267,8 @@ const liens = [
 <script>
   const nav = document.querySelector<HTMLElement>('[data-nav]');
   if (nav) {
-    const clairs = [...document.querySelectorAll<HTMLElement>('.fond-gris, .fond-blanc')];
+    // Tout le site est en noir profond : la barre reste sombre partout.
+    const clairs: HTMLElement[] = [];
     let attente = false;
     const maj = () => {
       attente = false;

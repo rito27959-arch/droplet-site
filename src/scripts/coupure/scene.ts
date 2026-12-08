@@ -128,7 +128,8 @@ const FACES = /* glsl */ `
     vec3 vue = normalize(vMonde - cameraPosition);
     vec3 n = normalize(vNormale);
     float fresnel = 0.04 + 0.96 * pow(1.0 - abs(dot(vue, n)), 5.0);
-    col += studio(reflect(vue, n)) * fresnel * uReflet;
+    // À plat (page, mur, fin), le reflet reste un voile ; il éclate quand l'éclat tourne.
+    col += min(studio(reflect(vue, n)), vec3(4.0)) * fresnel * uReflet * (0.12 + 0.88 * uRelief);
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -569,6 +570,12 @@ export class Coupure {
 
   /** Où est le téléphone, et à quelle taille, selon la forme de la scène. */
   private placeTel(nom: Forme, t: number): { pos: THREE.Vector3; ech: number } {
+    const r = this.placeTelLtr(nom, t);
+    if (document.documentElement.dir === 'rtl') r.pos.x *= -1;
+    return r;
+  }
+
+  private placeTelLtr(nom: Forme, t: number): { pos: THREE.Vector3; ech: number } {
     const mobile = this.l < 760;
     const flotte = this.calme ? 0 : Math.sin(t * 0.8) * this.H * 0.012;
     if (nom === 'page') {
@@ -665,7 +672,7 @@ export class Coupure {
         pos.set(m.maison.x * ech + ox, m.maison.y * ech + oy, -0.4 + (m.r - 0.5) * 0.15);
         // Le mur se retourne de gauche à droite : le relais ne voit que du chiffré.
         const x = m.maison.x / this.L + 0.5;
-        const f = lisse(0, 1, (p * 1.8 - 0.45 - x * 0.55) / 0.4);
+        const f = lisse(0, 1, (p * 2.2 - 0.5 - x * 0.55) / 0.35);
         e.set(Math.sin(t * 0.6 + m.r * 6) * 0.02, Math.PI * f, 0);
         q.setFromEuler(e);
         return ech;
@@ -676,7 +683,9 @@ export class Coupure {
           pos.copy(this.courbe(j / (this.relais.length - 1)));
           e.set(Math.sin(t * 0.5 + j) * 0.12, -0.35 + Math.sin(t * 0.4 + j * 2) * 0.15, (m.r - 0.5) * 0.4);
           q.setFromEuler(e);
-          return 0.55;
+          // Les relais déjà passés s'effacent : ils ne bouchent pas la vue.
+          const passe = lisse(0.8, 1.8, p * (this.relais.length - 1) - j);
+          return 0.45 * (1 - passe);
         }
         this.vide(m, t, pos, q);
         pos.z -= 10;
@@ -761,7 +770,7 @@ export class Coupure {
         return {
           ...base,
           expo: 0.9,
-          relief: 0.5,
+          relief: 0.2,
           face: 1,
           parallaxe: 0.4,
           bulle: new THREE.Vector3(mobile ? 0 : this.L * 0.2, mobile ? this.H * 0.17 : 0, -3),
@@ -773,7 +782,8 @@ export class Coupure {
         return { ...base, expo: 0.1 };
       case 'vide':
       default:
-        return { ...base, expo: 0.22 };
+        // Sous le texte (fonctions, essai, usages) : des débris discrets.
+        return { ...base, expo: 0.22, relief: 0.35 };
     }
   }
 
@@ -888,10 +898,11 @@ export class Coupure {
     if (casse && tc < 0.5) this.tel.position.x += Math.sin(t * 80) * 0.01 * flash;
     this.tel.scale.setScalar(this.telEch);
     const mob = this.l < 760;
+    const miroir = document.documentElement.dir === 'rtl' ? -1 : 1;
     this.tel.rotation.set(
       0.05 - this.pointeurLisse.y * 0.12 + (this.calme ? 0 : Math.sin(t * 0.5) * 0.03),
-      (mob ? -0.42 : -0.55) + this.pointeurLisse.x * 0.3 + (casse && !this.calme ? Math.sin(t * 0.3) * 0.12 : 0),
-      mob ? 0.1 : 0.04,
+      miroir * ((mob ? -0.42 : -0.55) + (casse && !this.calme ? Math.sin(t * 0.3) * 0.12 : 0)) + this.pointeurLisse.x * 0.3,
+      miroir * (mob ? 0.1 : 0.04),
     );
     this.tel.visible = this.telPos.y > -this.H * 1.2;
     if (casse && tc > 1.5 && !this.telEtat.recu) {
@@ -902,7 +913,8 @@ export class Coupure {
     // Le message.
     let cible = (w > 0.5 ? eB.bulle : eA.bulle) ?? eB.bulle;
     if (cible && (formeB === 'debris' || formeA === 'debris')) {
-      const pres = this.tel.localToWorld(this.l < 760 ? new THREE.Vector3(0.1, 1.22, 0.3) : new THREE.Vector3(-1.75, 0.72, 0.3));
+      const rtl = document.documentElement.dir === 'rtl';
+      const pres = this.tel.localToWorld(this.l < 760 ? new THREE.Vector3(0.1, 1.22, 0.3) : new THREE.Vector3(rtl ? 1.75 : -1.75, 0.72, 0.3));
       cible = formeB === 'debris' ? pres.lerp(cible, 1 - w) : cible.clone().lerp(pres, 1 - w);
     }
     const taille = casse ? THREE.MathUtils.lerp(eA.bulleTaille, eB.bulleTaille, w) * lisse(1.6, 2.1, tc) : 0;
@@ -988,7 +1000,7 @@ export class Coupure {
     // La finition : le halo s'allume avec la coupure, la mise au point suit
     // le message, le prisme marque la cassure.
     const halo = casse ? THREE.MathUtils.lerp(0.4, 1.35, 1 - lisse(0.7, 1, this.uniformes.uExpo.value)) * lumiere : 0;
-    this.halo2.intensity = formeB === 'fin' ? THREE.MathUtils.lerp(halo, 0.35, w) : halo;
+    this.halo2.intensity = (formeB === 'fin' ? THREE.MathUtils.lerp(halo, 0.35, w) : halo) * (0.4 + 0.6 * this.uniformes.uRelief.value);
     this.uniformes.uReflet.value = casse ? 0.15 + 0.85 * lumiere : 0;
     if (this.flou) {
       const net = formeB === 'fin' || formeB === 'secret' ? w : 0;

@@ -28,10 +28,12 @@
 :root {
   --noir: #000;
   --nuit: #050b1c;
-  --gris: var(--dd-clair-fond-groupe);
-  --blanc: #fff;
-  --encre: var(--dd-clair-texte);
-  --encre-2: var(--dd-clair-texte-2);
+  /* Tout le site est en noir profond : les anciens fonds « clairs » sont
+     devenus deux nuances de nuit, et l'encre est claire partout. */
+  --gris: #0b0c10;
+  --blanc: #000;
+  --encre: #f5f7fb;
+  --encre-2: #8d93a3;
   --clair: var(--dd-sombre-texte);
   --clair-2: var(--dd-sombre-texte-2);
   --carte-sombre: #141418;
@@ -44,18 +46,18 @@
   --goutte-encre: color-mix(in srgb, var(--goutte) 9%, #000);
   transition: --goutte 0.7s var(--ease, ease);
   --signal: #4cc3ff;
-  --lien-clair: #0071e3;
+  --lien-clair: #6fd3ff;
   --lien-sombre: #2997ff;
 
   /* Les noms de la première version, gardés pour les sections qui les
      emploient encore. */
   --texte-nuit: #f5f5f7;
   --texte-nuit-2: #a1a1a6;
-  --texte-jour: #1d1d1f;
-  --texte-jour-2: #6e6e73;
+  --texte-jour: #f5f7fb;
+  --texte-jour-2: #8d93a3;
   --trait-nuit: rgba(255, 255, 255, 0.12);
-  --trait-jour: rgba(0, 0, 0, 0.1);
-  --brume: #f5f5f7;
+  --trait-jour: rgba(255, 255, 255, 0.1);
+  --brume: #0b0c10;
 
   /* Les titres passent en Commissioner, la police de marque de l'app
      Droplet : ses terminaisons évasées (axe « flar ») donnent aux grands

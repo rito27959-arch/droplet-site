@@ -119,7 +119,14 @@ export function pageOuverture(g: Gabarit, t: TextesPage) {
   x.fillStyle = '#f5f7fb';
   x.letterSpacing = `${-taille * 0.035}px`;
   const interligne = taille * 0.9;
-  l.forEach((ligne, i) => x.fillText(ligne, g.m - taille * 0.04, haut + taille * 0.86 + i * interligne));
+  // De droite à gauche (arabe) : la page entière se lit en miroir.
+  const rtl = document.documentElement.dir === 'rtl';
+  const bord = rtl ? g.l - g.m : g.m;
+  if (rtl) {
+    x.direction = 'rtl';
+    x.textAlign = 'right';
+  }
+  l.forEach((ligne, i) => x.fillText(ligne, bord + (rtl ? 1 : -1) * taille * 0.04, haut + taille * 0.86 + i * interligne));
   x.letterSpacing = '0px';
   let y = g.mobile ? haut + taille + (l.length - 1) * interligne + 24 : Math.max(haut + taille + (l.length - 1) * interligne + 40, g.h * 0.66);
 
@@ -128,7 +135,7 @@ export function pageOuverture(g: Gabarit, t: TextesPage) {
   x.fillStyle = '#8d93a3';
   for (const ligne of lignes(x, t.texte, Math.min(colonne, g.mobile ? 560 : 470))) {
     y += tt * 1.5;
-    x.fillText(ligne, g.m, y);
+    x.fillText(ligne, bord, y);
   }
   y += g.mobile ? 30 : 42;
 
@@ -136,14 +143,16 @@ export function pageOuverture(g: Gabarit, t: TextesPage) {
   x.font = `600 ${g.mobile ? 16 : 17}px ${TEXTE}`;
   const lb = x.measureText(t.bouton).width + 48;
   const hb = g.mobile ? 50 : 54;
-  arrondi(x, g.m, y, lb, hb, hb / 2);
+  arrondi(x, rtl ? bord - lb : g.m, y, lb, hb, hb / 2);
   x.fillStyle = BLEU;
   x.fill();
   x.fillStyle = '#fff';
-  x.fillText(t.bouton, g.m + 24, y + hb / 2 + 6);
+  x.fillText(t.bouton, rtl ? bord - 24 : g.m + 24, y + hb / 2 + 6);
   x.font = `400 14px ${TEXTE}`;
   x.fillStyle = '#5d6373';
-  x.fillText(t.note, g.m, y + hb + 30);
+  x.fillText(t.note, bord, y + hb + 30);
+  x.textAlign = 'left';
+  x.direction = 'ltr';
 
   // Le téléphone, avec la conversation.
   const th = g.mobile ? Math.min(g.h * 0.36, 330) : Math.min(g.h * 0.74, 640);
