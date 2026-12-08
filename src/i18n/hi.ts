@@ -157,4 +157,5 @@ export const hi: Textes = {
   sonActiver: "आवाज़ चालू करें",
   sonCouper: "आवाज़ बंद करें",
   curseurCouper: "नेटवर्क काटें",
+  rechercheReseau: "नेटवर्क खोजा जा रहा है…",
 };

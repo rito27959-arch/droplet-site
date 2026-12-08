@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {
   BloomEffect,
   ChromaticAberrationEffect,
@@ -202,6 +203,13 @@ export class Coupure {
   private dernierSaut = -1;
   /** La page entière, d'un seul tenant : sans joints visibles tant qu'elle est intacte. */
   private plaque!: THREE.Mesh;
+  /** Le téléphone : la seule chose qui ne se brise pas. */
+  private tel = new THREE.Group();
+  private telEcran!: THREE.CanvasTexture;
+  private telToile = document.createElement('canvas');
+  private telEtat: P.EtatEcran = { barres: 4, recu: false, sans: '' };
+  private telPos = new THREE.Vector3();
+  private telEch = 1;
   onSaut?: () => void;
   private uFissure = { uFissure: { value: 0 }, uFin: { value: 0 } };
   private matFaces: THREE.ShaderMaterial;
@@ -256,7 +264,20 @@ export class Coupure {
       tex.magFilter = THREE.LinearFilter;
       tex.generateMipmaps = false;
       this.uniformes.uEnv.value = tex;
+      const pm = new THREE.PMREMGenerator(this.rendu);
+      const env = pm.fromEquirectangular(tex).texture;
+      this.scene.environment = env;
+      pm.dispose();
+      this.tel.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.MeshPhysicalMaterial | undefined;
+        if (m && 'envMap' in m) {
+          m.envMap = env;
+          m.envMapIntensity = 1.6;
+          m.needsUpdate = true;
+        }
+      });
     });
+    this.creerTelephone();
 
     // La finition d'image : halo des lumières, profondeur de champ, prisme.
     const modeste = qualite.dpr <= 1.5;
@@ -495,6 +516,74 @@ export class Coupure {
     for (let i = 0; i < n; i++) this.historique.push(new THREE.Vector3(0, -50, 0));
   }
 
+  private creerTelephone() {
+    const corps = new THREE.Mesh(
+      new RoundedBoxGeometry(1, 2.06, 0.1, 6, 0.14),
+      new THREE.MeshPhysicalMaterial({ color: 0x30333b, metalness: 1, roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.2 }),
+    );
+    this.telEcran = new THREE.CanvasTexture(P.ecranTelephone(this.telToile, this.t, this.telEtat));
+    this.telEcran.colorSpace = THREE.NoColorSpace;
+    this.telEcran.anisotropy = 4;
+    const ecran = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.93, 2.0),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x000000,
+        map: this.telEcran,
+        emissive: 0xffffff,
+        emissiveMap: this.telEcran,
+        roughness: 0.06,
+        metalness: 0,
+        clearcoat: 1,
+        transparent: true,
+      }),
+    );
+    ecran.position.z = 0.0512;
+    // Les boutons sur la tranche.
+    const metal = corps.material;
+    for (const [y, h, cote] of [[0.42, 0.22, 1], [0.6, 0.12, -1], [0.38, 0.18, -1], [0.14, 0.18, -1]] as const) {
+      const b = new THREE.Mesh(new RoundedBoxGeometry(0.02, h, 0.04, 2, 0.008), metal);
+      b.position.set(cote * 0.505, y, 0);
+      this.tel.add(b);
+    }
+    this.tel.add(corps, ecran);
+    this.scene.add(this.tel);
+    const cle = new THREE.DirectionalLight(0xffffff, 0.8);
+    cle.position.set(3, 4, 6);
+    const contre = new THREE.DirectionalLight(0x6fd3ff, 4);
+    contre.position.set(-4, 2, -3);
+    this.scene.add(cle, contre);
+  }
+
+  /** La barre d'état du téléphone (4 à 0) ; le texte « Pas de service ». */
+  reseau(barres: number, sans: string) {
+    if (barres === this.telEtat.barres && sans === this.telEtat.sans) return;
+    this.telEtat.barres = barres;
+    this.telEtat.sans = sans;
+    this.redessinerEcran();
+  }
+
+  private redessinerEcran() {
+    P.ecranTelephone(this.telToile, this.t, this.telEtat);
+    this.telEcran.needsUpdate = true;
+  }
+
+  /** Où est le téléphone, et à quelle taille, selon la forme de la scène. */
+  private placeTel(nom: Forme, t: number): { pos: THREE.Vector3; ech: number } {
+    const mobile = this.l < 760;
+    const flotte = this.calme ? 0 : Math.sin(t * 0.8) * this.H * 0.012;
+    if (nom === 'page') {
+      return mobile
+        ? { pos: new THREE.Vector3(this.L * 0.26, -this.H * 0.33 + flotte, 1.2), ech: (this.H * 0.36) / 2.06 }
+        : { pos: new THREE.Vector3(this.L * 0.28, -this.H * 0.05 + flotte, 0.8), ech: (this.H * 0.6) / 2.06 };
+    }
+    if (nom === 'debris') {
+      return mobile
+        ? { pos: new THREE.Vector3(0, this.H * 0.1 + flotte, 1.4), ech: (this.H * 0.34) / 2.06 }
+        : { pos: new THREE.Vector3(this.L * 0.27, -this.H * 0.04 + flotte, 2.0), ech: (this.H * 0.4) / 2.06 };
+    }
+    return { pos: new THREE.Vector3(this.L * 0.3, -this.H * 1.4, -2), ech: (this.H * 0.4) / 2.06 };
+  }
+
   private creerPoussiere() {
     const n = this.qualite.poussiere;
     const h = hasardFixe(5);
@@ -521,6 +610,8 @@ export class Coupure {
   /** Remet la page intacte (pour rejouer la coupure). */
   reparer() {
     this.cassure = null;
+    this.telEtat.recu = false;
+    this.redessinerEcran();
     this.construire();
   }
 
@@ -785,21 +876,43 @@ export class Coupure {
     this.plaque.visible = entiere;
     this.groupe.visible = !entiere;
 
+    // Le téléphone : il tient bon pendant que tout tombe autour.
+    const ta = this.placeTel(casse ? formeA : 'page', t);
+    const tb = this.placeTel(casse ? formeB : 'page', t);
+    const telCible = ta.pos.clone().lerp(tb.pos, w);
+    const telEch = THREE.MathUtils.lerp(ta.ech, tb.ech, w);
+    const suivi = !casse ? 1 : 1 - Math.pow(0.03, dt);
+    this.telPos.lerp(telCible, suivi);
+    this.telEch = THREE.MathUtils.lerp(this.telEch, telEch, suivi);
+    this.tel.position.copy(this.telPos);
+    if (casse && tc < 0.5) this.tel.position.x += Math.sin(t * 80) * 0.01 * flash;
+    this.tel.scale.setScalar(this.telEch);
+    const mob = this.l < 760;
+    this.tel.rotation.set(
+      0.05 - this.pointeurLisse.y * 0.12 + (this.calme ? 0 : Math.sin(t * 0.5) * 0.03),
+      (mob ? -0.42 : -0.55) + this.pointeurLisse.x * 0.3 + (casse && !this.calme ? Math.sin(t * 0.3) * 0.12 : 0),
+      mob ? 0.1 : 0.04,
+    );
+    this.tel.visible = this.telPos.y > -this.H * 1.2;
+    if (casse && tc > 1.5 && !this.telEtat.recu) {
+      this.telEtat.recu = true;
+      this.redessinerEcran();
+    }
+
     // Le message.
-    const cible = (w > 0.5 ? eB.bulle : eA.bulle) ?? eB.bulle;
-    const taille = casse ? THREE.MathUtils.lerp(eA.bulleTaille, eB.bulleTaille, w) * lisse(0.9, 1.6, tc) : 0;
-    if (casse && tc < 3.2 && this.morceaux.length) {
-      // Pendant la chute, il saute d'éclat en éclat.
-      const n = Math.floor(Math.max(0, tc - 0.6) / 0.32);
-      if (tc > 0.9 && chute > 0.4 && n !== this.dernierSaut) {
-        this.dernierSaut = n;
+    let cible = (w > 0.5 ? eB.bulle : eA.bulle) ?? eB.bulle;
+    if (cible && (formeB === 'debris' || formeA === 'debris')) {
+      const pres = this.tel.localToWorld(new THREE.Vector3(-1.75, 0.72, 0.3));
+      cible = formeB === 'debris' ? pres.lerp(cible, 1 - w) : cible.clone().lerp(pres, 1 - w);
+    }
+    const taille = casse ? THREE.MathUtils.lerp(eA.bulleTaille, eB.bulleTaille, w) * lisse(1.6, 2.1, tc) : 0;
+    if (casse && tc < 2.0) {
+      // Le message naît sur l'écran du téléphone, puis s'en échappe.
+      this.bullePos.copy(this.tel.localToWorld(new THREE.Vector3(-0.1, 0.35, 0.08)));
+      if (tc > 1.6 && this.dernierSaut !== -2) {
+        this.dernierSaut = -2;
         this.onSaut?.();
       }
-      const m = this.morceaux[(n * 7 + 3) % this.morceaux.length];
-      const sur = m.mesh.position.clone().add(new THREE.Vector3(0, 0.35, 0.3));
-      const vers = cible ?? sur;
-      this.bullePos.lerp(chute > 0.4 ? sur : vers, chute > 0.4 ? 0.25 : 1 - Math.pow(0.02, dt));
-      if (tc < 0.9) this.bullePos.copy(this.versMonde(...this.impact)).setZ(0.4);
     } else if (cible) {
       this.bullePos.lerp(cible, 1 - Math.pow(0.004, dt));
     }

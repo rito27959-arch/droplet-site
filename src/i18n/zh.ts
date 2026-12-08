@@ -154,4 +154,5 @@ export const zh: Textes = {
   sonActiver: "打开声音",
   sonCouper: "关闭声音",
   curseurCouper: "切断网络",
+  rechercheReseau: "正在搜索网络…",
 };

@@ -157,4 +157,5 @@ export const es: Textes = {
   sonActiver: "Activar el sonido",
   sonCouper: "Silenciar",
   curseurCouper: "Corta la red",
+  rechercheReseau: "Buscando red…",
 };

@@ -150,7 +150,7 @@ export function pageOuverture(g: Gabarit, t: TextesPage) {
   const tl = th * 0.49;
   const tx = g.mobile ? g.l - g.m - tl * 0.9 : g.l * 0.62 + (g.l * 0.38 - tl) / 2 - g.l * 0.02;
   const ty = g.mobile ? Math.max(y + hb + 54, g.h - th - 24) : (g.h - th) / 2 + 20;
-  if (!g.mobile || ty + th * 0.55 < g.h) telephone(x, tx, ty, tl, th, t);
+  void tx; void ty; void tl; void th;
   return c;
 }
 
@@ -361,4 +361,109 @@ export function chiffrer(texte: string, longueur = 600): string {
     s += alphabet[(graine >>> 16) % 64];
   }
   return s;
+}
+
+
+export interface EtatEcran {
+  barres: number;
+  recu: boolean;
+  sans: string;
+}
+
+/** L'écran du téléphone 3D : redessiné quand le réseau tombe, puis quand le message arrive quand même. */
+export function ecranTelephone(c: HTMLCanvasElement, t: TextesPage, e: EtatEcran) {
+  const L = 600;
+  const H = 1300;
+  c.width = L;
+  c.height = H;
+  const x = c.getContext('2d')!;
+  x.clearRect(0, 0, L, H);
+  arrondi(x, 0, 0, L, H, 86);
+  x.save();
+  x.clip();
+  const f = x.createLinearGradient(0, 0, 0, H);
+  f.addColorStop(0, '#07090f');
+  f.addColorStop(1, '#03040a');
+  x.fillStyle = f;
+  x.fillRect(0, 0, L, H);
+  // L'îlot.
+  arrondi(x, L / 2 - 92, 26, 184, 54, 27);
+  x.fillStyle = '#000';
+  x.fill();
+  // La barre d'état.
+  const heure = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  x.fillStyle = '#f5f7fb';
+  x.font = `600 30px ${TEXTE}`;
+  x.fillText(heure, 52, 64);
+  x.textAlign = 'right';
+  if (e.barres > 0) {
+    for (let i = 0; i < 4; i++) {
+      x.globalAlpha = i < e.barres ? 1 : 0.22;
+      arrondi(x, L - 128 + i * 12, 66 - (i + 1) * 7, 8, (i + 1) * 7, 2);
+      x.fill();
+    }
+    x.globalAlpha = 1;
+    x.font = `600 26px ${TEXTE}`;
+    x.fillText('4G', L - 52, 64);
+  } else {
+    x.font = `600 24px ${TEXTE}`;
+    x.fillStyle = '#ff6b6b';
+    x.fillText(e.sans, L - 52, 64);
+  }
+  x.textAlign = 'center';
+  // L'en-tête de la conversation.
+  arrondi(x, L / 2 - 44, 116, 88, 88, 44);
+  const av = x.createLinearGradient(0, 116, 0, 204);
+  av.addColorStop(0, '#5ac8fa');
+  av.addColorStop(1, '#0a84ff');
+  x.fillStyle = av;
+  x.fill();
+  x.fillStyle = '#fff';
+  x.font = `600 40px ${TEXTE}`;
+  x.fillText(t.nom.slice(0, 1), L / 2, 174);
+  x.font = `600 32px ${TEXTE}`;
+  x.fillText(t.nom, L / 2, 250);
+  x.font = `400 22px ${TEXTE}`;
+  x.fillStyle = e.barres > 0 ? '#8d93a3' : CYAN;
+  x.fillText(t.etat, L / 2, 284);
+  x.textAlign = 'left';
+
+  let y = 340;
+  const bulle = (texte: string, moi: boolean, accent = false) => {
+    x.font = `400 30px ${TEXTE}`;
+    const ls = lignes(x, texte, L * 0.62);
+    const lb = Math.max(...ls.map((s) => x.measureText(s).width)) + 48;
+    const hb = ls.length * 40 + 30;
+    const bx = moi ? L - 36 - lb : 36;
+    if (accent) {
+      x.save();
+      x.shadowColor = 'rgba(111,211,255,0.8)';
+      x.shadowBlur = 40;
+    }
+    arrondi(x, bx, y, lb, hb, 34);
+    x.fillStyle = moi ? BLEU : '#1c1f27';
+    x.fill();
+    if (accent) x.restore();
+    x.fillStyle = '#fff';
+    ls.forEach((s, i) => x.fillText(s, bx + 24, y + 48 + i * 40));
+    y += hb + 16;
+  };
+  bulle(t.m1, false);
+  bulle(t.m2, true);
+  if (e.recu) {
+    bulle(t.m3, false, true);
+    x.font = `500 22px ${TEXTE}`;
+    x.fillStyle = CYAN;
+    x.fillText(`● ${t.relais}`, 40, y + 14);
+  }
+  // Le champ de saisie.
+  arrondi(x, 36, H - 130, L - 72, 70, 35);
+  x.strokeStyle = 'rgba(255,255,255,0.14)';
+  x.lineWidth = 2;
+  x.stroke();
+  arrondi(x, L / 2 - 70, H - 30, 140, 8, 4);
+  x.fillStyle = 'rgba(255,255,255,0.5)';
+  x.fill();
+  x.restore();
+  return c;
 }

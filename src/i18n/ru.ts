@@ -157,4 +157,5 @@ export const ru: Textes = {
   sonActiver: "Включить звук",
   sonCouper: "Выключить звук",
   curseurCouper: "Оборвите сеть",
+  rechercheReseau: "Поиск сети…",
 };

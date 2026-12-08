@@ -57,8 +57,26 @@ export async function demarrerAccueil() {
   addEventListener('scroll', majPiste, { passive: true });
   lenis?.on('scroll', majPiste);
 
-  if (!webglDisponible()) return;
+  // Le chargement : un compteur qui suit vraiment ce qui arrive.
+  const nombre = racine.querySelector<HTMLElement>('[data-chargement-nombre]');
+  let avance = 0;
+  const compter = (cible: number) => {
+    const pas = () => {
+      avance += Math.max(1, (cible - avance) * 0.18);
+      if (avance > cible) avance = cible;
+      if (nombre) nombre.textContent = String(Math.round(avance));
+      if (avance < cible) requestAnimationFrame(pas);
+    };
+    requestAnimationFrame(pas);
+  };
+  const pret = () => {
+    if (nombre) nombre.textContent = '100';
+    html.classList.add('pret');
+  };
+
+  if (!webglDisponible()) return pret();
   html.classList.add('gl');
+  if (!film) compter(40);
 
   const toile = racine.querySelector<HTMLCanvasElement>('[data-toile]')!;
   const t = JSON.parse(racine.dataset.scene!) as TextesScene;
@@ -114,6 +132,7 @@ export async function demarrerAccueil() {
     /* tant pis : la police de secours */
   }
 
+  if (!film) compter(85);
   scene.construire();
   scene.lierSections([...racine.querySelectorAll<HTMLElement>('[data-forme]')]);
   majPiste();
@@ -126,6 +145,7 @@ export async function demarrerAccueil() {
   const barres = (n: number) => {
     statut.dataset.barres = String(n);
     nom.textContent = n > 0 ? '4G' : sans;
+    scene.reseau(n, sans);
   };
   const casser = (impact?: [number, number]) => {
     if (scene.estCassee) return;
@@ -142,10 +162,10 @@ export async function demarrerAccueil() {
       /* rien */
     }
   };
-  const sequence = () => {
+  const sequence = (attente = 0) => {
     barres(4);
-    minuteries = [3, 2, 1, 0].map((n, i) => window.setTimeout(() => barres(n), 1300 + i * 420));
-    minuteries.push(window.setTimeout(() => casser(), 1300 + 4 * 420 + 500));
+    minuteries = [3, 2, 1, 0].map((n, i) => window.setTimeout(() => barres(n), attente + 1700 + i * 420));
+    minuteries.push(window.setTimeout(() => casser(), attente + 1700 + 4 * 420 + 500));
   };
 
   if (film) {
@@ -155,9 +175,12 @@ export async function demarrerAccueil() {
     (window as any).__film = {
       avancer(dt: number) {
         ft += dt;
-        const n = ft < 1.3 ? 4 : Math.max(0, 3 - Math.floor((ft - 1.3) / 0.42));
+        if (nombre && ft < 0.9) nombre.textContent = String(Math.min(100, Math.round((ft / 0.8) ** 0.7 * 100)));
+        if (ft > 0.9 && !html.classList.contains('pret')) pret();
+        const d = 1.0 + 1.7;
+        const n = ft < d ? 4 : Math.max(0, 3 - Math.floor((ft - d) / 0.42));
         if (!scene.estCassee) barres(n);
-        if (!scene.estCassee && ft >= 1.3 + 4 * 0.42 + 0.5) casser();
+        if (!scene.estCassee && ft >= d + 4 * 0.42 + 0.5) casser();
         scene.avancer(dt);
       },
     };
@@ -166,7 +189,7 @@ export async function demarrerAccueil() {
     scene.dejaCassee();
     html.classList.add('cassee');
   } else {
-    sequence();
+    sequence(1000);
   }
 
   // Le visiteur peut casser la page lui-même : là où il touche, ou en défilant.
@@ -222,6 +245,10 @@ export async function demarrerAccueil() {
   document.addEventListener('visibilitychange', () => (document.hidden ? scene.arreter() : scene.demarrer()));
 
   scene.lancer();
+  if (!film) {
+    compter(100);
+    setTimeout(pret, 650);
+  }
 }
 
 function statutSans(racine: HTMLElement) {

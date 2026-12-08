@@ -159,6 +159,7 @@ export const fr = {
   sonActiver: "Activer le son",
   sonCouper: "Couper le son",
   curseurCouper: "Coupez le réseau",
+  rechercheReseau: "Recherche du réseau…",
 };
 
 export type Textes = typeof fr;

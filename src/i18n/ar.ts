@@ -157,4 +157,5 @@ export const ar: Textes = {
   sonActiver: "تشغيل الصوت",
   sonCouper: "إيقاف الصوت",
   curseurCouper: "اقطع الشبكة",
+  rechercheReseau: "جارٍ البحث عن شبكة…",
 };
