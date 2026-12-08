@@ -428,7 +428,7 @@ export class Coupure {
         tourne: new THREE.Vector3(hasard() - 0.5, hasard() - 0.5, hasard() - 0.5).multiplyScalar(0.5 + leger),
         vitesse: dir
           .multiplyScalar((1.2 + 2.6 * r) * (1.1 - e.distance))
-          .add(new THREE.Vector3(0, 1.2 * hasard(), 1.5 + 4 * hasard())),
+          .add(new THREE.Vector3(0, 1.2 * hasard(), 1.5 + 4 * hasard() + (e.distance < 0.12 && hasard() < 0.5 ? 7 + 5 * hasard() : 0))),
         retard: e.distance * 0.55,
       });
     }
@@ -573,12 +573,12 @@ export class Coupure {
     const flotte = this.calme ? 0 : Math.sin(t * 0.8) * this.H * 0.012;
     if (nom === 'page') {
       return mobile
-        ? { pos: new THREE.Vector3(this.L * 0.26, -this.H * 0.33 + flotte, 1.2), ech: (this.H * 0.36) / 2.06 }
-        : { pos: new THREE.Vector3(this.L * 0.28, -this.H * 0.05 + flotte, 0.8), ech: (this.H * 0.6) / 2.06 };
+        ? { pos: new THREE.Vector3(this.L * 0.44, -this.H * 0.3 + flotte, 1.2), ech: (this.H * 0.34) / 2.06 }
+        : { pos: new THREE.Vector3(this.L * 0.27, -this.H * 0.2 + flotte, 1.8), ech: (this.H * 0.44) / 2.06 };
     }
     if (nom === 'debris') {
       return mobile
-        ? { pos: new THREE.Vector3(0, this.H * 0.1 + flotte, 1.4), ech: (this.H * 0.34) / 2.06 }
+        ? { pos: new THREE.Vector3(this.L * 0.04, this.H * 0.0 + flotte, 1.4), ech: (this.H * 0.3) / 2.06 }
         : { pos: new THREE.Vector3(this.L * 0.27, -this.H * 0.04 + flotte, 2.0), ech: (this.H * 0.4) / 2.06 };
     }
     return { pos: new THREE.Vector3(this.L * 0.3, -this.H * 1.4, -2), ech: (this.H * 0.4) / 2.06 };
@@ -729,7 +729,7 @@ export class Coupure {
       case 'debris':
         return {
           ...base,
-          expo: 0.34,
+          expo: 0.48,
           face: 0,
           bulle: new THREE.Vector3(mobile ? 0 : this.L * 0.16, mobile ? this.H * 0.12 : this.H * 0.06, 2.4),
           bulleTaille: 1,
@@ -902,7 +902,7 @@ export class Coupure {
     // Le message.
     let cible = (w > 0.5 ? eB.bulle : eA.bulle) ?? eB.bulle;
     if (cible && (formeB === 'debris' || formeA === 'debris')) {
-      const pres = this.tel.localToWorld(new THREE.Vector3(-1.75, 0.72, 0.3));
+      const pres = this.tel.localToWorld(this.l < 760 ? new THREE.Vector3(0.1, 1.22, 0.3) : new THREE.Vector3(-1.75, 0.72, 0.3));
       cible = formeB === 'debris' ? pres.lerp(cible, 1 - w) : cible.clone().lerp(pres, 1 - w);
     }
     const taille = casse ? THREE.MathUtils.lerp(eA.bulleTaille, eB.bulleTaille, w) * lisse(1.6, 2.1, tc) : 0;
@@ -917,7 +917,7 @@ export class Coupure {
       this.bullePos.lerp(cible, 1 - Math.pow(0.004, dt));
     }
     this.bulleEchelle = THREE.MathUtils.lerp(this.bulleEchelle, taille, 1 - Math.pow(0.01, dt));
-    const hb = this.H * 0.055 * this.bulleEchelle;
+    const hb = Math.min(this.H * 0.055, this.L * 0.085) * this.bulleEchelle;
     this.bulle.position.copy(this.bullePos);
     this.bulle.scale.set(hb * this.bulleRatio, hb, 1);
     this.bulle.quaternion.copy(this.camera.quaternion);
@@ -968,7 +968,15 @@ export class Coupure {
       this.camVise.lerp(viseCible, 1 - Math.pow(0.02, dt));
     }
     this.camera.position.copy(this.camPos);
+    if (casse && !this.calme && tc < 2.5) {
+      // Le choc : la caméra encaisse, puis se reprend.
+      const choc = Math.exp(-tc * 2.2) * lisse(0.3, 0.42, tc);
+      this.camera.position.z -= choc * 1.1;
+      this.camera.position.x += Math.sin(tc * 31) * choc * 0.08;
+      this.camera.position.y += Math.cos(tc * 27) * choc * 0.06;
+    }
     this.camera.lookAt(this.camVise);
+    if (casse && !this.calme && tc < 2.5) this.camera.rotateZ(Math.sin(tc * 19) * Math.exp(-tc * 2.5) * 0.012 * lisse(0.3, 0.42, tc));
 
     // La fin : le vrai bouton apparaît quand la page est recomposée.
     const finVisible = formeB === 'fin' && w > 0.97;

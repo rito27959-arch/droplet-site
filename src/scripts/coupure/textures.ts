@@ -113,20 +113,20 @@ export function pageOuverture(g: Gabarit, t: TextesPage) {
     [g.l * 0.1, g.h * 1.05, 'rgba(111,211,255,0.07)', g.l * 0.5],
   ]);
 
-  const colonne = g.mobile ? g.l - 2 * g.m : g.l * 0.5;
-  const haut = g.mobile ? 118 : Math.max(150, g.h * 0.2);
-  const { taille, l } = ajuster(x, t.titre, 760, TITRE, colonne, g.mobile ? 5 : 4, g.mobile ? 50 : Math.min(118, g.h * 0.12), 26);
+  const colonne = g.l - 2 * g.m;
+  const haut = g.mobile ? 104 : Math.max(96, g.h * 0.11);
+  const { taille, l } = ajuster(x, t.titre, 780, TITRE, colonne, g.mobile ? 6 : 3, g.mobile ? 58 : Math.min(g.l * 0.098, g.h * 0.17), 26);
   x.fillStyle = '#f5f7fb';
   x.letterSpacing = `${-taille * 0.035}px`;
-  const interligne = taille * 0.98;
-  l.forEach((ligne, i) => x.fillText(ligne, g.m, haut + taille + i * interligne));
+  const interligne = taille * 0.9;
+  l.forEach((ligne, i) => x.fillText(ligne, g.m - taille * 0.04, haut + taille * 0.86 + i * interligne));
   x.letterSpacing = '0px';
-  let y = haut + taille + (l.length - 1) * interligne + (g.mobile ? 28 : 40);
+  let y = g.mobile ? haut + taille + (l.length - 1) * interligne + 24 : Math.max(haut + taille + (l.length - 1) * interligne + 40, g.h * 0.66);
 
   const tt = g.mobile ? 16 : 19;
   x.font = `400 ${tt}px ${TEXTE}`;
   x.fillStyle = '#8d93a3';
-  for (const ligne of lignes(x, t.texte, Math.min(colonne, 560))) {
+  for (const ligne of lignes(x, t.texte, Math.min(colonne, g.mobile ? 560 : 470))) {
     y += tt * 1.5;
     x.fillText(ligne, g.m, y);
   }
