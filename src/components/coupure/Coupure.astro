@@ -1,0 +1,765 @@
+---
+// L'ACCUEIL « LA COUPURE ».
+//
+// Une seule scène WebGL, fixe, derrière toute la page (scripts/coupure). Les
+// sections ci-dessous ne portent que le texte ; chacune dit à la scène quelle
+// forme prendre (data-forme). Sans WebGL, ou avec les animations réduites
+// au maximum, le texte suffit : rien n'est caché derrière la 3D.
+import { LIEN_ANDROID } from '../../config';
+import type { Textes } from '../../i18n/fr';
+import EssaiSon from './EssaiSon.astro';
+
+interface Props { t: Textes }
+const { t } = Astro.props;
+
+const scene = {
+  titre: t.heroTitre,
+  texte: t.heroTexte,
+  bouton: t.telechargerAndroid,
+  note: t.heroNote,
+  nom: t.telNom,
+  etat: t.telEtat,
+  m1: t.telM1,
+  m2: t.telM2,
+  m3: t.telM3,
+  relais: t.telRelais,
+  clair: t.confClair,
+  vous: t.secretVous,
+  vuRelais: t.confVuRelais,
+  finTitre: t.finTitre,
+  finTexte: t.finTexte,
+};
+
+const etapes = [
+  { titre: t.etape1Titre, texte: t.etape1Texte },
+  { titre: t.etape2Titre, texte: t.etape2Texte },
+  { titre: t.etape3Titre, texte: t.etape3Texte },
+  { titre: t.etape4Titre, texte: t.etape4Texte },
+];
+const fonctions = [
+  { titre: t.fVocauxTitre, texte: t.fVocauxTexte },
+  { titre: t.fAppelsTitre, texte: t.fAppelsTexte },
+  { titre: t.fGroupesTitre, texte: t.fGroupesTexte },
+  { titre: t.fEphemeresTitre, texte: t.fEphemeresTexte },
+  { titre: t.fVerrouTitre, texte: t.fVerrouTexte },
+  { titre: t.fLanguesTitre, texte: t.fLanguesTexte },
+];
+// Chaque usage a son propre signal : ce que montrerait la barre d'état.
+const usages = [
+  { titre: t.u1Titre, texte: t.u1Texte, barres: 0 },
+  { titre: t.u2Titre, texte: t.u2Texte, barres: -1 },
+  { titre: t.u3Titre, texte: t.u3Texte, barres: 0 },
+  { titre: t.u4Titre, texte: t.u4Texte, barres: 4 },
+];
+const questions = [
+  { q: t.q1, r: t.r1 },
+  { q: t.q2, r: t.r2 },
+  { q: t.q3, r: t.r3 },
+  { q: t.q4, r: t.r4 },
+];
+const cles = [
+  { titre: t.conf1Titre, texte: t.conf1Texte },
+  { titre: t.conf2Titre, texte: t.conf2Texte },
+  { titre: t.conf3Titre, texte: t.conf3Texte },
+];
+---
+<div class="coupure" data-coupure data-sans={t.statutSans} data-scene={JSON.stringify(scene)}>
+  <canvas class="coupure__toile" aria-hidden="true" data-toile></canvas>
+  <div class="coupure__grain" aria-hidden="true"></div>
+
+  <!-- 1. L'ouverture : la page, puis la coupure. -->
+  <section class="ch ch--ouverture" data-forme="page" aria-labelledby="titre-ouverture">
+    <div class="ch__colle">
+      <div class="ouverture__plate">
+        <h1 id="titre-ouverture" class="ouverture__titre">{t.heroTitre}</h1>
+        <p class="ouverture__texte">{t.heroTexte}</p>
+        <a class="bouton-goutte" href={LIEN_ANDROID}>{t.telechargerAndroid}</a>
+      </div>
+
+      <p class="statut" data-statut aria-live="polite">
+        <span class="statut__barres" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="statut__nom" data-statut-nom>4G</span>
+      </p>
+
+      <div class="apres" data-apres>
+        <p class="apres__titre">{t.coupureTitre}</p>
+        <p class="apres__texte">{t.coupureTexte}</p>
+        <div class="apres__actions">
+          <a class="bouton-goutte" href={LIEN_ANDROID}>{t.telechargerAndroid}</a>
+          <button class="lien-discret" type="button" data-rejouer>{t.rejouer}</button>
+        </div>
+      </div>
+      <span class="defiler" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <!-- 2. Le chemin du message, d'éclat en éclat. -->
+  <section id="parcours" class="ch ch--chemin" data-forme="chemin" aria-labelledby="titre-chemin">
+    <div class="ch__colle">
+      <div class="chemin">
+        <h2 id="titre-chemin" class="titre-ch">{t.parcoursTitre}</h2>
+        <ol class="etapes" data-etapes>
+          {etapes.map((e, i) => (
+            <li class:list={['etape', { 'est-active': i === 0 }]}>
+              <span class="etape__num">{i + 1}</span>
+              <div>
+                <h3>{e.titre}</h3>
+                <p>{e.texte}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Le secret : le mur se retourne, le relais ne voit que du chiffré. -->
+  <section id="confidentialite" class="ch ch--secret" data-forme="secret" aria-labelledby="titre-secret">
+    <div class="ch__colle">
+      <div class="secret">
+        <h2 id="titre-secret" class="titre-ch">{t.confTitre}</h2>
+        <p class="secret__texte">{t.confTexte}</p>
+        <ul class="cles">
+          {cles.map((c) => (
+            <li><strong>{c.titre}</strong> {c.texte}</li>
+          ))}
+        </ul>
+        <a class="lien-discret" href="security/">{t.confPlus}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Les fonctions : une seule ligne de texte géant, qui défile. -->
+  <section id="fonctions" class="ch ch--fonctions" data-forme="vide" aria-labelledby="titre-fonctions">
+    <div class="ch__colle">
+      <h2 id="titre-fonctions" class="fonctions__titre">{t.fonctionsTitre}</h2>
+      <ul class="piste" data-piste>
+        {fonctions.map((f) => (
+          <li class="piste__fonction">
+            <h3>{f.titre}</h3>
+            <p>{f.texte}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. L'essai en mode avion. -->
+  <section id="essai" class="ch ch--essai" data-forme="vide" aria-labelledby="titre-essai">
+    <EssaiSon t={t} />
+  </section>
+
+  <!-- 6. Les moments où le réseau lâche. -->
+  <section id="usages" class="ch ch--usages" data-forme="vide" aria-labelledby="titre-usages">
+    <h2 id="titre-usages" class="titre-ch usages__titre">{t.usagesTitre}</h2>
+    <ul class="usages">
+      {usages.map((u) => (
+        <li class="usage">
+          <span class:list={['signal', { 'signal--sature': u.barres < 0 }]} aria-hidden="true">
+            {[1, 2, 3, 4].map((b) => <i class:list={{ allume: u.barres >= b || u.barres < 0 }}></i>)}
+          </span>
+          <h3>{u.titre}</h3>
+          <p>{u.texte}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- 7. Les questions (fond noir opaque : la scène se repose). -->
+  <section id="questions" class="ch ch--questions" data-forme="cache" aria-labelledby="titre-questions">
+    <h2 id="titre-questions" class="titre-ch">{t.faqTitre}</h2>
+    <div class="faq">
+      {questions.map((q) => (
+        <details>
+          <summary>{q.q}</summary>
+          <p>{q.r}</p>
+        </details>
+      ))}
+    </div>
+    <a class="lien-discret" href="support/">{t.faqToutes}</a>
+  </section>
+
+  <slot />
+
+  <!-- 8. La fin : les éclats se recomposent, le réseau revient. -->
+  <section class="ch ch--fin" data-forme="fin" aria-labelledby="titre-fin">
+    <div class="ch__colle">
+      <div class="fin__plate">
+        <h2 id="titre-fin" class="fin__titre">{t.finTitre}</h2>
+        <p class="fin__texte">{t.finTexte}</p>
+      </div>
+      <a class="bouton-goutte fin__bouton" href={LIEN_ANDROID} data-fin-bouton>{t.telechargerAndroid}</a>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { demarrerAccueil } from '../../scripts/coupure/accueil';
+  demarrerAccueil();
+</script>
+
+<style>
+  .coupure {
+    --noir: #000;
+    --encre: #f5f7fb;
+    --encre-2: #8d93a3;
+    --encre-3: #5d6373;
+    --cyan: #6fd3ff;
+    --bleu: #0a84ff;
+    position: relative;
+    background: #000;
+    color: var(--encre);
+  }
+  .coupure__toile {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100lvh;
+    display: block;
+    z-index: 0;
+  }
+  /* Le grain du film et le vignettage : les effets du second plan. */
+  .coupure__grain {
+    position: fixed;
+    inset: -50%;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain 0.9s steps(6) infinite;
+  }
+  .coupure::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.7));
+  }
+  @keyframes grain {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-6%, 4%); }
+    40% { transform: translate(5%, -7%); }
+    60% { transform: translate(-3%, 9%); }
+    80% { transform: translate(8%, 2%); }
+    100% { transform: translate(0, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .coupure__grain { animation: none; }
+  }
+
+  .ch {
+    position: relative;
+    z-index: 3;
+  }
+  .ch__colle {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .ch--ouverture { height: 240svh; }
+  .ch--chemin { height: 560svh; }
+  .ch--secret { height: 380svh; }
+  .ch--fonctions { height: 520svh; }
+  .ch--fin { height: 260svh; }
+
+  .titre-ch {
+    font-family: var(--f-titre);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 4.6vw, 4.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'flar' 60, 'volm' 20;
+    text-wrap: balance;
+  }
+
+  .bouton-goutte {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 26px;
+    border-radius: 999px;
+    background: var(--bleu);
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.05rem;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 0 0 0 rgba(10, 132, 255, 0.5), 0 18px 50px -14px rgba(10, 132, 255, 0.8);
+    transition: transform 0.4s var(--ease-sortie, ease), box-shadow 0.4s;
+  }
+  .bouton-goutte:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 6px rgba(10, 132, 255, 0.18), 0 22px 60px -14px rgba(10, 132, 255, 0.9);
+  }
+  .bouton-goutte:focus-visible,
+  .lien-discret:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 4px;
+  }
+  .lien-discret {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--cyan);
+    text-decoration: underline;
+    text-decoration-color: rgba(111, 211, 255, 0.35);
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  /* ---- 1. L'ouverture ---- */
+  /* La version texte de la page : visible sans WebGL, lue par les lecteurs
+     d'écran, cachée quand la scène dessine la même chose. */
+  .ouverture__plate {
+    position: absolute;
+    inset: 0;
+    padding: 120px max(22px, 6vw) 0;
+    max-width: 60rem;
+  }
+  .ouverture__titre {
+    font-family: var(--f-titre);
+    font-weight: 760;
+    font-size: clamp(2.6rem, 7vw, 6.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  .ouverture__texte {
+    margin: 24px 0 32px;
+    max-width: 34rem;
+    color: var(--encre-2);
+    font-size: 1.15rem;
+  }
+  :global(html.gl) .ouverture__plate {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
+  .statut {
+    position: absolute;
+    right: max(22px, 6vw);
+    bottom: max(28px, 5vh);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--encre);
+    transition: color 0.4s, background 0.4s;
+  }
+  .statut__barres {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+  .statut__barres i {
+    width: 3px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .statut__barres i:nth-child(1) { height: 4px; }
+  .statut__barres i:nth-child(2) { height: 6px; }
+  .statut__barres i:nth-child(3) { height: 9px; }
+  .statut__barres i:nth-child(4) { height: 12px; }
+  .statut[data-barres='3'] i:nth-child(n + 4),
+  .statut[data-barres='2'] i:nth-child(n + 3),
+  .statut[data-barres='1'] i:nth-child(n + 2),
+  .statut[data-barres='0'] i { opacity: 0.18; }
+  .statut[data-barres='0'] { color: #ff6b6b; }
+  .statut.est-revenu { color: var(--cyan); }
+
+  .apres {
+    position: absolute;
+    left: max(22px, 6vw);
+    right: max(22px, 6vw);
+    bottom: max(96px, 15vh);
+    opacity: 0;
+    transform: translateY(24px);
+    pointer-events: none;
+    transition: opacity 1s var(--ease, ease) 1.6s, transform 1.4s var(--ease-sortie, ease) 1.6s;
+  }
+  :global(html.cassee) .apres {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  :global(html:not(.gl)) .apres { display: none; }
+  .apres__titre {
+    font-family: var(--f-titre);
+    font-weight: 780;
+    font-size: clamp(3.4rem, 11vw, 11rem);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    font-variation-settings: 'flar' 100, 'volm' 40;
+  }
+  .apres__texte {
+    margin-top: 14px;
+    font-family: var(--f-titre);
+    font-weight: 500;
+    font-size: clamp(1.3rem, 2.6vw, 2.2rem);
+    letter-spacing: -0.02em;
+    color: var(--cyan);
+  }
+  .apres__actions {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 26px;
+  }
+  .defiler {
+    position: absolute;
+    left: 50%;
+    bottom: max(34px, 5.6vh);
+    width: 1px;
+    height: 56px;
+    background: linear-gradient(transparent, rgba(255, 255, 255, 0.7));
+    opacity: 0;
+    transition: opacity 1s 2.6s;
+  }
+  :global(html.cassee) .defiler { opacity: 1; animation: tombe 2.2s ease-in-out 3s infinite; }
+  @keyframes tombe {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* Une ombre douce derrière les colonnes de texte : les éclats passent
+     dessous sans gêner la lecture. */
+  .chemin::before,
+  .secret::before {
+    content: '';
+    position: absolute;
+    inset: -30% -40% -30% -60%;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.78), transparent);
+    pointer-events: none;
+  }
+
+  /* ---- 2. Le chemin ---- */
+  .chemin {
+    position: absolute;
+    left: max(22px, 6vw);
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(32rem, 40vw);
+  }
+  .etapes {
+    list-style: none;
+    margin: 40px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 22px;
+  }
+  .etape {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 16px;
+    opacity: 0.32;
+    transition: opacity 0.6s var(--ease, ease);
+  }
+  .etape.est-active { opacity: 1; }
+  .etape__num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.22);
+    transition: background 0.5s, box-shadow 0.5s;
+  }
+  .etape.est-active .etape__num {
+    background: var(--cyan);
+    color: #000;
+    box-shadow: 0 0 24px rgba(111, 211, 255, 0.6);
+  }
+  .etape h3 {
+    font-family: var(--f-titre);
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+  }
+  .etape p {
+    margin-top: 4px;
+    color: var(--encre-2);
+    font-size: 0.98rem;
+  }
+
+  /* ---- 3. Le secret ---- */
+  .secret {
+    position: absolute;
+    left: max(22px, 6vw);
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(30rem, 36vw);
+  }
+  .secret__texte {
+    margin: 22px 0 26px;
+    color: var(--encre-2);
+    font-size: 1.05rem;
+  }
+  .cles {
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+    color: var(--encre-2);
+    font-size: 0.95rem;
+  }
+  .cles strong {
+    display: block;
+    color: var(--encre);
+    font-weight: 600;
+  }
+
+  /* ---- 4. Les fonctions ---- */
+  .fonctions__titre {
+    position: absolute;
+    left: max(22px, 6vw);
+    top: max(110px, 14vh);
+    max-width: 30rem;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--encre-2);
+  }
+  .piste {
+    list-style: none;
+    margin: 0;
+    padding: 0 max(22px, 6vw);
+    position: absolute;
+    top: 50%;
+    left: 0;
+    display: flex;
+    gap: 9vw;
+    transform: translate3d(calc(var(--piste, 0) * -1px), -50%, 0) skewX(var(--penche, 0deg));
+    will-change: transform;
+  }
+  .piste__fonction {
+    flex: none;
+    width: max-content;
+    max-width: 90vw;
+  }
+  .piste__fonction h3 {
+    font-family: var(--f-titre);
+    font-weight: 780;
+    font-size: clamp(3.4rem, 10vw, 10rem);
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+    font-variation-settings: 'flar' 100, 'volm' 40;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.35);
+    transition: color 0.6s, -webkit-text-stroke-color 0.6s;
+  }
+  .piste__fonction.est-visee h3 {
+    color: var(--encre);
+    -webkit-text-stroke-color: transparent;
+    text-shadow: 0 0 60px rgba(111, 211, 255, 0.25);
+  }
+  .piste__fonction p {
+    margin-top: 18px;
+    max-width: 28rem;
+    color: var(--encre-2);
+    font-size: 1.05rem;
+  }
+
+  /* ---- 6. Les usages ---- */
+  .ch--usages,
+  .ch--questions {
+    padding: clamp(110px, 14vw, 200px) max(22px, 6vw);
+  }
+  .usages__titre {
+    max-width: 14ch;
+  }
+  .usages {
+    list-style: none;
+    margin: clamp(48px, 7vw, 90px) 0 0;
+    padding: 0;
+  }
+  .usage {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px 28px;
+    padding: 30px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .usage h3 {
+    font-family: var(--f-titre);
+    font-weight: 700;
+    font-size: clamp(1.9rem, 4.4vw, 4.2rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    transition: color 0.4s, transform 0.6s var(--ease-sortie, ease);
+  }
+  .usage:hover h3 { color: var(--cyan); transform: translateX(10px); }
+  .usage p {
+    color: var(--encre-2);
+    font-size: 1.05rem;
+  }
+  .signal {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 18px;
+  }
+  .signal i {
+    width: 4px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .signal i:nth-child(1) { height: 5px; }
+  .signal i:nth-child(2) { height: 9px; }
+  .signal i:nth-child(3) { height: 13px; }
+  .signal i:nth-child(4) { height: 18px; }
+  .signal i.allume { background: var(--cyan); }
+  .signal--sature i { animation: sature 1.2s steps(2) infinite; }
+  .signal--sature i:nth-child(2) { animation-delay: 0.15s; }
+  .signal--sature i:nth-child(3) { animation-delay: 0.3s; }
+  .signal--sature i:nth-child(4) { animation-delay: 0.45s; }
+  @keyframes sature { 50% { background: #ff6b6b; } }
+
+  /* ---- 7. Les questions ---- */
+  .ch--questions { background: #000; }
+  .faq {
+    margin-top: 48px;
+    max-width: 52rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .faq details { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+  .faq summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 24px 40px 24px 0;
+    position: relative;
+    font-family: var(--f-titre);
+    font-size: clamp(1.2rem, 2vw, 1.6rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: '';
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    border-right: 1.5px solid var(--encre-2);
+    border-bottom: 1.5px solid var(--encre-2);
+    transform: translateY(-70%) rotate(45deg);
+    transition: transform 0.3s;
+  }
+  .faq details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+  .faq summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+  .faq p {
+    padding: 0 0 26px;
+    max-width: 44rem;
+    color: var(--encre-2);
+  }
+  .ch--questions .lien-discret { display: inline-block; margin-top: 28px; }
+
+  /* ---- 8. La fin ---- */
+  .fin__plate {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    padding: 0 22px;
+  }
+  .fin__titre {
+    font-family: var(--f-titre);
+    font-weight: 760;
+    font-size: clamp(2.6rem, 7vw, 6.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    max-width: 14ch;
+    margin-inline: auto;
+  }
+  .fin__texte {
+    margin-top: 20px;
+    color: var(--encre-2);
+    font-size: 1.15rem;
+  }
+  :global(html.gl) .fin__plate {
+    clip-path: inset(50%);
+  }
+  .fin__bouton {
+    display: none;
+  }
+  :global(html.gl) .fin__bouton {
+    display: inline-flex;
+    position: absolute;
+    left: 50%;
+    top: var(--fin-bouton, 72%);
+    transform: translate(-50%, 16px) scale(0.96);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s, transform 0.8s var(--ease-sortie, ease);
+  }
+  :global(html.gl) .fin__bouton.est-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+  }
+  :global(html:not(.gl)) .fin__plate { position: relative; height: 100%; }
+  :global(html:not(.gl)) .fin__plate::after { content: none; }
+
+  /* Sans WebGL, les sections longues n'ont plus de raison de l'être. */
+  :global(html:not(.gl)) .ch--ouverture,
+  :global(html:not(.gl)) .ch--chemin,
+  :global(html:not(.gl)) .ch--secret,
+  :global(html:not(.gl)) .ch--fin { height: auto; }
+  :global(html:not(.gl)) .ch__colle { position: relative; height: auto; min-height: 100svh; }
+  :global(html:not(.gl)) .chemin,
+  :global(html:not(.gl)) .secret { position: relative; top: auto; transform: none; width: auto; max-width: 36rem; padding: 120px 0; }
+  :global(html:not(.gl)) .ch--fonctions { height: auto; }
+  :global(html:not(.gl)) .piste { position: relative; transform: none; flex-direction: column; padding-top: 220px; padding-bottom: 80px; gap: 48px; }
+  :global(html:not(.gl)) .piste__fonction h3 { color: var(--encre); white-space: normal; font-size: clamp(2.4rem, 7vw, 5rem); }
+  :global(html:not(.gl)) .statut { display: none; }
+
+  @media (max-width: 760px) {
+    .chemin {
+      top: auto;
+      bottom: 28px;
+      transform: none;
+      width: auto;
+      right: 22px;
+    }
+    .chemin .titre-ch { font-size: 1.7rem; }
+    .etapes { margin-top: 18px; gap: 0; }
+    .etape { display: none; }
+    .etape.est-active { display: grid; }
+    .secret {
+      top: auto;
+      bottom: 26px;
+      transform: none;
+      width: auto;
+      right: 22px;
+    }
+    .secret .titre-ch { font-size: 1.7rem; }
+    .secret__texte { margin: 10px 0 0; font-size: 0.95rem; }
+    .secret .cles,
+    .secret .lien-discret { display: none; }
+    .usage {
+      grid-template-columns: 1fr;
+    }
+    .apres { bottom: 92px; }
+    .statut { top: 76px; bottom: auto; left: 22px; right: auto; }
+  }
+</style>

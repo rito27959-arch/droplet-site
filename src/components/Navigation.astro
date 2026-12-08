@@ -20,7 +20,7 @@ interface Props {
 const { t, accueil, surAccueil = true, clairEnHaut = false } = Astro.props;
 const base = surAccueil ? '' : accueil;
 const liens = [
-  { texte: t.galerieTitre.replace(/[.。]$/, ''), href: `${base}#galerie` },
+  { texte: t.galerieTitre.replace(/[.。]$/, ''), href: `${base}#fonctions` },
   { texte: t.navFonctionnement, href: `${base}#parcours` },
   { texte: t.navConfidentialite, href: `${base}#confidentialite` },
   { texte: t.piedAssistance, href: `${accueil}support/` },

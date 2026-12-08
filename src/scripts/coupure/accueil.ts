@@ -1,0 +1,178 @@
+// Le chef d'orchestre de l'accueil : la scène, le défilement, la barre d'état.
+
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+import { Coupure, type TextesScene } from './scene';
+
+function webglDisponible() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+export async function demarrerAccueil() {
+  const racine = document.querySelector<HTMLElement>('[data-coupure]');
+  if (!racine) return;
+  const html = document.documentElement;
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const lenis = calme ? null : new Lenis({ anchors: true, lerp: 0.09 });
+  if (lenis) {
+    const boucle = (t: number) => {
+      lenis.raf(t);
+      requestAnimationFrame(boucle);
+    };
+    requestAnimationFrame(boucle);
+  }
+
+  // Les fonctions : la piste de texte géant suit le défilement.
+  const piste = racine.querySelector<HTMLElement>('[data-piste]');
+  const sectionFonctions = racine.querySelector<HTMLElement>('#fonctions');
+  const fonctions = piste ? [...piste.children] as HTMLElement[] : [];
+  const majPiste = () => {
+    if (!piste || !sectionFonctions || !html.classList.contains('gl')) return;
+    const r = sectionFonctions.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+    const course = piste.scrollWidth - innerWidth;
+    piste.style.setProperty('--piste', String(Math.max(0, course) * p));
+    const v = lenis ? Math.max(-6, Math.min(6, -lenis.velocity * 0.12)) : 0;
+    piste.style.setProperty('--penche', `${v.toFixed(2)}deg`);
+    let meilleur: HTMLElement | null = null;
+    let d = Infinity;
+    for (const f of fonctions) {
+      const b = f.getBoundingClientRect();
+      const e = Math.abs(b.left + Math.min(b.width, innerWidth * 0.6) / 2 - innerWidth / 2);
+      if (e < d) {
+        d = e;
+        meilleur = f;
+      }
+    }
+    fonctions.forEach((f) => f.classList.toggle('est-visee', f === meilleur));
+  };
+  addEventListener('scroll', majPiste, { passive: true });
+  lenis?.on('scroll', majPiste);
+
+  if (!webglDisponible()) return;
+  html.classList.add('gl');
+
+  const toile = racine.querySelector<HTMLCanvasElement>('[data-toile]')!;
+  const t = JSON.parse(racine.dataset.scene!) as TextesScene;
+  const modeste = matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency ?? 8) <= 4;
+  const scene = new Coupure(toile, t, modeste ? { eclats: 64, dpr: 1.5, poussiere: 220 } : { eclats: 120, dpr: 2, poussiere: 520 });
+
+  // Les polices doivent être là avant de dessiner la page sur le canvas.
+  try {
+    await Promise.race([
+      Promise.all([
+        document.fonts.load('760 100px "Commissioner Variable"'),
+        document.fonts.load('400 20px "Inter Variable"'),
+        document.fonts.load('600 20px "Inter Variable"'),
+      ]),
+      new Promise((r) => setTimeout(r, 2500)),
+    ]);
+  } catch {
+    /* tant pis : la police de secours */
+  }
+
+  scene.construire();
+  scene.lierSections([...racine.querySelectorAll<HTMLElement>('[data-forme]')]);
+  majPiste();
+
+  // ---- La barre d'état, puis la coupure.
+  const statut = racine.querySelector<HTMLElement>('[data-statut]')!;
+  const nom = racine.querySelector<HTMLElement>('[data-statut-nom]')!;
+  const sans = statutSans(racine);
+  let minuteries: number[] = [];
+  const barres = (n: number) => {
+    statut.dataset.barres = String(n);
+    nom.textContent = n > 0 ? '4G' : sans;
+  };
+  const casser = (impact?: [number, number]) => {
+    if (scene.estCassee) return;
+    minuteries.forEach(clearTimeout);
+    barres(0);
+    scene.casser(impact);
+  };
+  scene.onCasse = () => {
+    html.classList.add('cassee');
+    try {
+      if ((navigator as any).userActivation?.hasBeenActive) navigator.vibrate?.([18, 30, 70]);
+    } catch {
+      /* rien */
+    }
+  };
+  const sequence = () => {
+    barres(4);
+    minuteries = [3, 2, 1, 0].map((n, i) => window.setTimeout(() => barres(n), 1300 + i * 420));
+    minuteries.push(window.setTimeout(() => casser(), 1300 + 4 * 420 + 500));
+  };
+
+  if (scrollY > innerHeight * 0.5 || calme) {
+    barres(0);
+    scene.dejaCassee();
+    html.classList.add('cassee');
+  } else {
+    sequence();
+  }
+
+  // Le visiteur peut casser la page lui-même : là où il touche, ou en défilant.
+  racine.querySelector('.ch--ouverture')!.addEventListener('pointerdown', (e) => {
+    const ev = e as PointerEvent;
+    if ((ev.target as HTMLElement).closest('a, button')) return;
+    casser([ev.clientX, ev.clientY]);
+  });
+  const impatience = () => casser();
+  addEventListener('wheel', impatience, { passive: true, once: true });
+  addEventListener('touchmove', impatience, { passive: true, once: true });
+  addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) casser();
+  });
+
+  racine.querySelector('[data-rejouer]')!.addEventListener('click', () => {
+    minuteries.forEach(clearTimeout);
+    html.classList.remove('cassee');
+    if (lenis) lenis.scrollTo(0, { immediate: true });
+    else scrollTo(0, 0);
+    scene.reparer();
+    sequence();
+  });
+
+  // ---- Les étapes du chemin, et le bouton de la fin.
+  const etapes = [...racine.querySelectorAll<HTMLElement>('[data-etapes] > li')];
+  let etapeActive = 0;
+  scene.onEtape = (forme, p) => {
+    if (forme !== 'chemin') return;
+    const i = Math.min(etapes.length - 1, Math.floor(p * etapes.length * 0.999));
+    if (i === etapeActive) return;
+    etapeActive = i;
+    etapes.forEach((e, j) => e.classList.toggle('est-active', j === i));
+  };
+  const boutonFin = racine.querySelector<HTMLElement>('[data-fin-bouton]')!;
+  scene.onFin = (v) => boutonFin.classList.toggle('est-visible', v);
+
+  // ---- Taille de l'écran : on redécoupe, sans recasser.
+  let largeur = innerWidth;
+  let hauteur = innerHeight;
+  let attente = 0;
+  addEventListener('resize', () => {
+    clearTimeout(attente);
+    attente = window.setTimeout(() => {
+      scene.mesurerSections();
+      if (innerWidth === largeur && Math.abs(innerHeight - hauteur) < 160) return;
+      largeur = innerWidth;
+      hauteur = innerHeight;
+      scene.construire();
+    }, 250);
+  });
+  new ResizeObserver(() => scene.mesurerSections()).observe(document.body);
+  document.addEventListener('visibilitychange', () => (document.hidden ? scene.arreter() : scene.demarrer()));
+
+  scene.lancer();
+}
+
+function statutSans(racine: HTMLElement) {
+  return racine.dataset.sans ?? 'No service';
+}

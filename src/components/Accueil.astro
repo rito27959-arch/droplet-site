@@ -1,21 +1,12 @@
 ---
-// La page d'accueil, dans une langue donnée. Le rythme d'apple.com : les
-// sections alternent noir et clair, et chacune ne dit qu'une chose.
+// La page d'accueil, dans une langue donnée : « La coupure », une seule
+// scène WebGL en noir profond (components/coupure).
 import Base from '../layouts/Base.astro';
 import Navigation from './Navigation.astro';
-import HeroConstellation from './HeroConstellation.astro';
-import Galerie from './Galerie.astro';
-import Zoom from './Zoom.astro';
-import Manifeste from './Manifeste.astro';
-import Parcours from './Parcours.astro';
-import Fonctions from './Fonctions.astro';
-import Confidentialite from './Confidentialite.astro';
-import Usages from './Usages.astro';
-import Questions from './Questions.astro';
+import Coupure from './coupure/Coupure.astro';
 import Famille from '../famille/Famille.astro';
 import { famille } from '../famille/textes';
 import { LIEN_ANDROID } from '../config';
-import Fin from './Fin.astro';
 import Pied from './Pied.astro';
 import { BASE, chemin, textes, type Langue } from '../i18n';
 
@@ -32,18 +23,27 @@ const liensFamille = {
 ---
 <Base langue={langue}>
   <Navigation t={t} accueil={chemin(langue)} />
-  <main>
-    <HeroConstellation t={t} />
-    <Galerie t={t} />
-    <Zoom t={t} />
-    <Manifeste t={t} langue={langue} />
-    <Parcours t={t} />
-    <Fonctions t={t} />
-    <Confidentialite t={t} />
-    <Usages t={t} />
-    <Famille langue={langue} ici="droplet" liens={liensFamille} iconeDrop={`${BASE}/famille-drop.webp`} racine={BASE} />
-    <Questions t={t} />
+  <main class="accueil-nuit">
+    <Coupure t={t}>
+      <Famille langue={langue} ici="droplet" liens={liensFamille} iconeDrop={`${BASE}/famille-drop.webp`} racine={BASE} />
+    </Coupure>
   </main>
-  <Fin t={t} langue={langue} />
-  <Pied t={t} langue={langue} />
+  <div class="pied-nuit">
+    <Pied t={t} langue={langue} />
+  </div>
 </Base>
+
+<style>
+  .accueil-nuit :global(.famille) { position: relative; z-index: 3; }
+  /* Le pied de page commun, passé au noir profond sur l'accueil. */
+  .pied-nuit :global(.pied) { background: #000; color: #5d6373; position: relative; z-index: 3; }
+  .pied-nuit :global(.pied a) { color: #8d93a3; }
+  .pied-nuit :global(.pied a:hover) { color: #f5f7fb; }
+  .pied-nuit :global(.pied h3),
+  .pied-nuit :global(.pied summary),
+  .pied-nuit :global(.pied__ariane a) { color: #f5f7fb; }
+  .pied-nuit :global(.pied *) { border-color: rgba(255, 255, 255, 0.1) !important; }
+  .pied-nuit :global(.pied__langue ul) { background: rgba(20, 22, 28, 0.96); }
+  .pied-nuit :global(.pied__langue li a) { color: #f5f7fb; }
+  .pied-nuit :global(.pied__langue li a:hover) { background: rgba(255, 255, 255, 0.08); }
+</style>
