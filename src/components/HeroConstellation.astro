@@ -1,0 +1,449 @@
+---
+// L'OUVERTURE « CONSTELLATION ».
+//
+// Le sujet de Droplet, montré plutôt que dit : la ville la nuit, vue d'en
+// haut, où chaque lumière est un téléphone. Un message part de « Vous »,
+// cherche son chemin de lumière en lumière — en suivant VRAIMENT les
+// voisins à portée, comme le fait l'app — et arrive chez « Papa ». Le
+// compteur en bas à droite raconte le trajet pendant qu'il se fait :
+// combien de sauts, et zéro antenne.
+//
+// C'est le seul moment chorégraphié de la page. Tout le reste est calme.
+//
+// ⚠️ SOBRE PAR CONSTRUCTION : le canvas se met en pause hors de l'écran et
+// onglet caché ; « réduire les animations » le dessine une fois, trajet
+// compris, immobile.
+import { LIEN_ANDROID } from '../config';
+import type { Textes } from '../i18n/fr';
+
+interface Props { t: Textes }
+const { t } = Astro.props;
+---
+<section class="cst" aria-labelledby="cst-titre">
+  <canvas class="cst__ville" data-constellation aria-hidden="true"></canvas>
+  <div class="cst__voile" aria-hidden="true"></div>
+
+  <div class="cst__texte">
+    <h1 id="cst-titre" class="cst__titre">{t.heroTitre}</h1>
+    <p class="cst__chapo">{t.heroTexte}</p>
+    <div class="cst__actions">
+      <a class="cst__bouton" href={LIEN_ANDROID}>{t.telechargerAndroid}</a>
+      <a class="cst__lien" href="#galerie">{t.voirFonctionnement}</a>
+    </div>
+    <p class="cst__note">{t.heroNote}</p>
+  </div>
+
+  <dl class="cst__trajet" aria-hidden="true">
+    <div><dt>{t.parcoursRelais}</dt><dd data-sauts>0</dd></div>
+    <div><dt>4G</dt><dd>0</dd></div>
+  </dl>
+
+  <p class="cst__bulle" data-bulle aria-hidden="true">{t.telM3}</p>
+  <span class="cst__etiquette" data-etiquette="depart" aria-hidden="true">{t.parcoursVous}</span>
+  <span class="cst__etiquette" data-etiquette="arrivee" aria-hidden="true">{t.parcoursDest}</span>
+</section>
+
+<style>
+  .cst {
+    --lampe: #ffb547;
+    --signal: #6fd3ff;
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+    isolation: isolate;
+    color: #f4f6fb;
+    background:
+      radial-gradient(120% 80% at 80% 0%, #0d1b3d 0%, transparent 60%),
+      radial-gradient(90% 70% at 0% 100%, color-mix(in srgb, var(--goutte) 16%, transparent), transparent 65%),
+      #03050b;
+  }
+  .cst__ville {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+  }
+  /* Le bas s'assombrit pour que le texte se lise sur la ville. */
+  .cst__voile {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgba(3, 5, 11, 0.75) 0%, rgba(3, 5, 11, 0.35) 40%, transparent 62%),
+      linear-gradient(180deg, transparent 45%, rgba(3, 5, 11, 0.6) 75%, #03050b 100%);
+    pointer-events: none;
+  }
+
+  .cst__texte {
+    width: min(100%, 1320px);
+    margin: 0 auto;
+    padding: 0 var(--gouttiere) clamp(40px, 8vh, 96px);
+  }
+  .cst__marque {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Commissioner Variable', var(--f-titre);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    animation: cst-monter 1s 0.1s var(--ease-sortie) forwards;
+  }
+  .cst__titre {
+    margin: 22px 0 0;
+    max-width: 13ch;
+    font-family: 'Commissioner Variable', var(--f-titre);
+    font-weight: 560;
+    /* L'axe « flare » de Commissioner évase les terminaisons : les grandes
+       lettres prennent l'allure d'une enseigne gravée, pas d'une UI. */
+    font-variation-settings: 'flar' 60, 'volm' 20;
+    font-size: clamp(2.8rem, 1rem + 6.6vw, 7.6rem);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    opacity: 0;
+    animation: cst-monter 1.2s 0.2s var(--ease-sortie) forwards;
+  }
+  .cst__chapo {
+    margin: 28px 0 0;
+    max-width: 34rem;
+    font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem);
+    line-height: 1.5;
+    color: #b7bfd1;
+    opacity: 0;
+    animation: cst-monter 1.2s 0.32s var(--ease-sortie) forwards;
+  }
+  .cst__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 26px;
+    margin-top: 34px;
+    opacity: 0;
+    animation: cst-monter 1.2s 0.42s var(--ease-sortie) forwards;
+  }
+  .cst__bouton {
+    display: inline-flex;
+    align-items: center;
+    min-height: 54px;
+    padding: 0 28px;
+    border-radius: 999px;
+    background: var(--goutte);
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.0625rem;
+    text-decoration: none;
+    box-shadow: 0 10px 40px -12px var(--goutte), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.35s var(--ease-sortie), box-shadow 0.35s var(--ease-sortie);
+  }
+  .cst__bouton:hover { transform: translateY(-2px); box-shadow: 0 18px 50px -14px var(--goutte), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+  .cst__bouton:focus-visible, .cst__lien:focus-visible { outline: 3px solid var(--signal); outline-offset: 4px; }
+  .cst__lien {
+    color: #f4f6fb;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+    text-underline-offset: 6px;
+    transition: text-decoration-color 0.25s;
+  }
+  .cst__lien:hover { text-decoration-color: currentColor; }
+  .cst__note {
+    margin: 18px 0 0;
+    font-size: 0.875rem;
+    color: #7f889c;
+    opacity: 0;
+    animation: cst-monter 1.2s 0.5s var(--ease-sortie) forwards;
+  }
+
+  /* Le compteur du trajet : il raconte ce que fait la ville au-dessus. */
+  .cst__trajet {
+    position: absolute;
+    right: var(--gouttiere);
+    bottom: clamp(40px, 8vh, 96px);
+    display: flex;
+    gap: 28px;
+    margin: 0;
+    text-align: right;
+  }
+  .cst__trajet dt { font-size: 0.8125rem; color: #7f889c; }
+  .cst__trajet dd {
+    margin: 2px 0 0;
+    font-family: 'Commissioner Variable', var(--f-titre);
+    font-size: 2.6rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .cst__trajet div:first-child dd { color: var(--signal); }
+
+  /* Les deux étiquettes et la bulle, posées sur la ville par le script. */
+  .cst__etiquette,
+  .cst__bulle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    transition: opacity 0.5s, transform 0.6s var(--ease-sortie);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .cst__etiquette {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    background: rgba(10, 16, 32, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .cst__bulle {
+    margin: 0;
+    padding: 10px 15px;
+    border-radius: 18px 18px 18px 6px;
+    font-size: 0.9375rem;
+    background: var(--goutte);
+    color: #fff;
+    box-shadow: 0 14px 40px -12px var(--goutte);
+  }
+  .cst__etiquette.vu, .cst__bulle.vu { opacity: 1; }
+
+  @keyframes cst-monter {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (max-width: 899px) {
+    /* Sur téléphone, la ville occupe le haut ; le texte, le bas. */
+    .cst__voile { background: linear-gradient(180deg, transparent 30%, rgba(3, 5, 11, 0.7) 52%, #03050b 70%); }
+    .cst__texte { padding-top: 46svh; }
+    .cst__trajet { display: none; }
+    .cst__bulle { font-size: 0.875rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cst__marque, .cst__titre, .cst__chapo, .cst__actions, .cst__note { animation: none; opacity: 1; }
+  }
+</style>
+
+<script>
+  // ── LA VILLE ET LE TRAJET ─────────────────────────────────────────────
+  type Lampe = { x: number; y: number; r: number; phase: number; quartier: number };
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-constellation]');
+  const ctx = canvas?.getContext('2d');
+  const section = canvas?.closest('section');
+  const compteur = document.querySelector<HTMLElement>('[data-sauts]');
+  const bulle = document.querySelector<HTMLElement>('[data-bulle]');
+  const etDepart = document.querySelector<HTMLElement>('[data-etiquette="depart"]');
+  const etArrivee = document.querySelector<HTMLElement>('[data-etiquette="arrivee"]');
+
+  if (canvas && ctx && section) {
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const SIGNAL = '111, 211, 255';
+    const LAMPE = '255, 181, 71';
+    let l = 0, h = 0, dpr = 1;
+    let lampes: Lampe[] = [];
+    let chemin: number[] = [];
+    let debut = 0;
+    let visible = true;
+    let image = 0;
+    const DUREE_SAUT = 620;
+    const PAUSE = 2600;
+
+    // Un générateur pseudo-aléatoire fixe : la même ville à chaque visite.
+    let graine = 7;
+    const hasard = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
+
+    function batir() {
+      const r = canvas!.getBoundingClientRect();
+      l = r.width; h = r.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas!.width = Math.round(l * dpr);
+      canvas!.height = Math.round(h * dpr);
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      graine = 7;
+      // Des quartiers : des grappes de lumières, et des vides entre eux —
+      // une vraie ville, pas un semis régulier.
+      const quartiers = Array.from({ length: Math.round(Math.max(7, l / 150)) }, () => ({
+        x: hasard() * l, y: h * 0.06 + hasard() * h * (l >= 900 ? 0.62 : 0.34), e: 40 + hasard() * 110,
+      }));
+      lampes = [];
+      const total = Math.round(Math.min(260, Math.max(110, (l * h) / 5200)));
+      for (let i = 0; i < total; i++) {
+        const q = Math.floor(hasard() * quartiers.length);
+        const a = hasard() * Math.PI * 2;
+        const d = Math.sqrt(hasard()) * quartiers[q].e;
+        lampes.push({
+          x: Math.min(l - 8, Math.max(8, quartiers[q].x + Math.cos(a) * d * 1.5)),
+          y: Math.min(h * (l >= 900 ? 0.78 : 0.46), Math.max(10, quartiers[q].y + Math.sin(a) * d * 0.8)),
+          r: 0.8 + hasard() * 1.6,
+          phase: hasard() * Math.PI * 2,
+          quartier: q,
+        });
+      }
+      nouveauTrajet(0);
+    }
+
+    // Le chemin le plus court en nombre de sauts, entre deux lampes
+    // éloignées, en ne passant que par des voisins À PORTÉE.
+    // Le trajet reste dans la ville « libre » : à droite du texte sur
+    // ordinateur, dans le haut de l'écran sur téléphone. Un fil de lumière
+    // qui traverserait le titre gênerait sa lecture.
+    const large = () => l >= 900;
+    const libre = (p: Lampe) => (large() ? p.x > l * 0.52 : p.y < h * 0.4);
+
+    function nouveauTrajet(t: number) {
+      const portee = Math.max(70, Math.min(130, l / 11));
+      const indexes = lampes.map((p, i) => [p, i] as const).filter(([p]) => libre(p));
+      const gauche = indexes.filter(([p]) => (large() ? p.x < l * 0.68 && p.y > h * 0.42 : p.x > l * 0.1 && p.x < l * 0.32 && p.y > h * 0.22));
+      const droite = indexes.filter(([p]) => (large() ? p.x > l * 0.8 && p.x < l * 0.9 && p.y > h * 0.14 && p.y < h * 0.34 : p.x > l * 0.62 && p.x < l * 0.82 && p.y > h * 0.12 && p.y < h * 0.24));
+      for (let essai = 0; essai < 20; essai++) {
+        const a = (gauche[Math.floor(hasard() * gauche.length)] ?? [null, 0])[1];
+        const b = (droite[Math.floor(hasard() * droite.length)] ?? [null, lampes.length - 1])[1];
+        const prec = new Map<number, number>([[a, -1]]);
+        const file = [a];
+        while (file.length) {
+          const i = file.shift()!;
+          if (i === b) break;
+          for (let j = 0; j < lampes.length; j++) {
+            if (prec.has(j) || !libre(lampes[j])) continue;
+            const dx = lampes[i].x - lampes[j].x, dy = lampes[i].y - lampes[j].y;
+            if (dx * dx + dy * dy < portee * portee) { prec.set(j, i); file.push(j); }
+          }
+        }
+        if (!prec.has(b)) continue;
+        const c: number[] = [];
+        for (let i = b; i !== -1; i = prec.get(i)!) c.unshift(i);
+        if (c.length >= 4) { chemin = c; debut = t; return; }
+      }
+      chemin = [];
+    }
+
+    function poser(el: HTMLElement | null, x: number, y: number, dx: number, dy: number, vu: boolean) {
+      if (!el) return;
+      // Jamais hors de l'écran : trop près du bord droit, l'étiquette passe
+      // à gauche du point.
+      const w = el.offsetWidth;
+      let px = x + dx;
+      let py = y + dy;
+      if (px + w > l - 12) {
+        // Retournée sous le point, alignée à droite : elle ne couvre pas
+        // le fil qui arrive.
+        px = x - w + 10;
+        py = y + Math.abs(dy) + 12;
+      }
+      px = Math.max(12, px);
+      el.style.transform = `translate(${Math.round(px)}px, ${Math.round(py)}px)`;
+      el.classList.toggle('vu', vu);
+    }
+
+    function dessiner(t: number) {
+      ctx!.clearRect(0, 0, l, h);
+      const tours = (t - debut) / DUREE_SAUT;
+      const sauts = chemin.length - 1;
+      const fini = reduit || tours >= sauts;
+      const progres = reduit ? sauts : Math.min(tours, sauts);
+
+      // 1. La ville : des lampes chaudes qui scintillent doucement.
+      for (const p of lampes) {
+        const s = reduit ? 0.75 : 0.6 + 0.4 * Math.sin(t / 900 + p.phase);
+        // Plus discrètes derrière le texte.
+        const calme = libre(p) ? 1 : 0.45;
+        ctx!.beginPath();
+        ctx!.fillStyle = `rgba(${LAMPE}, ${(0.25 + 0.5 * s) * calme})`;
+        ctx!.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx!.fill();
+      }
+
+      if (chemin.length < 2) return;
+
+      // 2. Le trajet déjà parcouru : un fil de lumière froide.
+      ctx!.lineWidth = 1.4;
+      ctx!.lineCap = 'round';
+      ctx!.strokeStyle = `rgba(${SIGNAL}, 0.55)`;
+      ctx!.shadowColor = `rgba(${SIGNAL}, 0.9)`;
+      ctx!.shadowBlur = 10;
+      ctx!.beginPath();
+      ctx!.moveTo(lampes[chemin[0]].x, lampes[chemin[0]].y);
+      const entier = Math.floor(progres);
+      for (let k = 1; k <= entier; k++) ctx!.lineTo(lampes[chemin[k]].x, lampes[chemin[k]].y);
+      let tete = lampes[chemin[Math.min(entier, sauts)]];
+      let tx = tete.x, ty = tete.y;
+      if (entier < sauts) {
+        const a = lampes[chemin[entier]], b = lampes[chemin[entier + 1]];
+        const f = progres - entier;
+        const e = f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2;
+        tx = a.x + (b.x - a.x) * e; ty = a.y + (b.y - a.y) * e;
+        ctx!.lineTo(tx, ty);
+      }
+      ctx!.stroke();
+      ctx!.shadowBlur = 0;
+
+      // 3. Les relais touchés : un anneau qui s'ouvre à chaque passage.
+      for (let k = 0; k <= entier && k < chemin.length; k++) {
+        const p = lampes[chemin[k]];
+        const age = reduit ? 2 : tours - k;
+        ctx!.beginPath();
+        ctx!.fillStyle = `rgba(${SIGNAL}, 0.95)`;
+        ctx!.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
+        ctx!.fill();
+        if (age < 1.2) {
+          ctx!.beginPath();
+          ctx!.strokeStyle = `rgba(${SIGNAL}, ${0.6 * (1 - age / 1.2)})`;
+          ctx!.lineWidth = 1;
+          ctx!.arc(p.x, p.y, 4 + age * 22, 0, Math.PI * 2);
+          ctx!.stroke();
+        }
+      }
+
+      // 4. La goutte : le message en route.
+      if (!fini) {
+        const g = ctx!.createRadialGradient(tx, ty, 0, tx, ty, 16);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(0.25, `rgba(${SIGNAL}, 0.95)`);
+        g.addColorStop(1, `rgba(${SIGNAL}, 0)`);
+        ctx!.fillStyle = g;
+        ctx!.beginPath();
+        ctx!.arc(tx, ty, 16, 0, Math.PI * 2);
+        ctx!.fill();
+      }
+
+      // 5. Ce que le texte HTML suit : compteur, étiquettes, bulle.
+      if (compteur) compteur.textContent = String(Math.max(0, Math.min(sauts - 1, Math.floor(progres))));
+      const a = lampes[chemin[0]], b = lampes[chemin[sauts]];
+      poser(etDepart, a.x, a.y, -18, 12, true);
+      poser(etArrivee, b.x, b.y, 12, -34, fini);
+      poser(bulle, b.x, b.y, 14, 4, fini);
+
+      if (!reduit && tours > sauts + PAUSE / DUREE_SAUT) nouveauTrajet(t);
+    }
+
+    function boucle(t: number) {
+      dessiner(t);
+      if (visible && !document.hidden && !reduit) image = requestAnimationFrame(boucle);
+    }
+
+    batir();
+    if (reduit) dessiner(0);
+    else image = requestAnimationFrame(boucle);
+
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      cancelAnimationFrame(image);
+      if (visible && !reduit) image = requestAnimationFrame(boucle);
+    }).observe(section);
+    document.addEventListener('visibilitychange', () => {
+      cancelAnimationFrame(image);
+      if (!document.hidden && visible && !reduit) image = requestAnimationFrame(boucle);
+    });
+    let attente = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(attente);
+      attente = window.setTimeout(() => { batir(); if (reduit) dessiner(0); }, 150);
+    });
+  }
+</script>

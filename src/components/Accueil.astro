@@ -3,7 +3,7 @@
 // sections alternent noir et clair, et chacune ne dit qu'une chose.
 import Base from '../layouts/Base.astro';
 import Navigation from './Navigation.astro';
-import Hero from './Hero.astro';
+import HeroConstellation from './HeroConstellation.astro';
 import Galerie from './Galerie.astro';
 import Zoom from './Zoom.astro';
 import Manifeste from './Manifeste.astro';
@@ -33,7 +33,7 @@ const liensFamille = {
 <Base langue={langue}>
   <Navigation t={t} accueil={chemin(langue)} />
   <main>
-    <Hero t={t} />
+    <HeroConstellation t={t} />
     <Galerie t={t} />
     <Zoom t={t} />
     <Manifeste t={t} langue={langue} />
