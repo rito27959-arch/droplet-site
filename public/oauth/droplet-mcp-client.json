@@ -1,0 +1,12 @@
+{
+  "client_id": "https://dropletmesh.app/oauth/droplet-mcp-client.json",
+  "client_name": "Droplet",
+  "client_uri": "https://dropletmesh.app",
+  "logo_uri": "https://dropletmesh.app/oauth/droplet-logo.png",
+  "redirect_uris": ["droplet://droplet/mcp-oauth"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "policy_uri": "https://dropletmesh.app/privacy/",
+  "tos_uri": "https://dropletmesh.app/terms/"
+}
