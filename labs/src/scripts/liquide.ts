@@ -89,11 +89,16 @@ float visqueux(vec3 p) {
 
 float carte(vec3 p) {
   float d = 1e3;
+  float proche = 1e3;
+  float rayon = 1.0;
   for (int i = 0; i < ${MAX}; i++) {
     if (uB[i].w < 0.003) continue;
-    d = smin(d, length(p - uB[i].xyz) - uB[i].w, 0.5);
+    float di = length(p - uB[i].xyz) - uB[i].w;
+    if (di < proche) { proche = di; rayon = uB[i].w; }
+    d = smin(d, di, 0.5);
   }
-  return d + visqueux(p) * (0.045 + uAgite * 0.09);
+  // Les petites gouttes restent rondes : l'ondulation suit la taille.
+  return d + visqueux(p) * (0.045 + uAgite * 0.09) * smoothstep(0.12, 0.6, rayon);
 }
 
 vec3 teinte(vec3 p) {
@@ -142,8 +147,9 @@ vec3 mur(vec3 ro, vec3 rd) {
     vec2 centre = uB[i].xy + SOLEIL.xy * (uB[i].z - PLAN) * 0.55;
     float d = length(p.xy - centre) / (r * 1.25);
     float tache = exp(-d * d * 9.0) * 1.6 + exp(-pow((d - 0.62) * 9.0, 2.0)) * 0.55;
-    float frisson = 0.75 + 0.25 * sin(atan(p.y - centre.y, p.x - centre.x) * 7.0 + uT * 1.3);
-    c += uC[i] * tache * frisson * (0.18 + uLueur * 0.6);
+    float frisson = 0.92 + 0.08 * sin(atan(p.y - centre.y, p.x - centre.x) * 5.0 + uT * 1.3);
+    // Une petite goutte ne concentre presque rien : pas d'étoile parasite.
+    c += uC[i] * tache * frisson * (0.18 + uLueur * 0.6) * smoothstep(0.15, 0.55, r);
   }
   return c;
 }

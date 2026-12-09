@@ -85,7 +85,7 @@ function etat(t: number): EtatLiquide {
       const o2 = orbite(1, 1.5, 0.28);
       return {
         gouttes: [
-          g(etroit ? 0 : 0.35, etroit ? H * 0.5 : H * 0.3, 0, etroit ? L * 0.5 : 0.78, [0.82, 0.93, 1]),
+          g(etroit ? L * 0.25 : 0.35, etroit ? H * 0.32 : H * 0.36, 0, etroit ? L * 0.36 : 0.72, [0.82, 0.93, 1]),
           g(o1.x * (etroit ? 0.45 : 1), o1.y * (etroit ? 0.5 : 1) + (etroit ? H * 0.5 : 0), -0.4, etroit ? 0.12 : 0.2, [0.62, 0.9, 1]),
           g(o2.x * (etroit ? 0.45 : 1), o2.y * (etroit ? 0.5 : 1) + (etroit ? H * 0.5 : 0), 0.3, etroit ? 0.08 : 0.13, [1, 0.8, 0.95]),
         ],
@@ -107,9 +107,9 @@ function etat(t: number): EtatLiquide {
         document.querySelector('[data-scene="specimens"]')?.setAttribute('data-actif', String(actif));
       }
       const cx = etroit ? 0 : L * 0.05;
-      const cy = etroit ? H * 0.5 : 0.02;
+      const cy = etroit ? H * 0.6 : 0.02;
       const gouttes = accents.map((c, i) => {
-        if (i === actif) return g(cx, cy, 0, etroit ? L * 0.5 : 0.82, c);
+        if (i === actif) return g(cx, cy, 0, etroit ? L * 0.4 : 0.82, c);
         const o = orbite(i, etroit ? L * 0.85 : 1.55, 0.22);
         return g(cx + o.x, cy + o.y * (etroit ? 0.8 : 1.2), -0.5 + (i % 2) * 0.6, 0.2, c);
       });
