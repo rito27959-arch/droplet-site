@@ -1,16 +1,19 @@
 ---
 // /en/privacy/, /de/support/… : chaque document dans chaque langue.
+// Et les guides (/en/messaging-without-internet/…), même forme d'adresse.
 import DocPage from '../../components/DocPage.astro';
+import Guide from '../../components/Guide.astro';
 import { LANGUES, LANGUE_PAR_DEFAUT, type Langue } from '../../i18n';
 import { CLES_DOCS } from '../../docs';
+import { CLES_GUIDES, estGuide } from '../../guides';
 import type { CleDoc } from '../../docs/types';
 
 export function getStaticPaths() {
   return LANGUES.filter((l) => l.code !== LANGUE_PAR_DEFAUT).flatMap((l) =>
-    CLES_DOCS.map((cle) => ({ params: { lang: l.code, doc: cle } })),
+    [...CLES_DOCS, ...CLES_GUIDES].map((cle) => ({ params: { lang: l.code, doc: cle } })),
   );
 }
 const langue = Astro.params.lang as Langue;
-const cle = Astro.params.doc as CleDoc;
+const cle = Astro.params.doc as string;
 ---
-<DocPage langue={langue} cle={cle} />
+{estGuide(cle) ? <Guide langue={langue} cle={cle} /> : <DocPage langue={langue} cle={cle as CleDoc} />}

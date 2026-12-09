@@ -10,6 +10,7 @@
 import Logo from './Logo.astro';
 import { EDITEUR, LIEN_ANDROID } from '../config';
 import { LANGUES, chemin, type Langue } from '../i18n';
+import { CLES_GUIDES, guide } from '../guides';
 import type { Textes } from '../i18n/fr';
 
 interface Props {
@@ -34,6 +35,8 @@ const colonnes = [
       { texte: t.navFonctionnement, href: `${accueil}#parcours` },
       { texte: t.navConfidentialite, href: `${accueil}#confidentialite` },
       { texte: t.navQuestions, href: `${accueil}#questions` },
+      // Les guides : des liens internes que Google suit jusqu'à eux.
+      ...CLES_GUIDES.map((g) => ({ texte: guide(langue, g).page.court, href: vers(g) })),
     ],
   },
   {
@@ -61,6 +64,7 @@ const colonnes = [
       // La famille : les deux autres apps, sous leur nom propre.
       { texte: 'Droplet Web', href: 'https://web.dropletmesh.app' },
       { texte: 'Droplet Drop', href: langue === 'fr' ? 'https://drop.dropletmesh.app/' : `https://drop.dropletmesh.app/${langue}/` },
+      { texte: 'Droplet Labs', href: langue === 'fr' ? 'https://labs.dropletmesh.app/fr' : 'https://labs.dropletmesh.app/' },
     ],
   },
 ];

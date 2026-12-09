@@ -15,13 +15,76 @@ interface Props {
   page?: string;
   titre?: string;
   description?: string;
+  /** Les langues dans lesquelles cette page est vraiment écrite (balises
+   *  hreflang). Par défaut : toutes. */
+  langues?: Langue[];
+  /** L'adresse canonique, si ce n'est pas celle de la page (une page qui
+   *  affiche le texte d'une autre langue renvoie à l'originale). */
+  canonique?: string;
+  /** Des données structurées schema.org (JSON-LD) en plus. */
+  donnees?: Record<string, unknown>[];
 }
-const { langue, page = '', titre, description } = Astro.props;
+const { langue, page = '', titre, description, langues, canonique, donnees = [] } = Astro.props;
 const t = textes(langue);
 const site = Astro.site ?? new URL('https://dropletmesh.app');
 const urlPage = new URL(chemin(langue, page), site);
 const titreComplet = !titre ? t.metaTitre : titre.includes('Droplet') ? titre : `${titre} · Droplet`;
 const descriptionPage = description ?? t.metaDescription;
+const languesPage = langues ?? LANGUES.map((l) => l.code);
+const urlCanonique = canonique ? new URL(canonique, site) : urlPage;
+const LOCALES: Record<Langue, string> = {
+  fr: 'fr_FR', en: 'en_US', de: 'de_DE', es: 'es_ES', it: 'it_IT',
+  pt: 'pt_PT', ru: 'ru_RU', zh: 'zh_CN', ar: 'ar_AR', hi: 'hi_IN',
+};
+
+// Les données structurées de l'accueil : ce qu'est Droplet (une
+// application), qui la fait, et le site. Google s'en sert pour comprendre
+// la page et, parfois, pour un résultat enrichi.
+const urlAccueil = new URL(chemin('fr'), site).toString();
+const accueilDonnees = page === '' ? [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Droplet',
+    alternateName: 'Droplet Messenger',
+    description: t.metaDescription,
+    url: urlPage.toString(),
+    applicationCategory: 'CommunicationApplication',
+    operatingSystem: 'Android 8.0+',
+    inLanguage: LANGUES.map((l) => l.code),
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'XAF' },
+    image: new URL(`${BASE}/apercu.png`, site).toString(),
+    publisher: { '@id': 'https://labs.dropletmesh.app/#organisation' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': 'https://labs.dropletmesh.app/#organisation',
+    name: 'Droplet Labs',
+    url: 'https://labs.dropletmesh.app',
+    logo: new URL(`${BASE}/favicon.svg`, site).toString(),
+    email: 'contact@dropletmesh.app',
+    sameAs: ['https://github.com/rito27959-arch'],
+    founder: { '@type': 'Person', name: 'Effi Djimeli Miguel Batime', url: 'https://labs.dropletmesh.app/founder' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Droplet',
+    url: urlAccueil,
+    inLanguage: langue,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [[t.q1, t.r1], [t.q2, t.r2], [t.q3, t.r3], [t.q4, t.r4]].map(([q, r]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: r },
+    })),
+  },
+] : [];
+const toutesDonnees = [...accueilDonnees, ...donnees];
 ---
 <!doctype html>
 <html lang={langue} dir={estRtl(langue) ? 'rtl' : 'ltr'}>
@@ -32,17 +95,30 @@ const descriptionPage = description ?? t.metaDescription;
     <meta name="description" content={descriptionPage} />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href={`${BASE}/favicon.svg`} type="image/svg+xml" />
-    <link rel="canonical" href={urlPage} />
-    {LANGUES.map((l) => (
-      <link rel="alternate" hreflang={l.code} href={new URL(chemin(l.code, page), site)} />
+    <link rel="canonical" href={urlCanonique} />
+    {languesPage.map((l) => (
+      <link rel="alternate" hreflang={l} href={new URL(chemin(l, page), site)} />
     ))}
     <link rel="alternate" hreflang="x-default" href={new URL(chemin('fr', page), site)} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Droplet" />
+    <meta property="og:locale" content={LOCALES[langue]} />
+    {languesPage.filter((l) => l !== langue).map((l) => (
+      <meta property="og:locale:alternate" content={LOCALES[l]} />
+    ))}
     <meta property="og:title" content={titreComplet} />
     <meta property="og:description" content={descriptionPage} />
-    <meta property="og:url" content={urlPage} />
+    <meta property="og:url" content={urlCanonique} />
     <meta property="og:image" content={new URL(`${BASE}/apercu.png`, site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.metaTitre} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titreComplet} />
+    <meta name="twitter:description" content={descriptionPage} />
+    {toutesDonnees.map((d) => (
+      <script type="application/ld+json" set:html={JSON.stringify(d).replace(/</g, '\\u003c')} />
+    ))}
     <!-- La couleur choisie, posée AVANT le premier affichage : sans ça, la
          page apparaîtrait en rose puis virerait à la couleur retenue. -->
     <script is:inline define:vars={{ teintes, cle: CLE_STOCKAGE }}>

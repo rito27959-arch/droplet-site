@@ -1,0 +1,210 @@
+---
+// UN GUIDE — une page qui répond à une recherche précise (« messagerie
+// sans internet »…). Voir `src/guides/index.ts` pour le pourquoi.
+//
+// La forme : un en-tête noir avec le titre, le chapô et le bouton de
+// téléchargement tout de suite (la personne qui arrive de Google doit
+// pouvoir installer sans lire la suite) ; puis le texte, en une colonne
+// à la mesure d'un livre ; puis les questions, qui sont aussi transmises
+// à Google en données structurées ; puis l'autre guide.
+import Base from '../layouts/Base.astro';
+import Navigation from './Navigation.astro';
+import Pied from './Pied.astro';
+import Logo from './Logo.astro';
+import { LIEN_ANDROID } from '../config';
+import { chemin, textes, type Langue } from '../i18n';
+import { enLigne } from '../docs/rendu';
+import { CLES_GUIDES, LANGUES_GUIDES, guide, type CleGuide } from '../guides';
+
+interface Props { langue: Langue; cle: CleGuide }
+const { langue, cle } = Astro.props;
+const t = textes(langue);
+const { page, ecritEn } = guide(langue, cle);
+const html = (s: string) => enLigne(s, langue, ecritEn);
+const autre = CLES_GUIDES.find((c) => c !== cle)!;
+const site = Astro.site ?? new URL('https://dropletmesh.app');
+const enTraduction = !LANGUES_GUIDES.includes(langue);
+
+const donnees = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: ecritEn,
+    mainEntity: page.faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.r },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Droplet', item: new URL(chemin(ecritEn), site).toString() },
+      { '@type': 'ListItem', position: 2, name: page.court, item: new URL(chemin(ecritEn, cle), site).toString() },
+    ],
+  },
+];
+---
+<Base
+  langue={langue}
+  page={cle}
+  titre={page.titre}
+  description={page.description}
+  langues={LANGUES_GUIDES}
+  canonique={enTraduction ? chemin('en', cle) : undefined}
+  donnees={donnees}
+>
+  <Navigation t={t} accueil={chemin(langue)} surAccueil={false} clairEnHaut={false} />
+  <main class="guide" lang={ecritEn}>
+    <header class="guide__tete fond-noir">
+      <div class="contenu">
+        <Logo taille={52} />
+        <h1 class="guide__titre">{page.h1}</h1>
+        <p class="guide__chapo">{page.chapo}</p>
+        <a class="bouton guide__bouton" href={LIEN_ANDROID}>{t.telechargerAndroid}</a>
+        <p class="guide__note">{t.heroNote}</p>
+      </div>
+    </header>
+
+    <article class="guide__texte">
+      {page.sections.map((s) => (
+        <section id={s.id}>
+          <h2>{s.titre}</h2>
+          {s.blocs.map((b) => {
+            if (typeof b === 'string') return <p set:html={html(b)} />;
+            if ('liste' in b) return <ul>{b.liste.map((x) => <li set:html={html(x)} />)}</ul>;
+            if ('intertitre' in b) return <h3 set:html={html(b.intertitre)} />;
+            if ('encadre' in b) return <p class="encadre" set:html={html(b.encadre)} />;
+            return null;
+          })}
+        </section>
+      ))}
+
+      <section id="questions" class="guide__faq">
+        <h2>{t.faqTitre}</h2>
+        {page.faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.r}</p>
+          </details>
+        ))}
+      </section>
+
+      <p class="guide__suite">
+        <a class="lien-fleche" href={chemin(langue, autre)}>{guide(langue, autre).page.h1}</a>
+      </p>
+    </article>
+  </main>
+  <Pied t={t} langue={langue} page={cle} titrePage={page.court} />
+</Base>
+
+<style>
+  .guide {
+    background: var(--blanc);
+    color: var(--encre);
+  }
+  .guide__tete {
+    padding: calc(52px + clamp(56px, 8vw, 104px)) 0 clamp(56px, 7vw, 96px);
+    text-align: center;
+    background:
+      radial-gradient(55% 65% at 50% 0%, color-mix(in srgb, var(--goutte) 18%, transparent), transparent 70%),
+      #000;
+  }
+  .guide__tete :global(svg) {
+    margin-inline: auto;
+  }
+  .guide__titre {
+    margin: 22px auto 0;
+    max-width: 16ch;
+    font-size: var(--t-6);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .guide__chapo {
+    margin: 20px auto 0;
+    max-width: 38rem;
+    font-size: var(--t-2);
+    line-height: 1.42;
+    color: var(--clair-2);
+    text-wrap: pretty;
+  }
+  .guide__bouton {
+    margin-top: 32px;
+  }
+  .guide__note {
+    margin-top: 12px;
+    font-size: var(--t-0);
+    color: var(--clair-2);
+  }
+
+  .guide__texte {
+    width: min(100% - 2 * var(--gouttiere), 692px);
+    margin-inline: auto;
+    padding: clamp(48px, 6vw, 80px) 0 clamp(80px, 10vw, 140px);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  .guide__texte section + section {
+    margin-top: 56px;
+  }
+  .guide__texte h2 {
+    font-size: var(--t-4);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin-bottom: 18px;
+    text-wrap: balance;
+  }
+  .guide__texte p + p,
+  .guide__texte p + ul,
+  .guide__texte ul + p {
+    margin-top: 14px;
+  }
+  .guide__texte p,
+  .guide__texte li {
+    color: var(--encre-2);
+  }
+  .guide__texte :global(strong) {
+    color: var(--encre);
+    font-weight: 600;
+  }
+  .guide__texte :global(a) {
+    color: var(--lien-clair);
+  }
+  .guide__texte ul {
+    padding-inline-start: 1.2em;
+  }
+  .guide__texte li + li {
+    margin-top: 10px;
+  }
+
+  .guide__faq details {
+    border-bottom: 1px solid var(--trait-nuit);
+  }
+  .guide__faq summary {
+    cursor: pointer;
+    padding: 18px 0;
+    font-weight: 600;
+    color: var(--encre);
+    list-style: none;
+  }
+  .guide__faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .guide__faq summary::after {
+    content: '+';
+    float: inline-end;
+    color: var(--encre-2);
+    font-weight: 400;
+  }
+  .guide__faq details[open] summary::after {
+    content: '−';
+  }
+  .guide__faq details p {
+    padding-bottom: 18px;
+  }
+  .guide__suite {
+    margin-top: 56px;
+  }
+</style>
