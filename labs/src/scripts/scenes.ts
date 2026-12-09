@@ -85,7 +85,7 @@ function etat(t: number): EtatLiquide {
       const o2 = orbite(1, 1.5, 0.28);
       return {
         gouttes: [
-          g(etroit ? 0 : -0.15, etroit ? H * 0.5 : 0.22, 0, etroit ? L * 0.5 : 0.86, [0.82, 0.93, 1]),
+          g(etroit ? 0 : 0.35, etroit ? H * 0.5 : H * 0.3, 0, etroit ? L * 0.5 : 0.78, [0.82, 0.93, 1]),
           g(o1.x * (etroit ? 0.45 : 1), o1.y * (etroit ? 0.5 : 1) + (etroit ? H * 0.5 : 0), -0.4, etroit ? 0.12 : 0.2, [0.62, 0.9, 1]),
           g(o2.x * (etroit ? 0.45 : 1), o2.y * (etroit ? 0.5 : 1) + (etroit ? H * 0.5 : 0), 0.3, etroit ? 0.08 : 0.13, [1, 0.8, 0.95]),
         ],

@@ -476,21 +476,24 @@ export class Liquide {
     const x = c.getContext('2d')!;
     x.fillStyle = '#000';
     x.fillRect(0, 0, l, h);
-    if (this.lignes.length) {
+    // En paysage, le nom tient sur une seule ligne, haut dans l'écran : le
+    // texte du bas de l'ouverture ne passe plus dessus.
+    const lignes = h > l ? this.lignes : [this.lignes.join(' ')];
+    if (lignes.length) {
       x.fillStyle = '#fff';
       x.textAlign = 'center';
       x.textBaseline = 'middle';
       const portrait = h > l;
-      let taille = portrait ? l * 0.3 : h * 0.3;
+      let taille = portrait ? l * 0.3 : h * 0.34;
       const police = (t: number) => `800 ${t}px "Bricolage Grotesque Variable", system-ui, sans-serif`;
       x.font = police(taille);
-      const plusLarge = Math.max(...this.lignes.map((s) => x.measureText(s).width));
+      const plusLarge = Math.max(...lignes.map((s) => x.measureText(s).width));
       if (plusLarge > l * 0.92) taille *= (l * 0.92) / plusLarge;
       x.font = police(taille);
       x.letterSpacing = `${-taille * 0.05}px`;
       const inter = taille * 0.86;
-      const y0 = h * (portrait ? 0.27 : 0.4) - ((this.lignes.length - 1) * inter) / 2;
-      this.lignes.forEach((s, i) => x.fillText(s, l / 2, y0 + i * inter));
+      const y0 = h * (portrait ? 0.27 : 0.36) - ((lignes.length - 1) * inter) / 2;
+      lignes.forEach((s, i) => x.fillText(s, l / 2, y0 + i * inter));
     }
     gl.bindTexture(gl.TEXTURE_2D, this.texTexte);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c);
