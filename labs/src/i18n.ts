@@ -204,7 +204,7 @@ const en = {
 
   founder: {
     title: 'The founder of Droplet Labs',
-    description: 'The founder and software developer behind Droplet Labs: biography, development philosophy, current projects and ambitions.',
+    description: 'Effi Djimeli Miguel Batime, 17, software developer in Yaoundé, Cameroon, founder of Droplet Labs: biography, projects (Droplet Messenger, Droplet Drop, Kunfox, Parole, NexFleet) and ambitions.',
     bioTitle: 'Biography',
     bio: [
       'Effi is 17. He is in his second year of software engineering at a university in Yaoundé, and he founded Droplet Labs on his own.',
@@ -558,7 +558,7 @@ const fr: typeof en = {
 
   founder: {
     title: 'Le fondateur de Droplet Labs',
-    description: 'Le fondateur et développeur de Droplet Labs : biographie, philosophie de développement, projets en cours et ambitions.',
+    description: 'Effi Djimeli Miguel Batime, 17 ans, développeur à Yaoundé (Cameroun), fondateur de Droplet Labs : biographie, projets (Droplet Messenger, Droplet Drop, Kunfox, Parole, NexFleet) et ambitions.',
     bioTitle: 'Biographie',
     bio: [
       'Effi a 17 ans. Il est en deuxième année de génie logiciel dans une université de Yaoundé, et il a fondé Droplet Labs seul.',

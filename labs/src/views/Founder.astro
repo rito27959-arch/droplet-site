@@ -4,24 +4,48 @@ import Rise from '../components/Rise.astro';
 import Portrait from '../components/Portrait.astro';
 import { products } from '../products';
 import { t, href, type Lang } from '../i18n';
-import { founder, site } from '../config';
+import { founder, site, social } from '../config';
+import photo from '../assets/founder.jpg';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t[lang];
 const f = d.founder;
 const h = d.home;
+// La page « qui est-ce » de Google : une ProfilePage autour d'une Person.
+// Uniquement des faits vérifiables sur ce site (nom, rôle, ville, projets,
+// GitHub). Rien sur l'université ni le quartier.
+const urlPage = new URL(lang === 'fr' ? '/fr/founder' : '/founder', Astro.site).href;
 const jsonLd = founder.name
   ? {
       '@context': 'https://schema.org',
-      '@type': 'Person',
-      name: founder.name,
-      jobTitle: d.roleTitle,
-      address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'CM' },
+      '@type': 'ProfilePage',
+      url: urlPage,
+      inLanguage: lang,
+      mainEntity: {
+        '@type': 'Person',
+        '@id': 'https://labs.dropletmesh.app/founder#personne',
+        name: founder.name,
+        alternateName: 'Effi',
+        jobTitle: d.roleTitle,
+        url: urlPage,
+        image: new URL(photo.src, Astro.site).href,
+        address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'CM' },
+        worksFor: { '@type': 'Organization', name: site.name, url: new URL('/', Astro.site).href },
+        sameAs: social.map((s) => s.url),
+        knowsAbout: ['Dart', 'Flutter', 'Kotlin', 'Rust', 'Java', 'TypeScript', 'Mesh networking', 'End-to-end encryption'],
+        owns: products.map((p) => ({
+          '@type': 'CreativeWork',
+          name: p.name,
+          url: new URL(`${lang === 'fr' ? '/fr' : ''}/products/${p.slug}`, Astro.site).href,
+        })),
+      },
     }
   : undefined;
+// Le titre que Google affiche quand on cherche son nom.
+const titre = founder.name ? (lang === 'fr' ? `${founder.name}, fondateur` : `${founder.name}, founder`) : f.title;
 ---
-<Base lang={lang} title={founder.name ?? f.title} description={f.description} jsonLd={jsonLd}>
+<Base lang={lang} title={titre} description={f.description} jsonLd={jsonLd}>
   <!-- A portrait lit from above, in deep water. -->
   <section class="relative isolate overflow-hidden">
     <div class="absolute inset-0 -z-10 bg-[radial-gradient(70%_60%_at_30%_10%,var(--color-photo)_0%,var(--color-deeper)_45%,var(--color-abyss)_80%)]"></div>
