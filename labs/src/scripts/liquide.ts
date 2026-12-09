@@ -42,8 +42,11 @@ out vec2 vUv;
 void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
 
 // ─── 1. La scène ───────────────────────────────────────────────────────────
-const SCENE = `#version 300 es
+const SCENE = (simple: boolean) => `#version 300 es
 precision highp float;
+#define PAS ${simple ? 40 : 64}
+#define SPECTRE ${simple ? 3 : 5}
+${simple ? '#define SIMPLE' : ''}
 in vec2 vUv;
 out vec4 sortie;
 uniform vec2 uRes;
@@ -68,23 +71,14 @@ float smin(float a, float b, float k) {
   return mix(b, a, h) - k * h * (1.0 - h);
 }
 
-// Un bruit doux, déformé par lui-même : la viscosité du liquide.
-vec3 hash3(vec3 p) {
-  p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
-  return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
-}
-float bruit(vec3 p) {
-  vec3 i = floor(p), f = fract(p);
-  vec3 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(dot(hash3(i), f), dot(hash3(i + vec3(1, 0, 0)), f - vec3(1, 0, 0)), u.x),
-                 mix(dot(hash3(i + vec3(0, 1, 0)), f - vec3(0, 1, 0)), dot(hash3(i + vec3(1, 1, 0)), f - vec3(1, 1, 0)), u.x), u.y),
-             mix(mix(dot(hash3(i + vec3(0, 0, 1)), f - vec3(0, 0, 1)), dot(hash3(i + vec3(1, 0, 1)), f - vec3(1, 0, 1)), u.x),
-                 mix(dot(hash3(i + vec3(0, 1, 1)), f - vec3(0, 1, 1)), dot(hash3(i + vec3(1, 1, 1)), f - vec3(1, 1, 1)), u.x), u.y), u.z);
-}
+// La viscosité du liquide : des ondes qui se déforment l'une l'autre.
+// (Quelques sinus : un bruit de gradient coûtait trop cher par pixel.)
 float visqueux(vec3 p) {
-  vec3 q = p * 1.6 + vec3(0.0, 0.0, uT * 0.18);
-  vec3 w = vec3(bruit(q + vec3(0.0, uT * 0.12, 0.0)), bruit(q + vec3(5.2, 1.3, uT * 0.1)), 0.0);
-  return bruit(q + 1.4 * w);
+  vec3 q = p * 1.7;
+  float a = sin(q.x * 1.3 + uT * 0.55 + sin(q.y * 1.7 - uT * 0.35));
+  float b = sin(q.y * 1.1 - uT * 0.45 + sin(q.z * 1.9 + uT * 0.3));
+  float c = sin(q.z * 1.5 + uT * 0.4 + sin(q.x * 1.2 + uT * 0.25));
+  return (a * b + b * c + c * a) * 0.33;
 }
 
 float carte(vec3 p) {
@@ -98,7 +92,7 @@ float carte(vec3 p) {
     d = smin(d, di, 0.5);
   }
   // Les petites gouttes restent rondes : l'ondulation suit la taille.
-  return d + visqueux(p) * (0.045 + uAgite * 0.09) * smoothstep(0.12, 0.6, rayon);
+  return d + visqueux(p) * (0.032 + uAgite * 0.08) * smoothstep(0.12, 0.6, rayon);
 }
 
 vec3 teinte(vec3 p) {
@@ -165,13 +159,32 @@ void main() {
   vec3 ro = vec3(0.0, 0.0, CAM);
   vec3 rd = normalize(vec3(q.x * aspect * uTan, q.y * uTan, -1.0));
 
-  float t = 0.0;
+  // Les gouttes tiennent dans des sphères connues : un rayon qui n'en
+  // croise aucune voit le mur, sans rien calculer de plus. C'est la grande
+  // majorité de l'écran.
+  float tMin = 1e3;
+  float tMax = -1e3;
+  for (int i = 0; i < ${MAX}; i++) {
+    float r = uB[i].w;
+    if (r < 0.003) continue;
+    vec3 oc = ro - uB[i].xyz;
+    float rr = r + 0.45;
+    float b = dot(oc, rd);
+    float h = b * b - (dot(oc, oc) - rr * rr);
+    if (h < 0.0) continue;
+    h = sqrt(h);
+    tMin = min(tMin, -b - h);
+    tMax = max(tMax, -b + h);
+  }
   bool touche = false;
-  for (int i = 0; i < 90; i++) {
-    float d = carte(ro + rd * t);
-    if (d < 0.0012) { touche = true; break; }
-    t += d * 0.8;
-    if (t > 7.5) break;
+  float t = max(tMin, 0.0);
+  if (tMax > 0.0) {
+    for (int i = 0; i < PAS; i++) {
+      float d = carte(ro + rd * t);
+      if (d < 0.002) { touche = true; break; }
+      t += d * 0.9;
+      if (t > tMax) break;
+    }
   }
   if (!touche) {
     sortie = vec4(mur(ro, rd), 1.0);
@@ -190,20 +203,36 @@ void main() {
   vec3 r1 = refract(rd, n, 1.0 / IOR);
   // … la traversée (on marche à l'intérieur, là où la distance est négative)…
   vec3 pi = p - n * 0.01;
+#ifdef SIMPLE
+  // Sur téléphone : l'épaisseur estimée par la sphère la plus proche, et
+  // la sortie approchée par la normale d'entrée.
   float epaisseur = 0.0;
-  for (int i = 0; i < 40; i++) {
+  for (int i = 0; i < ${MAX}; i++) {
+    float r = uB[i].w;
+    if (r < 0.003) continue;
+    vec3 oc = pi - uB[i].xyz;
+    float b = dot(oc, r1);
+    float h = b * b - (dot(oc, oc) - r * r);
+    if (h > 0.0) epaisseur = max(epaisseur, -b + sqrt(h));
+  }
+  vec3 pe = pi + r1 * epaisseur;
+  vec3 ne = -normalize(n * 0.4 + normalize(pe - p) * 0.6);
+#else
+  float epaisseur = 0.0;
+  for (int i = 0; i < 18; i++) {
     float d = -carte(pi + r1 * epaisseur);
-    if (d < 0.002) break;
-    epaisseur += max(d, 0.01);
+    if (d < 0.004) break;
+    epaisseur += max(d, 0.03);
     if (epaisseur > 4.0) break;
   }
   vec3 pe = pi + r1 * epaisseur;
   vec3 ne = -normale(pe);
+#endif
   // … et la sortie, dispersée : six longueurs d'onde, six indices.
   vec3 refr = vec3(0.0);
   vec3 poids = vec3(0.0);
-  for (int k = 0; k < 6; k++) {
-    float w = float(k) / 5.0;
+  for (int k = 0; k < SPECTRE; k++) {
+    float w = float(k) / float(SPECTRE - 1);
     float ior = mix(1.30, 1.44, w);
     vec3 r2 = refract(r1, ne, ior);
     vec3 s = dot(r2, r2) < 0.01 ? studio(reflect(r1, ne)) * 0.6 : mur(pe, r2) + studio(r2) * 0.12;
@@ -337,6 +366,8 @@ export class Liquide {
   private encre: [number, number, number] = [0.94, 0.96, 1];
   private filmT = 0;
   readonly fov = 0.42;
+  /** Téléphone ou petit processeur : rendu simplifié, résolution plus basse. */
+  private modeste = matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency ?? 8) <= 4;
 
   constructor(private toile: HTMLCanvasElement, env: string) {
     const gl = toile.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
@@ -346,7 +377,7 @@ export class Liquide {
     this.flottant = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
     gl.getExtension('OES_texture_float_linear');
 
-    this.scene = this.programme(SCENE);
+    this.scene = this.programme(SCENE(this.modeste));
     this.reduire = this.programme(REDUIRE);
     this.remonter = this.programme(REMONTER);
     this.finition = this.programme(FINITION);
@@ -375,8 +406,7 @@ export class Liquide {
     };
     this.courant = structuredClone(initial);
     this.cible = structuredClone(initial);
-    const modeste = matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency ?? 8) <= 4;
-    this.echelle = modeste ? 0.45 : 0.62;
+    this.echelle = this.modeste ? 0.3 : 0.42;
     const imposee = Number(new URLSearchParams(location.search).get('qualite'));
     if (imposee > 0) {
       this.echelle = imposee;
@@ -525,7 +555,7 @@ export class Liquide {
   }
 
   redimensionner() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, 1);
     const l = Math.max(2, Math.round(this.toile.clientWidth * dpr * this.echelle));
     const h = Math.max(2, Math.round(this.toile.clientHeight * dpr * this.echelle));
     if (l === this.toile.width && h === this.toile.height && this.cibleScene) return;
@@ -535,7 +565,7 @@ export class Liquide {
     this.cibleScene = this.cibleRendu(l, h);
     let nl = l;
     let nh = h;
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 4; i++) {
       nl = Math.max(2, Math.round(nl / 2));
       nh = Math.max(2, Math.round(nh / 2));
       this.niveaux.push(this.cibleRendu(nl, nh));
@@ -560,9 +590,13 @@ export class Liquide {
     this.dessiner(dt, this.filmT * 1000 + this.t0);
   }
 
+  private impaire = false;
   private image = (now: number) => {
     if (!this.enMarche) return;
     requestAnimationFrame(this.image);
+    // Sur téléphone, une image sur deux suffit (30 images par seconde) : le
+    // liquide bouge lentement, et la batterie dit merci.
+    if (this.modeste && (this.impaire = !this.impaire)) return;
     const dt = Math.min(0.05, (now - this.dernier) / 1000);
     this.dernier = now;
     this.dessiner(dt, now);
@@ -581,12 +615,12 @@ export class Liquide {
     // La résolution suit ce que l'appareil peut tenir.
     this.moyenne = this.moyenne * 0.95 + dt * 1000 * 0.05;
     if (!this.fixe) {
-      if (this.moyenne > 26 && this.echelle > 0.3) {
-        this.echelle *= 0.85;
+      if (this.moyenne > 21 && this.echelle > 0.18) {
+        this.echelle *= 0.8;
         this.moyenne = 16;
         this.redimensionner();
-      } else if (this.moyenne < 11 && this.echelle < 0.8) {
-        this.echelle = Math.min(0.8, this.echelle * 1.08);
+      } else if (this.moyenne < 12 && this.echelle < (this.modeste ? 0.45 : 0.65)) {
+        this.echelle = Math.min(this.modeste ? 0.45 : 0.65, this.echelle * 1.06);
         this.moyenne = 16;
         this.redimensionner();
       }
