@@ -26,6 +26,7 @@ export interface TextesTelecharger {
   voirVersions: string;
   ouvrirFiche: string;
   bientot: string;
+  bientotSur: string;
   installTitre: string;
   etapes: [string, string][];
   verifTitre: string;
@@ -60,6 +61,7 @@ const fr: TextesTelecharger = {
   voirVersions: 'Voir les versions',
   ouvrirFiche: 'Ouvrir la fiche',
   bientot: 'Bientôt',
+  bientotSur: 'Bientôt aussi sur',
   installTitre: 'Installer en trois gestes',
   etapes: [
     ['Ouvrez le fichier', 'Une fois téléchargé, touchez le fichier Droplet dans la notification ou dans Téléchargements.'],
@@ -103,6 +105,7 @@ const en: TextesTelecharger = {
   voirVersions: 'See releases',
   ouvrirFiche: 'Open listing',
   bientot: 'Coming soon',
+  bientotSur: 'Coming soon to',
   installTitre: 'Install in three steps',
   etapes: [
     ['Open the file', 'Once downloaded, tap the Droplet file in the notification or in Downloads.'],
@@ -146,6 +149,7 @@ const es: TextesTelecharger = {
   voirVersions: 'Ver versiones',
   ouvrirFiche: 'Abrir la ficha',
   bientot: 'Próximamente',
+  bientotSur: 'Pronto también en',
   installTitre: 'Instalar en tres pasos',
   etapes: [
     ['Abre el archivo', 'Cuando termine la descarga, toca el archivo de Droplet en la notificación o en Descargas.'],
@@ -189,6 +193,7 @@ const pt: TextesTelecharger = {
   voirVersions: 'Ver versões',
   ouvrirFiche: 'Abrir a página',
   bientot: 'Em breve',
+  bientotSur: 'Em breve também em',
   installTitre: 'Instale em três passos',
   etapes: [
     ['Abra o arquivo', 'Depois do download, toque no arquivo do Droplet na notificação ou em Downloads.'],
@@ -232,6 +237,7 @@ const de: TextesTelecharger = {
   voirVersions: 'Versionen ansehen',
   ouvrirFiche: 'Eintrag öffnen',
   bientot: 'Bald',
+  bientotSur: 'Bald auch bei',
   installTitre: 'In drei Schritten installieren',
   etapes: [
     ['Datei öffnen', 'Tippe nach dem Download auf die Droplet-Datei in der Benachrichtigung oder unter Downloads.'],
@@ -275,6 +281,7 @@ const it: TextesTelecharger = {
   voirVersions: 'Vedi le versioni',
   ouvrirFiche: 'Apri la scheda',
   bientot: 'Presto',
+  bientotSur: 'Presto anche su',
   installTitre: 'Installa in tre passaggi',
   etapes: [
     ['Apri il file', 'Finito il download, tocca il file di Droplet nella notifica o in Download.'],
@@ -318,6 +325,7 @@ const ru: TextesTelecharger = {
   voirVersions: 'Все выпуски',
   ouvrirFiche: 'Открыть страницу',
   bientot: 'Скоро',
+  bientotSur: 'Скоро также в',
   installTitre: 'Установка в три шага',
   etapes: [
     ['Откройте файл', 'После загрузки нажмите на файл Droplet в уведомлении или в папке «Загрузки».'],
@@ -361,6 +369,7 @@ const ar: TextesTelecharger = {
   voirVersions: 'عرض الإصدارات',
   ouvrirFiche: 'فتح الصفحة',
   bientot: 'قريباً',
+  bientotSur: 'قريباً أيضاً على',
   installTitre: 'التثبيت في ثلاث خطوات',
   etapes: [
     ['افتح الملف', 'بعد انتهاء التنزيل، المس ملف Droplet في الإشعار أو في مجلد التنزيلات.'],
@@ -404,6 +413,7 @@ const hi: TextesTelecharger = {
   voirVersions: 'संस्करण देखें',
   ouvrirFiche: 'पेज खोलें',
   bientot: 'जल्द',
+  bientotSur: 'जल्द ही इन पर भी',
   installTitre: 'तीन चरणों में इंस्टॉल करें',
   etapes: [
     ['फ़ाइल खोलें', 'डाउनलोड होने के बाद, सूचना में या Downloads में Droplet फ़ाइल पर टैप करें।'],
@@ -447,6 +457,7 @@ const zh: TextesTelecharger = {
   voirVersions: '查看版本',
   ouvrirFiche: '打开页面',
   bientot: '即将上线',
+  bientotSur: '即将上架',
   installTitre: '三步完成安装',
   etapes: [
     ['打开文件', '下载完成后，在通知栏或“下载”中点按 Droplet 文件。'],

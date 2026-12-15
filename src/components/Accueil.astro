@@ -17,12 +17,23 @@ import Pied from './Pied.astro';
 import Appareil from './Appareil.astro';
 import Ecran from './Ecran.astro';
 import Badge from './Badge.astro';
-import { chemin, textes, type Langue } from '../i18n';
+import { BASE, chemin, textes, type Langue } from '../i18n';
 import { FICHES, LIEN_ANDROID } from '../config';
+import { textesTelecharger } from '../telecharger/textes';
 
 interface Props { langue: Langue }
 const { langue } = Astro.props;
 const t = textes(langue);
+const bientotSur = textesTelecharger[langue].bientotSur;
+// Les autres boutiques : leurs logos en petit, sous les deux badges.
+const autres = [
+  { nom: 'Uptodown', logo: `${BASE}/plateformes/uptodown.svg` },
+  { nom: 'APKPure', logo: `${BASE}/plateformes/apkpure.svg` },
+  { nom: 'Aptoide', logo: `${BASE}/plateformes/aptoide.png` },
+  { nom: 'Huawei AppGallery', logo: `${BASE}/plateformes/appgallery.svg` },
+  { nom: 'Xiaomi GetApps', logo: `${BASE}/plateformes/xiaomi.svg` },
+  { nom: 'Samsung Galaxy Store', logo: `${BASE}/plateformes/samsung.svg` },
+];
 const accueil = chemin(langue);
 // L'accroche sur deux lignes : une phrase par ligne.
 const [accroche1, ...accrocheReste] = t.accroche.split(/(?<=[.。।])\s*/);
@@ -92,7 +103,11 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
           <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" />
           <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" />
         </div>
-        <p class="a-hero__note">{t.heroNote} <a class="a-lien-petit" href={lienTelecharger}>Uptodown · APKPure · Aptoide ›</a></p>
+        <p class="a-hero__note">{t.heroNote}</p>
+        <p class="a-bientot">
+          <span>{bientotSur}</span>
+          {autres.map((o) => <img src={o.logo} alt={o.nom} title={o.nom} width="22" height="22" loading="lazy" />)}
+        </p>
       </div>
     </section>
 
@@ -262,7 +277,12 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
           <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" taille="grand" />
           <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" taille="grand" />
         </div>
-        <p class="a-hero__note">{t.heroNote} <a class="a-lien-petit" href={lienTelecharger}>Uptodown · APKPure · Aptoide ›</a></p>
+        <p class="a-hero__note">{t.heroNote}</p>
+        <p class="a-bientot">
+          <span>{bientotSur}</span>
+          {autres.map((o) => <img src={o.logo} alt={o.nom} title={o.nom} width="22" height="22" loading="lazy" />)}
+        </p>
+
       </div>
     </section>
   </main>
@@ -444,6 +464,9 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
   .a-badges { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
   @media (max-width: 430px) { .a-badges { gap: 10px; } .a-hero__titre { font-size: clamp(38px, 10.5vw, 48px); } }
   .a-badges--fin { margin-top: 40px; }
+  .a-bientot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; font-size: 13px; color: var(--encre-2); }
+  .a-bientot img { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; filter: grayscale(0.15); opacity: 0.9; }
+  .a-bientot img[alt='Uptodown'], .a-bientot img[alt='APKPure'] { background: #fff; padding: 2px; }
   /* ---- 1 bis. La scène ---- */
   .a-scene { position: relative; height: 320vh; --s: 0; }
   .a-scene__colle {

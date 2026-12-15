@@ -33,6 +33,9 @@ export const FICHES = {
   uptodown: null as string | null,
   apkpure: null as string | null,
   aptoide: null as string | null,
+  appgallery: null as string | null,
+  getapps: null as string | null,
+  galaxy: null as string | null,
 };
 
 /** L'empreinte SHA-256 du certificat qui signe Droplet : la même pour toutes
