@@ -115,6 +115,9 @@ export const ru: Textes = {
 
   menu: "Меню",
   themeBouton: "Светлая или тёмная тема",
+  titreFonctions: "Всё. Без сети.",
+  titreSecret: "Ваши сообщения. Только ваши.",
+  titreUsages: "Когда всё отказывает.",
   piedMarques: "Android — товарный знак Google LLC. GitHub, Uptodown, APKPure, Aptoide, Huawei AppGallery, Xiaomi GetApps и Samsung Galaxy Store принадлежат их владельцам; Droplet не связан ни с одним из них.",
   badgePour: "Скачать для",
   badgeSur: "Доступно в",

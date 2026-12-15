@@ -117,6 +117,9 @@ export const fr = {
 
   menu: "Menu",
   themeBouton: "Mode clair ou sombre",
+  titreFonctions: "Tout. Sans réseau.",
+  titreSecret: "Vos messages. À vous seuls.",
+  titreUsages: "Quand tout lâche.",
   piedMarques: "Android est une marque de Google LLC. GitHub, Uptodown, APKPure, Aptoide, Huawei AppGallery, Xiaomi GetApps et Samsung Galaxy Store appartiennent à leurs propriétaires respectifs ; Droplet n’est affilié à aucun d’eux.",
   badgePour: "Télécharger pour",
   badgeSur: "Disponible sur",

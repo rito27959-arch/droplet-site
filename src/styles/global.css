@@ -26,17 +26,17 @@
 }
 
 :root {
-  --noir: #000;
+  --noir: #07080a;
   --nuit: #050b1c;
   /* Tout le site est en noir profond : les anciens fonds « clairs » sont
      devenus deux nuances de nuit, et l'encre est claire partout. */
-  --gris: #0b0c10;
-  --blanc: #000;
+  --gris: #0c0d10;
+  --blanc: #07080a;
   --encre: #f5f7fb;
   --encre-2: #8d93a3;
   --clair: var(--dd-sombre-texte);
   --clair-2: var(--dd-sombre-texte-2);
-  --carte-sombre: #141418;
+  --carte-sombre: #101113;
   /* La goutte : LA couleur du site. Toutes ses nuances en DÉRIVENT, pour
      qu'un seul changement (le sélecteur de couleur) les emporte toutes. */
   --goutte: var(--dd-goutte);
@@ -141,8 +141,8 @@
    sombre pour elle et ses enfants. */
 .toujours-sombre {
   color-scheme: dark;
-  --noir: #000;
-  --gris: #0b0c10;
+  --noir: #07080a;
+  --gris: #0c0d10;
   --blanc: #000;
   --encre: #f5f7fb;
   --encre-2: #8d93a3;
