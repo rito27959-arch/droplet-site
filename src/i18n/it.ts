@@ -114,6 +114,7 @@ export const it: Textes = {
   couleurs: { rose: "Rosa", bleu: "Blu", indigo: "Indaco", violet: "Viola", rouge: "Rosso", orange: "Arancione", vert: "Verde", menthe: "Menta", cyan: "Ciano", graphite: "Grafite" },
 
   menu: "Menu",
+  themeBouton: "Modalità chiara o scura",
   accueil: "Home",
   piedDecouvrir: "Scopri Droplet",
   piedAssistance: "Supporto",

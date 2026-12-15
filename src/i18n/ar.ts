@@ -114,6 +114,7 @@ export const ar: Textes = {
   couleurs: { rose: "وردي", bleu: "أزرق", indigo: "نيلي", violet: "بنفسجي", rouge: "أحمر", orange: "برتقالي", vert: "أخضر", menthe: "نعناعي", cyan: "سماوي", graphite: "جرافيت" },
 
   menu: "القائمة",
+  themeBouton: "الوضع الفاتح أو الداكن",
   accueil: "الرئيسية",
   piedDecouvrir: "اكتشف Droplet",
   piedAssistance: "الدعم",

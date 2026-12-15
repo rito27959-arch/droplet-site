@@ -114,6 +114,7 @@ export const ru: Textes = {
   couleurs: { rose: "Розовый", bleu: "Синий", indigo: "Индиго", violet: "Фиолетовый", rouge: "Красный", orange: "Оранжевый", vert: "Зелёный", menthe: "Мятный", cyan: "Голубой", graphite: "Графит" },
 
   menu: "Меню",
+  themeBouton: "Светлая или тёмная тема",
   accueil: "Главная",
   piedDecouvrir: "О Droplet",
   piedAssistance: "Поддержка",

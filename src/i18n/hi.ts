@@ -114,6 +114,7 @@ export const hi: Textes = {
   couleurs: { rose: "गुलाबी", bleu: "नीला", indigo: "इंडिगो", violet: "बैंगनी", rouge: "लाल", orange: "नारंगी", vert: "हरा", menthe: "मिंट", cyan: "सियान", graphite: "ग्रेफ़ाइट" },
 
   menu: "मेन्यू",
+  themeBouton: "लाइट या डार्क मोड",
   accueil: "होम",
   piedDecouvrir: "Droplet को जानें",
   piedAssistance: "सहायता",

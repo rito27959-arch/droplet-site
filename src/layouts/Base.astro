@@ -93,7 +93,16 @@ const toutesDonnees = [...accueilDonnees, ...donnees];
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{titreComplet}</title>
     <meta name="description" content={descriptionPage} />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <script is:inline>
+      // Le thème choisi avec le bouton soleil/lune, appliqué avant le premier
+      // dessin (sinon la page clignote). Sans choix : celui du téléphone.
+      try {
+        var th = localStorage.getItem('droplet-theme');
+        if (th === 'clair' || th === 'sombre') document.documentElement.dataset.theme = th;
+      } catch (e) {}
+    </script>
     <link rel="icon" href={`${BASE}/favicon.svg`} type="image/svg+xml" />
     <link rel="canonical" href={urlCanonique} />
     {languesPage.map((l) => (

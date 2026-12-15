@@ -111,6 +111,7 @@ export const zh: Textes = {
   couleurs: { rose: "粉色", bleu: "蓝色", indigo: "靛蓝", violet: "紫色", rouge: "红色", orange: "橙色", vert: "绿色", menthe: "薄荷", cyan: "青色", graphite: "石墨" },
 
   menu: "菜单",
+  themeBouton: "浅色或深色模式",
   accueil: "首页",
   piedDecouvrir: "探索 Droplet",
   piedAssistance: "支持",

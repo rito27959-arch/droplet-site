@@ -81,6 +81,81 @@
   --ease-sortie: var(--dd-sortie);
 }
 
+/* LE MODE CLAIR, à la manière d'apple.com : blanc, gris #f5f5f7, encre
+   #1d1d1f. Il suit le réglage du téléphone ; le bouton soleil/lune de la
+   barre le force (data-theme sur <html>, mémorisé dans le navigateur). */
+:root { color-scheme: dark; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='sombre']) {
+    color-scheme: light;
+    --noir: #ffffff;
+    --nuit: #f5f5f7;
+    --gris: #f5f5f7;
+    --blanc: #ffffff;
+    --encre: #1d1d1f;
+    --encre-2: #6e6e73;
+    --clair: #1d1d1f;
+    --clair-2: #6e6e73;
+    --carte-sombre: #f5f5f7;
+    --goutte-nuit: color-mix(in srgb, var(--goutte) 12%, #fff);
+    --goutte-encre: color-mix(in srgb, var(--goutte) 6%, #fff);
+    --lien-clair: #0066cc;
+    --lien-sombre: #0066cc;
+    --texte-nuit: #1d1d1f;
+    --texte-nuit-2: #6e6e73;
+    --texte-jour: #1d1d1f;
+    --texte-jour-2: #6e6e73;
+    --trait-nuit: rgba(0, 0, 0, 0.1);
+    --trait-jour: rgba(0, 0, 0, 0.1);
+    --brume: #f5f5f7;
+    --carte-ombre: 0 2px 6px rgba(0, 0, 0, 0.04), 0 12px 32px -12px rgba(0, 0, 0, 0.12);
+  }
+}
+:root[data-theme='clair'] {
+  color-scheme: light;
+  --noir: #ffffff;
+  --nuit: #f5f5f7;
+  --gris: #f5f5f7;
+  --blanc: #ffffff;
+  --encre: #1d1d1f;
+  --encre-2: #6e6e73;
+  --clair: #1d1d1f;
+  --clair-2: #6e6e73;
+  --carte-sombre: #f5f5f7;
+  --goutte-nuit: color-mix(in srgb, var(--goutte) 12%, #fff);
+  --goutte-encre: color-mix(in srgb, var(--goutte) 6%, #fff);
+  --lien-clair: #0066cc;
+  --lien-sombre: #0066cc;
+  --texte-nuit: #1d1d1f;
+  --texte-nuit-2: #6e6e73;
+  --texte-jour: #1d1d1f;
+  --texte-jour-2: #6e6e73;
+  --trait-nuit: rgba(0, 0, 0, 0.1);
+  --trait-jour: rgba(0, 0, 0, 0.1);
+  --brume: #f5f5f7;
+  --carte-ombre: 0 2px 6px rgba(0, 0, 0, 0.04), 0 12px 32px -12px rgba(0, 0, 0, 0.12);
+}
+
+/* Une section qui reste noire même en mode clair (les en-têtes de nuit,
+   la confidentialité, les invitations) : elle reprend les couleurs du
+   sombre pour elle et ses enfants. */
+.toujours-sombre {
+  color-scheme: dark;
+  --noir: #000;
+  --gris: #0b0c10;
+  --blanc: #000;
+  --encre: #f5f7fb;
+  --encre-2: #8d93a3;
+  --clair: #f5f5f7;
+  --clair-2: #a1a1a6;
+  --carte-sombre: #141418;
+  --trait-nuit: rgba(255, 255, 255, 0.12);
+  --lien-clair: #6fd3ff;
+  --lien-sombre: #2997ff;
+  --goutte-nuit: color-mix(in srgb, var(--goutte) 22%, #000);
+  color: var(--clair);
+}
+
 *,
 *::before,
 *::after {

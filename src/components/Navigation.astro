@@ -38,6 +38,10 @@ const liens = [
       {liens.map((l) => <a href={l.href}>{l.texte}</a>)}
     </nav>
     <SelecteurCouleur t={t} variante="nav" />
+    <button class="nav__theme" type="button" aria-label={t.themeBouton} title={t.themeBouton} data-theme-bouton>
+      <svg class="nav__soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg>
+      <svg class="nav__lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
+    </button>
     <!-- Sur téléphone, les liens passent derrière ce chevron, comme dans la
          barre de produit d'apple.com. -->
     <button class="nav__menu" type="button" aria-expanded="false" aria-controls="nav-tiroir" aria-label={t.menu} data-menu>
@@ -53,6 +57,45 @@ const liens = [
 </header>
 
 <style>
+  .nav__theme {
+    display: grid; place-items: center;
+    width: 32px; height: 32px; margin-inline-end: 4px;
+    border: 0; border-radius: 50%; padding: 0;
+    background: transparent; color: inherit; cursor: pointer;
+    transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .nav__theme:hover { background: rgba(127, 127, 127, 0.16); }
+  .nav__theme:active { transform: scale(0.92); }
+  .nav__theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nav__lune { display: none; }
+  /* En clair, on propose la lune ; en sombre, le soleil. */
+  :global(:root[data-theme='clair']) .nav__soleil { display: none; }
+  :global(:root[data-theme='clair']) .nav__lune { display: block; }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme='sombre'])) .nav__soleil { display: none; }
+    :global(:root:not([data-theme='sombre'])) .nav__lune { display: block; }
+  }
+  :global(:root[data-theme='clair']) .nav.est-ouverte { background: rgba(255, 255, 255, 0.94); }
+  @media (prefers-color-scheme: light) { :global(:root:not([data-theme='sombre'])) .nav.est-ouverte { background: rgba(255, 255, 255, 0.94); } }
+  /* Le mode clair : la capsule devient du verre clair partout. */
+  :global(:root[data-theme='clair']) .nav {
+    color: #1d1d1f;
+    background: rgba(255, 255, 255, 0.62);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 10px 30px -12px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+  :global(:root[data-theme='clair']) .nav::before {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.2) 40%, rgba(0, 0, 0, 0.05) 60%, rgba(255, 255, 255, 0.7));
+  }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme='sombre'])) .nav {
+      color: #1d1d1f;
+      background: rgba(255, 255, 255, 0.62);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 10px 30px -12px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+    :global(:root:not([data-theme='sombre'])) .nav::before {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.2) 40%, rgba(0, 0, 0, 0.05) 60%, rgba(255, 255, 255, 0.7));
+    }
+  }
   .nav {
     position: fixed;
     top: 12px;
@@ -267,6 +310,18 @@ const liens = [
 </style>
 
 <script>
+  // Le bouton soleil/lune : bascule et retient le choix.
+  document.querySelector('[data-theme-bouton]')?.addEventListener('click', () => {
+    const h = document.documentElement;
+    const clairNow = h.dataset.theme ? h.dataset.theme === 'clair' : matchMedia('(prefers-color-scheme: light)').matches;
+    const suivant = clairNow ? 'sombre' : 'clair';
+    const changer = () => { h.dataset.theme = suivant; };
+    // Un fondu, là où le navigateur sait le faire.
+    (document as any).startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? (document as any).startViewTransition(changer)
+      : changer();
+    try { localStorage.setItem('droplet-theme', suivant); } catch {}
+  });
   const nav = document.querySelector<HTMLElement>('[data-nav]');
   if (nav) {
     // Tout le site est en noir profond : la barre reste sombre partout.

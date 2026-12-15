@@ -116,6 +116,7 @@ export const fr = {
   couleurs: { rose: "Rose", bleu: "Bleu", indigo: "Indigo", violet: "Violet", rouge: "Rouge", orange: "Orange", vert: "Vert", menthe: "Menthe", cyan: "Cyan", graphite: "Graphite" },
 
   menu: "Menu",
+  themeBouton: "Mode clair ou sombre",
   accueil: "Accueil",
   piedDecouvrir: "Découvrir Droplet",
   piedAssistance: "Assistance",

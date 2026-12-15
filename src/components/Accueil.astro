@@ -1,39 +1,366 @@
 ---
-// La page d'accueil, dans une langue donnée : « La coupure », une seule
-// scène WebGL en noir profond (components/coupure).
+// LA PAGE D'ACCUEIL, à la manière d'apple.com.
+//
+// Court et lisible : une promesse, le produit en grand, comment ça marche,
+// ce qu'on y trouve, la confidentialité, quatre questions, un bouton.
+// Clair ou sombre selon le téléphone (ou le bouton soleil/lune). Les écrans
+// de l'app sont redessinés en HTML (Ecran.astro) avec des noms inventés :
+// aucune vraie conversation n'est montrée.
 import Base from '../layouts/Base.astro';
 import Navigation from './Navigation.astro';
-import Coupure from './coupure/Coupure.astro';
-import Famille from '../famille/Famille.astro';
-import { famille } from '../famille/textes';
-import { LIEN_ANDROID } from '../config';
 import Pied from './Pied.astro';
-import { BASE, chemin, textes, type Langue } from '../i18n';
+import Appareil from './Appareil.astro';
+import Ecran from './Ecran.astro';
+import { chemin, textes, type Langue } from '../i18n';
 
 interface Props { langue: Langue }
 const { langue } = Astro.props;
 const t = textes(langue);
-const f = famille[langue];
-// Les liens de la famille, vus depuis dropletmesh.app.
-const liensFamille = {
-  droplet: { href: LIEN_ANDROID, texte: f.telechargerAndroid, principal: true },
-  web: { href: 'https://web.dropletmesh.app', texte: f.ouvrirWeb, principal: true },
-  drop: { href: langue === 'fr' ? 'https://drop.dropletmesh.app/' : `https://drop.dropletmesh.app/${langue}/`, texte: `${f.decouvrir} Droplet Drop` },
-};
+const accueil = chemin(langue);
+const lienTelecharger = `${accueil}telecharger/`;
+
+const etapes = [
+  { titre: t.etape1Titre, texte: t.etape1Texte },
+  { titre: t.etape2Titre, texte: t.etape2Texte },
+  { titre: t.etape3Titre, texte: t.etape3Texte },
+  { titre: t.etape4Titre, texte: t.etape4Texte },
+];
+// Les petites fonctions, chacune avec son symbole (traits fins, façon SF Symbols).
+const petites = [
+  { titre: t.fGroupesTitre, texte: t.fGroupesTexte, icone: '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 19c.6-3.6 3.1-5.6 6.2-5.6s5.6 2 6.2 5.6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 13.6c2.6.1 4.4 1.6 5 4.6"/>' },
+  { titre: t.fEphemeresTitre, texte: t.fEphemeresTexte, icone: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4.4l2.8 1.8M9.5 2.5h5"/>' },
+  { titre: t.fVerrouTitre, texte: t.fVerrouTexte, icone: '<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/>' },
+  { titre: t.fLanguesTitre, texte: t.fLanguesTexte, icone: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.4 3.9 5.4 3.9 9s-1.3 6.6-3.9 9c-2.6-2.4-3.9-5.4-3.9-9S9.4 5.4 12 3z"/>' },
+];
+const cles = [
+  { titre: t.conf1Titre, texte: t.conf1Texte },
+  { titre: t.conf2Titre, texte: t.conf2Texte },
+  { titre: t.conf3Titre, texte: t.conf3Texte },
+];
+const questions = [
+  { q: t.q1, r: t.r1 },
+  { q: t.q2, r: t.r2 },
+  { q: t.q3, r: t.r3 },
+  { q: t.q4, r: t.r4 },
+];
 ---
 <Base langue={langue}>
-  <Navigation t={t} accueil={chemin(langue)} />
-  <main class="accueil-nuit">
-    <Coupure t={t}>
-      <Famille langue={langue} ici="droplet" liens={liensFamille} iconeDrop={`${BASE}/famille-drop.webp`} racine={BASE} />
-    </Coupure>
+  <script is:inline>document.documentElement.classList.add('js');</script>
+  <Navigation t={t} accueil={accueil} />
+  <main class="a">
+    <!-- 1. La promesse, et le produit en grand. -->
+    <section class="a-hero">
+      <div class="a-hero__texte">
+        <h1 class="a-hero__titre">{t.heroTitre}</h1>
+        <p class="a-hero__chapo">{t.heroTexte}</p>
+        <div class="a-hero__actions">
+          <a class="a-bouton" href={lienTelecharger}>{t.telechargerAndroid}</a>
+          <a class="a-lien" href="#parcours">{t.voirFonctionnement}</a>
+        </div>
+        <p class="a-hero__note">{t.heroNote}</p>
+      </div>
+      <div class="a-hero__produit" aria-hidden="true">
+        <Appareil largeur="clamp(170px, 19vw, 250px)" class="a-tel a-tel--gauche">
+          <div class="a-sombre"><Ecran t={t} vue="liste" theme="sombre" /></div>
+          <div class="a-clair"><Ecran t={t} vue="liste" theme="clair" /></div>
+        </Appareil>
+        <Appareil largeur="clamp(230px, 25vw, 320px)" class="a-tel a-tel--centre">
+          <div class="a-sombre"><Ecran t={t} vue="discussion" theme="sombre" anime /></div>
+          <div class="a-clair"><Ecran t={t} vue="discussion" theme="clair" anime /></div>
+        </Appareil>
+        <Appareil largeur="clamp(170px, 19vw, 250px)" class="a-tel a-tel--droite">
+          <div class="a-sombre"><Ecran t={t} vue="appel" theme="sombre" /></div>
+          <div class="a-clair"><Ecran t={t} vue="appel" theme="clair" /></div>
+        </Appareil>
+      </div>
+    </section>
+
+    <!-- 2. Comment un message trouve son chemin. -->
+    <section id="parcours" class="a-section a-section--gris">
+      <div class="a-contenu">
+        <h2 class="a-titre">{t.parcoursTitre}</h2>
+        <div class="a-chemin" aria-hidden="true">
+          <span class="a-chemin__noeud"><b>{t.parcoursVous}</b></span>
+          <span class="a-chemin__fil"><i></i></span>
+          <span class="a-chemin__noeud a-chemin__noeud--relais"><b>{t.parcoursRelais}</b></span>
+          <span class="a-chemin__fil"><i></i></span>
+          <span class="a-chemin__noeud a-chemin__noeud--relais"><b>{t.parcoursRelais}</b></span>
+          <span class="a-chemin__fil"><i></i></span>
+          <span class="a-chemin__noeud"><b>{t.parcoursDest}</b></span>
+        </div>
+        <ol class="a-etapes">
+          {etapes.map((e) => <li><h3>{e.titre}</h3><p>{e.texte}</p></li>)}
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. Ce qu'on y trouve. -->
+    <section id="fonctions" class="a-section">
+      <div class="a-contenu">
+        <h2 class="a-titre">{t.fonctionsTitre}</h2>
+        <div class="a-grille">
+          <article class="a-tuile a-tuile--produit">
+            <div class="a-tuile__texte"><h3>{t.fVocauxTitre}</h3><p>{t.fVocauxTexte}</p></div>
+            <Appareil largeur="min(230px, 58vw)" class="a-tuile__tel">
+              <div class="a-sombre"><Ecran t={t} vue="vocal" theme="sombre" /></div>
+              <div class="a-clair"><Ecran t={t} vue="vocal" theme="clair" /></div>
+            </Appareil>
+          </article>
+          <article class="a-tuile a-tuile--produit">
+            <div class="a-tuile__texte"><h3>{t.fAppelsTitre}</h3><p>{t.fAppelsTexte}</p></div>
+            <Appareil largeur="min(230px, 58vw)" class="a-tuile__tel">
+              <div class="a-sombre"><Ecran t={t} vue="appel" theme="sombre" /></div>
+              <div class="a-clair"><Ecran t={t} vue="appel" theme="clair" /></div>
+            </Appareil>
+          </article>
+          {petites.map((f) => (
+            <article class="a-tuile">
+              <svg class="a-tuile__icone" viewBox="0 0 24 24" aria-hidden="true" set:html={f.icone} />
+              <h3>{f.titre}</h3>
+              <p>{f.texte}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. La confidentialité : toujours sur fond noir, comme chez Apple. -->
+    <section id="confidentialite" class="a-section a-section--noir toujours-sombre">
+      <div class="a-contenu a-contenu--etroit">
+        <svg class="a-cadenas" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="28" width="36" height="28" rx="8" /><path d="M22 28v-6a10 10 0 0 1 20 0v6" /><circle cx="32" cy="42" r="3.2" /></svg>
+        <h2 class="a-titre">{t.confTitre}</h2>
+        <p class="a-chapo">{t.confTexte}</p>
+        <ul class="a-cles">
+          {cles.map((c) => <li><h3>{c.titre}</h3><p>{c.texte}</p></li>)}
+        </ul>
+        <a class="a-lien a-lien--clair" href={`${accueil}security/`}>{t.confPlus}</a>
+      </div>
+    </section>
+
+    <!-- 5. Les questions. -->
+    <section id="questions" class="a-section">
+      <div class="a-contenu a-contenu--etroit">
+        <h2 class="a-titre">{t.faqTitre}</h2>
+        <div class="a-faq">
+          {questions.map((q) => <details><summary>{q.q}</summary><p>{q.r}</p></details>)}
+        </div>
+        <a class="a-lien" href={`${accueil}support/`}>{t.faqToutes}</a>
+      </div>
+    </section>
+
+    <!-- 6. La fin : un seul bouton. -->
+    <section class="a-section a-section--gris a-fin">
+      <div class="a-contenu a-contenu--etroit">
+        <h2 class="a-titre">{t.finTitre}</h2>
+        <p class="a-chapo">{t.finTexte}</p>
+        <a class="a-bouton" href={lienTelecharger}>{t.telechargerAndroid}</a>
+        <p class="a-hero__note">{t.heroNote}</p>
+      </div>
+    </section>
   </main>
-  <div class="pied-nuit">
-    <Pied t={t} langue={langue} />
-  </div>
+  <Pied t={t} langue={langue} />
 </Base>
 
+<script>
+  // Une seule entrée en scène par bloc, quand il arrive à l'écran.
+  const vu = new IntersectionObserver(
+    (e) => e.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('est-vu'); vu.unobserve(x.target); } }),
+    { threshold: 0.15 },
+  );
+  document.querySelectorAll('.a-etapes, .a-grille, .a-cles, .a-chemin').forEach((el) => vu.observe(el));
+</script>
+
 <style>
-  .accueil-nuit :global(.famille) { position: relative; z-index: 3; }
-  .pied-nuit :global(.pied) { position: relative; z-index: 3; }
+  .a { background: var(--noir); color: var(--encre); overflow-x: clip; }
+
+  /* Les écrans suivent le thème du site. */
+  .a-clair { display: none; }
+  :global(:root[data-theme='clair']) .a-clair { display: contents; }
+  :global(:root[data-theme='clair']) .a-sombre { display: none; }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme='sombre'])) .a-clair { display: contents; }
+    :global(:root:not([data-theme='sombre'])) .a-sombre { display: none; }
+  }
+  .a-sombre { display: contents; }
+
+  .a-contenu { width: min(1100px, 100% - 2 * var(--gouttiere)); margin-inline: auto; }
+  .a-contenu--etroit { width: min(760px, 100% - 2 * var(--gouttiere)); text-align: center; }
+  .a-section { padding: clamp(88px, 12vw, 150px) 0; }
+  .a-section--gris { background: var(--gris); }
+  .a-section--noir { background: #000; color: #f5f5f7; }
+
+  .a-titre {
+    font-size: clamp(34px, 5.6vw, 64px);
+    line-height: 1.06;
+    letter-spacing: -0.028em;
+    font-weight: 700;
+    text-align: center;
+    max-width: 17ch;
+    margin: 0 auto;
+  }
+  .a-chapo {
+    margin: 22px auto 0;
+    max-width: 34em;
+    font-size: clamp(17px, 1.6vw, 21px);
+    line-height: 1.5;
+    color: var(--encre-2);
+  }
+  .a-section--noir .a-chapo { color: #a1a1a6; }
+
+  .a-bouton {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 0 26px;
+    border-radius: 980px;
+    background: var(--goutte); color: #fff;
+    font-weight: 600; font-size: 17px; text-decoration: none;
+    transition: background-color 0.2s var(--ease), transform 0.15s var(--ease);
+  }
+  .a-bouton:hover { background: var(--goutte-fonce); }
+  .a-bouton:active { transform: scale(0.97); }
+  .a-lien { color: var(--lien-sombre); font-size: 17px; text-decoration: none; }
+  .a-lien:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .a-lien::after { content: ' ›'; }
+  .a-lien--clair { color: #2997ff; display: inline-block; margin-top: 40px; }
+
+  /* ---- 1. Hero ---- */
+  .a-hero { padding: clamp(120px, 15vh, 170px) 0 0; text-align: center; overflow: hidden; }
+  .a-hero__texte { width: min(980px, 100% - 2 * var(--gouttiere)); margin: 0 auto; }
+  .a-hero__titre {
+    font-size: clamp(42px, 7.4vw, 96px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+    animation: a-monte 0.9s var(--ease-sortie) both;
+  }
+  .a-hero__chapo {
+    margin: 26px auto 0; max-width: 34em;
+    font-size: clamp(18px, 1.7vw, 22px); line-height: 1.5; color: var(--encre-2);
+    animation: a-monte 0.9s 0.08s var(--ease-sortie) both;
+  }
+  .a-hero__actions {
+    display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: center; align-items: center;
+    margin-top: 34px;
+    animation: a-monte 0.9s 0.16s var(--ease-sortie) both;
+  }
+  .a-hero__note { margin-top: 16px; font-size: 14px; color: var(--encre-2); }
+  .a-hero__produit {
+    position: relative;
+    display: flex; justify-content: center; align-items: flex-end;
+    margin-top: clamp(48px, 5vw, 72px);
+    height: clamp(380px, 44vw, 580px);
+  }
+  .a-hero__produit :global(.a-tel) { position: absolute; left: 50%; bottom: 0; translate: -50% 18%; }
+  .a-hero__produit :global(.a-tel--centre) { z-index: 2; animation: a-tel-centre 1.2s 0.2s var(--ease-sortie) both; }
+  .a-hero__produit :global(.a-tel--gauche) { transform: translateX(-102%) rotate(-6deg); translate: -50% 22%; animation: a-tel-gauche 1.3s 0.35s var(--ease-sortie) both; }
+  .a-hero__produit :global(.a-tel--droite) { transform: translateX(102%) rotate(6deg); translate: -50% 22%; animation: a-tel-droite 1.3s 0.35s var(--ease-sortie) both; }
+  @keyframes a-monte { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @keyframes a-tel-centre { from { opacity: 0; transform: translateY(80px); } to { opacity: 1; transform: none; } }
+  @keyframes a-tel-gauche { from { opacity: 0; transform: translateX(-30%) rotate(0); } to { opacity: 1; transform: translateX(-102%) rotate(-6deg); } }
+  @keyframes a-tel-droite { from { opacity: 0; transform: translateX(30%) rotate(0); } to { opacity: 1; transform: translateX(102%) rotate(6deg); } }
+  @media (max-width: 640px) {
+    .a-hero__produit :global(.a-tel--gauche),
+    .a-hero__produit :global(.a-tel--droite) { display: none; }
+    .a-hero__produit { height: 420px; }
+  }
+
+  /* ---- 2. Le chemin ---- */
+  .a-chemin {
+    display: flex; align-items: center; justify-content: center;
+    margin: 56px auto 64px; max-width: 760px;
+  }
+  .a-chemin__noeud {
+    flex: none; display: grid; place-items: center;
+    width: clamp(64px, 11vw, 92px); aspect-ratio: 1; border-radius: 50%;
+    background: var(--noir); box-shadow: inset 0 0 0 1.5px var(--trait-nuit), var(--carte-ombre, 0 0 0 transparent);
+    font-size: clamp(11px, 1.4vw, 14px); text-align: center; padding: 4px;
+  }
+  .a-chemin__noeud b { font-weight: 600; }
+  .a-chemin__noeud--relais { width: clamp(46px, 7vw, 62px); color: var(--encre-2); }
+  .a-chemin__noeud--relais b { font-size: 0.82em; font-weight: 500; }
+  .a-chemin__fil { flex: 1; height: 2px; position: relative; background: repeating-linear-gradient(90deg, var(--trait-nuit) 0 6px, transparent 6px 12px); }
+  .a-chemin__fil i {
+    position: absolute; top: 50%; left: 0; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
+    background: var(--goutte); box-shadow: 0 0 12px var(--goutte); opacity: 0;
+  }
+  .a-chemin.est-vu .a-chemin__fil i { animation: a-saut 3.6s var(--ease) infinite; }
+  .a-chemin.est-vu .a-chemin__fil:nth-of-type(4) i { animation-delay: 1.2s; }
+  .a-chemin.est-vu .a-chemin__fil:nth-of-type(6) i { animation-delay: 2.4s; }
+  @keyframes a-saut { 0% { left: 0; opacity: 0; } 5% { opacity: 1; } 30% { left: calc(100% - 10px); opacity: 1; } 34%, 100% { left: calc(100% - 10px); opacity: 0; } }
+  [dir='rtl'] .a-chemin { flex-direction: row-reverse; }
+
+  .a-etapes { list-style: none; counter-reset: e; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .a-etapes li { counter-increment: e; }
+  .a-etapes li::before {
+    content: counter(e); display: grid; place-items: center;
+    width: 32px; height: 32px; border-radius: 50%; margin-bottom: 16px;
+    background: var(--goutte); color: #fff; font-weight: 600; font-size: 15px;
+  }
+  .a-etapes h3 { font-size: 21px; letter-spacing: -0.015em; margin-bottom: 8px; }
+  .a-etapes p { color: var(--encre-2); font-size: 16px; line-height: 1.5; }
+  @media (max-width: 860px) { .a-etapes { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .a-etapes { grid-template-columns: 1fr; } }
+
+  /* ---- 3. Les tuiles ---- */
+  .a-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 64px; }
+  .a-tuile {
+    border-radius: 28px; padding: 32px;
+    background: var(--gris); box-shadow: var(--carte-ombre, none);
+  }
+  .a-tuile--produit {
+    grid-column: span 2;
+    display: flex; flex-direction: column; align-items: center;
+    padding-bottom: 0; overflow: hidden; text-align: center;
+    max-height: 600px;
+  }
+  .a-tuile__texte { max-width: 26em; margin-bottom: 32px; }
+  .a-tuile h3 { font-size: clamp(21px, 2vw, 28px); letter-spacing: -0.02em; margin-bottom: 8px; }
+  .a-tuile p { color: var(--encre-2); font-size: 16px; line-height: 1.5; }
+  .a-tuile__icone { width: 36px; height: 36px; margin-bottom: 20px; fill: none; stroke: var(--goutte); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 960px) { .a-grille { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) {
+    .a-grille { grid-template-columns: 1fr; }
+    .a-tuile--produit { grid-column: auto; max-height: 520px; }
+  }
+
+  /* ---- 4. Confidentialité ---- */
+  .a-cadenas { width: 64px; height: 64px; margin: 0 auto 28px; fill: none; stroke: #f5f5f7; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .a-cles { list-style: none; padding: 0; margin: 56px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; text-align: start; }
+  .a-cles h3 { font-size: 19px; margin-bottom: 6px; color: #f5f5f7; }
+  .a-cles p { color: #a1a1a6; font-size: 15px; line-height: 1.5; }
+  @media (max-width: 680px) { .a-cles { grid-template-columns: 1fr; text-align: center; } }
+
+  /* ---- 5. Questions ---- */
+  .a-faq { margin: 48px 0 32px; text-align: start; }
+  .a-faq details { border-bottom: 1px solid var(--trait-nuit); }
+  .a-faq summary {
+    display: flex; justify-content: space-between; gap: 16px; align-items: center;
+    padding: 22px 0; cursor: pointer; list-style: none;
+    font-size: clamp(17px, 1.6vw, 21px); font-weight: 600; letter-spacing: -0.01em;
+  }
+  .a-faq summary::-webkit-details-marker { display: none; }
+  .a-faq summary::after { content: '+'; flex: none; font-weight: 300; font-size: 26px; color: var(--encre-2); transition: transform 0.25s var(--ease); }
+  .a-faq details[open] summary::after { transform: rotate(45deg); }
+  .a-faq p { padding: 0 0 22px; color: var(--encre-2); line-height: 1.55; max-width: 40em; }
+
+  /* ---- 6. Fin ---- */
+  .a-fin .a-bouton { margin-top: 36px; }
+
+  /* Une seule entrée par bloc (avec JavaScript seulement). */
+  :global(html.js) .a-etapes li, :global(html.js) .a-grille > *, :global(html.js) .a-cles li {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity 0.8s var(--ease-sortie), transform 0.9s var(--ease-sortie);
+  }
+  :global(html.js) .a-etapes.est-vu li, :global(html.js) .a-grille.est-vu > *, :global(html.js) .a-cles.est-vu li { opacity: 1; transform: none; }
+  .est-vu > :nth-child(2) { transition-delay: 0.08s; }
+  .est-vu > :nth-child(3) { transition-delay: 0.16s; }
+  .est-vu > :nth-child(4) { transition-delay: 0.24s; }
+  .est-vu > :nth-child(5) { transition-delay: 0.3s; }
+  .est-vu > :nth-child(6) { transition-delay: 0.36s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .a-hero__titre, .a-hero__chapo, .a-hero__actions,
+    .a-hero__produit :global(.a-tel) { animation: none !important; }
+    :global(html.js) .a-etapes li, :global(html.js) .a-grille > *, :global(html.js) .a-cles li { opacity: 1; transform: none; transition: none; }
+    .a-chemin__fil i { display: none; }
+  }
 </style>
