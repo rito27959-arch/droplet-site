@@ -115,6 +115,7 @@ export const ar: Textes = {
 
   menu: "القائمة",
   themeBouton: "الوضع الفاتح أو الداكن",
+  piedMarques: "Android علامة تجارية لشركة Google LLC. تعود GitHub وUptodown وAPKPure وAptoide وHuawei AppGallery وXiaomi GetApps وSamsung Galaxy Store إلى مالكيها، ولا يرتبط Droplet بأي منها.",
   badgePour: "نزّل لـ",
   badgeSur: "متوفر على",
   accroche: "تنقطع الشبكة. رسائلك لا تنقطع.",

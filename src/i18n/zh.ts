@@ -112,6 +112,7 @@ export const zh: Textes = {
 
   menu: "菜单",
   themeBouton: "浅色或深色模式",
+  piedMarques: "Android 是 Google LLC 的商标。GitHub、Uptodown、APKPure、Aptoide、华为应用市场、小米应用商店和三星 Galaxy Store 归各自所有者所有；Droplet 与它们均无关联。",
   badgePour: "下载",
   badgeSur: "上架于",
   accroche: "网络断了，消息照样送达。",

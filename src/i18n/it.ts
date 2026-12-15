@@ -115,6 +115,7 @@ export const it: Textes = {
 
   menu: "Menu",
   themeBouton: "Modalità chiara o scura",
+  piedMarques: "Android è un marchio di Google LLC. GitHub, Uptodown, APKPure, Aptoide, Huawei AppGallery, Xiaomi GetApps e Samsung Galaxy Store appartengono ai rispettivi proprietari; Droplet non è affiliato con nessuno di essi.",
   badgePour: "Scarica per",
   badgeSur: "Disponibile su",
   accroche: "La rete cade. I tuoi messaggi no.",

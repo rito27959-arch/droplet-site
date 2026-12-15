@@ -32,7 +32,7 @@ const colonnes = [
     titre: t.piedDecouvrir,
     liens: [
       { texte: t.galerieTitre.replace(/[.。]$/, ''), href: `${accueil}#fonctions` },
-      { texte: t.navFonctionnement, href: `${accueil}#parcours` },
+      { texte: t.navFonctionnement, href: `${accueil}#maillage` },
       { texte: t.navConfidentialite, href: `${accueil}#confidentialite` },
       { texte: t.navQuestions, href: `${accueil}#questions` },
       // Les guides : des liens internes que Google suit jusqu'à eux.
@@ -70,16 +70,17 @@ const colonnes = [
 ];
 ---
 <footer class="pied" aria-label={t.piedSignature}>
-  <div class="pied__dedans contenu--large">
+  <div class="pied__dedans">
+    <p class="pied__note">{t.piedSignature} {t.piedMarques}</p>
+    {titrePage && (
     <nav class="pied__ariane" aria-label={t.accueil}>
       <a href={accueil} aria-label={t.accueil}><Logo taille={18} actif={false} /></a>
-      {titrePage && (
         <>
           <svg class="pied__chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" /></svg>
           <span aria-current="page">{titrePage}</span>
         </>
-      )}
     </nav>
+    )}
 
     <div class="pied__plan">
       {colonnes.map((c) => (
@@ -128,15 +129,21 @@ const colonnes = [
 
 <style>
   .pied {
-    background: var(--gris);
-    color: var(--encre-2);
+    --pied-fond: #161617;
+    --pied-texte: #86868b;
+    --pied-titre: #e8e8ed;
+    --pied-trait: #424245;
+    background: var(--pied-fond);
+    color: var(--pied-texte);
     font-size: 0.75rem;
     line-height: 1.33;
     letter-spacing: -0.01em;
     padding: 18px 0 calc(22px + env(safe-area-inset-bottom));
   }
+  .pied__dedans { width: min(980px, 100% - 2 * 22px); margin: 0 auto; }
+  .pied__note { padding: 17px 0 11px; border-bottom: 1px solid var(--pied-trait); margin-bottom: 14px; line-height: 1.45; }
   .pied a {
-    color: var(--encre-2);
+    color: var(--pied-texte);
     text-decoration: none;
   }
   .pied a:hover {
@@ -149,8 +156,8 @@ const colonnes = [
     align-items: center;
     gap: 10px;
     padding-bottom: 14px;
-    border-bottom: 1px solid var(--trait-nuit);
-    color: var(--encre);
+    border-bottom: 1px solid var(--pied-trait);
+    color: var(--pied-titre);
   }
   .pied__ariane a {
     display: inline-flex;
@@ -191,7 +198,7 @@ const colonnes = [
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: var(--encre);
+    color: var(--pied-titre);
     margin-bottom: 10px;
   }
   .pied__colonne ul {
@@ -210,7 +217,7 @@ const colonnes = [
     align-items: center;
     gap: 8px 20px;
     padding-top: 14px;
-    border-top: 1px solid var(--trait-nuit);
+    border-top: 1px solid var(--pied-trait);
   }
   .pied__legaux {
     display: flex;
@@ -221,7 +228,7 @@ const colonnes = [
     margin-inline-end: auto;
   }
   .pied__legaux li + li {
-    border-inline-start: 1px solid var(--trait-nuit);
+    border-inline-start: 1px solid var(--pied-trait);
     margin-inline-start: 9px;
     padding-inline-start: 9px;
   }
@@ -236,7 +243,7 @@ const colonnes = [
     align-items: center;
     gap: 6px;
     cursor: pointer;
-    color: var(--encre-2);
+    color: var(--pied-texte);
     padding: 4px 0;
   }
   .pied__langue summary::-webkit-details-marker {
@@ -278,11 +285,11 @@ const colonnes = [
     padding: 8px 12px;
     border-radius: 9px;
     font-size: 0.8125rem;
-    color: var(--encre);
+    color: var(--pied-titre);
   }
   .pied__langue li a:hover {
     text-decoration: none;
-    background: var(--trait-nuit);
+    background: var(--pied-trait);
   }
   .pied__langue li a[aria-current='true'] {
     font-weight: 600;
@@ -296,7 +303,7 @@ const colonnes = [
       padding: 6px 0 14px;
     }
     .pied__colonne {
-      border-bottom: 1px solid var(--trait-nuit);
+      border-bottom: 1px solid var(--pied-trait);
     }
     .pied__colonne summary {
       pointer-events: auto;
@@ -323,7 +330,7 @@ const colonnes = [
     .pied__colonne h3 {
       margin: 0;
       font-weight: 400;
-      color: var(--encre-2);
+      color: var(--pied-texte);
     }
     .pied__colonne ul {
       margin: 0 0 12px;
@@ -346,6 +353,10 @@ const colonnes = [
       margin: 0;
       padding: 0;
     }
+  }
+  :global(:root[data-theme='clair']) .pied { --pied-fond: #f5f5f7; --pied-texte: #6e6e73; --pied-titre: #1d1d1f; --pied-trait: #d2d2d7; }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme='sombre'])) .pied { --pied-fond: #f5f5f7; --pied-texte: #6e6e73; --pied-titre: #1d1d1f; --pied-trait: #d2d2d7; }
   }
 </style>
 

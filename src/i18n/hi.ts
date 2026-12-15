@@ -115,6 +115,7 @@ export const hi: Textes = {
 
   menu: "मेन्यू",
   themeBouton: "लाइट या डार्क मोड",
+  piedMarques: "Android, Google LLC का ट्रेडमार्क है। GitHub, Uptodown, APKPure, Aptoide, Huawei AppGallery, Xiaomi GetApps और Samsung Galaxy Store अपने-अपने मालिकों के हैं; Droplet इनमें से किसी से संबद्ध नहीं है।",
   badgePour: "डाउनलोड करें",
   badgeSur: "उपलब्ध है",
   accroche: "नेटवर्क चला जाए। संदेश नहीं रुकते।",
