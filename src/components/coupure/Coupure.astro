@@ -72,7 +72,21 @@ const cles = [
 ];
 ---
 <div class="coupure" data-coupure data-sans={t.statutSans} data-scene={JSON.stringify(scene)}>
-  <script is:inline>document.documentElement.classList.add('js');</script>
+  <script is:inline>
+    // La scène 3D ne se charge que là où elle se vit bien : grand écran, souris,
+    // bonne connexion, assez de mémoire, animations permises. Partout ailleurs
+    // (téléphones, 3G, économie de données) : la page légère, tout de suite.
+    (function () {
+      var h = document.documentElement, c = navigator.connection || {};
+      var lent = c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || '');
+      var ok = matchMedia('(min-width: 900px) and (pointer: fine)').matches
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches
+        && !lent && !((navigator.deviceMemory || 8) < 4) && !/[?&]leger\b/.test(location.search)
+        || /[?&]film\b/.test(location.search);
+      h.classList.add('js');
+      if (!ok) h.classList.add('leger');
+    })();
+  </script>
   <div class="chargement" aria-hidden="true" data-chargement>
     <div class="chargement__dedans">
       <span class="chargement__barres"><i></i><i></i><i></i><i></i></span>
@@ -232,7 +246,7 @@ const cles = [
     background: #000;
     clip-path: inset(0 0 0 0);
   }
-  :global(html.js) .chargement { display: grid; }
+  :global(html.js) .chargement { display: none; }
   :global(html.pret) .chargement {
     clip-path: inset(0 0 100% 0);
     transition: clip-path 1.1s cubic-bezier(0.76, 0, 0.24, 1) 0.25s;
@@ -458,7 +472,7 @@ const cles = [
     color: var(--encre-2);
     font-size: 1.15rem;
   }
-  :global(html.gl) .ouverture__plate {
+  :global(html.gl.pret) .ouverture__plate {
     clip-path: inset(50%);
     pointer-events: none;
   }
@@ -685,9 +699,9 @@ const cles = [
   .secret::before {
     content: '';
     position: absolute;
-    inset: -30% -40% -30% -60%;
+    inset: -35% -45% -35% -70%;
     z-index: -1;
-    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.78), transparent);
+    background: radial-gradient(farthest-side, rgba(0, 0, 0, 0.92) 55%, transparent);
     pointer-events: none;
   }
 
@@ -710,7 +724,7 @@ const cles = [
     display: grid;
     grid-template-columns: 34px 1fr;
     gap: 16px;
-    opacity: 0.32;
+    opacity: 0.55;
     transition: opacity 0.6s var(--ease, ease);
   }
   .etape.est-active { opacity: 1; }
@@ -974,6 +988,19 @@ const cles = [
   :global(html:not(.gl)) .piste { position: relative; transform: none; flex-direction: column; padding-top: 220px; padding-bottom: 80px; gap: 48px; }
   :global(html:not(.gl)) .piste__fonction h3 { color: var(--encre); white-space: normal; font-size: clamp(2.4rem, 7vw, 5rem); }
   :global(html:not(.gl)) .statut { display: none; }
+  /* Page légère : tout le texte est là, sans les grands vides prévus pour
+     la scène (les étapes ne défilent plus une à une). */
+  :global(html:not(.gl)) .ch__colle { min-height: 0; }
+  :global(html:not(.gl)) .ch--ouverture .ch__colle { min-height: 100svh; }
+  :global(html:not(.gl)) .chemin,
+  :global(html:not(.gl)) .secret { padding: 72px 0; }
+  :global(html:not(.gl)) .etape { display: grid; opacity: 1; }
+  :global(html:not(.gl)) .chemin,
+  :global(html:not(.gl)) .secret { left: auto; right: auto; margin-inline: max(22px, 6vw); }
+  /* Le dernier bouton : sans la scène, il est simplement sous le texte. */
+  :global(html:not(.gl)) .fin__bouton { display: inline-flex; position: relative; margin: 8px auto 96px; }
+  :global(html:not(.gl)) .ch--fin .ch__colle { display: flex; flex-direction: column; align-items: center; }
+  :global(html:not(.gl)) .etape .etape__num { box-shadow: inset 0 0 0 1.5px rgba(111, 211, 255, 0.55); }
 
   @media (max-width: 760px) {
     .chemin {

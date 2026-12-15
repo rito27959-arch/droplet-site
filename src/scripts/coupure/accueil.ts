@@ -2,7 +2,7 @@
 
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
-import { Coupure, type TextesScene } from './scene';
+import type { TextesScene } from './scene';
 import { Son } from './son';
 
 function webglDisponible() {
@@ -74,7 +74,14 @@ export async function demarrerAccueil() {
     html.classList.add('pret');
   };
 
-  if (!webglDisponible()) return pret();
+  // Les lignes (page légère comprise) des usages entrent quand elles arrivent à l'écran.
+  const vu = new IntersectionObserver((e) => e.forEach((x) => x.isIntersecting && x.target.classList.add('joue')), { threshold: 0.3 });
+  racine.querySelectorAll('.usage[data-vivant]').forEach((u) => vu.observe(u));
+
+  // Page légère (téléphone, connexion lente…) : ni WebGL ni three.js.
+  if (html.classList.contains('leger') || !webglDisponible()) return pret();
+  // three.js n'est téléchargé qu'ici, pendant que le titre est déjà lisible.
+  const { Coupure } = await import('./scene');
   html.classList.add('gl');
   if (!film) compter(40);
 
@@ -229,9 +236,6 @@ export async function demarrerAccueil() {
     boutonFin.classList.toggle('est-visible', v);
     html.classList.toggle('fin-visible', v);
   };
-  // Les lignes des usages entrent quand elles arrivent à l'écran.
-  const vu = new IntersectionObserver((e) => e.forEach((x) => x.isIntersecting && x.target.classList.add('joue')), { threshold: 0.3 });
-  racine.querySelectorAll('.usage[data-vivant]').forEach((u) => vu.observe(u));
 
   // ---- Taille de l'écran : on redécoupe, sans recasser.
   let largeur = innerWidth;

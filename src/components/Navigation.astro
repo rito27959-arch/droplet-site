@@ -7,6 +7,7 @@ import Logo from './Logo.astro';
 import SelecteurCouleur from './SelecteurCouleur.astro';
 import { LIEN_ANDROID } from '../config';
 import type { Textes } from '../i18n/fr';
+import { chemin } from '../i18n';
 
 interface Props {
   t: Textes;
@@ -19,6 +20,9 @@ interface Props {
 }
 const { t, accueil, surAccueil = true, clairEnHaut = false } = Astro.props;
 const base = surAccueil ? '' : accueil;
+// En français, le bouton mène à la page Télécharger (sources, installation,
+// vérification) ; ailleurs, droit à l'APK tant que la page n'est pas traduite.
+const lienTelecharger = accueil === chemin('fr') ? chemin('fr', 'telecharger') : LIEN_ANDROID;
 const liens = [
   { texte: t.galerieTitre.replace(/[.。]$/, ''), href: `${base}#fonctions` },
   { texte: t.navFonctionnement, href: `${base}#parcours` },
@@ -41,7 +45,7 @@ const liens = [
     <button class="nav__menu" type="button" aria-expanded="false" aria-controls="nav-tiroir" aria-label={t.menu} data-menu>
       <svg viewBox="0 0 14 8" aria-hidden="true"><path d="M1 1l6 6 6-6" /></svg>
     </button>
-    <a class="nav__bouton" href={LIEN_ANDROID}>{t.telecharger}</a>
+    <a class="nav__bouton" href={lienTelecharger}>{t.telecharger}</a>
   </div>
   <div class="nav__tiroir" id="nav-tiroir" data-tiroir>
     <nav aria-label="Droplet">
