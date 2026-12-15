@@ -8,6 +8,7 @@ export interface TextesTelecharger {
   chapo: string;
   bouton: string;
   sous: string;
+  ancien: string;
   iphone: string;
   config: string;
   android: string;
@@ -41,6 +42,7 @@ const fr: TextesTelecharger = {
   chapo: 'Gratuit, pour Android 8 et plus. Le même fichier, signé par Droplet, où que vous le preniez.',
   bouton: 'Télécharger l’APK',
   sous: 'Directement depuis dropletmesh.app',
+  ancien: 'Téléphone ancien (32 bits) ? Prenez cette version.',
   iphone: 'Droplet n’existe pas encore sur iPhone. Ouvrez cette page sur un téléphone Android.',
   config: 'Configuration minimale',
   android: 'Android 8.0 ou plus',
@@ -83,6 +85,7 @@ const en: TextesTelecharger = {
   chapo: 'Free, for Android 8 and later. The same file, signed by Droplet, wherever you get it.',
   bouton: 'Download the APK',
   sous: 'Directly from dropletmesh.app',
+  ancien: 'Older phone (32-bit)? Get this version.',
   iphone: 'Droplet isn’t available on iPhone yet. Open this page on an Android phone.',
   config: 'Minimum requirements',
   android: 'Android 8.0 or later',
@@ -125,6 +128,7 @@ const es: TextesTelecharger = {
   chapo: 'Gratis, para Android 8 o posterior. El mismo archivo, firmado por Droplet, lo descargues donde lo descargues.',
   bouton: 'Descargar el APK',
   sous: 'Directamente desde dropletmesh.app',
+  ancien: '¿Teléfono antiguo (32 bits)? Descarga esta versión.',
   iphone: 'Droplet aún no está disponible para iPhone. Abre esta página en un teléfono Android.',
   config: 'Requisitos mínimos',
   android: 'Android 8.0 o posterior',
@@ -167,6 +171,7 @@ const pt: TextesTelecharger = {
   chapo: 'Grátis, para Android 8 ou superior. O mesmo arquivo, assinado pelo Droplet, onde quer que você o baixe.',
   bouton: 'Baixar o APK',
   sous: 'Diretamente de dropletmesh.app',
+  ancien: 'Telefone antigo (32 bits)? Baixe esta versão.',
   iphone: 'O Droplet ainda não está disponível para iPhone. Abra esta página num telefone Android.',
   config: 'Requisitos mínimos',
   android: 'Android 8.0 ou superior',
@@ -209,6 +214,7 @@ const de: TextesTelecharger = {
   chapo: 'Kostenlos, ab Android 8. Dieselbe Datei, von Droplet signiert – egal, wo du sie herunterlädst.',
   bouton: 'APK herunterladen',
   sous: 'Direkt von dropletmesh.app',
+  ancien: 'Älteres Telefon (32 Bit)? Nimm diese Version.',
   iphone: 'Droplet gibt es noch nicht für das iPhone. Öffne diese Seite auf einem Android-Telefon.',
   config: 'Mindestanforderungen',
   android: 'Android 8.0 oder neuer',
@@ -251,6 +257,7 @@ const it: TextesTelecharger = {
   chapo: 'Gratis, per Android 8 o successivo. Lo stesso file, firmato da Droplet, ovunque tu lo scarichi.',
   bouton: 'Scarica l’APK',
   sous: 'Direttamente da dropletmesh.app',
+  ancien: 'Telefono vecchio (32 bit)? Scarica questa versione.',
   iphone: 'Droplet non è ancora disponibile per iPhone. Apri questa pagina su un telefono Android.',
   config: 'Requisiti minimi',
   android: 'Android 8.0 o successivo',
@@ -293,6 +300,7 @@ const ru: TextesTelecharger = {
   chapo: 'Бесплатно, для Android 8 и новее. Один и тот же файл, подписанный Droplet, откуда бы вы его ни скачали.',
   bouton: 'Скачать APK',
   sous: 'Напрямую с dropletmesh.app',
+  ancien: 'Старый телефон (32 бита)? Скачайте эту версию.',
   iphone: 'Droplet пока нет для iPhone. Откройте эту страницу на телефоне Android.',
   config: 'Минимальные требования',
   android: 'Android 8.0 и новее',
@@ -335,6 +343,7 @@ const ar: TextesTelecharger = {
   chapo: 'مجاني، لأندرويد 8 فما فوق. الملف نفسه، موقّع من Droplet، أينما نزّلته.',
   bouton: 'تنزيل ملف APK',
   sous: 'مباشرة من dropletmesh.app',
+  ancien: 'هاتف قديم (32 بت)؟ نزّل هذا الإصدار.',
   iphone: 'Droplet غير متاح على iPhone بعد. افتح هذه الصفحة على هاتف أندرويد.',
   config: 'الحد الأدنى من المتطلبات',
   android: 'أندرويد 8.0 أو أحدث',
@@ -377,6 +386,7 @@ const hi: TextesTelecharger = {
   chapo: 'मुफ़्त, Android 8 और नए फ़ोन के लिए। वही फ़ाइल, Droplet के हस्ताक्षर के साथ, चाहे आप कहीं से भी लें।',
   bouton: 'APK डाउनलोड करें',
   sous: 'सीधे dropletmesh.app से',
+  ancien: 'पुराना फ़ोन (32-बिट)? यह संस्करण लें।',
   iphone: 'Droplet अभी iPhone पर उपलब्ध नहीं है। यह पेज किसी Android फ़ोन पर खोलें।',
   config: 'न्यूनतम ज़रूरतें',
   android: 'Android 8.0 या नया',
@@ -419,6 +429,7 @@ const zh: TextesTelecharger = {
   chapo: '免费，支持 Android 8 及以上。无论从哪里下载，都是同一个由 Droplet 签名的文件。',
   bouton: '下载 APK',
   sous: '直接从 dropletmesh.app 下载',
+  ancien: '旧手机（32 位）？请下载这个版本。',
   iphone: 'Droplet 暂不支持 iPhone。请在 Android 手机上打开此页面。',
   config: '最低要求',
   android: 'Android 8.0 或更高版本',

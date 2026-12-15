@@ -5,6 +5,10 @@
 /** Le lien du bouton « Télécharger » : l'APK de la dernière version publiée
  *  sur GitHub (64 bits, la quasi-totalité des téléphones depuis 2017). Le
  *  jour où Droplet est sur le Play Store, mettez ici le lien de sa fiche. */
+/** Pour les téléphones anciens (processeur 32 bits). */
+export const LIEN_ANDROID_32 =
+  'https://github.com/rito27959-arch/droplet/releases/latest/download/app-armeabi-v7a-release.apk';
+
 export const LIEN_ANDROID =
   'https://github.com/rito27959-arch/droplet/releases/latest/download/app-arm64-v8a-release.apk';
 
