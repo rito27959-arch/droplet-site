@@ -202,9 +202,9 @@ export function demarrerTelephone3D({ toile, racine, rendu = false }: Options) {
     const b = ease(entre(p, 0.35, 0.8));
     const c = ease(entre(p, 0.8, 1));
     const flotte = rendu ? 0 : Math.sin(temps * 0.0012) * 0.025;
-    pivot.position.y = rendu ? 0 : lisse(-1.42, 0, a) + flotte;
+    pivot.position.y = rendu ? 0 : lisse(0.02, 0, a) + flotte;
     pivot.position.x = 0;
-    const echelle = lisse(1.0, 1.32, b) * lisse(1, 0.9, c);
+    const echelle = lisse(0.92, 1.0, a) * lisse(1.0, 1.32, b) * lisse(1, 0.9, c);
     pivot.scale.setScalar(echelle);
     tel.rotation.y = lisse(-0.62, 0, a) + mxC * 0.25 + c * Math.PI * 2;
     tel.rotation.x = lisse(0.32, 0.04, a) - myC * 0.15;

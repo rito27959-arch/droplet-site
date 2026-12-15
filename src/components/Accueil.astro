@@ -104,22 +104,27 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
   <canvas class="a-tel3d" data-tel3d aria-hidden="true"></canvas>
   <main class="a">
 
-    <!-- 1. L'accroche -->
-    <section class="a-hero" data-hero>
-      <div class="a-hero__grille" aria-hidden="true"></div>
+    <!-- 1. L'accroche : une scène. Le titre géant DERRIÈRE le téléphone (le
+         téléphone le cache en partie, comme sur une couverture de magazine),
+         des mentions discrètes dans les coins, les badges en bas. -->
+    <section class="a-hero a-scene-ouverture" data-hero>
       <div class="a-hero__halo" aria-hidden="true"></div>
-      <div class="a-hero__texte">
-        <p class="a-pastille" data-apparait><span class="a-pastille__barres" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{t.statutSans}<span class="a-pastille__ok">· Droplet ✓</span></p>
-        <h1 class="a-hero__titre" aria-label={t.accroche}>
-          <span class="a-tombe" aria-hidden="true">{motsAccroche.map((m) => <span class="a-mot-h">{m.map((l) => <span class="a-lettre" data-lettre>{l}</span>)}</span>)}</span>
-          {accroche2 && <span class="a-reste a-degrade" data-reste aria-hidden="true">{accroche2}</span>}
-        </h1>
+      <h1 class="a-geant" aria-label={t.accroche}>
+        <span class="a-geant__l1 a-tombe" aria-hidden="true">{motsAccroche.map((m) => <span class="a-mot-h">{m.map((l) => <span class="a-lettre" data-lettre>{l}</span>)}</span>)}</span>
+        {accroche2 && <span class="a-geant__l2 a-reste" data-reste aria-hidden="true">{accroche2}</span>}
+      </h1>
+      <div class="a-hero__produit-img" aria-hidden="true">
+        <div class="a-sombre"><img src={`${BASE}/3d/telephone-trois-sombre.webp`} alt="" width="600" height="790" fetchpriority="high" /></div>
+        <div class="a-clair"><img src={`${BASE}/3d/telephone-trois-clair.webp`} alt="" width="600" height="790" fetchpriority="high" /></div>
+      </div>
+      <p class="a-coin a-coin--hg" data-apparait><span class="a-coin__point"></span>{t.statutSans} · Droplet ✓</p>
+      <p class="a-coin a-coin--hd" data-apparait>Android 8+<br />{t.fLanguesTitre}<br />{t.conf1Titre}</p>
+      <div class="a-hero__bas">
         <p class="a-hero__chapo" data-apparait>{t.accrocheTexte}</p>
         <div class="a-hero__actions a-badges" data-apparait>
           <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" />
           <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" />
         </div>
-        <p class="a-hero__note" data-apparait>{t.heroNote}</p>
         <p class="a-bientot" data-apparait>
           <span>{bientotSur}</span>
           {autres.map((o) => <img src={o.logo} alt={o.nom} title={o.nom} width="22" height="22" loading="lazy" />)}
@@ -564,11 +569,56 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
   .a-rendu-3d { margin: 48px auto 40px; width: min(1200px, 100% - 2 * var(--gouttiere)); }
   .a-rendu-3d img { width: 100%; height: auto; display: block; }
   .a-rendu-3d--trio { width: min(900px, 100% - 2 * var(--gouttiere)); margin: 0 auto 40px; position: relative; }
+  /* ---- L'ouverture en scène ---- */
+  .a-scene-ouverture {
+    position: relative; min-height: 100svh; padding: 48px var(--gouttiere) 28px; overflow: hidden;
+    display: grid; grid-template-rows: 1fr auto; text-align: start;
+  }
+  .a-geant {
+    position: absolute; inset: 48px 0 auto; height: calc(100svh - 48px - 150px);
+    margin: 0; z-index: 0; pointer-events: none;
+    font-family: var(--f-titre); font-weight: 600; letter-spacing: -0.055em; line-height: 0.88;
+    font-size: clamp(64px, 10.5vw, 176px);
+  }
+  .a-geant__l1 { position: absolute; top: 9%; inset-inline-start: var(--gouttiere); max-width: 9ch; }
+  .a-geant__l2 {
+    position: absolute; bottom: 4%; inset-inline-end: var(--gouttiere); max-width: 9ch; text-align: end;
+    background: linear-gradient(180deg, var(--encre) 30%, color-mix(in srgb, var(--encre) 55%, transparent));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .a-hero__produit-img { position: absolute; left: 50%; top: 52%; translate: -50% -50%; z-index: 1; pointer-events: none; }
+  .a-hero__produit-img img { width: clamp(260px, 30vw, 430px); height: auto; filter: drop-shadow(0 50px 60px rgba(0, 0, 0, 0.3)); }
+  :global(html.tel3d) .a-hero__produit-img { visibility: hidden; }
+  .a-coin { position: absolute; z-index: 2; font-size: 13px; line-height: 1.5; color: var(--encre-2); }
+  .a-coin--hg { top: 72px; inset-inline-start: var(--gouttiere); display: inline-flex; align-items: center; gap: 8px; }
+  .a-coin--hd { top: 72px; inset-inline-end: var(--gouttiere); text-align: end; }
+  .a-coin__point { width: 7px; height: 7px; border-radius: 50%; background: #30d158; box-shadow: 0 0 10px #30d158; }
+  .a-hero__bas {
+    grid-row: 2; position: relative; z-index: 2;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 24px;
+  }
+  .a-hero__bas .a-hero__chapo { margin: 0; max-width: 30ch; font-size: 16px; text-align: start; }
+  .a-hero__bas .a-hero__actions { margin: 0; }
+  .a-hero__bas .a-bientot { justify-content: flex-end; margin: 0; }
+  @media (max-width: 860px) {
+    .a-scene-ouverture { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 88px; gap: 18px; }
+    .a-geant { position: relative; inset: auto; height: auto; font-size: clamp(46px, 13vw, 72px); width: 100%; }
+    .a-geant__l1, .a-geant__l2 { position: relative; inset: auto; display: block; max-width: none; text-align: center; top: auto; bottom: auto; }
+    .a-geant__l2 { margin-top: -0.05em; }
+    .a-hero__produit-img { position: relative; left: auto; top: auto; translate: none; order: 1; margin: -10px 0 -30px; }
+    .a-hero__produit-img img { width: min(74vw, 330px); }
+    .a-coin { display: none; }
+    .a-hero__bas { order: 2; grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 16px; }
+    .a-hero__bas .a-hero__chapo { text-align: center; }
+    .a-hero__bas .a-bientot { justify-content: center; }
+    .a-geant { order: 0; }
+  }
+
   /* ---- Le téléphone 3D ---- */
   .a-tel3d { display: none; }
   :global(html.tel3d) .a-tel3d { display: block; position: fixed; inset: 0; width: 100%; height: 100vh; z-index: 1; pointer-events: none; transition: opacity 0.2s; }
   :global(html.tel3d) .a-scene__tel { visibility: hidden; }
-  :global(html.tel3d) .a-hero__texte { position: relative; z-index: 2; }
+  :global(html.tel3d) .a-hero__bas, :global(html.tel3d) .a-coin { z-index: 2; }
   :global(html.tel3d) .a-scene__legendes { z-index: 3; }
   :global(html.tel3d) .a-scene__colle { z-index: auto; }
   :global(html.tel3d) .a-scene__sol, :global(html.tel3d) .a-scene__anneau { z-index: 0; }
@@ -603,7 +653,7 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
   .a-mot-h:last-child { margin-inline-end: 0; }
   .a-lettre { display: inline-block; will-change: transform; }
   .a-reste { margin-top: 0.02em; transform-origin: 50% 0; }
-  :global(html.mouvement:not(.pret)) .a-hero__texte { visibility: hidden; }
+  :global(html.mouvement:not(.pret)) .a-scene-ouverture > * { visibility: hidden; }
   :global(html.mouvement) .a-hero__titre, :global(html.mouvement) .a-hero__chapo, :global(html.mouvement) .a-hero__actions, :global(html.mouvement) .a-pastille { animation: none; }
 
   /* ---- Le bandeau ---- */
