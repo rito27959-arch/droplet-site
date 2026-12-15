@@ -38,6 +38,13 @@ const accueil = chemin(langue);
 // L'accroche sur deux lignes : une phrase par ligne.
 const [accroche1, ...accrocheReste] = t.accroche.split(/(?<=[.。।])\s*/);
 const accroche2 = accrocheReste.join(' ');
+// Les lettres de la première phrase, groupées par mot (pour ne jamais couper
+// un mot en fin de ligne). Les écritures liées (arabe, hindi) tombent mot
+// par mot, pour garder leurs ligatures.
+const parLettre = /^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Han}\p{P}\p{N}\s]+$/u.test(accroche1);
+const motsAccroche = accroche1.split(/\s+/).map((m) => (parLettre ? [...m] : [m]));
+// Le bandeau : des mots déjà traduits.
+const bandeau = [t.conf1Titre, 'Bluetooth', 'Wi‑Fi', t.conf2Titre, t.fGroupesTitre, t.conf3Titre, t.fAppelsTitre, t.fEphemeresTitre];
 const lienTelecharger = `${accueil}telecharger/`;
 
 // Le manifeste, mot par mot (les écritures sans espaces, mot par caractère).
@@ -89,6 +96,11 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
 <Base langue={langue}>
   <script is:inline>document.documentElement.classList.add('js');</script>
   <Navigation t={t} accueil={accueil} />
+  <div class="a-arrivee" data-arrivee aria-hidden="true">
+    <span class="a-arrivee__barres"><i></i><i></i><i></i><i></i></span>
+    <p>Droplet</p>
+  </div>
+  <div class="a-curseur cache" data-curseur aria-hidden="true"></div>
   <main class="a">
 
     <!-- 1. L'accroche -->
@@ -96,15 +108,18 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
       <div class="a-hero__grille" aria-hidden="true"></div>
       <div class="a-hero__halo" aria-hidden="true"></div>
       <div class="a-hero__texte">
-        <p class="a-pastille"><span class="a-pastille__barres" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{t.statutSans}<span class="a-pastille__ok">· Droplet ✓</span></p>
-        <h1 class="a-hero__titre a-degrade">{accroche1}{accroche2 && <><br />{accroche2}</>}</h1>
-        <p class="a-hero__chapo">{t.accrocheTexte}</p>
-        <div class="a-hero__actions a-badges">
+        <p class="a-pastille" data-apparait><span class="a-pastille__barres" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{t.statutSans}<span class="a-pastille__ok">· Droplet ✓</span></p>
+        <h1 class="a-hero__titre" aria-label={t.accroche}>
+          <span class="a-tombe" aria-hidden="true">{motsAccroche.map((m) => <span class="a-mot-h">{m.map((l) => <span class="a-lettre" data-lettre>{l}</span>)}</span>)}</span>
+          {accroche2 && <span class="a-reste a-degrade" data-reste aria-hidden="true">{accroche2}</span>}
+        </h1>
+        <p class="a-hero__chapo" data-apparait>{t.accrocheTexte}</p>
+        <div class="a-hero__actions a-badges" data-apparait>
           <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" />
           <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" />
         </div>
-        <p class="a-hero__note">{t.heroNote}</p>
-        <p class="a-bientot">
+        <p class="a-hero__note" data-apparait>{t.heroNote}</p>
+        <p class="a-bientot" data-apparait>
           <span>{bientotSur}</span>
           {autres.map((o) => <img src={o.logo} alt={o.nom} title={o.nom} width="22" height="22" loading="lazy" />)}
         </p>
@@ -135,6 +150,17 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
         </ol>
       </div>
     </section>
+
+    <!-- 1 ter. Le bandeau -->
+    <div class="a-bandeaux" aria-hidden="true">
+      {[0, 1].map((r) => (
+        <div class="a-bandeau" data-bandeau>
+          <div class="a-bandeau__piste" data-piste>
+            {[0, 1].map(() => bandeau.map((m) => <span class="a-bandeau__mot">{m}<svg viewBox="0 0 64 64"><path d="M33 12c6 8 12 14 12 22a12 12 0 0 1-24 0c0-8 6-14 12-22z" /></svg></span>))}
+          </div>
+        </div>
+      ))}
+    </div>
 
     <!-- 2. Le manifeste, qui s'allume à la lecture -->
     <section class="a-manifeste" data-manifeste>
@@ -179,7 +205,7 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
     <section id="fonctions" class="a-section a-section--gris">
       <div class="a-contenu">
         <h2 class="a-titre a-degrade">{t.fonctionsTitre}</h2>
-        <div class="a-mosaique" data-revele>
+        <div class="a-mosaique" data-revele data-horizontal>
           <article class="a-carte a-carte--grande">
             <div class="a-carte__texte"><h3>{t.fVocauxTitre}</h3><p>{t.fVocauxTexte}</p></div>
             <Appareil largeur="min(230px, 56vw)" class="a-carte__tel">
@@ -287,14 +313,16 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
           <span>{bientotSur}</span>
           {autres.map((o) => <img src={o.logo} alt={o.nom} title={o.nom} width="22" height="22" loading="lazy" />)}
         </p>
-
       </div>
+      <p class="a-marque" data-marque aria-hidden="true">{[...'Droplet'].map((l) => <span>{l}</span>)}</p>
     </section>
   </main>
   <Pied t={t} langue={langue} />
 </Base>
 
 <script>
+  import { demarrerMouvement } from '../scripts/accueil-mouvement';
+  demarrerMouvement();
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Les blocs entrent une fois, quand ils arrivent à l'écran.
@@ -535,6 +563,81 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
     .a-legende p { font-size: 15px; }
   }
 
+  /* ---- L'arrivée ---- */
+  .a-arrivee { display: none; }
+  :global(html.js:not(.pret)) .a-arrivee {
+    position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px;
+    background: var(--noir); color: var(--encre);
+  }
+  .a-arrivee__barres { display: flex; align-items: flex-end; gap: 6px; height: 40px; }
+  .a-arrivee__barres i { width: 9px; border-radius: 3px; background: var(--goutte); opacity: 0.15; }
+  .a-arrivee__barres i:nth-child(1) { height: 12px; } .a-arrivee__barres i:nth-child(2) { height: 20px; }
+  .a-arrivee__barres i:nth-child(3) { height: 30px; } .a-arrivee__barres i:nth-child(4) { height: 40px; }
+  .a-arrivee p { font-family: var(--f-titre); font-weight: 600; font-size: 22px; letter-spacing: -0.03em; }
+
+  /* ---- Le curseur ---- */
+  .a-curseur { display: none; }
+  :global(html.curseur-actif) .a-curseur {
+    display: block; position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none;
+    width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+    background: var(--goutte); mix-blend-mode: normal;
+    transition: width 0.3s var(--ease), height 0.3s var(--ease), margin 0.3s var(--ease), opacity 0.3s, background-color 0.3s;
+  }
+  :global(html.curseur-actif) .a-curseur.sur-lien { width: 56px; height: 56px; margin: -28px 0 0 -28px; background: color-mix(in srgb, var(--goutte) 22%, transparent); box-shadow: inset 0 0 0 1.5px var(--goutte); }
+  :global(html.curseur-actif) .a-curseur.cache { opacity: 0; }
+
+  /* ---- L'accroche qui tombe ---- */
+  .a-tombe, .a-reste { display: block; }
+  .a-mot-h { display: inline-block; white-space: nowrap; margin-inline-end: 0.22em; }
+  .a-mot-h:last-child { margin-inline-end: 0; }
+  .a-lettre { display: inline-block; will-change: transform; }
+  .a-reste { margin-top: 0.02em; transform-origin: 50% 0; }
+  :global(html.mouvement:not(.pret)) .a-hero__texte { visibility: hidden; }
+  :global(html.mouvement) .a-hero__titre, :global(html.mouvement) .a-hero__chapo, :global(html.mouvement) .a-hero__actions, :global(html.mouvement) .a-pastille { animation: none; }
+
+  /* ---- Le bandeau ---- */
+  .a-bandeaux { padding: clamp(40px, 6vw, 80px) 0; overflow: hidden; display: grid; gap: 14px; }
+  .a-bandeau { overflow: hidden; transform-origin: center; }
+  .a-bandeau__piste { display: flex; width: max-content; }
+  :global(html:not(.mouvement)) .a-bandeau__piste { animation: a-bandeau 40s linear infinite; }
+  .a-bandeau:nth-child(2) .a-bandeau__piste { animation-direction: reverse; }
+  @keyframes a-bandeau { to { transform: translateX(-50%); } }
+  .a-bandeau__mot {
+    display: inline-flex; align-items: center; gap: 0.5em; padding-inline-end: 0.5em; white-space: nowrap;
+    font-family: var(--f-titre); font-weight: 600; letter-spacing: -0.04em;
+    font-size: clamp(40px, 7vw, 104px); line-height: 1.1; color: var(--encre);
+  }
+  .a-bandeau:nth-child(2) .a-bandeau__mot { color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--encre) 45%, transparent); }
+  .a-bandeau__mot svg { width: 0.5em; height: 0.5em; fill: var(--goutte); }
+
+  /* ---- Les fonctions à l'horizontale ---- */
+  .a-mosaique.est-horizontal {
+    display: flex; gap: 22px; width: max-content; max-width: none;
+    margin-inline-start: max(0px, calc((100vw - 1120px) / 2 - (100vw - min(1120px, 100vw - 2 * var(--gouttiere))) / 2));
+  }
+  .a-mosaique.est-horizontal > * { width: 380px; flex: none; }
+  .a-mosaique.est-horizontal > .a-carte--grande { width: 520px; }
+  :global(html.mouvement) #fonctions .a-contenu { overflow: visible; }
+  :global(html.mouvement) #fonctions { overflow: hidden; }
+  @media (min-width: 1000px) {
+    :global(html.mouvement) #fonctions { padding: clamp(80px, 10vh, 110px) 0 40px; min-height: 100vh; }
+    :global(html.mouvement) #fonctions .a-mosaique { margin-top: 44px; }
+    .a-mosaique.est-horizontal > * { max-height: min(60vh, 560px); }
+  }
+
+  /* ---- Le grand Droplet ---- */
+  .a-marque {
+    position: relative; margin: clamp(60px, 8vw, 120px) 0 -0.06em; overflow: hidden; text-align: center; padding-bottom: 0.02em;
+    font-family: var(--f-titre); font-weight: 700; letter-spacing: -0.07em; line-height: 0.82;
+    font-size: clamp(96px, 24vw, 380px);
+    user-select: none;
+  }
+  .a-marque span {
+    display: inline-block;
+    background: linear-gradient(180deg, var(--encre) 10%, color-mix(in srgb, var(--encre) 8%, transparent) 92%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
   /* ---- 2. Le manifeste ---- */
   .a-manifeste { padding: clamp(100px, 14vw, 190px) 0; }
   .a-manifeste__texte {
@@ -676,7 +779,7 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
   .a-faq details[open] summary::after { transform: rotate(45deg); }
   .a-faq p { padding: 0 0 22px; color: var(--encre-2); line-height: 1.55; max-width: 40em; }
 
-  .a-fin { position: relative; overflow: hidden; padding: clamp(120px, 16vw, 200px) 0; text-align: center; }
+  .a-fin { position: relative; overflow: hidden; padding: clamp(120px, 16vw, 200px) 0 0; text-align: center; }
   .a-fin__halo {
     position: absolute; left: 50%; bottom: -40%; width: min(1000px, 140vw); aspect-ratio: 1.4; translate: -50% 0;
     background: radial-gradient(closest-side, color-mix(in srgb, var(--goutte) 45%, transparent), transparent);
