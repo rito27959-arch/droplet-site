@@ -225,7 +225,7 @@ export function demarrerTelephone3D({ toile, racine, rendu = false }: Options) {
   if (rendu) {
     // Rendu fixe pour l'image des téléphones (?rendu=angle).
     const angle = new URLSearchParams(location.search).get('rendu') ?? 'face';
-    p = pCible = angle === 'face' ? 0.5 : 0.12;
+    p = pCible = angle === 'face' ? 0.5 : angle === 'dos' ? 0.9 : 0.12;
     document.documentElement.classList.add('tel3d');
     toile.style.background = 'transparent';
     appliquerTheme();

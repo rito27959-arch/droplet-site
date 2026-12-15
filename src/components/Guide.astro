@@ -11,8 +11,9 @@ import Base from '../layouts/Base.astro';
 import Navigation from './Navigation.astro';
 import Pied from './Pied.astro';
 import Logo from './Logo.astro';
-import { LIEN_ANDROID } from '../config';
-import { chemin, textes, type Langue } from '../i18n';
+import Badge from './Badge.astro';
+import { FICHES, LIEN_ANDROID } from '../config';
+import { BASE, chemin, textes, type Langue } from '../i18n';
 import { enLigne } from '../docs/rendu';
 import { CLES_GUIDES, LANGUES_GUIDES, guide, type CleGuide } from '../guides';
 
@@ -62,9 +63,13 @@ const donnees = [
         <Logo taille={52} />
         <h1 class="guide__titre">{page.h1}</h1>
         <p class="guide__chapo">{page.chapo}</p>
-        <a class="bouton guide__bouton" href={LIEN_ANDROID}>{t.telechargerAndroid}</a>
+        <div class="guide__badges">
+          <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" />
+          <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" />
+        </div>
         <p class="guide__note">{t.heroNote}</p>
       </div>
+      <img class="guide__rendu" src={`${BASE}/3d/maillage-sombre.webp`} alt="" width="2000" height="870" aria-hidden="true" />
     </header>
 
     <article class="guide__texte">
@@ -100,6 +105,9 @@ const donnees = [
 </Base>
 
 <style>
+  .guide__badges { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 32px; }
+  .guide__rendu { display: block; width: min(1200px, 100% - 2 * var(--gouttiere)); height: auto; margin: 56px auto 0; }
+
   .guide {
     background: var(--blanc);
     color: var(--encre);

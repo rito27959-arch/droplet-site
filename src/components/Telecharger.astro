@@ -50,22 +50,27 @@ const donnees = [{
 <Base langue={langue} page="telecharger" titre={d.metaTitre} description={d.metaDescription} donnees={donnees}>
   <Navigation t={t} accueil={chemin(langue)} surAccueil={false} clairEnHaut={false} />
   <main class="tl">
-    <header class="tl__tete">
-      <div class="tl__icone"><Logo taille={72} /></div>
-      <h1>{d.titre}</h1>
-      <p class="tl__chapo">{d.chapo}</p>
-      <p class="tl__iphone" hidden data-iphone>{d.iphone}</p>
-      <div class="tl__badges">
-        <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" taille="grand" />
+    <header class="tl__tete tl__scene">
+      <div class="tl__gauche">
+        <div class="tl__icone"><Logo taille={44} /></div>
+        <h1>{d.titre}</h1>
+        <p class="tl__chapo">{d.chapo}</p>
+        <p class="tl__iphone" hidden data-iphone>{d.iphone}</p>
+        <div class="tl__badges">
+          <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" taille="grand" />
+        </div>
+        <p class="tl__sous">{d.sous} · <a class="tl__ancien" href={LIEN_ANDROID_32}>{d.ancien}</a></p>
+        <ul class="tl__fiche" data-fiche>
+          <li>{d.config}<strong>{d.android}</strong></li>
+          <li hidden data-version>{d.version}<strong></strong></li>
+          <li hidden data-taille>{d.taille}<strong></strong></li>
+          <li hidden data-date>{d.publiee}<strong></strong></li>
+        </ul>
       </div>
-      <p class="tl__sous">{d.sous}</p>
-      <p class="tl__sous"><a class="tl__ancien" href={LIEN_ANDROID_32}>{d.ancien}</a></p>
-      <ul class="tl__fiche" data-fiche>
-        <li>{d.config}<strong>{d.android}</strong></li>
-        <li hidden data-version>{d.version}<strong></strong></li>
-        <li hidden data-taille>{d.taille}<strong></strong></li>
-        <li hidden data-date>{d.publiee}<strong></strong></li>
-      </ul>
+      <div class="tl__visuel" aria-hidden="true">
+        <img class="tl__img tl__img--clair" src={`${BASE}/3d/telephone-trois-clair.webp`} alt="" width="600" height="790" />
+        <img class="tl__img tl__img--sombre" src={`${BASE}/3d/telephone-trois-sombre.webp`} alt="" width="600" height="790" />
+      </div>
     </header>
 
     <section class="tl__qr" aria-labelledby="qr">
@@ -313,6 +318,32 @@ const donnees = [{
   .tl__faq { max-width: 760px; text-align: start; }
   .tl__faq h2 { text-align: center; margin-bottom: 24px; }
   @media (max-width: 760px) { .tl__etapes { grid-template-columns: 1fr; } }
+  /* L'en-tête en scène, comme les pages de documents. */
+  .tl__scene {
+    max-width: 1120px !important; text-align: start !important;
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); align-items: center; gap: 32px;
+  }
+  .tl__scene h1 { font-size: clamp(52px, 7.4vw, 112px) !important; line-height: 0.95 !important; letter-spacing: -0.05em !important; max-width: 9ch; }
+  .tl__scene .tl__icone { margin: 0 0 28px !important; width: 76px !important; height: 76px !important; border-radius: 18px !important; }
+  .tl__scene .tl__chapo { margin-inline: 0 !important; }
+  .tl__scene .tl__badges { justify-content: flex-start; }
+  .tl__scene .tl__fiche { justify-content: flex-start; }
+  .tl__visuel { display: grid; place-items: center; }
+  .tl__img { width: min(100%, 400px); height: auto; filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.28)); }
+  .tl__img--sombre { display: none; }
+  :global(:root[data-theme='sombre']) .tl__img--clair { display: none; }
+  :global(:root[data-theme='sombre']) .tl__img--sombre { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='clair'])) .tl__img--clair { display: none; }
+    :global(:root:not([data-theme='clair'])) .tl__img--sombre { display: block; }
+  }
+  @media (max-width: 860px) {
+    .tl__scene { grid-template-columns: 1fr; text-align: center !important; }
+    .tl__scene .tl__icone { margin-inline: auto !important; }
+    .tl__scene h1 { margin-inline: auto; }
+    .tl__scene .tl__badges, .tl__scene .tl__fiche { justify-content: center; }
+    .tl__img { width: min(70vw, 300px); }
+  }
   .tl__qr { display: none; }
   @media (min-width: 900px) and (pointer: fine) {
     .tl__qr {
