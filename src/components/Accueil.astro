@@ -701,6 +701,19 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
 
+  /* ---- Sur téléphone : les cartes défilent au doigt, comme chez Apple ---- */
+  @media (max-width: 999px) {
+    .a-mosaique, .a-usages {
+      display: flex !important; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
+      margin-inline: calc(-1 * var(--gouttiere)); padding: 8px var(--gouttiere) 24px;
+      scroll-padding-inline: var(--gouttiere); scrollbar-width: none; overscroll-behavior-x: contain;
+    }
+    .a-mosaique::-webkit-scrollbar, .a-usages::-webkit-scrollbar { display: none; }
+    .a-mosaique > *, .a-usages > * { flex: none; width: min(82vw, 380px); scroll-snap-align: start; }
+    .a-mosaique > .a-carte--grande { width: min(86vw, 420px); max-height: 520px; }
+    .a-usage { min-height: 260px; }
+  }
+
   /* ---- 2. Le manifeste ---- */
   .a-manifeste { padding: clamp(100px, 14vw, 190px) 0; }
   .a-manifeste__texte {
