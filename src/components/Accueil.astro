@@ -101,6 +101,7 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
     <p>Droplet</p>
   </div>
   <div class="a-curseur cache" data-curseur aria-hidden="true"></div>
+  <canvas class="a-tel3d" data-tel3d aria-hidden="true"></canvas>
   <main class="a">
 
     <!-- 1. L'accroche -->
@@ -134,10 +135,8 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
         <div class="a-scene__sol" aria-hidden="true"></div>
         <div class="a-scene__anneau" aria-hidden="true"></div>
         <div class="a-scene__tel" aria-hidden="true">
-          <Appareil largeur="clamp(260px, 30vw, 390px)">
-            <div class="a-sombre"><Ecran t={t} vue="discussion" theme="sombre" anime /></div>
-            <div class="a-clair"><Ecran t={t} vue="discussion" theme="clair" anime /></div>
-          </Appareil>
+          <div class="a-sombre"><img class="a-rendu" src={`${BASE}/3d/telephone-trois-sombre.webp`} alt="" width="600" height="790" /></div>
+          <div class="a-clair"><img class="a-rendu" src={`${BASE}/3d/telephone-trois-clair.webp`} alt="" width="600" height="790" /></div>
         </div>
         <ol class="a-scene__legendes">
           {etapes.slice(0, 3).map((e, i) => (
@@ -323,6 +322,19 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
 <script>
   import { demarrerMouvement } from '../scripts/accueil-mouvement';
   demarrerMouvement();
+  // Le téléphone 3D : ordinateur, souris, bonne connexion, animations permises.
+  {
+    const toile = document.querySelector<HTMLCanvasElement>('[data-tel3d]');
+    const rendu = new URLSearchParams(location.search).has('rendu');
+    const c = (navigator as any).connection || {};
+    const ok = rendu || (matchMedia('(min-width: 900px) and (pointer: fine)').matches
+      && !matchMedia('(prefers-reduced-motion: reduce)').matches && !c.saveData
+      && !!document.createElement('canvas').getContext('webgl2'));
+    if (toile && ok) {
+      import('../scripts/telephone3d').then(({ demarrerTelephone3D }) =>
+        demarrerTelephone3D({ toile, racine: import.meta.env.BASE_URL.replace(/\/$/, ''), rendu }));
+    }
+  }
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Les blocs entrent une fois, quand ils arrivent à l'écran.
@@ -563,6 +575,18 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
     .a-legende p { font-size: 15px; }
   }
 
+  .a-rendu { width: clamp(300px, 36vw, 460px); height: auto; filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.28)); }
+  @media (max-width: 860px) { .a-rendu { width: min(88vw, 400px); } }
+  /* ---- Le téléphone 3D ---- */
+  .a-tel3d { display: none; }
+  :global(html.tel3d) .a-tel3d { display: block; position: fixed; inset: 0; width: 100%; height: 100vh; z-index: 1; pointer-events: none; transition: opacity 0.2s; }
+  :global(html.tel3d) .a-scene__tel { visibility: hidden; }
+  :global(html.tel3d) .a-hero__texte { position: relative; z-index: 2; }
+  :global(html.tel3d) .a-scene__legendes { z-index: 3; }
+  :global(html.tel3d) .a-scene__colle { z-index: auto; }
+  :global(html.tel3d) .a-scene__sol, :global(html.tel3d) .a-scene__anneau { z-index: 0; }
+  :global(html.tel3d) .a-manifeste, :global(html.tel3d) .a-bandeaux { position: relative; z-index: 2; }
+
   /* ---- L'arrivée ---- */
   .a-arrivee { display: none; }
   :global(html.js:not(.pret)) .a-arrivee {
@@ -627,8 +651,8 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
 
   /* ---- Le grand Droplet ---- */
   .a-marque {
-    position: relative; margin: clamp(60px, 8vw, 120px) 0 -0.06em; overflow: hidden; text-align: center; padding-bottom: 0.02em;
-    font-family: var(--f-titre); font-weight: 700; letter-spacing: -0.07em; line-height: 0.82;
+    position: relative; margin: clamp(60px, 8vw, 120px) 0 0; overflow: hidden; text-align: center; padding-bottom: 0.04em;
+    font-family: var(--f-titre); font-weight: 700; letter-spacing: -0.07em; line-height: 0.92;
     font-size: clamp(96px, 24vw, 380px);
     user-select: none;
   }
