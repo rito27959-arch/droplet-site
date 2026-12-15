@@ -21,3 +21,17 @@ export const EMAIL_CONTACT = 'contact@dropletmesh.app';
 
 /** L'adresse publique du site, telle qu'affichée dans les mentions légales. */
 export const SITE_AFFICHE = 'dropletmesh.app';
+
+/** Les fiches de Droplet sur les boutiques gratuites. Laissez `null` tant que
+ *  la fiche n'est pas publiée : la page « Télécharger » affiche « Bientôt ». */
+export const FICHES = {
+  github: 'https://github.com/rito27959-arch/droplet/releases/latest',
+  uptodown: null as string | null,
+  apkpure: null as string | null,
+  aptoide: null as string | null,
+};
+
+/** L'empreinte SHA-256 du certificat qui signe Droplet : la même pour toutes
+ *  les boutiques. Elle est publique (déjà dans assetlinks.json). */
+export const EMPREINTE_CERTIFICAT =
+  '07:0E:D3:67:B1:46:F2:3D:89:54:2D:FB:D4:BB:BB:29:8F:88:76:B0:8B:30:13:19:78:04:08:22:C5:F5:5B:82';

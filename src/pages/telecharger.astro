@@ -1,0 +1,234 @@
+---
+// /telecharger/ — d'où installer Droplet, comment, et comment vérifier.
+//
+// Une seule action en haut (l'APK direct, signé par Droplet), puis les
+// autres sources, toutes signées par la MÊME clé : on peut passer de l'une à
+// l'autre sans désinstaller. Une boutique sans fiche publiée affiche
+// « Bientôt » (FICHES dans config.ts), jamais un lien vide.
+import Base from '../layouts/Base.astro';
+import Navigation from '../components/Navigation.astro';
+import Pied from '../components/Pied.astro';
+import Logo from '../components/Logo.astro';
+import { chemin, textes } from '../i18n';
+import { EMPREINTE_CERTIFICAT, FICHES, LIEN_ANDROID } from '../config';
+
+const langue = 'fr';
+const t = textes(langue);
+const BASE_PUB = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+type Source = {
+  id: string;
+  nom: string;
+  note: string;
+  lien: string | null;
+  action: string;
+  logo?: string;
+};
+const sources: Source[] = [
+  { id: 'github', nom: 'GitHub', note: 'Chaque version, avec son historique et son empreinte.', lien: FICHES.github, action: 'Voir les versions', logo: `${BASE_PUB}/plateformes/github.svg` },
+  { id: 'uptodown', nom: 'Uptodown', note: 'Mises à jour proposées par l’app Uptodown.', lien: FICHES.uptodown, action: 'Ouvrir la fiche' },
+  { id: 'apkpure', nom: 'APKPure', note: 'Mises à jour proposées par l’app APKPure.', lien: FICHES.apkpure, action: 'Ouvrir la fiche' },
+  { id: 'aptoide', nom: 'Aptoide', note: 'Mises à jour proposées par l’app Aptoide.', lien: FICHES.aptoide, action: 'Ouvrir la fiche', logo: `${BASE_PUB}/plateformes/aptoide.png` },
+];
+---
+<Base langue={langue} page="telecharger" titre="Télécharger Droplet" description="Installer Droplet sur Android : le fichier direct, GitHub, Uptodown, APKPure ou Aptoide. Gratuit, Android 8 et plus." langues={['fr']}>
+  <Navigation t={t} accueil={chemin(langue)} surAccueil={false} clairEnHaut={false} />
+  <main class="tl">
+    <header class="tl__tete">
+      <div class="tl__icone"><Logo taille={72} /></div>
+      <h1>Télécharger Droplet</h1>
+      <p class="tl__chapo">Gratuit, pour Android 8 et plus. Le même fichier, signé par Droplet, où que vous le preniez.</p>
+      <a class="tl__principal" href={LIEN_ANDROID}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>
+        Télécharger l’APK
+      </a>
+      <p class="tl__sous">Directement depuis dropletmesh.app · iPhone : pas encore</p>
+    </header>
+
+    <section class="tl__bloc" aria-labelledby="ailleurs">
+      <h2 id="ailleurs">Ou depuis votre boutique</h2>
+      <p class="tl__aide">Toutes ces versions portent la même signature : vous pouvez passer de l’une à l’autre sans perdre vos messages.</p>
+      <ul class="tl__sources">
+        <li class="tl__source tl__source--site">
+          <span class="tl__logo tl__logo--droplet"><Logo taille={30} /></span>
+          <span class="tl__texte"><strong>dropletmesh.app</strong><span>Le fichier direct, toujours la dernière version.</span></span>
+          <a class="tl__action" href={LIEN_ANDROID}>Télécharger</a>
+        </li>
+        {sources.map((s) => (
+          <li class="tl__source">
+            <span class:list={['tl__logo', `tl__logo--${s.id}`]}>
+              {s.logo ? <img src={s.logo} alt="" loading="lazy" /> : <span class="tl__initiale">{s.nom[0]}</span>}
+            </span>
+            <span class="tl__texte"><strong>{s.nom}</strong><span>{s.note}</span></span>
+            {s.lien
+              ? <a class="tl__action" href={s.lien} rel="noopener">{s.action}</a>
+              : <span class="tl__bientot">Bientôt</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="tl__bloc" aria-labelledby="installer">
+      <h2 id="installer">Installer en trois gestes</h2>
+      <ol class="tl__etapes">
+        <li><strong>Ouvrez le fichier</strong><span>Une fois téléchargé, touchez <em>Droplet.apk</em> dans la notification ou dans Téléchargements.</span></li>
+        <li><strong>Autorisez une fois</strong><span>Android demande d’autoriser votre navigateur à installer des applications. Acceptez, puis revenez en arrière.</span></li>
+        <li><strong>Installez</strong><span>Touchez « Installer ». Les mises à jour suivantes s’installent par-dessus, sans rien perdre.</span></li>
+      </ol>
+    </section>
+
+    <section class="tl__bloc" aria-labelledby="verifier">
+      <h2 id="verifier">Vérifier que c’est bien Droplet</h2>
+      <p class="tl__aide">Si l’empreinte du certificat d’un APK ne correspond pas à celle-ci, ne l’installez pas : il ne vient pas de nous.</p>
+      <code class="tl__empreinte">{EMPREINTE_CERTIFICAT}</code>
+      <p class="tl__aide tl__aide--petit">Sur ordinateur : <code>keytool -printcert -jarfile Droplet.apk</code>, ligne SHA256.</p>
+    </section>
+  </main>
+  <Pied t={t} langue={langue} page="telecharger" titrePage="Télécharger" />
+</Base>
+
+<style>
+  .tl {
+    background: var(--noir);
+    color: var(--encre);
+    padding: calc(96px + 4vh) var(--gouttiere) 96px;
+  }
+  .tl__tete {
+    max-width: 640px;
+    margin: 0 auto 88px;
+    text-align: center;
+  }
+  .tl__icone {
+    width: 104px; height: 104px;
+    margin: 0 auto 28px;
+    display: grid; place-items: center;
+    border-radius: 26px;
+    background: #111216;
+    box-shadow: inset 0 0 0 1px var(--trait-nuit);
+    animation: tl-goutte 900ms var(--ease-sortie, cubic-bezier(.2,.8,.2,1)) both;
+  }
+  @keyframes tl-goutte {
+    from { transform: translateY(-14px) scale(.92); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .tl h1 {
+    font-family: var(--f-titre);
+    font-size: clamp(40px, 7vw, 72px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    margin: 0 0 18px;
+  }
+  .tl__chapo {
+    font-size: clamp(17px, 2vw, 21px);
+    line-height: 1.45;
+    color: var(--encre-2);
+    margin: 0 auto 36px;
+    max-width: 30em;
+  }
+  .tl__principal {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 16px 30px;
+    border-radius: 999px;
+    background: var(--goutte);
+    color: #fff;
+    font-weight: 600;
+    font-size: 18px;
+    text-decoration: none;
+    transition: transform 160ms var(--ease), background 160ms;
+  }
+  .tl__principal svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .tl__principal:hover { background: var(--goutte-pale); }
+  .tl__principal:active { transform: scale(.97); }
+  .tl__principal:focus-visible, .tl__action:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+  .tl__sous { margin: 16px 0 0; font-size: 14px; color: var(--encre-2); }
+
+  .tl__bloc { max-width: 720px; margin: 0 auto 72px; }
+  .tl h2 {
+    font-family: var(--f-titre);
+    font-size: clamp(26px, 3.4vw, 34px);
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+  .tl__aide { color: var(--encre-2); font-size: 16px; line-height: 1.5; margin: 0 0 24px; max-width: 36em; }
+  .tl__aide--petit { font-size: 14px; margin-top: 14px; }
+
+  .tl__sources {
+    list-style: none; margin: 0; padding: 0;
+    border-radius: 22px;
+    background: var(--carte-sombre);
+    overflow: hidden;
+  }
+  .tl__source {
+    display: grid;
+    grid-template-columns: 52px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+  }
+  .tl__source + .tl__source { box-shadow: inset 0 1px 0 var(--trait-nuit); }
+  .tl__logo {
+    width: 52px; height: 52px;
+    border-radius: 13px;
+    display: grid; place-items: center;
+    overflow: hidden;
+    background: #1f2026;
+  }
+  .tl__logo img { width: 100%; height: 100%; object-fit: contain; }
+  .tl__logo--github { background: #24292f; }
+  .tl__logo--github img { width: 30px; height: 30px; }
+  .tl__logo--aptoide { background: transparent; }
+  .tl__initiale { font-weight: 700; font-size: 22px; color: var(--encre-2); }
+  .tl__texte { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .tl__texte strong { font-size: 17px; font-weight: 600; }
+  .tl__texte span { font-size: 14px; color: var(--encre-2); line-height: 1.35; }
+  .tl__action {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.1);
+    color: var(--lien-clair);
+    font-size: 15px; font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 160ms;
+  }
+  .tl__action:hover { background: rgba(255,255,255,.16); }
+  .tl__bientot { font-size: 14px; color: var(--encre-2); padding: 8px 4px; }
+
+  .tl__etapes { list-style: none; counter-reset: e; margin: 0; padding: 0; display: grid; gap: 22px; }
+  .tl__etapes li {
+    counter-increment: e;
+    display: grid; grid-template-columns: 40px 1fr; column-gap: 16px; row-gap: 4px;
+  }
+  .tl__etapes li::before {
+    content: counter(e);
+    grid-row: span 2;
+    width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--goutte-nuit); color: var(--goutte-pale);
+    font-weight: 700;
+  }
+  .tl__etapes strong { font-size: 18px; }
+  .tl__etapes span { color: var(--encre-2); line-height: 1.5; }
+
+  .tl__empreinte {
+    display: block;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: var(--carte-sombre);
+    font-size: 14px; line-height: 1.6;
+    word-break: break-all;
+    color: var(--encre);
+  }
+  .tl code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  @media (max-width: 520px) {
+    .tl__source { grid-template-columns: 44px 1fr; }
+    .tl__logo { width: 44px; height: 44px; }
+    .tl__action, .tl__bientot { grid-column: 2; justify-self: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tl__icone { animation: none; }
+  }
+</style>
