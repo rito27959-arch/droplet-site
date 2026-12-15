@@ -5,9 +5,7 @@
 // claire sur les claires ; elle se resserre quand on défile.
 import Logo from './Logo.astro';
 import SelecteurCouleur from './SelecteurCouleur.astro';
-import { LIEN_ANDROID } from '../config';
 import type { Textes } from '../i18n/fr';
-import { chemin } from '../i18n';
 
 interface Props {
   t: Textes;
@@ -20,9 +18,9 @@ interface Props {
 }
 const { t, accueil, surAccueil = true, clairEnHaut = false } = Astro.props;
 const base = surAccueil ? '' : accueil;
-// En français, le bouton mène à la page Télécharger (sources, installation,
-// vérification) ; ailleurs, droit à l'APK tant que la page n'est pas traduite.
-const lienTelecharger = accueil === chemin('fr') ? chemin('fr', 'telecharger') : LIEN_ANDROID;
+// Le bouton mène à la page Télécharger (sources, installation, vérification),
+// dans la langue de la page.
+const lienTelecharger = `${accueil}telecharger/`;
 const liens = [
   { texte: t.galerieTitre.replace(/[.。]$/, ''), href: `${base}#fonctions` },
   { texte: t.navFonctionnement, href: `${base}#parcours` },

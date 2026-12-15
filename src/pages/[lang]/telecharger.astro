@@ -1,0 +1,12 @@
+---
+// /en/telecharger/, /de/telecharger/… (même chemin dans toutes les langues,
+// pour que les liens hreflang se répondent).
+import Telecharger from '../../components/Telecharger.astro';
+import { LANGUES, LANGUE_PAR_DEFAUT, type Langue } from '../../i18n';
+
+export function getStaticPaths() {
+  return LANGUES.filter((l) => l.code !== LANGUE_PAR_DEFAUT).map((l) => ({ params: { lang: l.code } }));
+}
+const langue = Astro.params.lang as Langue;
+---
+<Telecharger langue={langue} />

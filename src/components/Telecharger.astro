@@ -1,0 +1,329 @@
+---
+// LA PAGE « TÉLÉCHARGER », dans une langue donnée.
+//
+// Ce que font les grandes messageries (WhatsApp, Telegram, Signal) :
+//   • un seul bouton principal, la configuration minimale et la version
+//     juste dessous (WhatsApp) ;
+//   • sur ordinateur, un code QR pour l'avoir sur le téléphone ;
+//   • l'installation expliquée (Telegram) ;
+//   • l'empreinte du certificat pour vérifier l'APK (Signal) ;
+//   • les questions qu'on se pose vraiment.
+// Une boutique sans fiche publiée affiche « Bientôt » (FICHES, config.ts).
+import QRCode from 'qrcode';
+import Base from '../layouts/Base.astro';
+import Navigation from './Navigation.astro';
+import Pied from './Pied.astro';
+import Logo from './Logo.astro';
+import { BASE, chemin, textes, type Langue } from '../i18n';
+import { EMPREINTE_CERTIFICAT, FICHES, LIEN_ANDROID } from '../config';
+import { textesTelecharger } from '../telecharger/textes';
+
+interface Props { langue: Langue }
+const { langue } = Astro.props;
+const t = textes(langue);
+const d = textesTelecharger[langue];
+const site = Astro.site ?? new URL('https://dropletmesh.app');
+const urlPage = new URL(chemin(langue, 'telecharger'), site).toString();
+const qr = await QRCode.toString(urlPage, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } });
+
+type Source = { id: string; nom: string; note: string; lien: string | null; action: string; logo: string };
+const sources: Source[] = [
+  { id: 'github', nom: 'GitHub', note: d.noteGithub, lien: FICHES.github, action: d.voirVersions, logo: `${BASE}/plateformes/github.svg` },
+  { id: 'uptodown', nom: 'Uptodown', note: d.noteBoutique('Uptodown'), lien: FICHES.uptodown, action: d.ouvrirFiche, logo: `${BASE}/plateformes/uptodown.svg` },
+  { id: 'apkpure', nom: 'APKPure', note: d.noteBoutique('APKPure'), lien: FICHES.apkpure, action: d.ouvrirFiche, logo: `${BASE}/plateformes/apkpure.svg` },
+  { id: 'aptoide', nom: 'Aptoide', note: d.noteBoutique('Aptoide'), lien: FICHES.aptoide, action: d.ouvrirFiche, logo: `${BASE}/plateformes/aptoide.png` },
+];
+const donnees = [{
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Droplet',
+  applicationCategory: 'CommunicationApplication',
+  operatingSystem: 'Android 8.0+',
+  downloadUrl: LIEN_ANDROID,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'XAF' },
+  url: urlPage,
+}];
+---
+<Base langue={langue} page="telecharger" titre={d.metaTitre} description={d.metaDescription} donnees={donnees}>
+  <Navigation t={t} accueil={chemin(langue)} surAccueil={false} clairEnHaut={false} />
+  <main class="tl">
+    <header class="tl__tete">
+      <div class="tl__icone"><Logo taille={72} /></div>
+      <h1>{d.titre}</h1>
+      <p class="tl__chapo">{d.chapo}</p>
+      <p class="tl__iphone" hidden data-iphone>{d.iphone}</p>
+      <a class="tl__principal" href={LIEN_ANDROID}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>
+        {d.bouton}
+      </a>
+      <p class="tl__sous">{d.sous}</p>
+      <ul class="tl__fiche" data-fiche>
+        <li>{d.config}<strong>{d.android}</strong></li>
+        <li hidden data-version>{d.version}<strong></strong></li>
+        <li hidden data-taille>{d.taille}<strong></strong></li>
+        <li hidden data-date>{d.publiee}<strong></strong></li>
+      </ul>
+    </header>
+
+    <section class="tl__qr" aria-labelledby="qr">
+      <div class="tl__qr-code" set:html={qr} />
+      <div>
+        <h2 id="qr">{d.qrTitre}</h2>
+        <p>{d.qrTexte}</p>
+      </div>
+    </section>
+
+    <section class="tl__bloc" aria-labelledby="ailleurs">
+      <h2 id="ailleurs">{d.boutiquesTitre}</h2>
+      <p class="tl__aide">{d.boutiquesAide}</p>
+      <ul class="tl__sources">
+        <li class="tl__source">
+          <span class="tl__logo tl__logo--droplet"><Logo taille={30} /></span>
+          <span class="tl__texte"><strong>dropletmesh.app</strong><span>{d.noteSite}</span></span>
+          <a class="tl__action" href={LIEN_ANDROID}>{d.telecharger}</a>
+        </li>
+        {sources.map((s) => (
+          <li class="tl__source">
+            <span class:list={['tl__logo', `tl__logo--${s.id}`]}><img src={s.logo} alt="" width="52" height="52" loading="lazy" /></span>
+            <span class="tl__texte"><strong>{s.nom}</strong><span>{s.note}</span></span>
+            {s.lien
+              ? <a class="tl__action" href={s.lien} rel="noopener">{s.action}</a>
+              : <span class="tl__bientot">{d.bientot}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="tl__bloc" aria-labelledby="installer">
+      <h2 id="installer">{d.installTitre}</h2>
+      <ol class="tl__etapes">
+        {d.etapes.map(([titre, texte]) => <li><strong>{titre}</strong><span>{texte}</span></li>)}
+      </ol>
+    </section>
+
+    <section class="tl__bloc" aria-labelledby="verifier">
+      <h2 id="verifier">{d.verifTitre}</h2>
+      <p class="tl__aide">{d.verifAide}</p>
+      <code class="tl__empreinte" dir="ltr">{EMPREINTE_CERTIFICAT}</code>
+      <p class="tl__aide tl__aide--petit">{d.verifCommande} <code dir="ltr">apksigner verify --print-certs Droplet.apk</code></p>
+    </section>
+
+    <section class="tl__bloc tl__faq" aria-labelledby="faq">
+      <h2 id="faq">{d.faqTitre}</h2>
+      {d.faq.map(([q, r]) => <details><summary>{q}</summary><p>{r}</p></details>)}
+    </section>
+  </main>
+  <Pied t={t} langue={langue} page="telecharger" titrePage={d.titre} />
+</Base>
+
+<script>
+  // iPhone : on le dit tout de suite, plutôt que de laisser télécharger un APK.
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    document.querySelector<HTMLElement>('[data-iphone]')?.removeAttribute('hidden');
+  }
+  // La dernière version publiée sur GitHub : numéro, taille, date. Si GitHub
+  // ne répond pas, la ligne reste simplement cachée.
+  (async () => {
+    try {
+      const r = await fetch('https://api.github.com/repos/rito27959-arch/droplet/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
+      if (!r.ok) return;
+      const v = await r.json();
+      const apk = (v.assets ?? []).find((a: any) => /arm64.*\.apk$/i.test(a.name)) ?? (v.assets ?? []).find((a: any) => /\.apk$/i.test(a.name));
+      const langue = document.documentElement.lang || 'fr';
+      const montrer = (sel: string, texte: string) => {
+        const li = document.querySelector<HTMLElement>(sel);
+        if (!li || !texte) return;
+        li.querySelector('strong')!.textContent = texte;
+        li.removeAttribute('hidden');
+      };
+      montrer('[data-version]', String(v.tag_name ?? '').replace(/^v/, ''));
+      if (apk) montrer('[data-taille]', new Intl.NumberFormat(langue, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 0 }).format(apk.size / 1e6));
+      if (v.published_at) montrer('[data-date]', new Intl.DateTimeFormat(langue, { dateStyle: 'medium' }).format(new Date(v.published_at)));
+    } catch {
+      /* hors ligne : rien à montrer */
+    }
+  })();
+</script>
+
+<style>
+  .tl {
+    background: var(--noir);
+    color: var(--encre);
+    padding: calc(96px + 4vh) var(--gouttiere) 96px;
+  }
+  .tl__tete {
+    max-width: 640px;
+    margin: 0 auto 88px;
+    text-align: center;
+  }
+  .tl__icone {
+    width: 104px; height: 104px;
+    margin: 0 auto 28px;
+    display: grid; place-items: center;
+    border-radius: 26px;
+    background: #111216;
+    box-shadow: inset 0 0 0 1px var(--trait-nuit);
+    animation: tl-goutte 900ms var(--ease-sortie, cubic-bezier(.2,.8,.2,1)) both;
+  }
+  @keyframes tl-goutte {
+    from { transform: translateY(-14px) scale(.92); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .tl h1 {
+    font-family: var(--f-titre);
+    font-size: clamp(40px, 7vw, 72px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    margin: 0 0 18px;
+  }
+  .tl__chapo {
+    font-size: clamp(17px, 2vw, 21px);
+    line-height: 1.45;
+    color: var(--encre-2);
+    margin: 0 auto 36px;
+    max-width: 30em;
+  }
+  .tl__principal {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 16px 30px;
+    border-radius: 999px;
+    background: var(--goutte);
+    color: #fff;
+    font-weight: 600;
+    font-size: 18px;
+    text-decoration: none;
+    transition: transform 160ms var(--ease), background 160ms;
+  }
+  .tl__principal svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .tl__principal:hover { background: var(--goutte-pale); }
+  .tl__principal:active { transform: scale(.97); }
+  .tl__principal:focus-visible, .tl__action:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+  .tl__sous { margin: 16px 0 0; font-size: 14px; color: var(--encre-2); }
+
+  .tl__bloc { max-width: 720px; margin: 0 auto 72px; }
+  .tl h2 {
+    font-family: var(--f-titre);
+    font-size: clamp(26px, 3.4vw, 34px);
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+  .tl__aide { color: var(--encre-2); font-size: 16px; line-height: 1.5; margin: 0 0 24px; max-width: 36em; }
+  .tl__aide--petit { font-size: 14px; margin-top: 14px; }
+
+  .tl__sources {
+    list-style: none; margin: 0; padding: 0;
+    border-radius: 22px;
+    background: var(--carte-sombre);
+    overflow: hidden;
+  }
+  .tl__source {
+    display: grid;
+    grid-template-columns: 52px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+  }
+  .tl__source + .tl__source { box-shadow: inset 0 1px 0 var(--trait-nuit); }
+  .tl__logo {
+    width: 52px; height: 52px;
+    border-radius: 13px;
+    display: grid; place-items: center;
+    overflow: hidden;
+    background: #1f2026;
+  }
+  .tl__logo img { width: 100%; height: 100%; object-fit: contain; }
+  .tl__logo--github { background: #24292f; }
+  .tl__logo--github img { width: 30px; height: 30px; }
+  .tl__logo--aptoide { background: transparent; }
+  .tl__initiale { font-weight: 700; font-size: 22px; color: var(--encre-2); }
+  .tl__texte { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .tl__texte strong { font-size: 17px; font-weight: 600; }
+  .tl__texte span { font-size: 14px; color: var(--encre-2); line-height: 1.35; }
+  .tl__action {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.1);
+    color: var(--lien-clair);
+    font-size: 15px; font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 160ms;
+  }
+  .tl__action:hover { background: rgba(255,255,255,.16); }
+  .tl__bientot { font-size: 14px; color: var(--encre-2); padding: 8px 4px; }
+
+  .tl__etapes { list-style: none; counter-reset: e; margin: 0; padding: 0; display: grid; gap: 22px; }
+  .tl__etapes li {
+    counter-increment: e;
+    display: grid; grid-template-columns: 40px 1fr; column-gap: 16px; row-gap: 4px;
+  }
+  .tl__etapes li::before {
+    content: counter(e);
+    grid-row: span 2;
+    width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--goutte-nuit); color: var(--goutte-pale);
+    font-weight: 700;
+  }
+  .tl__etapes strong { font-size: 18px; }
+  .tl__etapes span { color: var(--encre-2); line-height: 1.5; }
+
+  .tl__empreinte {
+    display: block;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: var(--carte-sombre);
+    font-size: 14px; line-height: 1.6;
+    word-break: break-all;
+    color: var(--encre);
+  }
+  .tl code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  @media (max-width: 520px) {
+    .tl__source { grid-template-columns: 44px 1fr; }
+    .tl__logo { width: 44px; height: 44px; }
+    .tl__action, .tl__bientot { grid-column: 2; justify-self: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tl__icone { animation: none; }
+  }
+
+  /* Configuration minimale et dernière version, façon WhatsApp. */
+  .tl__fiche {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px;
+    margin: 28px 0 0; padding: 0; list-style: none;
+    font-size: 14px; color: var(--encre-2);
+  }
+  .tl__fiche strong { color: var(--encre); font-weight: 600; margin-inline-start: 6px; }
+  .tl__fiche [hidden] { display: none; }
+  .tl__iphone {
+    margin: 0 auto 28px; max-width: 30em;
+    padding: 12px 18px; border-radius: 14px;
+    background: rgba(255, 159, 10, 0.12); color: #ffd28a; font-size: 15px;
+  }
+  /* Le code QR : seulement sur un ordinateur, là où il sert. */
+  .tl__qr { display: none; }
+  @media (min-width: 900px) and (pointer: fine) {
+    .tl__qr {
+      display: grid; grid-template-columns: 148px 1fr; gap: 28px; align-items: center;
+      max-width: 720px; margin: 0 auto 72px; padding: 24px;
+      border-radius: 22px; background: var(--carte-sombre);
+    }
+  }
+  .tl__qr-code { background: #fff; border-radius: 14px; padding: 10px; line-height: 0; }
+  .tl__qr-code :global(svg) { width: 128px; height: 128px; }
+  .tl__qr h2 { font-size: 24px; margin-bottom: 6px; }
+  .tl__qr p { margin: 0; color: var(--encre-2); line-height: 1.5; }
+  .tl__logo--uptodown, .tl__logo--apkpure { background: #fff; }
+  .tl__logo--uptodown img { width: 30px; height: 30px; }
+  .tl__logo--apkpure img { width: 34px; height: 34px; }
+  .tl__faq details { padding: 18px 0; box-shadow: inset 0 -1px 0 var(--trait-nuit); }
+  .tl__faq summary { cursor: pointer; font-size: 17px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .tl__faq summary::-webkit-details-marker { display: none; }
+  .tl__faq summary::after { content: '+'; color: var(--encre-2); font-weight: 400; transition: transform 200ms var(--ease); }
+  .tl__faq details[open] summary::after { transform: rotate(45deg); }
+  .tl__faq p { margin: 10px 0 0; color: var(--encre-2); line-height: 1.55; }
+  .tl__faq summary:focus-visible { outline: 3px solid var(--signal); outline-offset: 4px; border-radius: 6px; }
+</style>
