@@ -20,6 +20,7 @@ import Badge from './Badge.astro';
 import { BASE, chemin, textes, type Langue } from '../i18n';
 import { FICHES, LIEN_ANDROID } from '../config';
 import { textesTelecharger } from '../telecharger/textes';
+import QRCode from 'qrcode';
 
 interface Props { langue: Langue }
 const { langue } = Astro.props;
@@ -46,6 +47,9 @@ const motsAccroche = accroche1.split(/\s+/).map((m) => (parLettre ? [...m] : [m]
 // Le bandeau : des mots déjà traduits.
 const bandeau = [t.conf1Titre, 'Bluetooth', 'Wi‑Fi', t.conf2Titre, t.fGroupesTitre, t.conf3Titre, t.fAppelsTitre, t.fEphemeresTitre];
 const lienTelecharger = `${accueil}telecharger/`;
+const site = Astro.site ?? new URL('https://dropletmesh.app');
+const qr = await QRCode.toString(new URL(chemin(langue, 'telecharger'), site).toString(), { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } });
+const comparaison = [[t.comp1, false], [t.comp2, false], [t.comp3, null], [t.comp4, false]] as const;
 
 // Le manifeste, mot par mot (les écritures sans espaces, mot par caractère).
 const sansEspaces = langue === 'zh';
@@ -174,6 +178,34 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
 
     <!-- 1 bis. Le produit, en très grand, qui se pose pendant qu'on défile
          (Apple), dans une lumière de Linear. Trois légendes racontent le trajet. -->
+
+    <!-- 1 ter. L'essai, comme l'extrait audio de Headspace : on touche le
+         produit avant de l'installer. -->
+    <section class="a-section a-demo" data-demo data-livre={t.demoLivre}>
+      <div class="a-contenu">
+        <h2 class="a-titre a-degrade">{t.demoTitre}</h2>
+        <p class="a-chapo">{t.demoTexte}</p>
+        <div class="a-demo__carte">
+          <form class="a-demo__champ" data-demo-form>
+            <label class="visuellement-cache" for="demo-message">{t.demoTitre}</label>
+            <input id="demo-message" maxlength="60" value={t.demoDefaut} autocomplete="off" />
+            <button type="submit">{t.demoBouton}</button>
+          </form>
+          <ol class="a-demo__chemin" aria-hidden="true">
+            {[t.demoVous, t.demoRelais, t.demoRelais, t.demoAmi].map((nom, i) => (
+              <li class="a-demo__noeud" data-noeud={i}>
+                <span class="a-demo__tel"><span class="a-demo__bulle" data-bulle></span></span>
+                <small>{nom}</small>
+              </li>
+            ))}
+            <span class="a-demo__goutte" data-goutte></span>
+          </ol>
+          <p class="a-demo__etat" data-etat aria-live="polite"></p>
+        </div>
+        <p class="a-demo__note">{t.demoNote}</p>
+      </div>
+    </section>
+
     <section class="a-scene" data-scene aria-label={t.parcoursTitre}>
       <div class="a-scene__colle">
         <div class="a-scene__sol" aria-hidden="true"></div>
@@ -313,6 +345,27 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
       </div>
     </section>
 
+    <!-- 6 bis. Les objections, en face : ce que Droplet fait qu'une messagerie classique ne fait pas. -->
+    <section class="a-section a-comp">
+      <div class="a-contenu a-contenu--etroit">
+        <h2 class="a-titre a-degrade">{t.compTitre}</h2>
+        <div class="a-comp__table" role="table">
+          <div class="a-comp__ligne a-comp__tete" role="row">
+            <span role="columnheader"></span>
+            <span role="columnheader" class="a-comp__nous"><img src={`${BASE}/favicon.svg`} alt="" width="20" height="20" />Droplet</span>
+            <span role="columnheader">{t.compAutre}</span>
+          </div>
+          {comparaison.map(([nom, autre]) => (
+            <div class="a-comp__ligne" role="row">
+              <span role="rowheader">{nom}</span>
+              <span role="cell" class="a-comp__nous"><i class="a-oui" aria-label="✓">✓</i></span>
+              <span role="cell">{autre === null ? <em>{t.compSelon}</em> : <i class="a-non" aria-label="✗">✕</i>}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
     <!-- 7. Questions, puis la fin -->
     <section id="questions" class="a-section a-section--gris">
       <div class="a-contenu a-contenu--etroit">
@@ -338,6 +391,7 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
           <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" taille="grand" />
         </div>
         <p class="a-hero__note">{t.heroNote}</p>
+        <div class="a-qr"><span class="a-qr__code" set:html={qr} /><p>{t.qrTexte}</p></div>
         <p class="a-bientot">
           <span>{bientotSur}</span>
           {autres.map((o) => <img src={o.logo} alt={o.nom} title={o.nom} width="22" height="22" loading="lazy" />)}
@@ -346,12 +400,69 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
       <p class="a-marque" data-marque aria-hidden="true">{[...'Droplet'].map((l) => <span>{l}</span>)}</p>
     </section>
   </main>
+  <!-- La barre qui suit, comme Duolingo ou Revolut : le téléchargement
+       reste à un geste, une fois l'ouverture passée. -->
+  <div class="a-suivi" data-suivi>
+    <img src={`${BASE}/favicon.svg`} alt="" width="28" height="28" />
+    <span class="a-suivi__texte"><b>Droplet</b><small>{t.barreTexte}</small></span>
+    <a class="a-suivi__cta" href={LIEN_ANDROID}>{t.gratuit}</a>
+  </div>
   <Pied t={t} langue={langue} />
 </Base>
 
 <script>
   import { demarrerMouvement } from '../scripts/accueil-mouvement';
   demarrerMouvement();
+
+  // La barre qui suit : visible entre la fin de l'ouverture et la fin de page.
+  const suivi = document.querySelector<HTMLElement>('[data-suivi]');
+  const ouverture = document.querySelector<HTMLElement>('[data-hero]');
+  const fin = document.querySelector<HTMLElement>('.a-fin');
+  if (suivi && ouverture && fin && 'IntersectionObserver' in window) {
+    let ouvVisible = true, finVisible = false;
+    const maj = () => suivi.classList.toggle('est-visible', !ouvVisible && !finVisible);
+    new IntersectionObserver(([e]) => { ouvVisible = e.isIntersecting; maj(); }).observe(ouverture);
+    new IntersectionObserver(([e]) => { finVisible = e.isIntersecting; maj(); }).observe(fin);
+  }
+
+  // L'essai : la goutte saute de téléphone en téléphone.
+  document.querySelectorAll<HTMLElement>('[data-demo]').forEach((zone) => {
+    const form = zone.querySelector<HTMLFormElement>('[data-demo-form]')!;
+    const champ = form.querySelector('input')!;
+    const bouton = form.querySelector('button')!;
+    const noeuds = [...zone.querySelectorAll<HTMLElement>('[data-noeud]')];
+    const goutte = zone.querySelector<HTMLElement>('[data-goutte]')!;
+    const etat = zone.querySelector<HTMLElement>('[data-etat]')!;
+    const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pause = (ms: number) => new Promise((r) => setTimeout(r, calme ? 0 : ms));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const texte = champ.value.trim();
+      if (!texte) { champ.focus(); return; }
+      bouton.disabled = true;
+      noeuds.forEach((n) => { n.classList.remove('est-passe', 'est-arrive'); n.querySelector<HTMLElement>('[data-bulle]')!.textContent = ''; });
+      etat.textContent = '';
+      noeuds[0].querySelector<HTMLElement>('[data-bulle]')!.textContent = texte;
+      noeuds[0].classList.add('est-passe');
+      const chemin = zone.querySelector<HTMLElement>('.a-demo__chemin')!;
+      const base = chemin.getBoundingClientRect();
+      const centre = (n: HTMLElement) => { const r = n.querySelector('.a-demo__tel')!.getBoundingClientRect(); return [r.left - base.left + r.width / 2, r.top - base.top + r.height / 2]; };
+      for (let i = 1; i < noeuds.length; i++) {
+        const [x0, y0] = centre(noeuds[i - 1]); const [x1, y1] = centre(noeuds[i]);
+        goutte.style.transition = 'none'; goutte.style.transform = `translate(${x0}px, ${y0}px)`; goutte.style.opacity = '1';
+        await pause(30);
+        goutte.style.transition = ''; goutte.style.transform = `translate(${x1}px, ${y1}px)`;
+        await pause(560);
+        noeuds[i].classList.add('est-passe');
+      }
+      goutte.style.opacity = '0';
+      const dernier = noeuds[noeuds.length - 1];
+      dernier.classList.add('est-arrive');
+      dernier.querySelector<HTMLElement>('[data-bulle]')!.textContent = texte;
+      etat.textContent = `✓ ${zone.dataset.livre}`;
+      bouton.disabled = false;
+    });
+  });
   // Les onglets : une puce touchée, l'écran du téléphone change.
   document.querySelectorAll<HTMLElement>('[data-onglets]').forEach((zone) => {
     const puces = [...zone.querySelectorAll<HTMLButtonElement>('[data-vue]')];
@@ -752,6 +863,103 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
     .a-flot--relais { left: auto; right: 4%; bottom: 14%; }
     .a-canva__badges .a-bientot { width: 100%; justify-content: center; margin: 4px 0 0; }
   }
+
+  .visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* ---- L'essai ---- */
+  .a-demo__carte {
+    max-width: 760px; margin: 48px auto 0; padding: clamp(20px, 4vw, 40px); border-radius: 28px;
+    background: var(--gris); box-shadow: inset 0 0 0 1px var(--trait-nuit);
+  }
+  .a-demo__champ { display: flex; gap: 10px; }
+  .a-demo__champ input {
+    flex: 1; min-width: 0; height: 52px; padding: 0 18px; border-radius: 14px; border: 0;
+    font: 500 17px var(--f-texte); color: var(--encre); background: var(--noir);
+    box-shadow: inset 0 0 0 1px var(--trait-nuit);
+  }
+  .a-demo__champ input:focus-visible { outline: 2px solid var(--goutte); outline-offset: 2px; }
+  .a-demo__champ button {
+    height: 52px; padding: 0 24px; border: 0; border-radius: 14px; cursor: pointer;
+    font: 700 16px var(--f-texte); color: #fff; background: linear-gradient(135deg, #3b5bfd, #7d2ae8);
+    transition: transform 0.15s, opacity 0.2s;
+  }
+  .a-demo__champ button:active { transform: scale(0.96); }
+  .a-demo__champ button:disabled { opacity: 0.55; cursor: default; }
+  .a-demo__chemin { position: relative; list-style: none; display: flex; justify-content: space-between; margin: 40px 0 0; padding: 0; }
+  .a-demo__chemin::before { content: ''; position: absolute; left: 12%; right: 12%; top: 46px; border-top: 2px dashed var(--trait-nuit); }
+  .a-demo__noeud { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 25%; }
+  .a-demo__noeud small { font-size: 13px; font-weight: 600; color: var(--encre-2); }
+  .a-demo__tel {
+    position: relative; width: 56px; height: 92px; border-radius: 14px; background: var(--noir);
+    box-shadow: inset 0 0 0 2px var(--trait-nuit), 0 10px 24px -14px rgba(0, 0, 0, 0.5);
+    transition: box-shadow 0.3s, transform 0.3s;
+  }
+  .a-demo__noeud.est-passe .a-demo__tel { box-shadow: inset 0 0 0 2px var(--goutte), 0 0 0 6px color-mix(in srgb, var(--goutte) 18%, transparent); }
+  .a-demo__noeud.est-arrive .a-demo__tel { transform: scale(1.08); box-shadow: inset 0 0 0 2px #30d158, 0 0 0 8px rgba(48, 209, 88, 0.2); }
+  .a-demo__bulle {
+    position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 0; max-width: 170px; width: max-content;
+    padding: 7px 11px; border-radius: 14px; font-size: 13px; font-weight: 600; line-height: 1.3;
+    color: #fff; background: var(--goutte); opacity: 0; scale: 0.8; transition: opacity 0.25s, scale 0.3s var(--ease-sortie);
+  }
+  .a-demo__bulle:not(:empty) { opacity: 1; scale: 1; }
+  .a-demo__noeud.est-arrive .a-demo__bulle { background: #fff; color: #1d1d1f; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.4); }
+  .a-demo__noeud:not(:first-child):not(:last-child) .a-demo__bulle { display: none; }
+  .a-demo__goutte {
+    position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--goutte); box-shadow: 0 0 18px var(--goutte); opacity: 0; pointer-events: none;
+    transition: transform 0.55s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.2s;
+  }
+  .a-demo__etat { min-height: 22px; margin-top: 18px; text-align: center; font-weight: 700; color: #30d158; }
+  .a-demo__note { max-width: 560px; margin: 18px auto 0; text-align: center; font-size: 13px; color: var(--encre-2); }
+  .a-demo__chemin { padding-top: 40px; }
+  @media (max-width: 560px) {
+    .a-demo__champ { flex-direction: column; }
+    .a-demo__tel { width: 44px; height: 74px; }
+    .a-demo__chemin::before { top: 77px; }
+    .a-demo__bulle { max-width: 120px; font-size: 12px; }
+  }
+
+  /* ---- La comparaison ---- */
+  .a-comp__table { margin-top: 48px; border-radius: 24px; overflow: hidden; background: var(--gris); box-shadow: inset 0 0 0 1px var(--trait-nuit); }
+  .a-comp__ligne { display: grid; grid-template-columns: 1.6fr 1fr 1fr; align-items: center; }
+  .a-comp__ligne + .a-comp__ligne { border-top: 1px solid var(--trait-nuit); }
+  .a-comp__ligne > span { padding: 18px 20px; font-size: 16px; }
+  .a-comp__ligne > span:not(:first-child) { text-align: center; }
+  .a-comp__tete > span { font-weight: 700; font-size: 15px; color: var(--encre-2); }
+  .a-comp__tete .a-comp__nous { display: inline-flex; justify-content: center; align-items: center; gap: 8px; color: var(--encre); }
+  .a-comp__nous { background: color-mix(in srgb, var(--goutte) 9%, transparent); align-self: stretch; display: grid; place-items: center; }
+  .a-comp__ligne [role='rowheader'] { font-weight: 600; text-align: start; }
+  .a-oui, .a-non { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-style: normal; font-weight: 800; font-size: 14px; }
+  .a-oui { background: var(--goutte); color: #fff; }
+  .a-non { background: color-mix(in srgb, var(--encre) 8%, transparent); color: var(--encre-2); }
+  .a-comp em { font-style: normal; font-size: 14px; color: var(--encre-2); }
+  @media (max-width: 560px) { .a-comp__ligne > span { padding: 14px 10px; font-size: 14px; } }
+
+  /* ---- Le QR de la fin ---- */
+  .a-qr { display: none; }
+  @media (min-width: 1000px) and (pointer: fine) {
+    .a-qr { display: inline-flex; align-items: center; gap: 16px; margin-top: 28px; padding: 12px 20px 12px 12px; border-radius: 18px; background: var(--gris); box-shadow: inset 0 0 0 1px var(--trait-nuit); text-align: left; }
+    .a-qr__code { display: block; width: 84px; height: 84px; padding: 6px; border-radius: 10px; background: #fff; }
+    .a-qr__code :global(svg) { width: 100%; height: 100%; display: block; }
+    .a-qr p { max-width: 15em; font-size: 14px; font-weight: 600; }
+  }
+
+  /* ---- La barre qui suit ---- */
+  .a-suivi {
+    position: fixed; z-index: 50; left: 50%; bottom: max(14px, env(safe-area-inset-bottom));
+    display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 12px; border-radius: 20px;
+    width: min(420px, calc(100% - 24px));
+    background: color-mix(in srgb, var(--gris) 78%, transparent); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: inset 0 0 0 1px var(--trait-nuit), 0 18px 40px -16px rgba(0, 0, 0, 0.45);
+    transform: translate(-50%, 140%); opacity: 0; transition: transform 0.5s var(--ease-sortie), opacity 0.3s;
+    pointer-events: none;
+  }
+  .a-suivi.est-visible { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+  .a-suivi__texte { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; white-space: nowrap; }
+  .a-suivi__texte small { overflow: hidden; text-overflow: ellipsis; }
+  .a-suivi__texte b { font-size: 15px; } .a-suivi__texte small { font-size: 12px; color: var(--encre-2); }
+  .a-suivi__cta { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 13px; font-weight: 700; font-size: 15px; color: #fff; text-decoration: none; background: linear-gradient(135deg, #3b5bfd, #7d2ae8); }
+  .a-suivi__cta:active { transform: scale(0.96); }
+  @media (prefers-reduced-motion: reduce) { .a-suivi { transition: opacity 0.2s; } }
 
   /* ---- Les onglets ---- */
   .a-onglets__puces { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 40px auto 48px; }
