@@ -62,7 +62,7 @@
   /* Les titres passent en Commissioner, la police de marque de l'app
      Droplet : ses terminaisons évasées (axe « flar ») donnent aux grands
      titres une voix qu'Inter Tight, trop neutre, n'avait pas. */
-  --f-titre: 'Commissioner Variable', var(--dd-f-titres);
+  --f-titre: var(--dd-f-titres);
   --f-texte: var(--dd-f-texte);
 
   /* L'échelle d'apple.com : 17 / 21 / 28 / 40 / 56 / 80. */

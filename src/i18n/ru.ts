@@ -115,6 +115,8 @@ export const ru: Textes = {
 
   menu: "Меню",
   themeBouton: "Светлая или тёмная тема",
+  accroche: "Сеть пропадает. Сообщения — нет.",
+  accrocheTexte: "Droplet передаёт сообщения от телефона к телефону по Bluetooth и Wi‑Fi. Без вышек, без мобильного интернета, со сквозным шифрованием.",
   accueil: "Главная",
   piedDecouvrir: "О Droplet",
   piedAssistance: "Поддержка",

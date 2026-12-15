@@ -112,6 +112,8 @@ export const zh: Textes = {
 
   menu: "菜单",
   themeBouton: "浅色或深色模式",
+  accroche: "网络断了，消息照样送达。",
+  accrocheTexte: "Droplet 通过蓝牙和 Wi‑Fi，让消息在手机之间接力传递。无需基站，无需流量，端到端加密。",
   accueil: "首页",
   piedDecouvrir: "探索 Droplet",
   piedAssistance: "支持",

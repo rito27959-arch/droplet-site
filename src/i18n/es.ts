@@ -115,6 +115,8 @@ export const es: Textes = {
 
   menu: "Menú",
   themeBouton: "Modo claro u oscuro",
+  accroche: "Se cae la red. Tus mensajes, no.",
+  accrocheTexte: "Droplet lleva tus mensajes de teléfono en teléfono por Bluetooth y Wi‑Fi. Sin antenas, sin datos, cifrados de extremo a extremo.",
   accueil: "Inicio",
   piedDecouvrir: "Descubre Droplet",
   piedAssistance: "Soporte",

@@ -115,6 +115,8 @@ export const ar: Textes = {
 
   menu: "القائمة",
   themeBouton: "الوضع الفاتح أو الداكن",
+  accroche: "تنقطع الشبكة. رسائلك لا تنقطع.",
+  accrocheTexte: "ينقل Droplet رسائلك من هاتف إلى هاتف عبر البلوتوث والواي فاي. بلا أبراج، بلا باقة إنترنت، ومشفّرة تماماً بين الطرفين.",
   accueil: "الرئيسية",
   piedDecouvrir: "اكتشف Droplet",
   piedAssistance: "الدعم",

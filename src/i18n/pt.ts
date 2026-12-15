@@ -115,6 +115,8 @@ export const pt: Textes = {
 
   menu: "Menu",
   themeBouton: "Modo claro ou escuro",
+  accroche: "A rede cai. As suas mensagens, não.",
+  accrocheTexte: "O Droplet leva as suas mensagens de telefone em telefone, por Bluetooth e Wi‑Fi. Sem antenas, sem dados móveis, com criptografia de ponta a ponta.",
   accueil: "Início",
   piedDecouvrir: "Conheça o Droplet",
   piedAssistance: "Suporte",

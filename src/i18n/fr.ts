@@ -117,6 +117,8 @@ export const fr = {
 
   menu: "Menu",
   themeBouton: "Mode clair ou sombre",
+  accroche: "Le réseau tombe. Vos messages, non.",
+  accrocheTexte: "Droplet fait passer vos messages de téléphone en téléphone, par Bluetooth et Wi‑Fi. Sans antenne, sans forfait, chiffrés de bout en bout.",
   accueil: "Accueil",
   piedDecouvrir: "Découvrir Droplet",
   piedAssistance: "Assistance",
