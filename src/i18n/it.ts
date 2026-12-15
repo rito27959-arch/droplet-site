@@ -115,6 +115,9 @@ export const it: Textes = {
 
   menu: "Menu",
   themeBouton: "Modalità chiara o scura",
+  question: "Cosa invierai oggi?",
+  gratuit: "Scarica gratis",
+  titreOnglets: "Tutto. In un solo posto.",
   titreFonctions: "Tutto. Senza rete.",
   titreSecret: "I tuoi messaggi. Solo tuoi.",
   titreUsages: "Quando tutto si ferma.",

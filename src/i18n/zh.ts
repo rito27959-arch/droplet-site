@@ -112,6 +112,9 @@ export const zh: Textes = {
 
   menu: "菜单",
   themeBouton: "浅色或深色模式",
+  question: "今天你想发送什么？",
+  gratuit: "免费下载",
+  titreOnglets: "一切，尽在一处。",
   titreFonctions: "一切，无需网络。",
   titreSecret: "你的消息，只属于你。",
   titreUsages: "当一切都断了。",

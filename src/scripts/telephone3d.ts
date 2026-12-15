@@ -241,12 +241,14 @@ export function demarrerTelephone3D({ toile, racine, rendu = false }: Options) {
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   const majDefilement = () => {
     if (!zone || !hero) return;
-    const debut = hero.offsetTop;
+    // L'ouverture a son propre téléphone (l'image du collage) : le 3D
+    // n'apparaît qu'en entrant dans la scène, puis s'efface après elle.
+    const debut = zone.offsetTop - innerHeight;
     const fin = zone.offsetTop + zone.offsetHeight - innerHeight;
     pCible = Math.min(1, Math.max(0, (scrollY - debut) / Math.max(1, fin - debut)));
-    // Après la scène, la toile s'efface.
+    const avant = (scrollY - (zone.offsetTop - innerHeight * 0.5)) / (innerHeight * 0.4);
     const apres = (scrollY - fin) / (innerHeight * 0.5);
-    toile.style.opacity = String(Math.max(0, Math.min(1, 1 - apres)));
+    toile.style.opacity = String(Math.max(0, Math.min(1, avant, 1 - apres)));
   };
   addEventListener('scroll', majDefilement, { passive: true });
   majDefilement();

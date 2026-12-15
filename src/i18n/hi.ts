@@ -115,6 +115,9 @@ export const hi: Textes = {
 
   menu: "मेन्यू",
   themeBouton: "लाइट या डार्क मोड",
+  question: "आज आप क्या भेजेंगे?",
+  gratuit: "मुफ़्त डाउनलोड करें",
+  titreOnglets: "सब कुछ। एक ही जगह।",
   titreFonctions: "सब कुछ। बिना नेटवर्क।",
   titreSecret: "आपके संदेश। सिर्फ़ आपके।",
   titreUsages: "जब सब ठप हो जाए।",

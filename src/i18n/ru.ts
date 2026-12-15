@@ -115,6 +115,9 @@ export const ru: Textes = {
 
   menu: "Меню",
   themeBouton: "Светлая или тёмная тема",
+  question: "Что вы отправите сегодня?",
+  gratuit: "Скачать бесплатно",
+  titreOnglets: "Всё. В одном месте.",
   titreFonctions: "Всё. Без сети.",
   titreSecret: "Ваши сообщения. Только ваши.",
   titreUsages: "Когда всё отказывает.",

@@ -104,31 +104,70 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
   <canvas class="a-tel3d" data-tel3d aria-hidden="true"></canvas>
   <main class="a">
 
-    <!-- 1. L'accroche : une scène. Le titre géant DERRIÈRE le téléphone (le
-         téléphone le cache en partie, comme sur une couverture de magazine),
-         des mentions discrètes dans les coins, les badges en bas. -->
-    <section class="a-hero a-scene-ouverture" data-hero>
-      <div class="a-hero__halo" aria-hidden="true"></div>
-      <h1 class="a-geant" aria-label={t.accroche}>
-        <span class="a-geant__l1 a-tombe" aria-hidden="true">{motsAccroche.map((m) => <span class="a-mot-h">{m.map((l) => <span class="a-lettre" data-lettre>{l}</span>)}</span>)}</span>
-        {accroche2 && <span class="a-geant__l2 a-reste" data-reste aria-hidden="true">{accroche2}</span>}
-      </h1>
-      <div class="a-hero__produit-img" aria-hidden="true">
-        <div class="a-sombre"><img src={`${BASE}/3d/telephone-trois-sombre.webp`} alt="" width="600" height="790" fetchpriority="high" /></div>
-        <div class="a-clair"><img src={`${BASE}/3d/telephone-trois-clair.webp`} alt="" width="600" height="790" fetchpriority="high" /></div>
-      </div>
-      <p class="a-coin a-coin--hg" data-apparait><span class="a-coin__point"></span>{t.statutSans} · Droplet ✓</p>
-      <p class="a-coin a-coin--hd" data-apparait>Android 8+<br />{t.fLanguesTitre}<br />{t.conf1Titre}</p>
-      <div class="a-hero__bas">
-        <p class="a-hero__chapo" data-apparait>{t.accrocheTexte}</p>
-        <div class="a-hero__actions a-badges" data-apparait>
-          <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" />
-          <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" />
+    <!-- 1. L'ouverture, à la manière de Canva : un grand panneau coloré et
+         joyeux, une question pour titre, un bouton « gratuit » qu'on ne
+         peut pas rater, et l'app entourée de tout ce qu'on peut y envoyer. -->
+    <section class="a-canva" data-hero>
+      <div class="a-canva__panneau">
+        <div class="a-canva__texte">
+          <h1 class="a-canva__titre" data-apparait>{t.question}</h1>
+          <p class="a-canva__chapo" data-apparait>{t.accrocheTexte}</p>
+          <div class="a-canva__actions" data-apparait>
+            <a class="a-canva__cta" href={LIEN_ANDROID}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>
+              {t.gratuit}
+            </a>
+            <a class="a-canva__secondaire" href="#maillage">{t.voirFonctionnement}</a>
+          </div>
+          <p class="a-canva__note" data-apparait>Android 8+ · {t.fLanguesTitre} · {t.conf1Titre}</p>
         </div>
-        <p class="a-bientot" data-apparait>
-          <span>{bientotSur}</span>
-          {autres.map((o) => <img src={o.logo} alt={o.nom} title={o.nom} width="22" height="22" loading="lazy" />)}
-        </p>
+        <div class="a-canva__scene" aria-hidden="true">
+          <div class="a-canva__tel">
+            <div class="a-sombre"><img src={`${BASE}/3d/telephone-trois-sombre.webp`} alt="" width="600" height="790" fetchpriority="high" /></div>
+            <div class="a-clair"><img src={`${BASE}/3d/telephone-trois-clair.webp`} alt="" width="600" height="790" fetchpriority="high" /></div>
+          </div>
+          <div class="a-flot a-flot--vocal" style="--r:-6deg;--d:0s">
+            <span class="a-flot__lecture">▶</span>
+            <span class="a-onde">{[6,12,18,10,22,14,8,16,20,9,13,7,17,11].map((h) => <i style={`height:${h}px`}></i>)}</span>
+            <b>0:12</b>
+          </div>
+          <div class="a-flot a-flot--photo" style="--r:5deg;--d:-1.5s"><span class="a-flot__img"></span><small>Concert ✨</small></div>
+          <div class="a-flot a-flot--sondage" style="--r:-3deg;--d:-3s">
+            <small>On se retrouve où ?</small>
+            <span class="a-barre" style="--v:72%"><em>Devant la scène</em><b>72%</b></span>
+            <span class="a-barre" style="--v:28%"><em>À la buvette</em><b>28%</b></span>
+          </div>
+          <div class="a-flot a-flot--sticker" style="--r:10deg;--d:-2s">🎉</div>
+          <div class="a-flot a-flot--relais" style="--r:-4deg;--d:-4s"><span class="a-flot__point"></span>{t.telRelais}</div>
+          <div class="a-flot a-flot--lieu" style="--r:4deg;--d:-0.8s"><span class="a-flot__carte"></span><small>📍 Marché central</small></div>
+        </div>
+      </div>
+      <div class="a-canva__badges">
+        <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" />
+        <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" />
+        <p class="a-bientot"><span>{bientotSur}</span>{autres.map((o) => <img src={o.logo} alt={o.nom} title={o.nom} width="22" height="22" loading="lazy" />)}</p>
+      </div>
+    </section>
+
+    <!-- 1 bis. Des onglets, comme les outils de Canva : on touche, l'écran change. -->
+    <section class="a-section a-onglets" data-onglets>
+      <div class="a-contenu">
+        <h2 class="a-titre a-degrade">{t.titreOnglets}</h2>
+        <div class="a-onglets__puces" role="tablist" aria-label={t.titreOnglets}>
+          {[['liste', t.listeTitre], ['discussion', t.conf1Titre], ['vocal', t.fVocauxTitre], ['appel', t.fAppelsTitre]].map(([v, nom], i) => (
+            <button type="button" role="tab" class="a-puce" aria-selected={i === 0 ? 'true' : 'false'} data-vue={v}>{nom}</button>
+          ))}
+        </div>
+        <div class="a-onglets__scene">
+          {['liste', 'discussion', 'vocal', 'appel'].map((v, i) => (
+            <div class:list={['a-onglets__ecran', { 'est-actif': i === 0 }]} data-ecran={v}>
+              <Appareil largeur="min(300px, 70vw)">
+                <div class="a-sombre"><Ecran t={t} vue={v as any} theme="sombre" anime={v === 'discussion'} /></div>
+                <div class="a-clair"><Ecran t={t} vue={v as any} theme="clair" anime={v === 'discussion'} /></div>
+              </Appareil>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
 
@@ -313,6 +352,14 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
 <script>
   import { demarrerMouvement } from '../scripts/accueil-mouvement';
   demarrerMouvement();
+  // Les onglets : une puce touchée, l'écran du téléphone change.
+  document.querySelectorAll<HTMLElement>('[data-onglets]').forEach((zone) => {
+    const puces = [...zone.querySelectorAll<HTMLButtonElement>('[data-vue]')];
+    puces.forEach((p) => p.addEventListener('click', () => {
+      puces.forEach((q) => q.setAttribute('aria-selected', String(q === p)));
+      zone.querySelectorAll<HTMLElement>('[data-ecran]').forEach((e) => e.classList.toggle('est-actif', e.dataset.ecran === p.dataset.vue));
+    }));
+  });
   // Le téléphone 3D : ordinateur, souris, bonne connexion, animations permises.
   {
     const toile = document.querySelector<HTMLCanvasElement>('[data-tel3d]');
@@ -615,6 +662,115 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
     .a-hero__bas .a-bientot { justify-content: center; }
     .a-geant { order: 0; }
   }
+
+  /* ---- L'ouverture façon Canva ---- */
+  .a-canva { padding: 60px 12px 0; }
+  .a-canva__panneau {
+    position: relative; overflow: hidden; isolation: isolate;
+    border-radius: 32px; padding: clamp(56px, 7vw, 96px) clamp(20px, 5vw, 64px) 0;
+    background:
+      radial-gradient(60% 80% at 10% 0%, #00c4cc 0%, transparent 60%),
+      radial-gradient(50% 70% at 95% 10%, #ff5fa2 0%, transparent 55%),
+      radial-gradient(70% 90% at 60% 100%, #7d2ae8 0%, transparent 70%),
+      linear-gradient(135deg, #3b5bfd, #7d2ae8);
+    color: #fff;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 24px;
+    min-height: min(760px, calc(100svh - 160px));
+  }
+  .a-canva__texte { align-self: center; padding-bottom: 40px; }
+  .a-canva__titre {
+    font-family: var(--f-titre); font-weight: 700; letter-spacing: -0.045em; line-height: 0.98;
+    font-size: clamp(46px, 6.6vw, 100px); max-width: 11ch; text-wrap: balance;
+  }
+  .a-canva__chapo { margin-top: 22px; max-width: 32em; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; color: rgba(255, 255, 255, 0.88); }
+  .a-canva__actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 32px; }
+  .a-canva__cta {
+    display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 30px; border-radius: 14px;
+    background: #fff; color: #1b1464; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; text-decoration: none;
+    box-shadow: 0 14px 34px -12px rgba(20, 0, 80, 0.55);
+    transition: transform 0.15s var(--ease), box-shadow 0.2s;
+  }
+  .a-canva__cta svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .a-canva__cta:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -12px rgba(20, 0, 80, 0.7); }
+  .a-canva__cta:active { transform: scale(0.97); }
+  .a-canva__secondaire {
+    display: inline-flex; align-items: center; height: 56px; padding: 0 22px; border-radius: 14px;
+    color: #fff; font-weight: 600; text-decoration: none; background: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); backdrop-filter: blur(8px);
+  }
+  .a-canva__secondaire:hover { background: rgba(255, 255, 255, 0.24); }
+  .a-canva__note { margin-top: 18px; font-size: 14px; color: rgba(255, 255, 255, 0.8); }
+  .a-canva__scene { position: relative; height: clamp(440px, 48vw, 640px); }
+  .a-canva__tel { position: absolute; left: 50%; bottom: -8%; translate: -50% 0; }
+  .a-canva__tel img { width: clamp(260px, 27vw, 380px); height: auto; filter: drop-shadow(0 40px 50px rgba(30, 0, 80, 0.45)); }
+  .a-canva__badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 14px; padding: 26px 0 8px; }
+  .a-canva__badges .a-bientot { margin: 0 0 0 10px; }
+
+  /* Les bulles flottantes : ce qu'on peut envoyer. */
+  .a-flot {
+    position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; border-radius: 18px;
+    background: #fff; color: #1d1d1f; font-size: 14px; font-weight: 600;
+    box-shadow: 0 18px 40px -14px rgba(30, 0, 80, 0.5);
+    rotate: var(--r); animation: a-flotte 6s var(--d) ease-in-out infinite;
+  }
+  .a-flot small { font-size: 13px; font-weight: 600; color: #3a3a3c; }
+  .a-flot--vocal { left: 0; top: 30%; }
+  .a-flot__lecture { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--goutte); color: #fff; font-size: 11px; }
+  .a-onde { display: flex; align-items: center; gap: 3px; height: 24px; }
+  .a-onde i { width: 3px; border-radius: 2px; background: #7d2ae8; animation: a-onde-v 1.2s ease-in-out infinite alternate; }
+  .a-onde i:nth-child(odd) { animation-delay: -0.4s; }
+  @keyframes a-onde-v { to { transform: scaleY(0.45); } }
+  .a-flot--photo { right: 2%; top: 6%; flex-direction: column; align-items: flex-start; padding: 8px 8px 10px; }
+  .a-flot__img { width: 150px; height: 104px; border-radius: 12px; background: radial-gradient(60% 80% at 50% 100%, #ff5fa2, transparent), linear-gradient(180deg, #1b1464, #7d2ae8 60%, #ff9f0a); }
+  .a-flot--sondage { right: -2%; top: 48%; flex-direction: column; align-items: stretch; width: 210px; gap: 8px; }
+  .a-barre { position: relative; display: flex; justify-content: space-between; padding: 7px 10px; border-radius: 10px; background: #f2f2f7; overflow: hidden; font-size: 12px; }
+  .a-barre::before { content: ''; position: absolute; inset: 0; width: var(--v); background: color-mix(in srgb, var(--goutte) 22%, transparent); border-radius: inherit; }
+  .a-barre em, .a-barre b { position: relative; font-style: normal; }
+  .a-flot--sticker { left: 14%; top: 2%; font-size: 44px; padding: 8px 12px; background: #ffd60a; }
+  .a-flot--relais { left: 4%; bottom: 10%; }
+  .a-flot__point { width: 9px; height: 9px; border-radius: 50%; background: #30d158; box-shadow: 0 0 10px #30d158; }
+  .a-flot--lieu { right: 8%; bottom: 4%; flex-direction: column; align-items: flex-start; padding: 8px 8px 10px; }
+  .a-flot__carte { width: 130px; height: 70px; border-radius: 10px; background: repeating-linear-gradient(35deg, #e8f0e3 0 14px, #dfe9d8 14px 28px), #e8f0e3; position: relative; }
+  .a-flot__carte::after { content: ''; position: absolute; left: 50%; top: 45%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #ff375f; box-shadow: 0 0 0 4px rgba(255, 55, 95, 0.25); }
+
+  @media (max-width: 860px) {
+    .a-canva { padding: 56px 8px 0; }
+    .a-canva__panneau { grid-template-columns: 1fr; text-align: center; border-radius: 26px; padding-top: 44px; min-height: 0; }
+    .a-canva__texte { padding-bottom: 0; }
+    .a-canva__titre, .a-canva__chapo { margin-inline: auto; }
+    .a-canva__actions { justify-content: center; }
+    .a-canva__secondaire { display: none; }
+    .a-canva__scene { height: 470px; margin: 0 -20px; }
+    .a-canva__tel img { width: min(66vw, 290px); }
+    .a-flot { font-size: 12px; padding: 9px 11px; }
+    .a-flot--photo { right: 4%; top: 2%; } .a-flot__img { width: 108px; height: 76px; }
+    .a-flot--sondage { display: none; }
+    .a-flot--vocal { left: 2%; top: 38%; }
+    .a-flot--sticker { left: 8%; top: 4%; font-size: 34px; }
+    .a-flot--lieu { display: none; }
+    .a-flot--relais { left: auto; right: 4%; bottom: 14%; }
+    .a-canva__badges .a-bientot { width: 100%; justify-content: center; margin: 4px 0 0; }
+  }
+
+  /* ---- Les onglets ---- */
+  .a-onglets__puces { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 40px auto 48px; }
+  .a-puce {
+    height: 44px; padding: 0 20px; border-radius: 999px; border: 0; cursor: pointer;
+    font: 600 15px var(--f-texte); color: var(--encre);
+    background: color-mix(in srgb, var(--encre) 7%, transparent);
+    transition: background-color 0.2s, color 0.2s, transform 0.15s;
+  }
+  .a-puce:hover { background: color-mix(in srgb, var(--encre) 12%, transparent); }
+  .a-puce:active { transform: scale(0.96); }
+  .a-puce[aria-selected='true'] { background: linear-gradient(135deg, #3b5bfd, #7d2ae8); color: #fff; }
+  @media (max-width: 700px) {
+    .a-onglets__puces { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--marge, 20px)); padding-inline: var(--marge, 20px); }
+    .a-puce { flex: none; }
+  }
+  .a-onglets__scene { display: grid; place-items: center; }
+  .a-onglets__ecran { grid-area: 1 / 1; opacity: 0; transform: translateY(24px) scale(0.97); transition: opacity 0.45s var(--ease-sortie), transform 0.55s var(--ease-sortie); pointer-events: none; }
+  .a-onglets__ecran.est-actif { opacity: 1; transform: none; pointer-events: auto; }
 
   /* ---- Le téléphone 3D ---- */
   .a-tel3d { display: none; }

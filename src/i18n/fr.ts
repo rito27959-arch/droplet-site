@@ -117,6 +117,9 @@ export const fr = {
 
   menu: "Menu",
   themeBouton: "Mode clair ou sombre",
+  question: "Qu’allez-vous envoyer aujourd’hui ?",
+  gratuit: "Télécharger gratuitement",
+  titreOnglets: "Tout. Au même endroit.",
   titreFonctions: "Tout. Sans réseau.",
   titreSecret: "Vos messages. À vous seuls.",
   titreUsages: "Quand tout lâche.",

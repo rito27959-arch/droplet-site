@@ -115,6 +115,9 @@ export const de: Textes = {
 
   menu: "Menü",
   themeBouton: "Heller oder dunkler Modus",
+  question: "Was schickst du heute?",
+  gratuit: "Kostenlos laden",
+  titreOnglets: "Alles. An einem Ort.",
   titreFonctions: "Alles. Ohne Netz.",
   titreSecret: "Deine Nachrichten. Nur deine.",
   titreUsages: "Wenn alles ausfällt.",

@@ -115,6 +115,9 @@ export const ar: Textes = {
 
   menu: "القائمة",
   themeBouton: "الوضع الفاتح أو الداكن",
+  question: "ماذا سترسل اليوم؟",
+  gratuit: "نزّل مجاناً",
+  titreOnglets: "كل شيء. في مكان واحد.",
   titreFonctions: "كل شيء. بلا شبكة.",
   titreSecret: "رسائلك. لك وحدك.",
   titreUsages: "حين يتوقف كل شيء.",

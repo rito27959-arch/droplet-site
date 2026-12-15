@@ -115,6 +115,9 @@ export const en: Textes = {
 
   menu: "Menu",
   themeBouton: "Light or dark mode",
+  question: "What will you send today?",
+  gratuit: "Download for free",
+  titreOnglets: "All of it. In one place.",
   titreFonctions: "Everything. No network.",
   titreSecret: "Your messages. Yours alone.",
   titreUsages: "When everything fails.",
