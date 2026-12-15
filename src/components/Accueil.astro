@@ -154,16 +154,21 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
             </defs>
             {proches.map(([i, j]) => <line class="a-lien-maillage" x1={noeuds[i][0]} y1={noeuds[i][1]} x2={noeuds[j][0]} y2={noeuds[j][1]} />)}
             <path class="a-route" d={traceRoute} />
-            {noeuds.map(([x, y], i) => (
+            {noeuds.map(([x, y], i) => i !== 0 && i !== 13 && (
               <g class:list={['a-noeud', { 'a-noeud--route': route.includes(i) }]} style={`--d:${(i % 7) * 0.4}s`}>
-                <circle class="a-noeud__onde" cx={x} cy={y} r="14" />
-                <rect x={x - 6} y={y - 10} width="12" height="20" rx="3" />
+                <circle class="a-noeud__onde" cx={x} cy={y} r="10" />
+                <circle class="a-noeud__point" cx={x} cy={y} r={route.includes(i) ? 7 : 5} />
               </g>
             ))}
             <circle r="34" fill="url(#lueur)"><animateMotion dur="4.2s" repeatCount="indefinite" path={traceRoute} /></circle>
-            <circle class="a-message" r="6"><animateMotion dur="4.2s" repeatCount="indefinite" path={traceRoute} /></circle>
-            <text class="a-etiquette" x={noeuds[0][0]} y={noeuds[0][1] + 34} text-anchor="middle">{t.parcoursVous}</text>
-            <text class="a-etiquette" x={noeuds[13][0]} y={noeuds[13][1] + 34} text-anchor="middle">{t.parcoursDest}</text>
+            <circle class="a-message" r="5.5"><animateMotion dur="4.2s" repeatCount="indefinite" path={traceRoute} /></circle>
+            {[[0, t.parcoursVous, '#0a84ff'], [13, t.parcoursDest, '#30d158']].map(([i, nom, c]) => (
+              <g class="a-bout">
+                <circle cx={noeuds[i as number][0]} cy={noeuds[i as number][1]} r="22" fill={c as string} />
+                <text x={noeuds[i as number][0]} y={noeuds[i as number][1] + 6} text-anchor="middle" class="a-bout__lettre">{(nom as string).slice(0, 1)}</text>
+                <text x={noeuds[i as number][0]} y={noeuds[i as number][1] + 46} text-anchor="middle" class="a-etiquette">{nom}</text>
+              </g>
+            ))}
           </svg>
         </div>
         <p class="a-chapo a-maillage__fin"><strong>{etapes[3].titre}.</strong> {etapes[3].texte}</p>
@@ -544,13 +549,15 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
   /* ---- 3. Le maillage ---- */
   .a-maillage__fin { margin-top: 0; }
   .a-maillage__fin strong { color: var(--encre); font-weight: 600; }
-  .a-maillage__carte { margin: 56px auto 48px; padding: clamp(12px, 2vw, 28px); }
+  .a-maillage__carte { background: radial-gradient(60% 80% at 50% 50%, color-mix(in srgb, var(--goutte) 7%, var(--noir)), var(--noir)) !important; margin: 56px auto 48px; padding: clamp(12px, 2vw, 28px); }
   .a-maillage__svg { width: 100%; height: auto; overflow: visible; }
-  .a-lien-maillage { stroke: var(--trait-nuit); stroke-width: 1.2; }
+  .a-lien-maillage { stroke: color-mix(in srgb, var(--encre) 10%, transparent); stroke-width: 1; }
   .a-route { fill: none; stroke: var(--goutte); stroke-width: 2.4; stroke-dasharray: 6 8; stroke-linecap: round; opacity: 0.85; animation: a-tirets 1.2s linear infinite; }
   @keyframes a-tirets { to { stroke-dashoffset: -28; } }
-  .a-noeud rect { fill: var(--noir); stroke: color-mix(in srgb, var(--encre) 35%, transparent); stroke-width: 1.5; }
-  .a-noeud--route rect { stroke: var(--goutte); stroke-width: 2; }
+  .a-noeud__point { fill: color-mix(in srgb, var(--encre) 22%, var(--noir)); }
+  .a-noeud--route .a-noeud__point { fill: var(--noir); stroke: var(--goutte); stroke-width: 2.5; }
+  .a-bout circle { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25)); }
+  .a-bout__lettre { fill: #fff; font-family: var(--f-titre); font-size: 18px; font-weight: 700; }
   .a-noeud__onde { fill: none; stroke: var(--goutte); stroke-width: 1; opacity: 0; }
   .a-noeud--route .a-noeud__onde { animation: a-onde 2.8s var(--d) ease-out infinite; }
   @keyframes a-onde { 0% { opacity: 0.6; r: 10; } 100% { opacity: 0; r: 30; } }
@@ -638,6 +645,11 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
 
   /* ---- 6. Usages ---- */
   .a-usages { list-style: none; padding: 0; margin: 56px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .a-usage { min-height: 230px; display: flex; flex-direction: column; justify-content: flex-start; padding: 30px 28px; }
+  .a-usage h3 { font-size: 24px; margin-top: 28px; }
+  .a-signal { height: 32px; }
+  .a-signal i { width: 8px; }
+  .a-signal i:nth-child(1) { height: 9px !important; } .a-signal i:nth-child(2) { height: 16px !important; } .a-signal i:nth-child(3) { height: 24px !important; } .a-signal i:nth-child(4) { height: 32px !important; }
   .a-signal { display: flex; align-items: flex-end; gap: 4px; height: 24px; margin-bottom: 22px; }
   .a-signal i { width: 6px; border-radius: 2px; background: var(--encre); opacity: 0.15; }
   .a-signal i:nth-child(1) { height: 7px; } .a-signal i:nth-child(2) { height: 12px; } .a-signal i:nth-child(3) { height: 18px; } .a-signal i:nth-child(4) { height: 24px; }
