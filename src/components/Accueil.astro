@@ -172,30 +172,10 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
     <section id="maillage" class="a-section a-maillage">
       <div class="a-contenu">
         <h2 class="a-titre a-degrade">{t.zoomTitre}</h2>
-        <div class="a-carte a-maillage__carte">
-          <svg class="a-maillage__svg" viewBox="0 0 820 400" role="img" aria-label={t.parcoursTitre}>
-            <defs>
-              <radialGradient id="lueur"><stop offset="0" stop-color="var(--goutte)" stop-opacity=".55" /><stop offset="1" stop-color="var(--goutte)" stop-opacity="0" /></radialGradient>
-            </defs>
-            {proches.map(([i, j]) => <line class="a-lien-maillage" x1={noeuds[i][0]} y1={noeuds[i][1]} x2={noeuds[j][0]} y2={noeuds[j][1]} />)}
-            <path class="a-route" d={traceRoute} />
-            {noeuds.map(([x, y], i) => i !== 0 && i !== 13 && (
-              <g class:list={['a-noeud', { 'a-noeud--route': route.includes(i) }]} style={`--d:${(i % 7) * 0.4}s`}>
-                <circle class="a-noeud__onde" cx={x} cy={y} r="10" />
-                <circle class="a-noeud__point" cx={x} cy={y} r={route.includes(i) ? 7 : 5} />
-              </g>
-            ))}
-            <circle r="34" fill="url(#lueur)"><animateMotion dur="4.2s" repeatCount="indefinite" path={traceRoute} /></circle>
-            <circle class="a-message" r="5.5"><animateMotion dur="4.2s" repeatCount="indefinite" path={traceRoute} /></circle>
-            {[[0, t.parcoursVous, '#0a84ff'], [13, t.parcoursDest, '#30d158']].map(([i, nom, c]) => (
-              <g class="a-bout">
-                <circle cx={noeuds[i as number][0]} cy={noeuds[i as number][1]} r="22" fill={c as string} />
-                <text x={noeuds[i as number][0]} y={noeuds[i as number][1] + 6} text-anchor="middle" class="a-bout__lettre">{(nom as string).slice(0, 1)}</text>
-                <text x={noeuds[i as number][0]} y={noeuds[i as number][1] + 46} text-anchor="middle" class="a-etiquette">{nom}</text>
-              </g>
-            ))}
-          </svg>
-        </div>
+        <figure class="a-rendu-3d" aria-label={t.parcoursTitre}>
+          <div class="a-sombre"><img src={`${BASE}/3d/maillage-sombre.webp`} alt="" width="2000" height="870" loading="lazy" decoding="async" /></div>
+          <div class="a-clair"><img src={`${BASE}/3d/maillage-clair.webp`} alt="" width="2000" height="870" loading="lazy" decoding="async" /></div>
+        </figure>
         <p class="a-chapo a-maillage__fin"><strong>{etapes[3].titre}.</strong> {etapes[3].texte}</p>
       </div>
     </section>
@@ -300,6 +280,10 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
 
     <section class="a-fin">
       <div class="a-fin__halo" aria-hidden="true"></div>
+      <figure class="a-rendu-3d a-rendu-3d--trio" aria-hidden="true">
+        <div class="a-sombre"><img src={`${BASE}/3d/trio-sombre.webp`} alt="" width="1558" height="833" loading="lazy" decoding="async" /></div>
+        <div class="a-clair"><img src={`${BASE}/3d/trio-clair.webp`} alt="" width="1555" height="833" loading="lazy" decoding="async" /></div>
+      </figure>
       <div class="a-contenu a-contenu--etroit">
         <h2 class="a-titre a-degrade">{t.finTitre}</h2>
         <p class="a-chapo">{t.finTexte}</p>
@@ -577,6 +561,9 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
 
   .a-rendu { width: clamp(300px, 36vw, 460px); height: auto; filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.28)); }
   @media (max-width: 860px) { .a-rendu { width: min(88vw, 400px); } }
+  .a-rendu-3d { margin: 48px auto 40px; width: min(1200px, 100% - 2 * var(--gouttiere)); }
+  .a-rendu-3d img { width: 100%; height: auto; display: block; }
+  .a-rendu-3d--trio { width: min(900px, 100% - 2 * var(--gouttiere)); margin: 0 auto 40px; position: relative; }
   /* ---- Le téléphone 3D ---- */
   .a-tel3d { display: none; }
   :global(html.tel3d) .a-tel3d { display: block; position: fixed; inset: 0; width: 100%; height: 100vh; z-index: 1; pointer-events: none; transition: opacity 0.2s; }
