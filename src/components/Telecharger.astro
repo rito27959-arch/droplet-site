@@ -14,6 +14,7 @@ import Base from '../layouts/Base.astro';
 import Navigation from './Navigation.astro';
 import Pied from './Pied.astro';
 import Logo from './Logo.astro';
+import Badge from './Badge.astro';
 import { BASE, chemin, textes, type Langue } from '../i18n';
 import { EMPREINTE_CERTIFICAT, FICHES, LIEN_ANDROID, LIEN_ANDROID_32 } from '../config';
 import { textesTelecharger } from '../telecharger/textes';
@@ -52,10 +53,9 @@ const donnees = [{
       <h1>{d.titre}</h1>
       <p class="tl__chapo">{d.chapo}</p>
       <p class="tl__iphone" hidden data-iphone>{d.iphone}</p>
-      <a class="tl__principal" href={LIEN_ANDROID}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>
-        {d.bouton}
-      </a>
+      <div class="tl__badges">
+        <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" taille="grand" />
+      </div>
       <p class="tl__sous">{d.sous}</p>
       <p class="tl__sous"><a class="tl__ancien" href={LIEN_ANDROID_32}>{d.ancien}</a></p>
       <ul class="tl__fiche" data-fiche>
@@ -77,22 +77,11 @@ const donnees = [{
     <section class="tl__bloc" aria-labelledby="ailleurs">
       <h2 id="ailleurs">{d.boutiquesTitre}</h2>
       <p class="tl__aide">{d.boutiquesAide}</p>
-      <ul class="tl__sources">
-        <li class="tl__source">
-          <span class="tl__logo tl__logo--droplet"><Logo taille={30} /></span>
-          <span class="tl__texte"><strong>dropletmesh.app</strong><span>{d.noteSite}</span></span>
-          <a class="tl__action" href={LIEN_ANDROID}>{d.telecharger}</a>
-        </li>
+      <div class="tl__badges tl__badges--grille">
         {sources.map((s) => (
-          <li class="tl__source">
-            <span class:list={['tl__logo', `tl__logo--${s.id}`]}><img src={s.logo} alt="" width="52" height="52" loading="lazy" /></span>
-            <span class="tl__texte"><strong>{s.nom}</strong><span>{s.note}</span></span>
-            {s.lien
-              ? <a class="tl__action" href={s.lien} rel="noopener">{s.action}</a>
-              : <span class="tl__bientot">{d.bientot}</span>}
-          </li>
+          <Badge href={s.lien} icone={s.id as any} haut={t.badgeSur} nom={s.nom} bientot={s.lien ? undefined : d.bientot} />
         ))}
-      </ul>
+      </div>
     </section>
 
     <section class="tl__bloc" aria-labelledby="installer">
@@ -306,6 +295,8 @@ const donnees = [{
   }
   /* Le code QR : seulement sur un ordinateur, là où il sert. */
   .tl__ancien { color: var(--lien-clair); text-decoration: underline; text-underline-offset: 3px; }
+  .tl__badges { display: flex; justify-content: center; margin-bottom: 4px; }
+  .tl__badges--grille { flex-wrap: wrap; gap: 18px 14px; justify-content: flex-start; margin-top: 8px; }
   .tl__qr { display: none; }
   @media (min-width: 900px) and (pointer: fine) {
     .tl__qr {

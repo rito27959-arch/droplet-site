@@ -16,12 +16,17 @@ import Navigation from './Navigation.astro';
 import Pied from './Pied.astro';
 import Appareil from './Appareil.astro';
 import Ecran from './Ecran.astro';
+import Badge from './Badge.astro';
 import { chemin, textes, type Langue } from '../i18n';
+import { FICHES, LIEN_ANDROID } from '../config';
 
 interface Props { langue: Langue }
 const { langue } = Astro.props;
 const t = textes(langue);
 const accueil = chemin(langue);
+// L'accroche sur deux lignes : une phrase par ligne.
+const [accroche1, ...accrocheReste] = t.accroche.split(/(?<=[.。।])\s*/);
+const accroche2 = accrocheReste.join(' ');
 const lienTelecharger = `${accueil}telecharger/`;
 
 // Le manifeste, mot par mot (les écritures sans espaces, mot par caractère).
@@ -81,16 +86,13 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
       <div class="a-hero__halo" aria-hidden="true"></div>
       <div class="a-hero__texte">
         <p class="a-pastille"><span class="a-pastille__barres" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{t.statutSans}<span class="a-pastille__ok">· Droplet ✓</span></p>
-        <h1 class="a-hero__titre a-degrade">{t.accroche}</h1>
+        <h1 class="a-hero__titre a-degrade">{accroche1}{accroche2 && <><br />{accroche2}</>}</h1>
         <p class="a-hero__chapo">{t.accrocheTexte}</p>
-        <div class="a-hero__actions">
-          <a class="a-bouton" href={lienTelecharger}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>
-            {t.telechargerAndroid}
-          </a>
-          <a class="a-bouton a-bouton--verre" href="#maillage">{t.voirFonctionnement}</a>
+        <div class="a-hero__actions a-badges">
+          <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" />
+          <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" />
         </div>
-        <p class="a-hero__note">{t.heroNote}</p>
+        <p class="a-hero__note">{t.heroNote} <a class="a-lien-petit" href={lienTelecharger}>Uptodown · APKPure · Aptoide ›</a></p>
       </div>
     </section>
 
@@ -256,11 +258,11 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
       <div class="a-contenu a-contenu--etroit">
         <h2 class="a-titre a-degrade">{t.finTitre}</h2>
         <p class="a-chapo">{t.finTexte}</p>
-        <a class="a-bouton a-bouton--grand" href={lienTelecharger}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>
-          {t.telechargerAndroid}
-        </a>
-        <p class="a-hero__note">{t.heroNote}</p>
+        <div class="a-badges a-badges--fin">
+          <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" taille="grand" />
+          <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" taille="grand" />
+        </div>
+        <p class="a-hero__note">{t.heroNote} <a class="a-lien-petit" href={lienTelecharger}>Uptodown · APKPure · Aptoide ›</a></p>
       </div>
     </section>
   </main>
@@ -436,7 +438,12 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
     display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 36px;
     animation: a-monte 0.9s 0.2s var(--ease-sortie) both;
   }
-  .a-hero__note { margin-top: 16px; font-size: 14px; color: var(--encre-2); }
+  .a-hero__note { margin-top: 18px; font-size: 14px; color: var(--encre-2); }
+  .a-lien-petit { color: var(--lien-sombre); text-decoration: none; margin-inline-start: 6px; white-space: nowrap; }
+  .a-lien-petit:hover { text-decoration: underline; }
+  .a-badges { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  @media (max-width: 430px) { .a-badges { gap: 10px; } .a-hero__titre { font-size: clamp(38px, 10.5vw, 48px); } }
+  .a-badges--fin { margin-top: 40px; }
   /* ---- 1 bis. La scène ---- */
   .a-scene { position: relative; height: 320vh; --s: 0; }
   .a-scene__colle {

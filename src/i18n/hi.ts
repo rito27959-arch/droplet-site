@@ -115,6 +115,8 @@ export const hi: Textes = {
 
   menu: "मेन्यू",
   themeBouton: "लाइट या डार्क मोड",
+  badgePour: "डाउनलोड करें",
+  badgeSur: "उपलब्ध है",
   accroche: "नेटवर्क चला जाए। संदेश नहीं रुकते।",
   accrocheTexte: "Droplet आपके संदेश Bluetooth और Wi‑Fi से एक फ़ोन से दूसरे फ़ोन तक पहुँचाता है। बिना टावर, बिना डेटा प्लान, एंड-टू-एंड एन्क्रिप्टेड।",
   accueil: "होम",

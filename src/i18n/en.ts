@@ -115,6 +115,8 @@ export const en: Textes = {
 
   menu: "Menu",
   themeBouton: "Light or dark mode",
+  badgePour: "Download for",
+  badgeSur: "Get it on",
   accroche: "The network drops. Your messages don’t.",
   accrocheTexte: "Droplet carries your messages from phone to phone over Bluetooth and Wi‑Fi. No towers, no data plan, end-to-end encrypted.",
   accueil: "Home",
