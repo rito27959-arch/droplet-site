@@ -5,6 +5,7 @@ import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { BASE, LANGUES, chemin, estRtl, textes, type Langue } from '../i18n';
 import { CLE_STOCKAGE, COULEURS } from '../couleurs';
+import { LIEN_ANDROID, LIEN_ANDROID_32, LIEN_ANDROID_X86 } from '../config';
 
 const teintes = Object.fromEntries(COULEURS.map((c) => [c.cle, c.hex]));
 
@@ -142,6 +143,36 @@ const toutesDonnees = [...accueilDonnees, ...donnees];
   </head>
   <body>
     <slot />
+    <script is:inline define:vars={{ lien64: LIEN_ANDROID, lien32: LIEN_ANDROID_32, lienX86: LIEN_ANDROID_X86 }}>
+      // LE BON APK POUR CE TÉLÉPHONE. Tous les liens Android du site pointent
+      // vers l'APK 64 bits (la quasi-totalité des téléphones depuis 2017) ;
+      // si le navigateur dit que le téléphone est en 32 bits, ou Intel, on
+      // remplace le lien avant que la personne ne touche le bouton.
+      (async () => {
+        try {
+          let cible = null;
+          const ua = navigator.userAgent || '';
+          if (!/Android/i.test(ua)) return;
+          const indices = navigator.userAgentData;
+          if (indices && indices.getHighEntropyValues) {
+            const h = await indices.getHighEntropyValues(['architecture', 'bitness']);
+            if (h.bitness === '32') cible = lien32;
+            else if (h.architecture === 'x86' && h.bitness === '64') cible = lienX86;
+          }
+          // armv8l : processeur 64 bits mais Android 32 bits → APK 32 bits.
+          if (!cible && /armv7|armv8l/i.test(ua)) cible = lien32;
+          if (!cible && /x86_64/i.test(ua)) cible = lienX86;
+          if (!cible) return;
+          // On ne bascule que si ce fichier existe bien dans la dernière
+          // version publiée (sinon, lien 64 bits inchangé plutôt qu'un 404).
+          const r = await fetch('https://api.github.com/repos/rito27959-arch/droplet/releases/latest');
+          if (!r.ok) return;
+          const noms = ((await r.json()).assets || []).map((x) => x.name);
+          if (!noms.includes(cible.split('/').pop())) return;
+          document.querySelectorAll('a[href="' + lien64 + '"]').forEach((a) => a.setAttribute('href', cible));
+        } catch (e) {}
+      })();
+    </script>
     <script>
       // Les titres de section se lèvent une fois, quand ils entrent à l'écran.
       const io = new IntersectionObserver(

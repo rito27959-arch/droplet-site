@@ -12,6 +12,10 @@ export const LIEN_ANDROID_32 =
 export const LIEN_ANDROID =
   'https://github.com/rito27959-arch/droplet/releases/latest/download/app-arm64-v8a-release.apk';
 
+/** Pour les émulateurs et les rares tablettes Intel. */
+export const LIEN_ANDROID_X86 =
+  'https://github.com/rito27959-arch/droplet/releases/latest/download/app-x86_64-release.apk';
+
 /** Le nom sous lequel Droplet est publié (documents, pied de page).
  *  ⚠️ Si une société ou une personne en est juridiquement responsable,
  *  mettez son nom exact ici : il apparaît dans les mentions légales. */
