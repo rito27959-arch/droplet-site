@@ -150,6 +150,80 @@ const liens = [
     .nav__liens { display: none; }
     .nav__menu { display: grid; }
   }
+
+  /* ═══════════ LA BARRE EN RELIEF ═════════════════════════════════════
+     Une capsule de verre qui flotte au-dessus de la page, comme les
+     barres de visionOS ou d'Arc : bord lumineux en dégradé, reflet qui
+     suit la souris, légère inclinaison 3D vers le curseur, ombre portée
+     profonde. Au défilement, elle se resserre et monte d'un cran. */
+  .nav {
+    inset: 12px 0 auto; left: 50%; right: auto; translate: -50% 0;
+    width: min(1100px, 100% - 24px); height: 56px; border-radius: 20px;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    z-index: 1000;
+    border: 1px solid transparent;
+    background:
+      radial-gradient(240px 120px at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.16), transparent 70%) padding-box,
+      linear-gradient(rgba(22, 22, 23, 0.74), rgba(22, 22, 23, 0.74)) padding-box,
+      linear-gradient(135deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.06) 40%, rgba(16, 142, 255, 0.45) 75%, rgba(255, 95, 162, 0.35)) border-box;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.14) inset,
+      0 -10px 24px -18px rgba(0, 0, 0, 0.6) inset,
+      0 18px 40px -18px rgba(0, 0, 0, 0.55),
+      0 40px 80px -40px rgba(16, 142, 255, 0.35);
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+      height 0.5s cubic-bezier(0.52, 0.16, 0.24, 1), top 0.5s, box-shadow 0.5s, border-radius 0.5s;
+    animation: nav-arrive 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes nav-arrive {
+    from { opacity: 0; transform: perspective(900px) translateY(-24px) rotateX(18deg) scale(0.96); filter: blur(6px); }
+    to { opacity: 1; filter: none; }
+  }
+  :global(:root[data-theme='clair']) .nav {
+    background:
+      radial-gradient(240px 120px at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.9), transparent 70%) padding-box,
+      linear-gradient(rgba(251, 251, 253, 0.8), rgba(251, 251, 253, 0.8)) padding-box,
+      linear-gradient(135deg, rgba(255, 255, 255, 1), rgba(0, 0, 0, 0.06) 45%, rgba(16, 142, 255, 0.35) 75%, rgba(255, 95, 162, 0.3)) border-box;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 18px 40px -20px rgba(20, 30, 60, 0.35), 0 40px 80px -40px rgba(16, 142, 255, 0.3);
+  }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme='sombre'])) .nav {
+      background:
+        radial-gradient(240px 120px at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.9), transparent 70%) padding-box,
+        linear-gradient(rgba(251, 251, 253, 0.8), rgba(251, 251, 253, 0.8)) padding-box,
+        linear-gradient(135deg, rgba(255, 255, 255, 1), rgba(0, 0, 0, 0.06) 45%, rgba(16, 142, 255, 0.35) 75%, rgba(255, 95, 162, 0.3)) border-box;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 18px 40px -20px rgba(20, 30, 60, 0.35), 0 40px 80px -40px rgba(16, 142, 255, 0.3);
+    }
+  }
+  .nav__dedans { height: 54px; width: calc(100% - 2 * 18px); }
+  .nav.est-defilee { width: min(820px, 100% - 24px); top: 8px; height: 50px; }
+  .nav.est-defilee .nav__dedans { height: 48px; }
+  .nav__liens a { position: relative; padding: 6px 2px; font-size: 13px; }
+  .nav__liens a::after {
+    content: ''; position: absolute; left: 50%; right: 50%; bottom: 0; height: 2px; border-radius: 2px;
+    background: var(--goutte); transition: left 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), right 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .nav__liens a:hover::after { left: 0; right: 0; }
+  /* Le bouton : une pilule en relief, qui s'enfonce quand on appuie. */
+  .nav__bouton {
+    height: 34px; padding: 0 16px; font-size: 13px; font-weight: 600;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--goutte) 80%, #fff), var(--goutte) 55%, var(--goutte-fonce));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 -2px 0 rgba(0, 0, 0, 0.18) inset, 0 6px 14px -6px color-mix(in srgb, var(--goutte) 90%, transparent);
+    transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+  }
+  .nav__bouton:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--goutte) 70%, #fff), var(--goutte) 55%, var(--goutte-fonce)); filter: brightness(1.05); transform: translateY(-1px); }
+  .nav__bouton:active { transform: translateY(1px) scale(0.97); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 2px 6px -3px color-mix(in srgb, var(--goutte) 90%, transparent); }
+  .nav__marque :global(svg), .nav__marque :global(img) { filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--goutte) 60%, transparent)); }
+  /* Menu ouvert sur téléphone : la capsule devient l'écran entier. */
+  .nav.est-ouverte { top: 0; width: 100%; border-radius: 0; transform: none; }
+  .nav__tiroir { inset: 56px 0 0; }
+  @media (max-width: 833px) {
+    .nav { height: 52px; border-radius: 18px; }
+    .nav__dedans { height: 50px; width: calc(100% - 2 * 12px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav { animation: none; transform: none; }
+  }
 </style>
 
 <script>
@@ -165,6 +239,30 @@ const liens = [
       : changer();
     try { localStorage.setItem('droplet-theme', suivant); } catch {}
   });
+  // La barre en relief : reflet et inclinaison qui suivent la souris,
+  // resserrée une fois qu'on a défilé.
+  if (nav && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let f = 0;
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || nav.classList.contains('est-ouverte')) return;
+      cancelAnimationFrame(f);
+      f = requestAnimationFrame(() => {
+        const r = nav.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        nav.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+        nav.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+        // Inclinaison seulement près de la barre (moins de 220 px sous elle).
+        const proche = e.clientY < r.bottom + 220 ? 1 : 0;
+        nav.style.setProperty('--ry', `${(((x - 0.5) * 6) * proche).toFixed(2)}deg`);
+        nav.style.setProperty('--rx', `${((-(Math.min(1, y) - 0.5) * 8) * proche).toFixed(2)}deg`);
+      });
+    }, { passive: true });
+  }
+  if (nav) {
+    const defile = () => nav.classList.toggle('est-defilee', scrollY > 80);
+    addEventListener('scroll', defile, { passive: true });
+    defile();
+  }
   // Le menu plein écran.
   const menu = document.querySelector<HTMLButtonElement>('[data-menu]');
   if (nav && menu) {
