@@ -13,7 +13,32 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
+/** Les bulles de l'ouverture suivent la souris, ou l'inclinaison du
+ *  téléphone : --px et --py vont de -1 à 1 sur le panneau. */
+function suivreRegard() {
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let attente = 0;
+  const poser = (x: number, y: number) => {
+    cancelAnimationFrame(attente);
+    attente = requestAnimationFrame(() => {
+      hero.style.setProperty('--px', Math.max(-1, Math.min(1, x)).toFixed(3));
+      hero.style.setProperty('--py', Math.max(-1, Math.min(1, y)).toFixed(3));
+    });
+  };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    poser((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+  }, { passive: true });
+  // Téléphone : gamma = gauche/droite, beta = avant/arrière (tenu à ~45°).
+  addEventListener('deviceorientation', (e) => {
+    if (e.gamma == null || e.beta == null) return;
+    poser(e.gamma / 25, (e.beta - 45) / 25);
+  }, { passive: true });
+}
+
 export function demarrerMouvement() {
+  suivreRegard();
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const html = document.documentElement;
   if (calme) {
