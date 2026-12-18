@@ -43,6 +43,6 @@ export const FICHES = {
 };
 
 /** L'empreinte SHA-256 du certificat qui signe Droplet : la même pour toutes
- *  les boutiques. Elle est publique (déjà dans assetlinks.json). */
+ *  les boutiques. Elle est publique (aussi dans id.dropletmesh.app/.well-known/assetlinks.json). */
 export const EMPREINTE_CERTIFICAT =
-  '07:0E:D3:67:B1:46:F2:3D:89:54:2D:FB:D4:BB:BB:29:8F:88:76:B0:8B:30:13:19:78:04:08:22:C5:F5:5B:82';
+  '99:29:BC:43:5C:3F:9D:6D:6C:C7:F4:B4:EC:FB:FA:A9:1E:1F:82:08:F3:41:BF:5F:F8:B9:3A:F8:03:79:8C:8A';

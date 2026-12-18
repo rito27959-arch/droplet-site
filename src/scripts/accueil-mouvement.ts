@@ -122,7 +122,9 @@ export function demarrerMouvement() {
         curseur.classList.toggle('sur-lien', !!(e.target as HTMLElement).closest('a, button, summary'));
       });
       document.addEventListener('pointerleave', () => curseur.classList.add('cache'));
-      document.addEventListener('pointerenter', () => curseur.classList.remove('cache'));
+      // Pas de « pointerenter » : le curseur n'a pas encore de position et
+      // apparaissait un instant dans le coin en haut à gauche. Il se montre
+      // au premier mouvement, déjà au bon endroit.
     }
     document.querySelectorAll<HTMLElement>('.badge').forEach((b) => {
       const bx = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'elastic.out(1, 0.4)' });
