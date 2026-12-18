@@ -114,6 +114,7 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
     <section class="a-canva" data-hero>
       <div class="a-canva__panneau">
         <div class="a-canva__texte">
+          <p class="a-canva__produit" data-apparait>Droplet</p>
           <h1 class="a-canva__titre" data-apparait>{t.question}</h1>
           <p class="a-canva__chapo" data-apparait>{t.accrocheTexte}</p>
           <div class="a-canva__actions" data-apparait>
@@ -121,7 +122,7 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>
               {t.gratuit}
             </a>
-            <a class="a-canva__secondaire" href="#maillage">{t.voirFonctionnement}</a>
+            <a class="a-canva__secondaire" href="#maillage">{t.voirFonctionnement}<span aria-hidden="true">&nbsp;›</span></a>
           </div>
           <p class="a-canva__note" data-apparait>Android 8+ · {t.fLanguesTitre} · {t.conf1Titre}</p>
         </div>
@@ -1245,4 +1246,58 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
     .a-mot { color: var(--encre); }
 
   }
+  /* ═══════════ STYLE APPLE PRODUIT ═══════════════════════════════════
+     Une idée par écran. Fond uni (celui du thème), le nom du produit en
+     sur-titre, un titre immense centré, un bouton bleu en pilule et un
+     lien « › », puis l'appareil en grand. Les bulles flottantes restent,
+     mais neutres : ombres grises, plus de violet. */
+  .a-canva { padding: clamp(56px, 8vw, 96px) 0 0; }
+  .a-canva__panneau {
+    background: transparent; color: var(--encre); border-radius: 0;
+    grid-template-columns: 1fr; justify-items: center; text-align: center;
+    padding: 0 var(--gouttiere); min-height: 0; overflow: visible;
+  }
+  .a-canva__texte { padding: 0; display: grid; justify-items: center; }
+  .a-canva__produit { font-size: clamp(19px, 1.8vw, 24px); font-weight: 600; letter-spacing: -0.01em; color: var(--goutte); margin: 0 0 10px; }
+  .a-canva__titre { max-width: 13ch; font-size: clamp(48px, 8.4vw, 124px); font-weight: 650; line-height: 0.96; letter-spacing: -0.05em; }
+  .a-canva__chapo { margin: 26px auto 0; max-width: 30em; color: var(--encre-2); font-size: clamp(18px, 1.7vw, 23px); }
+  .a-canva__actions { justify-content: center; gap: 28px; margin-top: 34px; }
+  .a-canva__cta {
+    height: 50px; padding: 0 26px; border-radius: 980px; background: var(--goutte); color: #fff; font-weight: 600; font-size: 17px;
+    box-shadow: none;
+  }
+  .a-canva__cta:hover { transform: none; box-shadow: none; filter: brightness(1.08); }
+  .a-canva__secondaire {
+    height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none;
+    color: var(--goutte); font-size: 17px; font-weight: 500;
+  }
+  .a-canva__secondaire:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
+  .a-canva__note { color: var(--encre-3, var(--encre-2)); font-size: 13px; margin-top: 20px; }
+  .a-canva__scene { width: min(1000px, 100%); height: clamp(520px, 58vw, 760px); margin-top: clamp(24px, 4vw, 48px); }
+  .a-canva__scene::before {
+    content: ''; position: absolute; inset: 12% 18% 0; z-index: -1; border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--goutte) 30%, transparent), transparent);
+    filter: blur(30px);
+  }
+  .a-canva__tel { bottom: -2%; }
+  .a-canva__tel img { width: clamp(280px, 30vw, 420px); filter: drop-shadow(0 50px 60px rgba(0, 0, 0, 0.28)); }
+  .a-flot { box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.04); }
+  .a-onde i { background: var(--goutte); }
+  .a-flot__img { background: radial-gradient(60% 80% at 50% 100%, #ff9f0a, transparent), linear-gradient(180deg, #0b1a3a, #108eff 70%); }
+  .a-flot--sticker { background: #fff; }
+  .a-canva__badges { padding: 36px 0 0; }
+  @media (max-width: 860px) {
+    .a-canva__panneau { padding: 0 var(--gouttiere); }
+    .a-canva__scene { height: clamp(460px, 120vw, 560px); }
+    .a-canva__actions { flex-direction: column; gap: 16px; }
+    .a-flot--photo, .a-flot--lieu { display: none; }
+  }
+
+  /* Le reste de la page, dans le même esprit : titres pleins (pas de
+     dégradé), un seul accent — le bleu de Droplet —, boutons en pilule. */
+  .a-degrade { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--encre); }
+  .a-titre { font-weight: 650; letter-spacing: -0.05em; }
+  .a-puce[aria-selected='true'] { background: var(--goutte); }
+  .a-demo__champ button { background: var(--goutte); border-radius: 980px; font-weight: 600; }
+  .a-suivi__cta { background: var(--goutte); border-radius: 980px; font-weight: 600; }
 </style>
