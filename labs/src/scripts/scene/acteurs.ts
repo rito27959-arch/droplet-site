@@ -86,10 +86,12 @@ export class Nkul extends Acteur {
           float hT(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
           float nT(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hT(i),hT(i+vec2(1.,0.)),f.x),mix(hT(i+vec2(0.,1.)),hT(i+vec2(1.,1.)),f.x),f.y);}
           // Le fil du bois dans la caisse, et les coups d'outil qui l'ont creusée.
-          float filT(vec3 v,out float gouge){float th=atan(v.z,v.y)*1.0;vec2 u=vec2(v.x,th);float dev=nT(u*vec2(5.,2.5))*.5;
+          float filT(vec3 v,out float gouge){float th=atan(v.z,-v.y);vec2 u=vec2(v.x,th);float dev=nT(u*vec2(5.,2.5))*.5;
             float a=nT(vec2(u.x*7.,(u.y+dev)*46.)),b=nT(vec2(u.x*16.,(u.y+dev)*118.)),c=nT(vec2(u.x*2.2,(u.y+dev)*13.));
             float g1=nT(vec2(u.x*11.,u.y*6.)),g2=nT(vec2(u.x*26.+3.,u.y*13.));gouge=smoothstep(.15,.85,g1*.7+g2*.3);
             return a*.45+b*.3+c*.25;}\n` + s.fragmentShader.replace('#include <opaque_fragment>', `
+          float pres=smoothstep(.55,.25,length(vLieu-cameraPosition));
+          if(pres>.0&&length(vLieu.yz)>.145){float g0;float f0=filT(vLieu*vec3(1.4,1.,1.),g0);outgoingLight*=mix(1.,mix(.62,1.26,f0),pres);}
           if(uDedans>.001){
             float gouge;float fil=filT(vLieu,gouge);float r=length(vLieu.yz);float dans=smoothstep(.17,.135,r)*uDedans;
             vec3 bois=mix(vec3(.085,.034,.014),vec3(.46,.235,.105),smoothstep(.22,.78,fil))*(.55+.75*gouge);bois=mix(bois,bois*(.4+diffuseColor.rgb*3.),.35);
@@ -118,17 +120,17 @@ export class Nkul extends Acteur {
     this.lueur.position.set(-0.36, 0.01, 0); this.pivot.add(this.porte, this.lampe, this.lueur);
     // Les rayons : des nappes de lumière qui descendent de la fente, et la poussière qui y danse.
     for (let i = 0; i < 9; i++) {
-      const m = new Mesh(new PlaneGeometry(0.24, 0.30), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, uniforms: { uT: { value: 0 }, uA: { value: 0 } },
+      const m = new Mesh(new PlaneGeometry(0.24, 0.30), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, premultipliedAlpha: true, uniforms: { uT: { value: 0 }, uA: { value: 0 } },
         vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
         fragmentShader: `varying vec2 q;uniform float uT,uA;void main(){float l=mix(.10,.30,1.-q.y);float r=smoothstep(l,l*.25,abs(q.x-.5));float s=.55+.45*sin(q.x*46.+uT*.5+sin(q.y*4.+uT*.3)*1.2)*sin(q.x*17.-uT*.3);
-        float v=smoothstep(0.,.22,q.y)*smoothstep(1.,.86,q.y);gl_FragColor=vec4(vec3(1.,.70,.40)*r*s*v*.13*uA,1.);}` }));
+        float v=smoothstep(0.,.22,q.y)*smoothstep(1.,.86,q.y);gl_FragColor=vec4(vec3(1.,.70,.40)*r*s*v*.13*uA,0.);}` }));
       m.position.set(0.32 - i * 0.082, 0, 0); m.rotation.y = Math.PI / 2; m.renderOrder = 3; this.rais.push(m); this.pivot.add(m);
     }
     const ng = 420, gg = new BufferGeometry(), gp = new Float32Array(ng * 3); for (let i = 0; i < ng; i++) gp.set([Math.random() * 0.85 - 0.43, Math.random() * 0.26 - 0.13, (Math.random() - 0.5) * 0.18], i * 3);
     gg.setAttribute('position', new BufferAttribute(gp, 3));
-    this.grains = new Points(gg, new ShaderMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { uT: { value: 0 }, uA: { value: 0 }, uPx: { value: 1 } },
+    this.grains = new Points(gg, new ShaderMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true, uniforms: { uT: { value: 0 }, uA: { value: 0 }, uPx: { value: 1 } },
       vertexShader: 'uniform float uT,uPx;varying float vL;void main(){vec3 p=position;float k=position.x*91.+position.z*300.;p+=vec3(sin(uT*.21+k),sin(uT*.17+k*1.3),cos(uT*.19+k*.7))*.014;vL=exp(-pow(p.z/(.02+.05*smoothstep(.13,-.13,p.y)),2.));vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(7.*uPx,(.55+fract(k)*.7)*uPx/-m.z);}',
-      fragmentShader: 'uniform float uA;varying float vL;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.80,.55)*smoothstep(.5,.05,d)*vL*uA*.9,1.);}' }));
+      fragmentShader: 'uniform float uA;varying float vL;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.80,.55)*smoothstep(.5,.05,d)*vL*uA*.9,0.);}' }));
     this.grains.frustumCulled = false; this.grains.renderOrder = 4; this.pivot.add(this.grains);
     this.mixeur = new AnimationMixer(o);
     for (const c of g.animations) { const a = this.mixeur.clipAction(c); this.act.set(c.name, a); if (c.name !== 'idle') { a.setLoop(LoopOnce, 1); a.clampWhenFinished = false; } }
@@ -144,8 +146,10 @@ export class Nkul extends Acteur {
   private lampe = new PointLight('#ffc78f', 0, 0, 1.6); private lueur = new PointLight('#2f7dff', 0, 0, 1.5);
   private porte = new Mesh(new PlaneGeometry(0.5, 0.5), new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: 0 }, uB: { value: 0 }, uN: { value: 0 } },
     vertexShader: 'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec2 q;uniform float uT,uB,uN;void main(){float d=length(q),w=fwidth(d);float a=fract(d*4.2-uT*.5);float an=smoothstep(0.,w*6.,a)*(1.-smoothstep(.34,.34+w*6.,a));
-    float c=smoothstep(.16*uB+w,.16*uB-w,d);float bord=smoothstep(1.,.25,d);vec3 col=mix(vec3(.04,.42,1.),vec3(.75,.88,1.),c);float n=smoothstep(uN+w,uN-w,d)*step(.0005,uN),n2=smoothstep(uN*1.5+w,uN*1.5-w,d)*(1.-smoothstep(uN*1.25+w,uN*1.25-w,d))*step(.0005,uN);col=mix(col,vec3(.082,.067,.055),max(n,n2));gl_FragColor=vec4(col,max(max(c,an*bord)*uB,max(n,n2)));}` }));
+    // Une lumière, pas une cible : cœur blanc bleuté, bord bleu, aucun contour.
+    fragmentShader: `varying vec2 q;uniform float uT,uB,uN;void main(){float d=length(q);float c=exp(-d*d*18.*(1.-.6*uB)),h=exp(-d*d*4.5);float b=uB*(.92+.08*sin(uT*2.));
+    vec3 col=mix(vec3(.04,.42,1.),vec3(.93,.965,1.),smoothstep(.12,.75,c));float a=clamp(max(c*1.25,h*.55)*b*smoothstep(.52,.2,d),0.,1.);
+    float n=clamp(uN*2.2-d*.35,0.,1.);gl_FragColor=vec4(mix(col,vec3(.955,.965,.975),n),max(a,n));}` }));
   /** L'axe du tambour à l'écran, pour porter son ombre sur le mur. */
   axe() { const m = this.pivot.matrixWorld, f = (x: number) => this.ecran(new Vector3(x, -0.02, 0).applyMatrix4(m)); return { a: f(-0.6), b: f(0.6) }; }
   centre() { return this.ecran(new Vector3(0, 0.05, 0)); }
@@ -182,7 +186,7 @@ const matEcran = () => new ShaderMaterial({
   float an=smoothstep(.0,w*1.5,a)*(1.-smoothstep(.2,.2+w*1.5,a))*smoothstep(.75,.1,d);
   vec3 n=mix(vec3(.02,.025,.035),uC,max(an,1.-smoothstep(.028,.032,d)));
   c=mix(c,n,uAnneaux);
-  c=mix(vec3(.018,.02,.026),c,uLum);float pl=smoothstep(uPlein*1.25-.02,uPlein*1.25-.05,d);c=mix(c,uCP,uPlein>0.?pl:0.);
+  c=mix(vec3(.018,.02,.026),min(c*1.07,1.),uLum);float pl=smoothstep(uPlein*1.25-.02,uPlein*1.25-.05,d);c=mix(c,uCP,uPlein>0.?pl:0.);
   gl_FragColor=vec4(c,1.);}`,
 });
 

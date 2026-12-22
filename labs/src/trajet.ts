@@ -3,9 +3,9 @@
 export const PROJ = 1.12;
 export const T = {
   plonge: 0.45, dedans: 1.75, phrases: [[1.85, 2.72], [2.82, 3.62], [3.72, 4.5]], lumiere: 4.15, nuit: 4.9,
-  chute: [4.95, 5.95], relais: [6.35, 7.75], a1: [5.75, 6.7], a2: [7.15, 7.95], zoom: [8.2, 8.88],
-  projets: 8.94, trame: [14.15, 14.95], visage: [14.35, 16.2], lettres: [15.62, 16.35], photo: [16.2, 16.95], liens: [17.35, 18.1],
-  recul: [19.2, 20.1], fin: 20.15, total: 20.9,
+  chute: [5.02, 5.95], relais: [6.35, 7.75], a1: [5.75, 6.7], a2: [7.15, 7.95], zoom: [8.2, 8.88],
+  projets: 8.94, trame: [14.09, 14.69], visage: [14.29, 15.49], lettres: [15.36, 15.96], photo: [15.54, 16.14], liens: [16.84, 17.49],
+  recul: [18.34, 19.24], fin: 19.29, total: 20.04,
 };
 export const debutProjet = (i: number) => T.projets + i * PROJ;
 /** Le fond du monde : ivoire, puis nuit, puis bleu. */

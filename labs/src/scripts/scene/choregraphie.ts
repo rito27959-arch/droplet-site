@@ -44,17 +44,17 @@ function accueil(s: Scene3D, besoin: Besoin) {
   // ── Le tambour : dehors, par l'ouïe, dedans, puis de très loin ──
   const nk = s.nkul;
   if (nk) {
-    if (v < T.nuit + 0.1) {
+    if (v < 4.85) {
       const dep = dansCadre(h, 'heros');
       const bord = oeil([0.86, 0.5, p ? 0.1 : 0.16], [0.34, 0.12, 0], p ? 1.15 : 0.95);
-      const seuil = oeil([0.505, 0.235, 0.012], [0.375, 0.08, 0], 1.35);
+      const seuil = oeil([0.47, 0.42, 0.01], [0.40, 0.10, 0], 1.35);
       const ouie = oeil([0.425, 0.105, 0.002], [0.24, 0.0, 0], 1.5);
       const entree = oeil([0.33, 0.012, 0], [0.09, 0.0, 0], 1.5);
       const milieu = oeil([0.06, 0.016, 0.014], [-0.18, 0.004, 0], 1.45);
       const bout = oeil([-0.2, 0.004, 0], [-0.43, 0, 0], 1.4);
       const porte = oeil([-0.4, 0, 0], [-0.43, 0, 0], 1.3);
       nk.cible = cles(v, [[T.plonge * 0.6, dep], [1.02, bord], [1.36, seuil], [1.58, ouie], [T.dedans, entree], [3.1, milieu], [T.lumiere, bout], [T.nuit, porte]]);
-      nk.dedans = t(v, 1.2, T.dedans); nk.bout = Math.max(0.12, t(v, 2.2, T.lumiere)) * nk.dedans; nk.seuil = 0.2 * t(v, 4.5, T.nuit) ** 2; nk.vif = v > 0.3;
+      nk.dedans = t(v, 1.2, T.dedans); nk.bout = Math.max(0.12, t(v, 2.2, T.lumiere)) * nk.dedans; nk.seuil = t(v, 4.52, 4.8); nk.vif = v > 0.3;
     } else if (v > T.recul[0]) {
       const c = dansCadre(fin, 'dessus'), k = doux(t(v, T.recul[0], T.fin));
       nk.cible = { ...c, s: c.s * mix(0.05, 1, k), az: mix(-46, 0, k), roul: mix(4, c.roul, k), el: mix(58, c.el, k) }; nk.dedans = nk.bout = 0; nk.vif = true;
@@ -64,13 +64,14 @@ function accueil(s: Scene3D, besoin: Besoin) {
   // ── La nuit : le message vole de téléphone en téléphone ──
   const te = s.tels;
   if (te) {
-    if (v < T.nuit - 0.12 || v > T.projets + 0.06) te.cible = null;
+    if (v < 4.82 || v > T.projets + 0.06) te.cible = null;
     else {
       const [A, B, C] = LIEUX as Tel[];
       const pres = (q: Tel, d: number, az: number, x: number, y: number, el = 3) => vue({ x: L * x, y: H * y, d, s: H / (0.86 * d), az, el, tx: q.x, ty: q.y, tz: q.z });
       const loinV = vue({ x: L * 0.5, y: H * (p ? 0.56 : 0.6), d: p ? 1.2 : 0.7, s: H / (0.86 * (p ? 1.2 : 0.7)), az: p ? 34 : 21, el: 8, tx: -0.01, ty: 0.02, tz: -0.26 });
       te.cible = cles(v, [
-        [T.nuit - 0.1, pres(A, 1.5, 4, 0.5, 0.5, 0)], [T.chute[0] + 0.35, pres(A, p ? 0.44 : 0.33, 13, p ? 0.5 : 0.7, p ? 0.6 : 0.54)], [T.chute[1] - 0.1, pres(A, p ? 0.42 : 0.315, 20, p ? 0.5 : 0.71, p ? 0.6 : 0.54)],
+        // La lumière du tunnel se contracte : c'était l'écran du premier téléphone.
+        [4.82, { ...pres(A, 0.035, A.ry, 0.5, 0.5, 0), roul: 3, ty: A.y + 0.012 }], [4.93, { ...pres(A, 0.11, A.ry, p ? 0.5 : 0.54, 0.52, 0), roul: 2, ty: A.y + 0.008 }], [5.28, pres(A, p ? 0.44 : 0.33, 13, p ? 0.5 : 0.7, p ? 0.6 : 0.54)], [T.chute[1] - 0.1, pres(A, p ? 0.42 : 0.315, 20, p ? 0.5 : 0.71, p ? 0.6 : 0.54)],
         // En hauteur, le cadre est étroit : la caméra suit le message au lieu de tout montrer.
         ...(p ? [[6.6, pres(B, 0.52, 4, 0.5, 0.56)], [7.25, pres(B, 0.47, -12, 0.5, 0.56)]] : [[6.75, loinV], [T.relais[1] - 0.35, { ...loinV, az: loinV.az - 9, d: loinV.d * 0.96, s: loinV.s / 0.96 }]]) as [number, Vue][],
         [T.zoom[0], pres(C, p ? 0.36 : 0.3, C.ry - 9, 0.5, 0.52)], // On vise le bas de l'écran, là où sont les messages : le cadre reste plein.
@@ -115,7 +116,7 @@ function effi(s: Scene3D, v: number, m: Minutage, p: boolean, z?: Zone) {
   e.cible = vue({ x: L * (0.5 + cote * (p ? 0 : 0.285)) + (p ? L * 0.02 : 0) + page.px * 9, y: -H * 0.085 * Math.max(monte, p ? cote : 0) + tete + ech * (0.5 - 0.074) + (z ? haut(z) : 0), s: ech * mix(1, 0.45, r) * (1 - 0.06 * monte), d: 2.8 });
   e.forme = entre(v, ...(m.visage as [number, number])); e.revele = entre(v, ...(m.photo as [number, number])); e.depart = entre(v, m.recul[0], m.recul[0] + 0.7);
   // Il se tourne vers nous pendant que les points se posent.
-  e.cible.ry = mix(-46, 0, doux(entre(e.forme, 0.25, 0.97)));
+  e.cible.ry = mix(-46, 0, doux(entre(e.forme, 0.2, 0.86)));
 }
 
 function fondateur(s: Scene3D, besoin: Besoin) {

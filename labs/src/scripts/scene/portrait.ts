@@ -9,7 +9,7 @@ import { Acteur } from './acteurs';
 export const RATIO = 1253 / 1280;
 const COL = 176, RANGS = 180, RELIEF = 0.09;
 const TRAME = /* glsl */ `
-float taille(float l){return .10+.42*pow(l,.8);}
+float taille(float l){return .17+.35*pow(l,.5);}
 vec3 bleu(float l){return mix(vec3(.02,.20,.70),mix(vec3(.12,.47,1.),vec3(.88,.94,1.),smoothstep(.6,.95,l)),smoothstep(.1,.6,l));}`;
 
 export class Portrait extends Acteur {
@@ -49,10 +49,11 @@ export class Portrait extends Acteur {
         float vague=clamp(uRevele*1.8-((1.-vUv.x)*.45+(1.-vUv.y)*.3),0.,1.)*(1.-touche);
         float d=length(c),w=fwidth(d)+.01,t=taille(lc);
         float net=smoothstep(d-w,d+w,mix(t*.2,.8,vague))*step(.001,vague);
-        float point=smoothstep(t+w,t-w,d)*step(.5,ac)*step(.0001,uRevele)*step(.04,lc);
+        float point=smoothstep(t+w,t-w,d)*step(.5,ac)*step(.0001,uRevele)*step(.012,lc);
         // Le front de l'onde brûle un instant en passant.
         float front=smoothstep(0.,.25,vague)*smoothstep(1.,.5,vague)*(1.-touche);
-        vec3 col=mix(bleu(lc)*(1.+front*.6),vrai,net);float a=max(point,net*ph.a);a=mix(a,ph.a,step(.999,vague));col=mix(col,vrai,step(.999,vague));
+        vec3 pose=mix(bleu(lc),texture2D(uPhoto,ci).rgb*1.35,.75);vec3 dot0=mix(pose,bleu(lc),touche);
+        vec3 col=mix(dot0*(1.+front*.35),vrai,net);float a=max(point,net*ph.a);a=mix(a,ph.a,step(.999,vague));col=mix(col,vrai,step(.999,vague));
         float fo=ph.a*uFond;col=mix(vec3(.05,.043,.042),col,a/max(a+fo*(1.-a),.001));a=a+fo*(1.-a);
         gl_FragColor=vec4(col,a*(1.-uDepart));}` });
     this.mp = new Mesh(new PlaneGeometry(RATIO, 1, 88, 90), this.photo);
@@ -82,10 +83,11 @@ export class Portrait extends Acteur {
           float s=uDepart*(.4+aA.w);float ad=s*2.2;p+=vec3((aA.x-.5)*1.6,(aA.y-.35)*1.5,aA.z*1.8)*s*s;p.xz=mat2(cos(ad),-sin(ad),sin(ad),cos(ad))*p.xz;
           int c=int(min(4.,floor(aA.x*5.)));vec3 proj=c==0?uCoul[0]:c==1?uCoul[1]:c==2?uCoul[2]:c==3?uCoul[3]:uCoul[4];
           float eclat=.45+.75*max(0.,dot(normalize(vec3(p.x,p.y*.4,p.z*.6)+1e-4),normalize(vec3(uLum,.5))));
-          vC=mix(proj*mix(1.,eclat,entre),bleu(k.g),fin);vC=mix(vC,vec3(.30,.60,1.)*eclat,orb*fin);
+          // En se posant, chaque point quitte le bleu pour la couleur de la photo : son visage, pas un masque.
+          vec3 peau=texture2D(uPhoto,uv0).rgb*1.35;vC=mix(proj*mix(1.,eclat,entre),mix(bleu(k.g),peau,smoothstep(.55,1.,fin)*.75),fin);vC=mix(vC,vec3(.30,.60,1.)*eclat,orb*fin);
           gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
           float t=mix(.34+.5*aA.y,taille(k.g),fin)*2.;t=mix(t,.7+2.1*pow(fract(aA.z*13.),3.),orb);
-          float pose=mix(1.,a*step(.04,k.g),smoothstep(.25,.8,fin))*(1.-step(.0001,uRevele)*step(.98,fin));
+          float pose=mix(1.,a*step(.012,k.g),smoothstep(.25,.8,fin))*(1.-step(.0001,uRevele)*step(.98,fin));
           vO=mix(pose,1.,orb)*(1.-smoothstep(.75,1.,uDepart))*smoothstep(0.,.05,uForme);
           // Les points proches grossissent et deviennent flous, les lointains s'éteignent.
           vF=clamp(p.z*1.4,0.,1.)*(1.-fin*(1.-orb));vO*=mix(1.,.55,vF)*mix(1.,.45,clamp(-p.z*1.2,0.,1.)*(1.-fin*(1.-orb)));
@@ -109,13 +111,13 @@ export class Portrait extends Acteur {
     this.pulse *= Math.exp(-dt * 1.6);
     this.lum.value.set(1, 0.25 + Math.sin(this.t * 0.55) * 0.75 - page.py * 0.5); this.force.value = 0.72 + 0.22 * Math.sin(this.t * 1.1) + this.pulse * 1.1;
     a.uSim.value = this.sim; a.uEcran.value.set(page.L * this.dpr, page.H * this.dpr); a.uRevele.value = this.revele; a.uDepart.value = Math.min(1, this.depart * 5);
-    a.uFond.value = Math.min(1, Math.max(0, (this.forme - 0.5) / 0.15));
+    a.uFond.value = Math.min(1, Math.max(0, (this.forme - 0.82) / 0.15));
     (this.om.material as ShaderMaterial).uniforms.uA.value = a.uFond.value * (1 - a.uDepart.value) * this.ombre;
     for (const m of this.pts) {
       const b = m.uniforms; b.uForme.value = this.forme; b.uDepart.value = this.depart; b.uRevele.value = this.revele; b.uT.value = this.t; b.uVue.value.set(page.L / v.s, page.H / v.s);
       b.uPx.value = (v.s * this.dpr * v.d) / RANGS;
     }
-    this.mp.visible = this.forme > 0.5 && this.depart < 0.2; this.om.visible = this.mp.visible;
+    this.mp.visible = this.forme > 0.82 && this.depart < 0.2; this.om.visible = this.mp.visible;
     super.rendre(r, dt, souffle);
   }
 }

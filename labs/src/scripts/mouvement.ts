@@ -7,7 +7,7 @@ import { calme, niveau, type Niveau } from './niveau';
 import { ecouter, frapper, page, zones, type Voix } from './bus';
 import { jouer, reglerSon, sonActif } from './son';
 import type { creerScene } from './scene/stage';
-import { tonVoyage } from '../trajet';
+import { T, tonVoyage } from '../trajet';
 
 const html = document.documentElement;
 const fin = matchMedia('(pointer: fine)').matches;
@@ -47,7 +47,7 @@ function voyager(y: number) {
   }
   for (const l of w.lieux) {
     const premier = l.i === 0, u = premier ? +(v >= l.de - 0.06) : borne((v - l.de + 0.42) / 0.42), dernier = l.i === w.lieux.length - 1;
-    const pas = l.el.dataset.fin ? borne((v - +l.el.dataset.fin) / 0.8) : 0, cle = u + pas * 10;
+    const pas = l.el.dataset.fin ? borne((v - +l.el.dataset.fin) / 0.6) : 0, cle = u + pas * 10;
     // Une fois recouvert par le suivant, un lieu ne coûte plus rien.
     const passe = !dernier && v > l.de + 1.16; l.el.dataset.etat = u <= 0 || passe || pas >= 1 ? 'hors' : 'la';
     if (cle === l.vu) continue; l.vu = cle;
@@ -56,7 +56,7 @@ function voyager(y: number) {
     else if (!pas) { l.el.style.maskImage = l.el.style.webkitMaskImage = 'none'; if (l.onde) l.onde.style.opacity = '0'; }
     if (pas) { const m = `radial-gradient(circle, #000 ${19.5 * (1 - pas)}px, transparent ${19.5 * (1 - pas) + 0.8}px)`; l.el.style.maskImage = l.el.style.webkitMaskImage = m; l.el.style.maskSize = l.el.style.webkitMaskSize = '26px 26px'; } else l.el.style.maskSize = l.el.style.webkitMaskSize = '';
   }
-  const sol = document.getElementById('sol'); if (sol) { const u = borne((v - 19.25) / 0.7); if (u > 0 && u < 1) anneaux(sol, doux(u), false, page.L / 2, page.H * 0.55, 1); sol.style.opacity = u > 0 && u < 1 ? '1' : '0'; }
+  const sol = document.getElementById('sol'); if (sol) { const u = borne((v - T.recul[0] - 0.05) / 0.7); if (u > 0 && u < 1) anneaux(sol, doux(u), false, page.L / 2, page.H * 0.55, 1); sol.style.opacity = u > 0 && u < 1 ? '1' : '0'; }
 }
 /** Sous le pointeur ou au clavier : aller à l'arrêt qui contient l'élément. */
 document.addEventListener('focusin', (e) => {
@@ -79,9 +79,9 @@ function defile(force = false) {
   if (voyage) voyager(y); else { page.v = -1; page.decal = 0; enRoute = false; }
   const milieu = y + page.H * 0.55;
   const g = tons.filter((t) => !t.plein && t.haut <= milieu).pop();
-  const enVoyage = !!voyage && milieu < voyage.haut + voyage.h, lieu = voyage?.lieux.some((l) => l.el.dataset.etat === 'la' && page.v > l.de - 0.12) && page.v < 14.6;
+  const enVoyage = !!voyage && milieu < voyage.haut + voyage.h, lieu = voyage?.lieux.some((l) => l.el.dataset.etat === 'la' && page.v > l.de - 0.12) && page.v < T.trame[1] - 0.1;
   const ton = enVoyage ? voyage!.el.dataset.ton ?? tonVoyage(page.v) : g?.ton ?? 'jour'; page.accent = g?.accent ?? '';
-  const couvert = enVoyage && page.nom === 'accueil' ? page.v > 9.06 && page.v < 13.9 : tons.some((t) => t.plein && t.haut <= y && t.bas >= y + page.H);
+  const couvert = enVoyage && page.nom === 'accueil' ? page.v > T.projets + 0.1 && page.v < T.trame[0] - 0.1 : tons.some((t) => t.plein && t.haut <= y && t.bas >= y + page.H);
   page.ton = couvert ? 'cache' : ton;
   if (html.dataset.ton !== ton) html.dataset.ton = ton;
   if (ton === 'accent' && g?.accent) html.style.setProperty('--accent-page', g.accent);
@@ -99,7 +99,7 @@ const PHRASE: [number, Voix, number][] = [[0, 'grave', 1], [0.46, 'aigu', 0.7], 
 const COURT: [number, Voix, number][] = [[0, 'grave', 0.6], [0.4, 'aigu', 0.5]];
 let horloge = -1.2, note = 0;
 function rythme(dt: number) {
-  const z = voyage && page.nom === 'accueil' ? (page.v < 0.4 || page.v > 20 ? zones.get('heros-cadre') : undefined) : [...zones.values()].find((q) => 'rythme' in q.el.dataset && q.haut - page.y < page.H * 0.8 && q.haut + q.hauteur - page.y > page.H * 0.3);
+  const z = voyage && page.nom === 'accueil' ? (page.v < 0.4 || page.v > T.fin - 0.15 ? zones.get('heros-cadre') : undefined) : [...zones.values()].find((q) => 'rythme' in q.el.dataset && q.haut - page.y < page.H * 0.8 && q.haut + q.hauteur - page.y > page.H * 0.3);
   if (!z || !scene?.pretNkul() || document.hidden || couvre) return;
   const court = z.el.dataset.rythme === 'court', ph = court ? COURT : PHRASE;
   horloge += dt;

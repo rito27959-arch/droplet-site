@@ -241,7 +241,8 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
     .finale__t { font-size: 21vw; top: 92px; } .finale__cadre { width: 104vw; top: 45%; }
     .finale__bas { flex-direction: column; align-items: flex-start; bottom: 28px; }
     .js:not([data-niveau='0']) {
-      .avant__p { bottom: 84px; max-width: 11ch; font-size: 2.6rem; } .avant__p.arret--d { right: auto; left: var(--marge); } .avant__p.arret--g { left: var(--marge); }
+      .avant__p { bottom: 74px; max-width: 15ch; font-size: 2.15rem; }
+      .avant::before { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(21 17 14 / 0.7)); opacity: 0; transition: opacity 0.4s; } .avant:has([data-etat='la'])::before { opacity: 1; } .avant__p.arret--d { right: auto; left: var(--marge); } .avant__p.arret--g { left: var(--marge); }
       .avant__src { font-size: 11px; bottom: 20px; }
       .relais__t1 { top: 84px; max-width: 9ch; } .relais__t2 { top: 84px; max-width: 11ch; } .relais__t { font-size: 2.6rem; }
       .relais__reseau { left: auto; right: var(--marge); top: 88px; bottom: auto; align-items: flex-end; }
