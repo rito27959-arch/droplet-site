@@ -1,0 +1,37 @@
+---
+// Chaque appareil est un relais : un champ de points où l'onde gagne de proche
+// en proche avec le défilement. Abstrait, sans carte ni lieu réel.
+---
+<canvas class="champ" data-champ aria-hidden="true"></canvas>
+<style>.champ { position: absolute; inset: 0; width: 100%; height: 100%; }</style>
+<script>
+  document.addEventListener('labs:page', (ev) => {
+    const calme = (ev as CustomEvent).detail.niveau === 0;
+    document.querySelectorAll<HTMLCanvasElement>('[data-champ]').forEach((c) => {
+      const zone = c.closest<HTMLElement>('[data-p]')!, x = c.getContext('2d')!;
+      let L = 0, H = 0, dpr = 1, pts: { x: number; y: number; d: number; v: number[] }[] = [], max = 1, vis = false;
+      const poser = () => {
+        const b = c.getBoundingClientRect(); L = b.width; H = b.height; dpr = Math.min(devicePixelRatio, 1.5); c.width = L * dpr; c.height = H * dpr;
+        const pas = Math.max(44, Math.sqrt((L * H) / 260)); let g = 7; const al = () => (g = (g * 16807) % 2147483647) / 2147483647;
+        pts = []; for (let j = 0; j < H / pas; j++) for (let i = 0; i < L / pas; i++) pts.push({ x: (i + 0.5 + (al() - 0.5) * 0.7) * pas, y: (j + 0.5 + (al() - 0.5) * 0.7) * pas, d: 1e9, v: [] });
+        pts.forEach((p, i) => pts.forEach((q, j) => { if (i < j && Math.hypot(p.x - q.x, p.y - q.y) < pas * 1.35) { p.v.push(j); q.v.push(i); } }));
+        // La distance se compte en relais, depuis un seul téléphone.
+        let s = 0; pts.forEach((p, i) => { if (Math.hypot(p.x - L * 0.12, p.y - H * 0.8) < Math.hypot(pts[s].x - L * 0.12, pts[s].y - H * 0.8)) s = i; });
+        pts[s].d = 0; const f = [s]; while (f.length) { const i = f.shift()!; for (const j of pts[i].v) if (pts[j].d > pts[i].d + 1) { pts[j].d = pts[i].d + 1; f.push(j); } }
+        max = Math.max(...pts.filter((p) => p.d < 1e8).map((p) => p.d));
+      };
+      const dessiner = (t: number) => {
+        const p = calme ? 1 : Math.min(1, Math.max(0, (Number(zone.style.getPropertyValue('--p')) - 0.18) * 1.7)), front = p * (max + 1);
+        x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, L, H); x.lineWidth = 1.4;
+        for (const a of pts) for (const j of a.v) { const b = pts[j]; if (b.d <= a.d) continue; const k = Math.min(1, Math.max(0, front - a.d)); if (!k) continue; x.strokeStyle = `rgba(77,141,255,${0.5})`; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k); x.stroke(); }
+        for (const a of pts) {
+          const k = front - a.d, on = k > 0; x.fillStyle = on ? '#4d8dff' : 'rgba(243,238,230,.26)'; x.beginPath(); x.arc(a.x, a.y, on ? 4.2 + Math.sin(t / 700 + a.d) * 0.9 : 2.2, 0, 6.3); x.fill();
+          const o = calme ? 9 : k < 2.4 ? k / 2.4 : ((t / 3600 + a.d * 0.07 + a.x) % 5); if (on && o < 1) { x.strokeStyle = `rgba(120,170,255,${1 - o})`; x.beginPath(); x.arc(a.x, a.y, 5 + o * 34, 0, 6.3); x.stroke(); }
+        }
+      };
+      poser(); const ro = new ResizeObserver(() => { poser(); dessiner(0); }); ro.observe(c); dessiner(0); if (calme) return;
+      new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) requestAnimationFrame(tour); }).observe(c);
+      const tour = (t: number) => { if (!vis || !c.isConnected) return; dessiner(t); requestAnimationFrame(tour); };
+    });
+  });
+</script>

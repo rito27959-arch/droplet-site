@@ -1,5 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
+import Mots from '../components/Mots.astro';
+import { t, href, type Lang } from '../i18n';
+interface Props { lang: Lang }
 const { lang } = Astro.props;
+const n = t[lang].notFound, m = t[lang].mot;
 ---
-<Base lang={lang} title="NotFound" description="" page="texte"><section style="height:100vh"><h1 class="geant">NotFound</h1></section></Base>
+<Base lang={lang} title={n.title} description={n.description} page="perdu" ton="nuit">
+  <section class="ouverture" data-ton="nuit">
+    <h1 class="devant !max-w-none">{m.perdu.map((l) => <Mots as="span" texte={l} class="grand block" />)}</h1>
+    <div class="cadre-nkul cadre-nkul--dessus" data-zone="nkul" data-pose="bout" data-epais="16"><img class="fixe0" src="/fixe/heros.webp" alt="" /></div>
+    <div class="devant"><p class="chapo">{n.headline} {n.text}</p><a class="bouton mt-6" href={href(lang, '/')} data-nom="Droplet">{n.back}</a></div>
+  </section>
+</Base>

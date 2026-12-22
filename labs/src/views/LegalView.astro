@@ -1,5 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-const { lang } = Astro.props;
+import type { LegalPage } from '../legal';
+import type { Lang } from '../i18n';
+interface Props { lang: Lang; page: LegalPage }
+const { lang, page } = Astro.props;
 ---
-<Base lang={lang} title="LegalView" description="" page="texte"><section style="height:100vh"><h1 class="geant">LegalView</h1></section></Base>
+<Base lang={lang} title={page.title} description={page.description} page="texte">
+  <section class="section" data-ton="jour">
+    <h1 class="grand devant max-w-[14ch]">{page.title}</h1>
+    <p class="chapo devant mt-10">{page.intro}</p>
+    <p class="mono gris devant mt-6">{page.updated}</p>
+    <div class="lignes devant mt-16">{page.blocks.map((b) => <section class="duo border-t border-current/20 py-9 !gap-y-4"><h2 class="petit">{b.h}</h2><div class="grid gap-4 [overflow-wrap:anywhere]">{b.p.map((x) => <p class="texte">{x}</p>)}</div></section>)}</div>
+  </section>
+</Base>

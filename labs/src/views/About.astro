@@ -1,5 +1,42 @@
 ---
 import Base from '../layouts/Base.astro';
+import Mots from '../components/Mots.astro';
+import Suivant from '../components/Suivant.astro';
+import { t, href, type Lang } from '../i18n';
+interface Props { lang: Lang }
 const { lang } = Astro.props;
+const d = t[lang], a = d.about, h = d.home, m = d.mot;
 ---
-<Base lang={lang} title="About" description="" page="texte"><section style="height:100vh"><h1 class="geant">About</h1></section></Base>
+<Base lang={lang} title={a.title} description={a.description} page="apropos">
+  <section class="ouverture apropos" data-ton="jour">
+    <Mots as="h1" texte={a.headline} class="grand devant" data-bat />
+    <div class="cadre-nkul apropos__nkul" data-zone="nkul" data-pose="profil" data-epais="20" data-rythme="court"><img class="fixe0" src="/fixe/profil.webp" alt="" /></div>
+    <p class="devant flex items-center gap-4"><span class="puce"></span><strong class="petit t">{m.statut}</strong></p>
+  </section>
+  <section class="section duo" data-ton="nuit">
+    <Mots texte={a.originTitle} class="grand devant" />
+    <div class="devant grid gap-8">{a.origin.map((p) => <p class="chapo monte" data-vu>{p}</p>)}</div>
+  </section>
+  <section class="section" data-ton="jour">
+    <Mots texte={h.statsTitle} class="grand devant" />
+    <dl class="mesures devant">{h.stats.map((s) => <div class="monte" data-vu><dt>{s.label}</dt><dd class="t">{s.value}{s.suffix}</dd></div>)}</dl>
+    <p class="mono gris devant mt-8">{h.statsNote}</p>
+  </section>
+  <section class="section duo" data-ton="jour">
+    <div class="devant"><Mots texte={a.motivationTitle} class="grand" /><p class="chapo mt-8">{a.motivation}</p></div>
+    <div class="devant"><h2 class="mono">{a.philosophyTitle}</h2><ul class="lignes mt-5">{a.philosophy.map((p) => <li class="petit t monte" data-vu>{p}</li>)}</ul></div>
+  </section>
+  <section class="section" data-ton="bleu">
+    <h2 class="mono devant">{a.ambitionsTitle}</h2>
+    <Mots as="p" texte={a.ambitions} class="moyen devant mt-8 max-w-[36ch]" />
+    <a class="bouton devant mt-12" href={href(lang, '/vision')} data-nom={d.nav.vision}>{a.visionLink}</a>
+  </section>
+  <Suivant href={href(lang, '/founder')} sur={a.founderTitle} nom="Effi" accent="#0a6cff" />
+</Base>
+<style is:global>
+  .apropos h1 { max-width: 15ch; }
+  .apropos__nkul { left: 50%; bottom: 7svh; width: min(74vw, 128svh); height: 44svh; transform: translateX(-50%); }
+  .mesures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 44px 30px; margin-top: 60px; }
+  .mesures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 14px; } .mesures dd { font-size: clamp(6rem, 13vw, 13rem); line-height: 0.78; letter-spacing: -0.05em; --wd: 75; } .mesures dt { max-width: 22ch; }
+  @media (max-width: 61.99rem) { .apropos__nkul { width: 112vw; height: 40svh; bottom: 12svh; } }
+</style>

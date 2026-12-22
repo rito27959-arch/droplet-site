@@ -1,5 +1,105 @@
 ---
 import Base from '../layouts/Base.astro';
+import Mots from '../components/Mots.astro';
+import Suivant from '../components/Suivant.astro';
+import { t, href, type Lang } from '../i18n';
+interface Props { lang: Lang }
 const { lang } = Astro.props;
+const n = t[lang].innovation, m = t[lang].mot, r = m.demoRelais, b = m.demoBlocs, h = t[lang].home;
+const T = [[70, 210], [300, 120], [540, 230], [770, 130]];
 ---
-<Base lang={lang} title="Innovation" description="" page="texte"><section style="height:100vh"><h1 class="geant">Innovation</h1></section></Base>
+<Base lang={lang} title={n.title} description={n.description} page="innovation" ton="nuit">
+  <section class="demo" data-ton="nuit">
+    <div class="demo__tete devant"><Mots as="h1" texte={r.titre} class="geant" /><p class="chapo monte" data-vu>{r.texte}</p></div>
+    <div class="demo__jeu devant" id="jeu-relais" data-direct={r.direct} data-saute={r.saute} data-clair={r.clair} data-chiffre={r.chiffre} data-envoyer={r.envoyer}>
+      <svg viewBox="0 0 860 380" role="group" aria-label={r.titre}>
+        <path id="tour" d="M430 -60V-10" stroke="currentColor" />
+        {T.slice(1).map(([x, y], i) => <path class="lien" d={`M${T[i][0]} ${T[i][1] - 70}Q${(T[i][0] + x) / 2} ${Math.min(y, T[i][1]) - 130} ${x} ${y - 70}`} pathLength="1" />)}
+        <path class="lien lien--direct" d="M70 140C200 -30 640 -50 770 60" pathLength="1" />
+        {T.map(([x, y], i) => (
+          <g class="mobile" data-tel={i} role="button" tabindex="0" aria-label={`${r.envoyer} ${i + 1}`} transform={`translate(${x} ${y})`}>
+            <circle class="aura" r="40" /><circle class="aura aura--2" r="40" />
+            <rect x="-39" y="-70" width="78" height="150" rx="14" /><rect class="ec" x="-33" y="-63" width="66" height="136" rx="9" />
+            <text y="8" text-anchor="middle"></text>
+          </g>
+        ))}
+        <circle id="paquet" r="9" />
+      </svg>
+      <div class="demo__cmd">
+        <button type="button" class="bouton" id="r-envoyer">{r.envoyer}</button>
+        <button type="button" class="inter" id="r-reseau" role="switch" aria-checked="false"><i></i>{r.reseau} : <span data-oui={r.actif} data-non={r.coupe}>{r.coupe}</span></button>
+        <p id="r-etat" role="status">{r.saute}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" data-ton="bleu">
+    <div class="demo__tete devant"><Mots texte={b.titre} class="geant" /><p class="chapo monte" data-vu>{b.texte}</p></div>
+    <div class="devant" id="jeu-blocs" data-etats={JSON.stringify(b.etats)} data-mots={JSON.stringify([b.couper, b.reprendre, b.recommencer])}>
+      <div class="blocs" aria-hidden="true">{Array.from({ length: 96 }, () => <i></i>)}</div>
+      <div class="demo__cmd"><button type="button" class="bouton" id="b-action">{b.couper}</button><p id="b-etat" role="status">{b.etats[0]}</p></div>
+    </div>
+    <p class="mono devant">{m.schema}</p>
+  </section>
+
+  <section class="section" data-ton="jour">
+    <Mots texte={n.headline} class="geant devant max-w-[9ch]" />
+    <p class="chapo devant mt-10 monte" data-vu>{n.lead}</p>
+    <ol class="domaines devant">
+      {n.areas.map((a) => <li><h3 class="grand">{a.title}</h3><div class="duo mt-7"><p class="chapo gris">{a.now}</p><p class="chapo">{a.aim}</p></div></li>)}
+    </ol>
+  </section>
+  <section class="section" data-ton="nuit">
+    <Mots texte={h.philosophyTitle} class="grand devant" />
+    <div class="trois devant">{h.principles.map((x, i) => <article class="monte" data-vu style={`--r:${i * 90}ms`}><h3 class="moyen">{x.title}</h3><p class="mt-5 gris">{x.text}</p></article>)}</div>
+  </section>
+  <Suivant href={href(lang, '/products')} sur={h.ctaProducts} nom={t[lang].nav.products} accent="#ff3b5c" />
+</Base>
+<style is:global>
+  .demo { min-height: 100svh; padding: 96px var(--marge) 50px; display: flex; flex-direction: column; justify-content: space-between; gap: 30px; }
+  .demo__tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 4vw; } .demo__tete .chapo { max-width: 27em; }
+  .demo__jeu svg { width: 100%; max-height: 56svh; overflow: visible; }
+  .demo__cmd { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 16px; } .demo__cmd p { font-weight: 560; }
+  .inter { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 600; } .inter i { width: 50px; height: 28px; border-radius: 99px; border: 2px solid currentColor; position: relative; } .inter i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: currentColor; transition: transform 0.35s var(--sortie); } .inter[aria-checked='true'] i { background: var(--bleu); } .inter[aria-checked='true'] i::after { transform: translateX(22px); }
+  .mobile { cursor: pointer; outline-offset: 6px; } .mobile rect { fill: #1d1916; stroke: var(--ivoire); stroke-width: 2.5; } .mobile .ec { fill: #0d0b0a; stroke: none; transition: fill 0.35s; }
+  .mobile text { font: 500 9.4px var(--mono); fill: #fff; } .mobile.clair .ec { fill: #ff3b5c; } .mobile.code .ec { fill: var(--bleu); } .mobile:hover rect:first-of-type { stroke: var(--bleu-clair); }
+  .mobile .aura { fill: none; stroke: var(--bleu-clair); stroke-width: 2.5; opacity: 0; } .js .mobile.bat .aura { animation: aura 1.1s ease-out; } .js .mobile.bat .aura--2 { animation-delay: 0.16s; } @keyframes aura { from { r: 34px; opacity: 1; } to { r: 150px; opacity: 0; } }
+  .lien { fill: none; stroke: var(--bleu-clair); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; } .lien--direct { stroke: #12b68a; } #paquet { fill: #fff; opacity: 0; } #tour { opacity: 0; }
+  .blocs { display: grid; grid-template-columns: repeat(24, 1fr); gap: min(0.7vw, 9px); } .blocs i { aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.55); transform: scale(0.5); transition: transform 0.5s var(--sortie), background-color 0.2s; } .blocs i.la { background: #fff; transform: none; }
+  .domaines { margin-top: 110px; display: grid; gap: 90px; } .domaines > li { border-top: 2px solid currentColor; padding-top: 20px; }
+  @media (max-width: 47.99rem) { .blocs { grid-template-columns: repeat(12, 1fr); gap: 8px; } .mobile text { font-size: 10px; } .demo__jeu svg { margin-inline: -4px; } }
+</style>
+<script>
+  import gsap from 'gsap';
+  import { frapper } from '../scripts/bus';
+  document.addEventListener('labs:page', (ev) => {
+    const calme = (ev as CustomEvent).detail.niveau === 0;
+    const j = document.getElementById('jeu-relais'); if (!j) return;
+    const d = j.dataset, tels = [...j.querySelectorAll<SVGGElement>('.mobile')], liens = [...j.querySelectorAll<SVGPathElement>('.lien')], paquet = j.querySelector<SVGCircleElement>('#paquet')!, etat = j.querySelector('#r-etat')!, inter = j.querySelector<HTMLButtonElement>('#r-reseau')!;
+    let tl: gsap.core.Timeline | null = null;
+    const dire = (i: number, clair: boolean) => { const g = tels[i]; g.classList.remove('clair', 'code', 'bat'); void g.getBoundingClientRect(); g.classList.add(clair ? 'clair' : 'code', 'bat'); const mots = (clair ? d.clair! : d.chiffre!).split(/[ ]/), tx = g.querySelector('text')!; tx.innerHTML = ''; (clair ? [mots.slice(0, 2).join(' '), mots.slice(2).join(' ')] : [d.chiffre!.slice(0, 5), d.chiffre!.slice(6)]).forEach((q, k) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); s.setAttribute('x', '0'); s.setAttribute('dy', k ? '14' : '0'); s.textContent = q; tx.append(s); }); };
+    const envoyer = (de = 0) => {
+      tl?.kill(); tels.forEach((g) => { g.classList.remove('clair', 'code', 'bat'); g.querySelector('text')!.innerHTML = ''; }); gsap.set(liens, { strokeDashoffset: 1 }); gsap.set(paquet, { opacity: 0 });
+      const reseau = inter.getAttribute('aria-checked') === 'true'; etat.textContent = reseau ? d.direct! : d.saute!;
+      const but = de === 3 ? 0 : 3, sens = but > de ? 1 : -1; dire(de, true); frapper({ voix: 'grave', force: 0.6 });
+      const etapes = reseau && Math.abs(but - de) === 3 ? [{ l: liens[3], a: but, inv: sens < 0 }] : Array.from({ length: Math.abs(but - de) }, (_, k) => { const i = de + k * sens; return { l: liens[sens > 0 ? i : i - 1], a: i + sens, inv: sens < 0 }; });
+      if (calme) { etapes.forEach((e) => { e.l.style.strokeDashoffset = '0'; dire(e.a, e.a === but); }); return; }
+      tl = gsap.timeline({ delay: 0.45 });
+      for (const e of etapes) { const o = { t: 0 }, long = e.l.getTotalLength(); tl.set(paquet, { opacity: 1 }).fromTo(e.l, { strokeDashoffset: e.inv ? -1 : 1 }, { strokeDashoffset: 0, duration: 0.75, ease: 'power2.inOut' }).to(o, { t: 1, duration: 0.75, ease: 'power2.inOut', onUpdate: () => { const p = e.l.getPointAtLength(long * (e.inv ? 1 - o.t : o.t)); paquet.setAttribute('cx', String(p.x)); paquet.setAttribute('cy', String(p.y)); } }, '<').add(() => { dire(e.a, e.a === but); frapper({ voix: e.a === but ? 'aigu' : 'grave', force: 0.5 }); }).to({}, { duration: 0.3 }); }
+      tl.set(paquet, { opacity: 0 });
+    };
+    tels.forEach((g, i) => { g.addEventListener('click', () => envoyer(i)); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); envoyer(i); } }); });
+    j.querySelector('#r-envoyer')!.addEventListener('click', () => envoyer(0));
+    inter.addEventListener('click', () => { const oui = inter.getAttribute('aria-checked') !== 'true'; inter.setAttribute('aria-checked', String(oui)); const s = inter.querySelector('span')!; s.textContent = oui ? s.dataset.oui! : s.dataset.non!; envoyer(0); });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); envoyer(0); } }, { threshold: 0.4 }); io.observe(j);
+
+    // Les blocs : on coupe, rien n'est perdu, on reprend au même endroit.
+    const z = document.getElementById('jeu-blocs')!, blocs = [...z.querySelectorAll('.blocs i')], bt = z.querySelector<HTMLButtonElement>('#b-action')!, be = z.querySelector('#b-etat')!, et = JSON.parse(z.dataset.etats!), mo = JSON.parse(z.dataset.mots!);
+    let n = 0, marche = false, vu = false, fois = 0;
+    const suite = () => { if (!marche || !z.isConnected) return; if (n < blocs.length) { blocs[n++].classList.add('la'); if (n === 40 && fois === 0) { fois = 1; couper(); setTimeout(() => { if (!marche && n === 40) partir(); }, 2200); return; } setTimeout(suite, 55); } else { marche = false; be.textContent = et[2]; bt.textContent = mo[2]; frapper({ voix: 'aigu', force: 0.6 }); } };
+    const partir = () => { if (n >= blocs.length) { n = 0; fois = 1; blocs.forEach((x) => x.classList.remove('la')); } marche = true; be.textContent = et[0]; bt.textContent = mo[0]; suite(); };
+    const couper = () => { marche = false; be.textContent = et[1]; bt.textContent = mo[1]; };
+    bt.addEventListener('click', () => (marche ? couper() : partir()));
+    if (calme) { fois = 1; for (; n < 40; n++) blocs[n].classList.add('la'); couper(); } else new IntersectionObserver(([e]) => { if (e.isIntersecting && !vu) { vu = true; partir(); } }, { threshold: 0.5 }).observe(z);
+  });
+</script>

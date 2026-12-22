@@ -1,5 +1,35 @@
 ---
 import Base from '../layouts/Base.astro';
+import Mots from '../components/Mots.astro';
+import { t, type Lang } from '../i18n';
+import { contact, social } from '../config';
+interface Props { lang: Lang }
 const { lang } = Astro.props;
+const c = t[lang].contact, m = t[lang].mot;
+type Key = keyof typeof contact;
+const mailto = (k: Key) => { const a = contact[k] ?? contact.general; return a ? `mailto:${a}?subject=${encodeURIComponent(c.subject[k] + ' | Droplet Labs')}` : null; };
+const [avant, apres] = (contact.general ?? '@').split('@');
 ---
-<Base lang={lang} title="Contact" description="" page="texte"><section style="height:100vh"><h1 class="geant">Contact</h1></section></Base>
+<Base lang={lang} title={c.title} description={c.description} page="contact" ton="bleu">
+  <section class="ouverture ecrire" data-ton="bleu">
+    <Mots as="h1" texte={c.headline} class="geant devant" data-bat />
+    <div class="cadre-nkul cadre-nkul--dessus" data-zone="nkul" data-pose="troisquarts" data-epais="60" data-rythme><img class="fixe0" src="/fixe/heros.webp" alt="" /></div>
+    <div class="devant">
+      <p class="chapo">{c.lead}</p>
+      {contact.general && <p class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4"><a class="moyen t adresse" href={`mailto:${contact.general}`} data-action="envoyer">{avant}<wbr />@{apres}</a><button type="button" class="bouton" data-action="copier" data-texte={contact.general} data-fait={m.copieFait}><span data-dit>{m.copier}</span></button></p>}
+    </div>
+  </section>
+  <section class="section" data-ton="jour">
+    <ul class="lignes devant">
+      {c.topics.map((x) => { const k = x.key as Key, l = mailto(k); return (
+        <li class="sujet monte" data-vu><h2 class="moyen">{x.title}</h2><p>{x.text}</p>{l ? <a class="bouton" href={l} data-action="envoyer" aria-label={`${c.write} : ${x.title}`}>{c.write}</a> : <p>{c.noAddress}</p>}</li>
+      ); })}
+    </ul>
+    {social.length > 0 && <div class="devant mt-24"><h2 class="mono">{c.elsewhere}</h2><ul class="mt-3">{social.map((s) => <li><a class="grand t lien" href={s.url} rel="me noopener">{s.label}</a></li>)}</ul></div>}
+  </section>
+</Base>
+<style is:global>
+  .adresse { text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.14em; overflow-wrap: anywhere; }
+  .ecrire .bouton { background: #fff; color: var(--bleu); }
+  .sujet { display: grid; gap: 18px 40px; align-items: center; } @media (min-width: 62rem) { .sujet { grid-template-columns: 5fr 5fr auto; } }
+</style>
