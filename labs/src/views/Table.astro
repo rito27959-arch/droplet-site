@@ -1,0 +1,89 @@
+---
+// Scène témoin « La table » : hors menu, non indexée. Le chargement est le
+// premier plan du film : une flamme naît et éclaire la frise du nkul.
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import police from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
+import { t, href, type Lang } from '../i18n';
+import { contact } from '../config';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t[lang], m = d.mot, x = m.table, autre = lang === 'fr' ? 'en' : 'fr';
+const liens = [['/products', d.nav.products], ['/founder', d.nav.founder], ['/contact', d.nav.contact]];
+let n = 0;
+---
+<!doctype html>
+<html lang={lang} data-ton="nuit" class="table">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{x.titre} | Droplet Labs</title><meta name="robots" content="noindex, nofollow" /><meta name="description" content={m.sous} />
+    <meta name="theme-color" content="#0d0a08" /><link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/table/charge-k.avif" as="image" type="image/avif" media="(min-aspect-ratio: 85/100)" fetchpriority="high" /><link rel="preload" href="/table/charge-m.avif" as="image" type="image/avif" media="(max-aspect-ratio: 85/100)" fetchpriority="high" />
+    <link rel="preload" href={police} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <canvas id="toile" aria-hidden="true"></canvas>
+    <!-- Le bois éclairé, dévoilé triangle par triangle. Sous la même caméra que la 3D. -->
+    <div id="charge" aria-hidden="true"><div class="grav grav--k">{Array.from({ length: 12 }, () => <i></i>)}</div><div class="grav grav--m">{Array.from({ length: 8 }, () => <i></i>)}</div><b class="lueur"></b><b class="feu"></b></div>
+    <p id="attente" role="status"></p>
+
+    <header class="t-tete quand">
+      <a href={href(lang, '/')} class="flex min-h-11 items-center gap-2" aria-label={d.nav.home}><Logo class="size-7" /><span class="t text-[1.3rem]" style="--wd:80;font-weight:750">Droplet Labs</span></a>
+      <nav aria-label={lang === 'fr' ? 'Navigation principale' : 'Main'}>{liens.map(([to, l]) => <a href={href(lang, to)}>{l}</a>)}</nav>
+      <div class="flex items-center"><button type="button" class="rond" id="son" aria-pressed="false" aria-label={m.son} data-action="son"><span class="ondeson" aria-hidden="true">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}></i>)}</span></button><a class="rond mono" href={href(autre, '/essai-table')} hreflang={autre} lang={autre} aria-label={d.otherLang}>{autre.toUpperCase()}</a></div>
+    </header>
+
+    <main>
+      <h1 class="t t-titre" data-titre-table aria-label={m.lignes.join(' ')}>{m.lignes.map((l) => <span aria-hidden="true">{[...l.toUpperCase()].map((c) => (c === ' ' ? <em>&nbsp;</em> : <i data-n={n++}>{c}</i>))}</span>)}</h1>
+      <picture><source media="(max-aspect-ratio: 85/100)" srcset="/table/fixe-m.avif" /><img class="t-fixe" src="/table/fixe-k.avif" alt={x.alt} width="1600" height="900" loading="lazy" /></picture>
+      <div class="t-bas quand">
+        <p class="t-sous">{m.sous}</p>
+        <p class="t-statut">{m.statut}</p>
+      </div>
+      <div class="t-jeu quand">
+        <button type="button" id="courant" role="switch" aria-checked="true"><i aria-hidden="true"></i><span>{x.courant} : <b data-oui={m.oui} data-non={m.non}>{m.oui}</b></span></button>
+        <p id="consigne" role="status" data-avec={m.touchez} data-sans={x.sans} data-rep={x.reponse}>{m.touchez}</p>
+      </div>
+      <!-- Le tambour, au clavier et au doigt : gauche grave, droite aigu. -->
+      <div class="t-tambour"><button type="button" data-voix="grave" aria-label={`${m.frapper}, ${x.grave}`}></button><button type="button" data-voix="aigu" aria-label={`${m.frapper}, ${x.aigu}`}></button></div>
+    </main>
+    <p class="t-mail">{contact.general && <a href={`mailto:${contact.general}`}>{contact.general}</a>}</p>
+    <script>import '../scripts/table/table';</script>
+    <script is:inline define:vars={{ lent: x.lent }}>
+      // La flamme s'allume avant tout script : rien d'autre à l'écran.
+      window.__lent = setTimeout(function () { var a = document.getElementById('attente'); if (a) a.textContent = lent; }, 6000);
+    </script>
+  </body>
+</html>
+<style is:global>
+  html.table { background: #0d0a08; color: var(--ivoire); height: 100%; } .table body { height: 100%; overflow: hidden; background: #0d0a08; } .table body::after { display: none; }
+  #toile { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0; } .vivante #toile { opacity: 1; }
+  /* Le chargement */
+  #charge { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #0d0a08; } .vivante #charge { display: none; }
+  .grav { position: absolute; inset: 0; } .grav--m { display: none; }
+  .grav i { position: absolute; inset: 0; background: url(/table/charge-k.avif) center / cover no-repeat; opacity: 0; transition: opacity 0.5s; mask: radial-gradient(ellipse var(--rx, 15vh) var(--ry, 12vh) at var(--x) var(--y), #000 34%, rgb(0 0 0 / 0.45) 64%, transparent); } .grav--m i { background-image: url(/table/charge-m.avif); }
+  .grav i.la { opacity: 1; } .grav::before { content: ''; position: absolute; inset: 0; background: url(/table/charge-k.avif) center / cover no-repeat; mask: radial-gradient(circle at var(--fx, 20%) var(--fy, 70%), #000 calc(6vh + 22vh * var(--p, 0)), rgb(0 0 0 / 0.45) calc(16vh + 46vh * var(--p, 0)), transparent calc(26vh + 92vh * var(--p, 0))); opacity: calc(var(--p, 0) * 0.85); transition: opacity 0.35s; } .grav--m::before { background-image: url(/table/charge-m.avif); }
+  .tout .grav::before { mask-image: none; opacity: 1; } .tout .feu, .tout .lueur { animation: eteindre 0.3s forwards; } @keyframes eteindre { from { opacity: 1; transform: none; } to { opacity: 0; transform: none; } }
+  .lueur { position: absolute; inset: 0; mix-blend-mode: screen; background: radial-gradient(circle at var(--fx, 20%) var(--fy, 70%), rgb(255 138 46 / calc(0.10 + 0.34 * var(--p, 0))), rgb(255 110 30 / calc(0.12 * var(--p, 0))) calc(14vh + 26vh * var(--p, 0)), transparent calc(24vh + 60vh * var(--p, 0))); opacity: 0; animation: prendre 0.4s 0.15s forwards; }
+  .feu { position: absolute; left: var(--fx, 20%); top: var(--fy, 70%); width: 2.6vh; height: 7vh; margin: -6vh 0 0 -1.3vh; border-radius: 50% 50% 46% 46% / 78% 78% 26% 26%; background: radial-gradient(ellipse at 50% 74%, #fff3d2 12%, #ffb350 42%, rgb(255 110 25 / 0.75) 66%, transparent 74%); transform-origin: 50% 92%; transform: scale(0); filter: blur(0.25vh); animation: naitre 0.5s 0.15s cubic-bezier(0.2, 1.6, 0.4, 1) forwards, vaciller 1.7s 0.7s ease-in-out infinite; }
+  @keyframes prendre { to { opacity: 1; } } @keyframes naitre { 30% { transform: scale(0.16); } to { transform: scale(calc(0.5 + 0.5 * var(--p, 0))); } } @keyframes vaciller { 0%, 100% { rotate: -2deg; scale: 1 1; } 35% { rotate: 2.4deg; scale: 0.94 1.06; } 70% { rotate: -1deg; scale: 1.04 0.95; } }
+  #attente { position: fixed; z-index: 3; left: 0; right: 0; bottom: 34px; text-align: center; } .vivante #attente { display: none; }
+  /* Les textes */
+  .quand { opacity: 0; transition: opacity 0.4s; visibility: hidden; } .posee .quand { opacity: 1; visibility: visible; }
+  .t-tete { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 14px var(--marge); text-shadow: 0 0 14px rgb(13 10 8 / 0.7); } .t-tete nav { display: flex; } .t-tete nav a { padding: 0.55rem 0.8rem; font-weight: 560; font-size: 0.95rem; } .t-tete nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
+  .t-titre { position: fixed; z-index: 2; left: 0; right: 0; top: 15.6svh; display: flex; justify-content: center; gap: 0.2em; --wd: 75; font-size: min(17.5vw, 31svh); line-height: 0.74; letter-spacing: -0.04em; color: var(--ivoire); pointer-events: none; opacity: 0; white-space: nowrap; } .t-titre i, .t-titre em { font-style: normal; display: inline-block; } .t-titre span { display: flex; }
+  .t-bas { position: fixed; z-index: 3; left: 0; bottom: 0; padding: 110px 90px 30px var(--marge); max-width: min(40rem, 47vw); background: linear-gradient(to top right, rgb(13 10 8 / 0.78), rgb(13 10 8 / 0.5) 38%, transparent 70%); pointer-events: none; } .t-sous { font-size: clamp(1.05rem, 1.35vw, 1.3rem); line-height: 1.4; max-width: 25em; } .t-statut { font-weight: 650; margin-top: 10px; }
+  .t-jeu { position: fixed; z-index: 4; right: var(--marge); bottom: 26px; display: grid; justify-items: end; gap: 6px; text-align: right; } #consigne { font-weight: 600; text-shadow: 0 0 10px #0d0a08, 0 0 3px #0d0a08; }
+  #courant { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 18px 0 12px; border-radius: 99px; background: rgb(13 10 8 / 0.72); font-weight: 650; } #courant i { width: 46px; height: 26px; border-radius: 99px; border: 2px solid currentColor; position: relative; } #courant i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: currentColor; transition: transform 0.25s var(--sortie), background-color 0.2s; } #courant[aria-checked='true'] i::after { transform: translateX(20px); background: #ffb26b; } #courant:hover { background: rgb(13 10 8 / 0.9); }
+  .t-tambour { position: fixed; z-index: 2; inset: 38% 6% 33% 23%; display: flex; pointer-events: none; } .t-tambour button { flex: 1; border-radius: 30px; } .t-fixe { display: none; }
+  .t-mail { position: fixed; z-index: 3; right: var(--marge); top: 20px; font-size: 0.9rem; opacity: 0; } .posee .t-mail, .vivante .t-mail { display: none; } #attente:not(:empty) ~ .t-mail { opacity: 0.8; }
+  @media (max-aspect-ratio: 85/100) {
+    .grav--k { display: none; } .grav--m { display: block; }
+    .t-tete nav { display: none; } .t-titre { top: 11svh; flex-direction: column; align-items: flex-start; gap: 0.17em; padding-left: 14px; font-size: 27vw; } .t-titre span:last-child { align-self: flex-end; padding-right: 12px; }
+    .t-bas { left: auto; right: 0; bottom: 0; width: 66vw; max-width: none; padding: 70px 14px 108px 21vw; box-sizing: border-box; background: radial-gradient(120% 90% at 100% 100%, rgb(13 10 8 / 0.9) 35%, rgb(13 10 8 / 0.7) 58%, transparent 86%); } .t-sous { font-size: 0.95rem; line-height: 1.32; } .t-statut { font-size: 0.92rem; line-height: 1.25; margin-top: 6px; }
+    .t-jeu { right: 14px; bottom: 14px; width: 45vw; justify-items: start; text-align: left; gap: 4px; } #consigne { font-size: 0.92rem; line-height: 1.2; min-height: 2.4em; } #courant { white-space: nowrap; min-height: 46px; padding: 0 14px 0 10px; margin-left: -8px; }
+    .t-tambour { inset: 38% 8% 24% 14%; }
+  }
+  /* Sans 3D ou sans mouvement : l'image fixe, le texte, et c'est tout. */
+  .fixe #toile, .fixe #charge, .fixe .t-jeu, .fixe .t-tambour, .fixe #attente { display: none; } .fixe .t-fixe { display: block; position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; } .fixe .quand { opacity: 1; visibility: visible; } .fixe .t-titre { opacity: 1; }
+</style>
