@@ -1,36 +1,91 @@
 ---
 import Base from '../layouts/Base.astro';
-import Mots from '../components/Mots.astro';
 import { t, type Lang } from '../i18n';
 import { contact, social } from '../config';
+import { C } from '../trajet';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = t[lang].contact, m = t[lang].mot;
 type Key = keyof typeof contact;
-const mailto = (k: Key) => { const a = contact[k] ?? contact.general; return a ? `mailto:${a}?subject=${encodeURIComponent(c.subject[k] + ' | Droplet Labs')}` : null; };
+const adresse = (k: Key) => contact[k] ?? contact.general ?? '';
 const [avant, apres] = (contact.general ?? '@').split('@');
 ---
-<Base lang={lang} title={c.title} description={c.description} page="contact" ton="bleu">
-  <section class="ouverture ecrire" data-ton="bleu">
-    <Mots as="h1" texte={c.headline} class="geant devant" data-bat />
-    <div class="cadre-nkul cadre-nkul--dessus" data-zone="nkul" data-pose="troisquarts" data-epais="60" data-rythme><img class="fixe0" src="/fixe/heros.webp" alt="" /></div>
-    <div class="devant">
-      <p class="chapo">{c.lead}</p>
-      {contact.general && <p class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4"><a class="moyen t adresse" href={`mailto:${contact.general}`} data-action="envoyer">{avant}<wbr />@{apres}</a><button type="button" class="bouton" data-action="copier" data-texte={contact.general} data-fait={m.copieFait}><span data-dit>{m.copier}</span></button></p>}
+<Base lang={lang} title={c.title} description={c.description} page="contact" ton="nuit">
+  <!-- Le visiteur écrit une ligne sur le téléphone de la scène, et la voit partir vers Effi. -->
+  <div class="voyage" style="--total:0.12" data-ton="nuit">
+    <div class="monde">
+      <section class="ecrire" style={`--h:${C.h};--y:${C.y};--hm:${C.hm};--ym:${C.ym}`}>
+        <h1 class="geant ecrire__t">{c.headline}</h1>
+        <form class="ecran" id="mot" data-pret={c.pret}>
+          <fieldset><legend class="mono">{c.sujet}</legend>
+            {c.topics.map((x, i) => <label><input type="radio" name="sujet" value={c.subject[x.key as Key]} data-a={adresse(x.key as Key)} checked={i === 0} /><span>{x.title}</span></label>)}
+          </fieldset>
+          <label class="ecran__mot"><span class="mono">{c.votre}</span><input type="text" name="mot" maxlength="80" required placeholder={c.exemple} autocomplete="off" enterkeyhint="send" /></label>
+          <button class="bouton">{c.partir}</button>
+          <b class="ecran__bulle" aria-hidden="true"></b>
+        </form>
+        <div class="ecrire__pret" id="pret" role="status" hidden><p class="moyen t">{c.pret}</p><p class="mt-3">{c.suite}</p><a class="bouton mt-5" id="rouvrir" href="#">{c.rouvrir}</a></div>
+        <div class="ecrire__bas">
+          <p>{c.lead}</p>
+          {contact.general && <p class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3"><a class="petit t adresse" href={`mailto:${contact.general}`}>{avant}<wbr />@{apres}</a><button type="button" class="bouton" data-action="copier" data-texte={contact.general} data-fait={m.copieFait}><span data-dit>{m.copier}</span></button></p>}
+        </div>
+      </section>
     </div>
-  </section>
+  </div>
   <section class="section" data-ton="jour">
     <ul class="lignes devant">
-      {c.topics.map((x) => { const k = x.key as Key, l = mailto(k); return (
-        <li class="sujet monte" data-vu><h2 class="moyen">{x.title}</h2><p>{x.text}</p>{l ? <a class="bouton" href={l} data-action="envoyer" aria-label={`${c.write} : ${x.title}`}>{c.write}</a> : <p>{c.noAddress}</p>}</li>
+      {c.topics.map((x) => { const k = x.key as Key, a = adresse(k); return (
+        <li class="sujet monte" data-vu><h2 class="moyen">{x.title}</h2><p>{x.text}</p>{a ? <a class="bouton" href={`mailto:${a}?subject=${encodeURIComponent(c.subject[k] + ' | Droplet Labs')}`} aria-label={`${c.write} : ${x.title}`}>{c.write}</a> : <p>{c.noAddress}</p>}</li>
       ); })}
     </ul>
     {social.length > 0 && <div class="devant mt-24"><h2 class="mono">{c.elsewhere}</h2><ul class="mt-3">{social.map((s) => <li><a class="grand t lien" href={s.url} rel="me noopener">{s.label}</a></li>)}</ul></div>}
   </section>
 </Base>
 <style is:global>
-  .adresse { text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.14em; overflow-wrap: anywhere; }
-  .ecrire .cadre-nkul { bottom: 16svh; } @media (max-width: 61.99rem) { .ecrire .cadre-nkul { bottom: 30svh; } }
-  .ecrire .bouton { background: #fff; color: var(--bleu); }
+  .adresse { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.16em; overflow-wrap: anywhere; }
   .sujet { display: grid; gap: 18px 40px; align-items: center; } @media (min-width: 62rem) { .sujet { grid-template-columns: 5fr 5fr auto; } }
+  .ecrire { padding: 110px var(--marge) 60px; display: grid; gap: 34px; }
+  .ecran { position: relative; display: flex; flex-direction: column; gap: 14px; max-width: 24rem; padding: 26px 22px; border-radius: 26px; background: #0d0d10; color: var(--ivoire); }
+  .ecran fieldset { display: grid; gap: 7px; } .ecran legend { margin-bottom: 8px; opacity: 0.8; }
+  .ecran fieldset input { position: absolute; opacity: 0; } .ecran fieldset span { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 14px; background: #1c1d22; font-weight: 600; cursor: pointer; transition: background-color 0.25s; }
+  .ecran input:checked + span { background: var(--bleu); color: #fff; } .ecran input:focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
+  .ecran__mot { display: grid; gap: 7px; margin-top: auto; } .ecran__mot input { width: 100%; min-height: 50px; padding: 0 16px; border-radius: 25px; border: 1.5px solid #4a4c55; background: #15161a; color: #fff; font-size: 1rem; } .ecran__mot input::placeholder { color: #a5a7b0; }
+  .ecran .bouton { background: #ff3b5c; color: var(--ebene); min-height: 50px; } .ecran__bulle { display: none; }
+  .ecrire__bas .bouton { min-height: 44px; }
+  .js:not([data-niveau='0']) .ecrire {
+    pointer-events: auto; --ph: calc(var(--h) * 100svh); --py: calc(var(--y) * 100svh);
+    .ecrire__t { position: absolute; left: var(--marge); top: 90px; max-width: 4ch; }
+    .ecrire__bas { position: absolute; left: var(--marge); bottom: 38px; width: min(29vw, 25em); }
+    .ecrire__pret { position: absolute; left: 41%; bottom: 38px; width: min(30vw, 26em); }
+    .ecran { position: absolute; left: 50%; top: var(--py); width: calc(var(--ph) * 0.408); height: calc(var(--ph) * 0.905); max-width: none; transform: translate(-50%, calc(-50% - var(--clavier, 0) * 18svh)); padding: calc(var(--ph) * 0.075) calc(var(--ph) * 0.022) calc(var(--ph) * 0.03); background: none; border-radius: 0; transition: transform 0.35s var(--sortie), opacity 0.2s; }
+    .ecran.parti > :not(.ecran__bulle) { opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+    .ecran.parti .ecran__bulle { display: block; position: absolute; right: 8%; bottom: 16%; max-width: 84%; padding: 12px 18px; border-radius: 22px; background: #ff3b5c; color: var(--ebene); overflow-wrap: anywhere; animation: partir 0.35s 0.05s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
+  }
+  .ecran__bulle { font-weight: 600; } @keyframes partir { to { transform: translateY(-60svh) scale(0.1); opacity: 0; } }
+  @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) { .js:not([data-niveau='0']) .ecrire {
+    --ph: calc(var(--hm) * 100svh); --py: calc(var(--ym) * 100svh);
+    .ecrire__t { top: 70px; max-width: none; font-size: 14.5vw; } .ecrire__bas { right: var(--marge); width: auto; bottom: 18px; font-size: 0.95rem; }
+    .ecran { width: calc(var(--ph) * 0.408); gap: 8px; padding-top: calc(var(--ph) * 0.07); } .ecran fieldset { gap: 4px; } .ecran fieldset span { min-height: 40px; padding: 0 12px; font-size: 0.86rem; } .ecran legend { margin-bottom: 3px; } .ecran__mot { gap: 3px; } .ecran__mot input { min-height: 44px; font-size: 16px; } .ecran .bouton { min-height: 44px; }
+    .ecrire__pret { left: var(--marge); right: 44vw; width: auto; bottom: 150px; }
+  } }
 </style>
+<script>
+  import gsap from 'gsap';
+  import { demo, frapper } from '../scripts/bus';
+  document.addEventListener('labs:page', (ev) => {
+    demo.envoi = -1; demo.clavier = 0; const f = document.getElementById('mot') as HTMLFormElement | null; if (!f) return;
+    const calme = (ev as CustomEvent).detail.niveau === 0, pret = document.getElementById('pret')!, re = document.getElementById('rouvrir') as HTMLAnchorElement, champ = f.elements.namedItem('mot') as HTMLInputElement;
+    const tactile = matchMedia('(pointer: coarse)').matches;
+    champ.addEventListener('focus', () => { if (tactile) { gsap.to(demo, { clavier: 1, duration: 0.35 }); f.style.setProperty('--clavier', '1'); } });
+    champ.addEventListener('blur', () => { gsap.to(demo, { clavier: 0, duration: 0.35 }); f.style.setProperty('--clavier', '0'); });
+    f.addEventListener('submit', (e) => {
+      e.preventDefault(); const s = f.querySelector<HTMLInputElement>('[name=sujet]:checked')!, mot = champ.value.trim(); if (!mot) return; champ.blur();
+      const lien = `mailto:${s.dataset.a}?subject=${encodeURIComponent(s.value + ' | Droplet Labs')}&body=${encodeURIComponent(mot)}`; re.href = lien;
+      // Le site n'envoie rien : il prépare l'e-mail, et le dit.
+      const fini = () => { pret.hidden = false; location.href = lien; };
+      if (calme) { fini(); return; }
+      f.querySelector('.ecran__bulle')!.textContent = mot; f.classList.add('parti'); frapper({ voix: 'grave', force: 0.8 }); demo.envoi = 0;
+      gsap.to(demo, { envoi: 3, duration: 3, ease: 'none', onComplete: fini }); gsap.delayedCall(1.45, () => frapper({ voix: 'aigu', force: 1 }));
+    });
+  });
+</script>

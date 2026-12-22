@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Mots from '../components/Mots.astro';
-import Champ from '../components/Champ.astro';
+import { V } from '../trajet';
 import Suivant from '../components/Suivant.astro';
 import { products } from '../products';
 import { t, href, type Lang } from '../i18n';
@@ -10,32 +10,34 @@ const { lang } = Astro.props;
 const v = t[lang].vision;
 const accent = (n: string) => products.find((p) => p.name === n)?.accent ?? '#ff3b5c';
 ---
-<Base lang={lang} title={v.title} description={v.description} page="vision">
-  <section class="ouverture" data-ton="jour">
-    <Mots as="h1" texte={v.motto} class="geant devant" data-bat />
-    <div class="cadre-nkul cadre-nkul--dessus" data-zone="nkul" data-pose="dessus" data-epais="34" data-rythme="court"><img class="fixe0" src="/fixe/dessus.webp" alt="" /></div>
-    <p class="chapo devant monte max-w-[34em]" data-vu>{v.lead}</p>
-  </section>
-
-  <section class="cible" data-ton="nuit" data-plein data-p="passe">
-    <Champ />
-    <div class="cible__txt">
-      <Mots texte={v.targetValue} class="cible__n t" />
-      <p class="moyen t max-w-[18ch]">{v.targetText}</p>
-      <p class="chapo mt-5">{v.targetWhere} <strong>{v.targetNote}</strong></p>
+<Base lang={lang} title={v.title} description={v.description} page="vision" ton="nuit">
+  <!-- Chaque point est une personne : on part d'une seule, et on recule jusqu'à les voir toutes. -->
+  <div class="voyage" style={`--total:${V.total}`} data-ton="nuit">
+    <div class="monde">
+      <section class="foule">
+        <div class="foule__titre arret arret--fixe" data-de="-1" data-ent="0" data-a={V.foule[0] + 0.25} data-sor="0.4"><h1 class="geant">{v.motto}</h1><p class="chapo mt-8 max-w-[34em]">{v.lead}</p></div>
+        <div class="foule__but arret arret--fixe" data-de={V.foule[0] + 0.1} data-a={V.jamais[0][0] + 0.05} data-ent="0.3">
+          <p class="foule__n t" aria-hidden="true" data-compte>1</p><p class="sr-only">{v.targetValue}</p>
+          <p class="moyen t max-w-[18ch]">{v.targetText}</p><p class="mt-4">{v.targetWhere} <strong>{v.targetNote}</strong></p>
+        </div>
+        <h2 class="foule__non mono arret arret--fixe" data-de={V.jamais[0][0]} data-a={V.jamais[3][1] + 0.05}>{v.neverTitle}</h2>
+        <ul>{v.never.map((n, i) => <li class="foule__jamais t arret arret--fixe" data-de={V.jamais[i][0]} data-a={V.jamais[i][1]} data-ent="0.16" data-sor="0.24"><span>{n}</span></li>)}</ul>
+        <div class="foule__id arret arret--fixe" data-de={V.anneau[0] + 0.35} data-a="99" data-ent="0.35">
+          <h2 class="grand">{v.idTitle}</h2><p class="mt-3">{v.idCenterSub}</p>
+          <ul class="foule__apps">{v.apps.map((a, i) => <li style={`--c:${accent(a.name)};--a:${i * 60 - 90}deg`} data-pret={a.state === 'today'}><i></i><strong>{a.name}</strong><span>{a.state === 'today' ? v.today : v.planned}</span></li>)}</ul>
+        </div>
+      </section>
     </div>
-  </section>
+  </div>
 
   <section class="section duo" data-ton="jour">
-    <div class="devant"><Mots texte={v.idTitle} class="geant" /><p class="chapo mt-8 monte" data-vu>{v.idLead}</p><p class="mt-6 gris monte max-w-[36em]" data-vu>{v.idNote}</p></div>
+    <div class="devant"><p class="moyen t">{v.idLead}</p><p class="mt-6 gris monte max-w-[36em]" data-vu>{v.idNote}</p></div>
     <ul class="lignes devant self-end">{v.apps.map((a) => <li class="flex items-center justify-between gap-4"><span class="petit t flex items-center gap-4"><i class="pastille" style={`--c:${accent(a.name)}`} data-pret={a.state === 'today'}></i>{a.name}</span><span class="mono">{a.state === 'today' ? v.today : v.planned}</span></li>)}</ul>
   </section>
 
   <section class="section" data-ton="nuit">
     <Mots texte={v.howTitle} class="grand devant" />
     <ol class="quatre devant">{v.how.map((h, i) => <li class="monte" data-vu style={`--r:${i * 90}ms`}><span class="mono">{i + 1}</span><h3 class="petit mt-10">{h.title}</h3><p class="mt-4 gris">{h.text}</p></li>)}</ol>
-    <h3 class="mono devant mt-24">{v.neverTitle}</h3>
-    <ul class="jamais devant mt-6" data-p="passe">{v.never.map((n, i) => <li class="grand t" style={`--i:${i}`}><span>{n}</span></li>)}</ul>
   </section>
 
   <section class="section duo" data-ton="bleu">
@@ -63,14 +65,39 @@ const accent = (n: string) => products.find((p) => p.name === n)?.accent ?? '#ff
   <Suivant href={href(lang, '/innovation')} sur={t[lang].mot.essai} nom={t[lang].nav.innovation} accent="#0a6cff" />
 </Base>
 <style is:global>
-  .cible { position: relative; z-index: 2; min-height: 150svh; background: var(--ebene); color: var(--ivoire); overflow: clip; }
-  .cible__txt { position: sticky; top: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 90px var(--marge); text-shadow: 0 0 34px var(--ebene), 0 0 12px var(--ebene); }
-  .cible__n { font-size: min(27vw, 58svh); line-height: 0.86; letter-spacing: -0.05em; --wd: 75; white-space: nowrap; }
+  .foule { padding: 120px var(--marge) 60px; display: grid; gap: 60px; }
+  .foule__n { font-size: min(24vw, 48svh); line-height: 0.84; letter-spacing: -0.05em; --wd: 75; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .foule__jamais { font-size: clamp(2.8rem, 8.4vw, 8.4rem); line-height: 0.95; --wd: 78; }
+  .foule__apps li { display: flex; align-items: center; gap: 0.5em; } .foule__apps i { width: 0.8em; height: 0.8em; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--c); } .foule__apps [data-pret='true'] i { background: var(--c); } .foule__apps span { opacity: 0.75; }
+  .js:not([data-niveau='0']) {
+    .foule__titre { left: var(--marge); right: var(--marge); top: 96px; } .foule__titre h1 { max-width: 9ch; } .foule__titre p { position: absolute; top: calc(100svh - 96px - 10.5rem); }
+    .foule__but { left: var(--marge); bottom: 38px; text-shadow: 0 0 26px var(--ebene), 0 0 8px var(--ebene); }
+    .foule__non { left: 0; right: 0; top: 22svh; text-align: center; text-shadow: 0 0 10px var(--ebene); }
+    /* Le mot ne se barre pas : il se défait en points anonymes. */
+    .foule__jamais { left: 0; right: 0; top: 50svh; text-align: center; margin-top: -0.5em; opacity: calc(var(--e) * (1 - max(0, var(--s) - 0.75) * 4)); transform: scale(calc(0.9 + var(--e) * 0.1 + var(--s) * 0.22)); text-shadow: 0 0 40px var(--ebene); }
+    .foule__jamais span { display: inline-block; padding: 0.1em; mask: radial-gradient(circle, #000 calc((1 - var(--s)) * 7.6px), transparent calc((1 - var(--s)) * 7.6px + 0.7px)) 0 0 / 10px 10px; }
+    .foule__jamais[data-etat='avant'] span { mask: none; }
+    .foule__id { inset: 0; display: grid; place-content: center; text-align: center; padding-top: 4svh; }
+    .foule__apps li { position: absolute; left: 50%; top: 52%; white-space: nowrap; transform: translate(-50%, -50%) translate(calc(cos(var(--a)) * 47svh * 1.28), calc(sin(var(--a)) * 42svh)); text-shadow: 0 0 12px var(--ebene); }
+  }
+  @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) { .js:not([data-niveau='0']) {
+    .foule__titre p { font-size: 1rem; top: auto; position: static; margin-top: 46svh; } .foule__n { font-size: 25vw; }
+    .foule__id { padding-top: 0; place-content: start center; top: 33svh; } .foule__id > p { max-width: 13em; margin-inline: auto; font-size: 0.95rem; }
+    .foule__apps { position: absolute; left: var(--marge); right: var(--marge); top: 36svh; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; font-size: 0.86rem; } .foule__apps li { position: static; transform: none; flex-wrap: wrap; gap: 0.1em 0.4em; }
+  } }
   .pastille { width: 0.62em; height: 0.62em; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--c); } .pastille[data-pret='true'] { background: var(--c); }
   .quatre, .trois { display: grid; gap: 40px 30px; margin-top: 60px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); } .trois { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 50px; }
   .quatre > li { border-top: 2px solid currentColor; padding-top: 14px; }
-  .jamais span { position: relative; display: inline-block; } .jamais li { padding: 0.05em 0; }
-  .jamais span::after { content: ''; position: absolute; left: -1%; right: -1%; top: 54%; height: 0.075em; background: var(--signal); transform-origin: 0 50%; transform: scaleX(clamp(0, calc((var(--p, 1) - 0.24 - var(--i) * 0.08) * 7), 1)); }
-  [data-niveau='0'] .jamais span::after { transform: none; }
   .phase { display: grid; gap: 34px 5vw; } @media (min-width: 62rem) { .phase { grid-template-columns: 1fr 1fr; } }
 </style>
+<script>
+  import gsap from 'gsap';
+  import { page } from '../scripts/bus';
+  import { V } from '../trajet';
+  // Le nombre affiché est celui des points allumés (même calcul que la scène).
+  gsap.ticker.add(() => {
+    if (page.nom !== 'vision') return; const el = document.querySelector<HTMLElement>('[data-compte]'); if (!el) return;
+    const e = page.v < -0.5 ? 1 : Math.min(1, Math.min(1, Math.max(0, (page.v - V.foule[0]) / (V.foule[1] - V.foule[0]))) * 1.06);
+    const t = Math.round(Math.exp(Math.log(100000) * e)).toLocaleString(document.documentElement.lang === 'fr' ? 'fr-FR' : 'en-US').replace(/\u202f/g, '\u00a0'); if (el.textContent !== t) el.textContent = t;
+  });
+</script>

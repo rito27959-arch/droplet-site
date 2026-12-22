@@ -16,3 +16,9 @@ export const F = {
   bio: [[0.6, 1.45], [1.55, 2.4], [2.5, 3.35]], dates: [[3.45, 4.15], [4.15, 4.85], [4.85, 5.55], [5.55, 6.25]], mot: [6.35, 7.35],
   recul: [7.5, 8.3], total: 8.1,
 };
+
+/** Vision, innovation, à propos, contact : les mêmes unités, en écrans. */
+export const V = { foule: [0.7, 2.9], jamais: [[3.0, 3.45], [3.35, 3.8], [3.7, 4.15], [4.05, 4.5]], anneau: [4.35, 5.05], total: 5.7 };
+export const I = { relais: [0, 1.15], reprise: [1.6, 2.9], domaines: [[3.15, 3.95], [4.0, 4.8], [4.85, 5.65], [5.7, 6.5]], total: 6.5 };
+export const A = { faits: [[0.85, 1.75], [1.85, 2.65], [2.75, 3.55], [3.65, 5.4]], total: 4.6 };
+export const C = { h: 0.80, y: 0.53, hm: 0.56, ym: 0.49 };

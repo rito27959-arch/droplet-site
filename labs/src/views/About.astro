@@ -3,24 +3,31 @@ import Base from '../layouts/Base.astro';
 import Mots from '../components/Mots.astro';
 import Suivant from '../components/Suivant.astro';
 import { t, href, type Lang } from '../i18n';
+import { A } from '../trajet';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+// Une phrase du texte existant, sans rien réécrire.
+const phrase = (x: string, i: number) => x.split(/(?<=[.?])\s(?=[A-ZÀÉÎ])/)[i] ?? x;
 const d = t[lang], a = d.about, h = d.home, m = d.mot;
 ---
-<Base lang={lang} title={a.title} description={a.description} page="apropos">
-  <section class="ouverture apropos" data-ton="jour">
-    <Mots as="h1" texte={a.headline} class="grand devant" data-bat />
-    <div class="cadre-nkul apropos__nkul" data-zone="nkul" data-pose="profil" data-epais="20" data-rythme="court"><img class="fixe0" src="/fixe/profil.webp" alt="" /></div>
-    <p class="devant flex items-center gap-4"><span class="puce"></span><strong class="petit t">{m.statut}</strong></p>
-  </section>
+<Base lang={lang} title={a.title} description={a.description} page="apropos" ton="nuit">
+  <!-- La salle est dans le noir. Chaque frappe éclaire un fait. -->
+  <div class="voyage" style={`--total:${A.total}`} data-ton="nuit">
+    <div class="monde">
+      <section class="faits">
+        <h1 class="grand arret arret--fixe faits__titre" data-de="-1" data-ent="0" data-a={A.faits[0][0] - 0.02} data-sor="0.3">{a.headline}</h1>
+        <div class="fait arret arret--fixe" data-de={A.faits[0][0]} data-a={A.faits[0][1]} data-ent="0.2"><h2 class="mono">{a.originTitle}</h2><p class="petit t mt-4">{phrase(a.origin[0], 0)}</p></div>
+        <div class="fait arret arret--fixe" data-de={A.faits[1][0]} data-a={A.faits[1][1]} data-ent="0.2"><p class="fait__n t">{h.stats[0].value}</p><p class="moyen t mt-3">{h.stats[0].label}</p></div>
+        <div class="fait arret arret--fixe" data-de={A.faits[2][0]} data-a={A.faits[2][1]} data-ent="0.2"><p class="fait__n t">{h.stats[1].value}{h.stats[1].suffix}</p><p class="moyen t mt-3">{h.stats[1].label}</p><p class="mono mt-4">{h.statsNote}</p></div>
+        <div class="fait fait--non arret arret--fixe" data-de={A.faits[3][0]} data-a="99" data-ent="0.2"><p class="geant">{phrase(a.origin[1], 1)}</p></div>
+      </section>
+    </div>
+  </div>
+  <button type="button" class="sr-only" data-action="frapper">{m.frapper}</button>
+
   <section class="section duo" data-ton="nuit">
     <Mots texte={a.originTitle} class="grand devant" />
     <div class="devant grid gap-8">{a.origin.map((p) => <p class="chapo monte" data-vu>{p}</p>)}</div>
-  </section>
-  <section class="section" data-ton="jour">
-    <Mots texte={h.statsTitle} class="grand devant" />
-    <dl class="mesures devant">{h.stats.map((s) => <div class="monte" data-vu><dt>{s.label}</dt><dd class="t">{s.value}{s.suffix}</dd></div>)}</dl>
-    <p class="mono gris devant mt-8">{h.statsNote}</p>
   </section>
   <section class="section duo" data-ton="jour">
     <div class="devant"><Mots texte={a.motivationTitle} class="grand" /><p class="chapo mt-8">{a.motivation}</p></div>
@@ -34,9 +41,14 @@ const d = t[lang], a = d.about, h = d.home, m = d.mot;
   <Suivant href={href(lang, '/founder')} sur={a.founderTitle} nom="Effi" accent="#0a6cff" />
 </Base>
 <style is:global>
-  .apropos h1 { max-width: 15ch; }
-  .apropos__nkul { left: 50%; bottom: 13svh; width: min(74vw, 128svh); height: 44svh; transform: translateX(-50%); }
+  .faits { padding: 120px var(--marge) 60px; display: grid; gap: 70px; } .fait__n { font-size: min(27vw, 46svh); line-height: 0.8; letter-spacing: -0.05em; --wd: 75; }
+  .js:not([data-niveau='0']) {
+    .faits__titre { left: var(--marge); top: 96px; max-width: 15ch; }
+    .fait { left: var(--marge); right: var(--marge); top: 104px; } .fait .petit { max-width: 32em; font-size: clamp(1.35rem, 2.5vw, 2.4rem); } .fait--non .geant { font-size: clamp(3rem, 7.6vw, 8rem); max-width: 17ch; line-height: 0.9; }
+    /* Le texte s'allume quand le front de l'onde l'atteint, et reste lisible. */
+    .fait { clip-path: circle(calc(var(--e) * 150%) at 50% 90%); opacity: calc(1 - var(--s) * 1.3); transform: none; }
+  }
+  @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) { .js:not([data-niveau='0']) { .fait { top: 48svh; } .fait .petit { font-size: 1.25rem; } .fait--non .geant { font-size: 2.6rem; } .fait__n { font-size: 38vw; } } }
   .mesures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 44px 30px; margin-top: 60px; }
   .mesures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 14px; } .mesures dd { font-size: clamp(6rem, 13vw, 13rem); line-height: 0.78; letter-spacing: -0.05em; --wd: 75; } .mesures dt { max-width: 22ch; }
-  @media (max-width: 61.99rem) { .apropos__nkul { width: 112vw; height: 40svh; bottom: 12svh; } }
 </style>

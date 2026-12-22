@@ -24,7 +24,7 @@ const autre = lang === 'en' ? 'fr' : 'en';
     <button type="button" class="rond" data-action="son" aria-pressed="false" aria-label={d.mot.son}>
       <span class="ondeson" aria-hidden="true">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}></i>)}</span>
     </button>
-    <a href={switchHref(lang, path)} hreflang={autre} lang={autre} class="rond mono" aria-label={d.otherLang} data-nom={autre === 'fr' ? 'Français' : 'English'}>{autre.toUpperCase()}</a>
+    <a href={switchHref(lang, path)} hreflang={autre} lang={autre} data-astro-reload class="rond mono" aria-label={d.otherLang} data-nom={autre === 'fr' ? 'Français' : 'English'}>{autre.toUpperCase()}</a>
     <button type="button" class="rond" data-menu="ouvrir" aria-haspopup="dialog" aria-label={d.nav.menu}>
       <svg class="lu" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" opacity=".22" /><circle cx="22" cy="22" r="20" pathLength="1" /></svg>
       <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 1.5h18M0 8.5h18" stroke="currentColor" stroke-width="2" /></svg>

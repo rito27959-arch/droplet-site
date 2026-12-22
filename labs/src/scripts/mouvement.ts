@@ -71,7 +71,7 @@ function defile(force = false) {
   const g = tons.filter((t) => !t.plein && t.haut <= milieu).pop();
   const enVoyage = !!voyage && milieu < voyage.haut + voyage.h;
   if (enVoyage && page.nom === 'accueil') html.style.setProperty('--accent-page', products[Math.min(4, Math.max(0, Math.floor((page.v + 0.1 - T.projets) / (debutProjet(1) - T.projets))))].accent);
-  const ton = enVoyage ? voyage!.el.dataset.ton ?? tonVoyage(page.v) : g?.ton ?? 'jour'; page.accent = g?.accent ?? '';
+  const ton = enVoyage ? (page.tonForce || voyage!.el.dataset.ton || tonVoyage(page.v)) : g?.ton ?? 'jour'; page.accent = g?.accent ?? '';
   const couvert = !enVoyage && tons.some((t) => t.plein && t.haut <= y && t.bas >= y + page.H);
   page.ton = couvert ? 'cache' : ton;
   if (html.dataset.ton !== ton) html.dataset.ton = ton;
@@ -115,7 +115,7 @@ gsap.ticker.add((t) => {
   rythme(Math.min(dt, 0.1));
   curseur(dt);
   page.elan += dt * (couvre ? 0.55 : 0);
-  if (page.nom === 'fondateur' && scene?.pretEffi()) page.temps += Math.min(dt, 0.1);
+  if (page.nom !== 'fondateur' || scene?.pretEffi()) page.temps += Math.min(dt, 0.1);
   scene?.image(dt);
 });
 
@@ -212,7 +212,7 @@ function entrer() {
   remettre();
   nettoyer.forEach((f) => f()); nettoyer = [];
   document.body.classList.remove('part');
-  page.nom = document.getElementById('main')?.dataset.page ?? ''; horloge = -1.0; note = 0; page.temps = 0;
+  page.nom = document.getElementById('main')?.dataset.page ?? ''; horloge = -1.0; note = 0; page.temps = 0; page.tonForce = '';
   mesurer(); lenis?.scrollTo(scrollY, { immediate: true }); lenis?.resize();
   yVu = -1; page.v = -1; defile(true); etatBoutons(); scene?.nouvellePage();
   const ro = new ResizeObserver(remesurer); ro.observe(document.body); nettoyer.push(() => ro.disconnect());
@@ -240,7 +240,7 @@ async function lancer() {
     const m = await import('./scene/stage');
     scene = await m.creerScene(renoncer); (window as unknown as { __scene: unknown }).__scene = scene;
     html.classList.add('toile'); scene.nouvellePage();
-    if (['projet', 'innovation', 'texte', 'fondateur'].includes(page.nom)) return;
+    if (['projet', 'innovation', 'texte', 'fondateur', 'vision'].includes(page.nom)) return;
     await scene.besoin('nkul'); html.classList.add('nkul-pret');
   } catch (e) { console.warn('3D indisponible', e); renoncer(); }
 }

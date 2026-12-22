@@ -144,7 +144,7 @@ export class Nkul extends Acteur {
     setTimeout(() => { this.age[voix] = 0; }, 160);
   }
   /** Lumière du voyage à l'intérieur : 0 dehors, 1 dedans ; bout = l'onde qui attend à la sortie. */
-  dedans = 0; bout = 0; seuil = 0; private rais: Mesh[] = []; private grains?: Points;
+  /** 1 : éclairé ; 0 : seul le contre-jour reste. */ jour = 1; dedans = 0; bout = 0; seuil = 0; private rais: Mesh[] = []; private grains?: Points;
   private lampe = new PointLight('#ffc78f', 0, 0, 1.6); private lueur = new PointLight('#2f7dff', 0, 0, 1.5);
   private porte = new Mesh(new PlaneGeometry(0.5, 0.5), new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: 0 }, uB: { value: 0 }, uN: { value: 0 } },
     vertexShader: 'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -157,6 +157,7 @@ export class Nkul extends Acteur {
   centre() { return this.ecran(new Vector3(0, 0.05, 0)); }
   rendre(r: WebGLRenderer, dt: number, souffle: number) {
     this.mixeur.update(dt);
+    this.cle.intensity = 5.2 * this.jour; this.scene.environmentIntensity = 0.12 + 0.88 * this.jour;
     const f = (k: 'grave' | 'aigu') => { this.age[k] += dt; return Math.sin(this.age[k] * 113) * Math.exp(-this.age[k] * 6) * 0.009; };
     this.vib.value.set(f('grave'), f('aigu'), 0);
     const u = (this.sol.material as ShaderMaterial).uniforms.uO; u.value += ((page.ton === 'nuit' ? 0.9 : page.ton === 'bleu' ? 0.55 : 0.5) - u.value) * 0.1;
@@ -209,7 +210,7 @@ export class Appareils extends Acteur {
       const p = new Group(); p.add(o); this.pivot.add(p); this.objets.push(p); this.ecr.push(e); this.etats.push(tel({}));
     }
     if (g.animations[0]) { this.mixeur = new AnimationMixer(g.scene); this.ouvre = this.mixeur.clipAction(g.animations[0]); this.ouvre.setLoop(LoopOnce, 1); this.ouvre.clampWhenFinished = true; this.ouvre.play(); this.ouvre.paused = true; this.ouvre.time = g.animations[0].duration; this.mixeur.update(0); }
-    if (relais) for (let i = 0; i < 2; i++) {
+    if (relais) for (let i = 0; i < n - 1; i++) {
       const u = { uP: { value: 0 }, uT: { value: 0 }, uC: { value: new Color().setStyle('#4d8dff', '') } };
       const m = new Mesh(new PlaneGeometry(0.001, 0.001), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, uniforms: u,
         vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -275,7 +276,7 @@ export class Appareils extends Acteur {
     const t = performance.now() / 1000;
     this.objets.forEach((o, i) => {
       const e = this.etats[i], u = this.ecr[i].uniforms; o.visible = e.z > -5;
-      o.position.set(e.x, e.y + Math.sin(t * 0.8 + i * 1.7) * 0.0022, e.z); o.rotation.set(e.rx * RAD, e.ry * RAD, e.rz * RAD);
+      o.position.set(e.x, e.y + (this.immobile ? 0 : Math.sin(t * 0.8 + i * 1.7) * 0.0022), e.z); o.rotation.set(e.rx * RAD, e.ry * RAD, e.rz * RAD);
       u.uLum.value = e.lum; u.uAnneaux.value = e.anneaux; u.uFondu.value = e.fondu; u.uPlein.value = e.plein; u.uT.value = t;
     });
     if (this.arcs.length) {
@@ -287,10 +288,12 @@ export class Appareils extends Acteur {
           m.geometry.dispose(); m.geometry = new TubeGeometry(new QuadraticBezierCurve3(A, M, B), 48, 0.0011, 6); this.ondes[i].m.position.copy(B).setZ(B.z - 0.05);
         });
       }
-      this.arcs.forEach(({ u, m }, i) => { u.uP.value = this.arc[i]; u.uT.value = t; m.visible = this.arc[i] > 0.001; });
-      this.ondes.forEach(({ u, m }, i) => { u.uP.value = this.eclat[i]; m.visible = this.eclat[i] > 0 && this.eclat[i] < 1; });
+      this.arcs.forEach(({ u, m }, i) => { u.uP.value = (this.arc[i] ?? 0); u.uT.value = t; m.visible = (this.arc[i] ?? 0) > 0.001; });
+      this.ondes.forEach(({ u, m }, i) => { u.uP.value = this.eclat[i] ?? 0; m.visible = this.eclat[i] > 0 && this.eclat[i] < 1; });
     }
-    super.rendre(r, dt, souffle);
+    super.rendre(r, dt, this.immobile ? 0 : souffle);
   }
   eclat = [0, 0];
+  /** Vrai : l'appareil ne respire pas (une interface HTML est posée sur son écran). */
+  immobile = false;
 }

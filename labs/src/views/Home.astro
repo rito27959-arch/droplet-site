@@ -61,7 +61,7 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
       <section class="projets" aria-label={m.projets}>
         {products.map((p, i) => (
           <article class={`lieu lieu--${p.slug}`} style={`--accent:${p.accent};--long:${p.name.length}`}>
-            <h2 class="lieu__nom t" data-titre-onde={`p${i}`}><span data-mot>{p.name}</span></h2>
+            <h2 class="lieu__nom t" data-titre-onde={`p${i}`}>{p.name.split(' ').map((w) => <><span data-mot>{w}</span>{' '}</>)}</h2>
             <div class="lieu__media" aria-hidden={p.slug !== 'kunfox'}>
               {p.slug === 'kunfox' ? <div class="lieu__kabi" data-de={debutProjet(i) - 0.3} data-ent="0.42" data-a={debutProjet(i) + 1.12} data-sor="0.4"><Kabi lang={lang} /></div> : <img src={fixes[p.slug]} alt="" loading="lazy" width="800" height="1100" />}
             </div>
@@ -142,10 +142,10 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
   .lieu { position: relative; background: var(--accent); color: var(--ebene); overflow: clip; min-height: 100svh; }
   .lieu .bouton { background: var(--ebene); color: #fff; --signal-b: #fff; --texte-b: var(--ebene); }
   .lieu__plan { position: absolute; inset: 0; }
-  .lieu__haut { position: absolute; inset: 82px var(--marge) auto; display: flex; justify-content: space-between; }
-  .lieu__nom { position: absolute; inset: 0 0 auto; height: 72svh; font-size: min(calc(248vw / var(--long)), 42svh); line-height: 0.9; letter-spacing: -0.05em; --wd: 75; white-space: nowrap; }
-  .lieu__nom span { position: absolute; left: calc(var(--marge) * 0.8); top: 110px; }
-  .lieu--kunfox .lieu__nom { font-size: 37svh; }
+  .lieu__haut { position: absolute; inset: 82px var(--marge) auto; display: flex; gap: 1.6em; }
+  .lieu__nom { position: absolute; inset: 0 0 auto; height: 76svh; padding: 112px 0 0 calc(var(--marge) * 0.8); display: flex; flex-direction: column; align-items: flex-start; font-size: min(15.2vw, 30svh); line-height: 0.86; letter-spacing: -0.05em; --wd: 75; white-space: nowrap; }
+  .lieu__nom span { display: block; }
+  .lieu--droplet-drop .lieu__nom { font-size: min(18vw, 34svh); } .lieu--kunfox .lieu__nom { font-size: 37svh; } .lieu--parole .lieu__nom { font-size: min(18vw, 31svh); } .lieu--nexfleet .lieu__nom { font-size: min(17.5vw, 30svh); }
   .lieu__texte { position: absolute; left: var(--marge); bottom: 40px; width: min(29vw, 24em); }
   .lieu__media { position: absolute; right: 6vw; bottom: 2svh; height: 84svh; }
   .lieu__media img { height: 100%; width: auto; max-width: 60vw; object-fit: contain; }
@@ -218,7 +218,7 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
     .heros__sous { right: auto; left: var(--marge); top: auto; bottom: 22px; width: calc(100% - 2 * var(--marge)); }
     .heros__sous .chapo { font-size: 1.06rem; line-height: 1.35; }
     .heros__indice { display: none; }
-    .lieu .lieu__nom { font-size: min(calc(245vw / var(--long)), 32vw); }
+    .lieu .lieu__nom { flex-direction: row; gap: 0.2em; font-size: min(calc(240vw / var(--long)), 32vw); }
     .lieu__texte { width: auto; right: var(--marge); bottom: 26px; }
     .lieu .lieu__media { right: 0; left: 0; top: 24svh; bottom: 236px; height: auto; width: auto; display: grid; place-items: center; }
     .lieu .lieu__media img { max-height: 100%; max-width: 92vw; } .lieu .kabi { width: 74vw; }

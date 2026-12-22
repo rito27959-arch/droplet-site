@@ -2,6 +2,7 @@
 import { frapper, page, zones, type Zone } from '../bus';
 import { cles, doux, entre, melange, mix, vue, type Vue } from './vue';
 import { tel, type Tel } from './acteurs';
+import { PAGES } from './pages';
 import type { Nom, Scene3D } from './stage';
 import { debutProjet, F, T } from '../../trajet';
 import { products } from '../../products';
@@ -39,8 +40,8 @@ type Pose = { x: number; y: number; h: number; k: number; ry: number; rz: number
 function pose(i: number, v: number, h: number, p: boolean): Pose | null {
   const d = debutProjet(i), a = d - (i ? 0.3 : 0.05), fin = d + 1.12; if (v < a || v > fin) return null;
   const L = page.L, H = page.H, c = (x: number, y: number, k: number, ry: number, rz = 0) => vue({ x, y, s: k, ry, rz });
-  const X = L * (p ? 0.5 : i === 4 ? 0.7 : i === 3 ? 0.665 : 0.785), Y = H * (p ? 0.47 : 0.56);
-  const q = cles(v, [[a, c(L * 0.5, H * 0.5, 0.22, -28)], [d + 0.12, c(X, Y, 1, -14, 3)], [d + 0.72, c(X, Y, 1.07, 6, -2)], [fin, p ? c(L * 0.5, -H * 0.75, 2.2, 24, -6) : c(L * 1.85, Y, 3, 24, -6)]]);
+  const X = L * (p ? 0.5 : i === 4 ? 0.71 : i === 3 ? 0.735 : 0.8), Y = H * (p ? 0.47 : i === 4 ? 0.70 : 0.56);
+  const q = cles(v, [[a, c(L * 0.5, H * 0.5, 0.22, -28)], [d + 0.12, c(X, Y, 1, -14, 3)], [d + 0.72, c(X, Y, 1.04, 6, -2)], [fin, p ? c(L * 0.5, -H * 0.75, 2.2, 24, -6) : c(L * 1.85, Y, 3, 24, -6)]]);
   // Même à l'arrêt, il respire et suit un peu le pointeur.
   const tt = performance.now() / 1000; return { x: q.x + page.px * 10, y: q.y + Math.sin(tt * 0.9 + i) * H * 0.008, h: h * q.s, k: q.s, ry: q.ry + Math.sin(tt * 0.5 + i) * 3 + page.px * 6, rz: q.rz };
 }
@@ -88,7 +89,7 @@ function accueil(s: Scene3D, besoin: Besoin) {
         // La lumière du tunnel se contracte : c'était l'écran du premier téléphone.
         [4.82, { ...pres(A, 0.035, A.ry, 0.5, 0.5, 0), roul: 3, ty: A.y + 0.012 }], [4.93, { ...pres(A, 0.11, A.ry, p ? 0.5 : 0.54, 0.52, 0), roul: 2, ty: A.y + 0.008 }], [5.28, pres(A, p ? 0.44 : 0.33, 13, p ? 0.5 : 0.7, p ? 0.6 : 0.54)], [T.chute[1] - 0.1, pres(A, p ? 0.42 : 0.315, 20, p ? 0.5 : 0.71, p ? 0.6 : 0.54)],
         // En hauteur, le cadre est étroit : la caméra suit le message au lieu de tout montrer.
-        ...(p ? [[6.2, vue({ x: L * 0.5, y: H * 0.56, d: 1.08, s: H / (0.86 * 1.08), az: 14, el: 5, tx: -0.13, ty: 0.03, tz: -0.17 })], [6.62, pres(B, 0.52, 4, 0.5, 0.56)], [7.25, pres(B, 0.47, -12, 0.5, 0.56)]] : [[6.75, loinV], [T.relais[1] - 0.35, { ...loinV, az: loinV.az - 9, d: loinV.d * 0.96, s: loinV.s / 0.96 }]]) as [number, Vue][],
+        ...(p ? [[6.0, pres(A, 0.46, 10, 0.52, 0.58)], [6.27, pres(B, 0.6, 8, 0.5, 0.57)], [6.7, pres(B, 0.52, 4, 0.5, 0.56)], [7.25, pres(B, 0.47, -12, 0.5, 0.56)]] : [[6.75, loinV], [T.relais[1] - 0.35, { ...loinV, az: loinV.az - 9, d: loinV.d * 0.96, s: loinV.s / 0.96 }]]) as [number, Vue][],
         [T.zoom[0], pres(C, 0.30, C.ry - 6, 0.5, 0.52)], [8.42, face(0.21, -0.006)], [8.62, face(0.19, -0.006)], [T.zoom[1], face(0.034, -0.036)],
       ]);
       te.vif = true;
@@ -101,7 +102,7 @@ function accueil(s: Scene3D, besoin: Besoin) {
       // Les projets : face à la salle, chaque appareil arrive du fond, se pose, puis nous dépasse.
       const D = 0.9, base = H / (0.86 * D); te.cible = vue({ x: L / 2, y: H / 2, d: D, s: base }); te.vif = true; te.arc = [0, 0]; te.eclat = [0, 0]; te.passer(1, 0, false); te.envoler(0, 0, p);
       const hors = tel({ z: -9 }), place = (q: Pose | null, dx = 0, dy = 0, dry = 0, gr = 1): Tel => { if (!q) return hors; const k = (q.h * gr) / (0.163 * base); return tel({ x: (q.x + dx * q.k - L / 2) / (base * k), y: (H / 2 - q.y - dy * q.k) / (base * k), z: D * (1 - 1 / k), ry: q.ry + dry, rz: q.rz }); };
-      const hT = p ? H * 0.5 : H * 0.86, m = pose(0, v, hT, p), dr = pose(1, v, hT, p), pa = pose(3, v, hT * (p ? 0.76 : 0.9), p), ec = p ? L * 0.2 : H * 0.215;
+      const hT = p ? H * 0.5 : H * 0.86, m = pose(0, v, hT, p), dr = pose(1, v, hT, p), pa = pose(3, v, hT * (p ? 0.76 : 0.84), p), ec = p ? L * 0.2 : Math.min(L * 0.118, H * 0.2);
       te.poser(2, `msg-tout-${langue}`, 'parole-2'); te.poser(0, 'drop'); te.poser(1, 'parole-1');
       te.etats[0] = place(dr); te.etats[1] = place(pa, -ec, 0, 8); te.etats[2] = pa ? { ...place(pa, ec, H * 0.045, -14, 0.88), fondu: 1 } : place(m);
       entrant = [m, dr, pose(2, v, hT, p), pa, pose(4, v, hT, p)].filter((q): q is Pose => !!q).pop() ?? null;
@@ -111,7 +112,7 @@ function accueil(s: Scene3D, besoin: Besoin) {
   if (po) {
     const q = v < T.trame[1] ? pose(4, v, 1, p) : null;
     if (!q) po.cible = null;
-    else { const large = (p ? L * 0.94 : L * 0.56) * q.k; po.vif = true; po.cible = vue({ x: q.x, y: q.y + large * 0.06, s: large / 0.36, d: 1.05, el: 14, ty: 0.085 }); po.etats[0] = tel({ ry: q.ry * 1.5 }); po.ouverture(doux(t(v, debutProjet(4) - 0.28, debutProjet(4) + 0.14))); }
+    else { const large = (p ? L * 0.94 : L * 0.5) * q.k; po.vif = true; po.cible = vue({ x: q.x, y: q.y + large * 0.06, s: large / 0.36, d: 1.05, el: 14, ty: 0.085 }); po.etats[0] = tel({ ry: q.ry * 1.5 }); po.ouverture(doux(t(v, debutProjet(4) - 0.28, debutProjet(4) + 0.14))); }
   }
 
   effi(s, v, T, p);
@@ -204,10 +205,12 @@ export function mettreEnScene(s: Scene3D, besoin: Besoin, _dt: number) {
   Object.assign(s.papier.salle, { avant: null, apres: null, front: 1, defaire: 0 }); s.papier.nuitVif = false;
   Object.assign(s.papier, { epais: 13, flaque: 0, titreActif: '', zoom: 1, monte: 0, alpha: 1, calmer: true, nuit: page.nom === 'perdu' ? 1 : 0.34, lettres: 0, ombre: 0, decalage: 0, sols: s.tel?.visible ? s.tel.sols(0.075, 0.0815) : [], lampe: { x: 0.78 + 0.1 * Math.sin(performance.now() / 2600), y: 0.4 } });
   s.air.avance = page.y / page.H; s.air.force = page.ton === 'nuit' ? 0.7 : 0;
+  s.foule.actif = s.blocs.actif = false; if (s.nkul) s.nkul.jour = 1;
   const garder = new Set<unknown>();
   if (page.nom === 'accueil') { accueil(s, besoin); garder.add(s.nkul).add(s.tels).add(s.effi).add(s.portable); }
   else if (page.nom === 'projet') { projet(s, besoin); garder.add(s.tel).add(s.portable); if (zones.get('appareil-1')?.el.dataset.appareil !== 'portable') garder.delete(s.portable); else garder.delete(s.tel); if (!zones.get('appareil-1')) garder.clear(); }
   else if (page.nom === 'fondateur') { fondateur(s, besoin); garder.add(s.effi); }
+  else if (page.v >= -0.5 && PAGES[page.nom]) { for (const a of PAGES[page.nom](s, besoin)) garder.add(a); }
   if (page.nom !== 'projet') { dernier.k = ''; ouvert = 0; }
   if (page.nom !== 'accueil') {
     // Pages simples : le tambour se range dans le cadre [data-pose] visible.
@@ -215,5 +218,5 @@ export function mettreEnScene(s: Scene3D, besoin: Besoin, _dt: number) {
     if (c) { void besoin('nkul'); if (s.nkul) { s.nkul.dedans = s.nkul.bout = 0; s.nkul.vif = false; s.nkul.cible = dansCadre(c, c.el.dataset.pose!); garder.add(s.nkul); } s.papier.epais = Number(c.el.dataset.epais ?? 26); }
     if ([...zones.values()].some((z) => z.el.dataset.pose)) void besoin('nkul');
   } else void besoin('nkul');
-  for (const a of [s.nkul, s.tels, s.tel, s.portable, s.effi]) if (a && !garder.has(a)) a.cible = null;
+  for (const a of [s.nkul, s.tels, s.tel, s.portable, s.effi, s.quatre]) if (a && !garder.has(a)) a.cible = null;
 }
