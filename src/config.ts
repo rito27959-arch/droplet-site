@@ -34,7 +34,7 @@ export const SITE_AFFICHE = 'dropletmesh.app';
  *  la fiche n'est pas publiée : la page « Télécharger » affiche « Bientôt ». */
 export const FICHES = {
   github: 'https://github.com/rito27959-arch/droplet/releases/latest',
-  uptodown: null as string | null,
+  uptodown: 'https://droplet.en.uptodown.com/android' as string | null,
   apkpure: null as string | null,
   aptoide: null as string | null,
   appgallery: null as string | null,
