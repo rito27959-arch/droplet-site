@@ -78,7 +78,7 @@ function accueil(s: Scene3D, besoin: Besoin) {
       te.vif = true;
       const a1 = doux(t(v, ...(T.a1 as [number, number]))), a2 = doux(t(v, ...(T.a2 as [number, number])));
       te.etats[0] = tel({ ...A }); te.etats[1] = tel({ ...B, lum: t(a1, 0.94, 1), anneaux: 1 });
-      te.etats[2] = tel({ ...C, lum: t(a2, 0.94, 1), fondu: v > T.zoom[0] ? 1 : 0 }); te.envoler(t(v, T.zoom[0], T.zoom[1]));
+      te.etats[2] = tel({ ...C, lum: t(a2, 0.94, 1), fondu: v > T.zoom[0] ? 1 : 0 }); te.envoler(t(v, T.zoom[0], T.zoom[1]), p);
       te.arc = [a1, a2]; te.eclat = [t(v, T.a1[1] - 0.04, T.a1[1] + 0.6), t(v, T.a2[1] - 0.04, T.a2[1] + 0.5)];
     }
   }
@@ -110,7 +110,7 @@ function effi(s: Scene3D, v: number, m: Minutage, p: boolean, z?: Zone) {
   const r = doux(entre(v, ...(m.recul as [number, number])));
   // Sur téléphone, il remonte pour laisser la place aux projets, sous le portrait.
   const monte = p && m.liens ? doux(entre(v, m.liens[0] - 0.35, m.liens[0] + 0.1)) : 0, cote = m.cote ?? 0;
-  e.cible = vue({ x: L * (0.5 + cote * (p ? 0 : 0.23)) + (p ? L * 0.02 : 0) + page.px * 9, y: -H * 0.085 * Math.max(monte, p ? cote : 0) + tete + ech * (0.5 - 0.074) + (z ? haut(z) : 0), s: ech * mix(1, 0.45, r) * (1 - 0.06 * monte), d: 2.8 });
+  e.cible = vue({ x: L * (0.5 + cote * (p ? 0 : 0.265)) + (p ? L * 0.02 : 0) + page.px * 9, y: -H * 0.085 * Math.max(monte, p ? cote : 0) + tete + ech * (0.5 - 0.074) + (z ? haut(z) : 0), s: ech * mix(1, 0.45, r) * (1 - 0.06 * monte), d: 2.8 });
   e.forme = entre(v, ...(m.visage as [number, number])); e.revele = entre(v, ...(m.photo as [number, number])); e.depart = entre(v, m.recul[0], m.recul[0] + 0.7);
   // Il se tourne vers nous pendant que les points se posent.
   e.cible.ry = mix(-46, 0, doux(entre(e.forme, 0.25, 0.97)));
@@ -122,7 +122,7 @@ function fondateur(s: Scene3D, besoin: Besoin) {
   const cote = p ? doux(entre(v, 0.35, 0.95)) : 1;
   effi(s, v, { visage: [-9, -8], photo: [-9, -8], recul: F.recul, cote, tete: p ? 0.285 : undefined }, p);
   if (s.effi.cible) { s.effi.forme = entre(t, 0.1, 3.2); s.effi.revele = entre(t, 3.2, 4.6); s.effi.cible.ry = mix(-46, 0, doux(entre(s.effi.forme, 0.25, 0.97))); }
-  s.papier.titreActif = v < 1.2 ? 'nom' : ''; s.papier.monte = 1 - doux(entre(t, 1.5, 2.7)); s.papier.alpha = 1 - doux(entre(v, 0.35, 0.9)); s.papier.lettres = 1; s.papier.nuit = 1; s.papier.decalage = -page.px * 20;
+  s.papier.titreActif = v < 1.2 ? 'nom' : ''; s.papier.monte = 1 - doux(entre(t, 2.2, 3.3)); s.papier.alpha = 1 - doux(entre(v, 0.35, 0.9)); s.papier.lettres = 0.5; s.papier.nuit = 1; s.papier.decalage = -page.px * 20;
   const tt = performance.now() / 1000; s.papier.lampe = { x: 0.7 + 0.3 * Math.sin(tt * 0.42), y: 0.38 };
   s.papier.epais = 16; s.papier.flaque = 1;
 }

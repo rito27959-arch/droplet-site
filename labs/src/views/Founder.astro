@@ -81,7 +81,7 @@ const noms = (founder.name ?? 'Effi').split(' ');
   .lui__nom span { position: absolute; left: calc(var(--marge) * 0.8); white-space: nowrap; --wd: 75; font-size: min(17.5vw, 28.5svh); line-height: 0.78; letter-spacing: -0.045em; }
   .lui__l0 { top: 82px; } .lui__l1 { top: calc(82px + min(13.4vw, 21.8svh)); } .lui__l2 { top: calc(82px + min(26.8vw, 43.6svh)); } .lui__l3 { top: calc(82px + min(40.2vw, 65.4svh)); }
   .lui__fixe { position: absolute; left: 73%; top: 5svh; height: 103svh; width: auto; max-width: none; transform: translateX(-50%); }
-  .lui__tete { position: absolute; right: var(--marge); bottom: 34px; text-align: right; text-shadow: 0 0 20px var(--ebene); }
+  .lui__tete { position: absolute; right: var(--marge); top: 100px; width: 11em; text-align: right; text-shadow: 0 0 20px var(--ebene); }
   .lui__suite { padding: 0 var(--marge); max-width: 11ch; }
   .lui__p { font-size: clamp(1.25rem, 2.15vw, 2.2rem); line-height: 1.32; font-weight: 520; }
   .cite { min-height: 100svh; display: grid; align-items: center; padding: 14vw var(--marge); }
@@ -99,9 +99,9 @@ const noms = (founder.name ?? 'Effi').split(' ');
     .lui__p { left: var(--marge); top: 50%; translate: 0 -50%; width: min(47vw, 33em); }
   }
   @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) {
-    .lui__nom span { font-size: 16.4vw; } .lui__l0 { top: 78px; } .lui__l1 { top: 78px; margin-left: 27vw; } .lui__l2, .lui__l3 { top: calc(78px + 13.6vw); } .lui__l3 { margin-left: 44.5vw; }
+    .lui__nom span { font-size: 15.4vw; } .lui__l0 { top: 78px; } .lui__l1 { top: 78px; margin-left: 26.5vw; } .lui__l2, .lui__l3 { top: calc(78px + 13.6vw); } .lui__l3 { margin-left: 45vw; }
     .lui__fixe { height: auto; width: 124vw; left: 50%; top: calc(28.5svh - 14vw); }
-    .lui__tete { left: var(--marge); right: auto; text-align: left; }
+    .lui__tete { left: var(--marge); right: auto; top: auto; bottom: 26px; width: auto; text-align: left; }
     .ses a { flex-direction: column; gap: 6px; font-size: 12vw; }
     .js:not([data-niveau='0']) {
       .lui__bio { display: none; }

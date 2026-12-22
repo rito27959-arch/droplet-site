@@ -23,7 +23,7 @@ function mesurer() {
   html.classList.add('mesure'); // les panneaux collants reprennent leur vraie place
   page.L = innerWidth; page.H = innerHeight; page.y = scrollY;
   // Les lettres d'affiche s'étirent à la hauteur de l'écran, sans dépasser un allongement raisonnable.
-  document.querySelectorAll<HTMLElement>('[data-etire]').forEach((el) => { el.style.setProperty('--ky', String(Math.min(1.75, Math.max(1, (page.H * +el.dataset.etire!) / (parseFloat(getComputedStyle(el).fontSize) * 0.7))))); });
+  document.querySelectorAll<HTMLElement>('[data-etire]').forEach((el) => { el.style.setProperty('--ky', String(Math.min(1.5, Math.max(0.8, (page.H * +el.dataset.etire!) / (parseFloat(getComputedStyle(el).fontSize) * 0.7))))); });
   const monde = document.querySelector<HTMLElement>('.monde'), mh = monde?.getBoundingClientRect().top ?? 0;
   const r = (el: HTMLElement) => { const b = el.getBoundingClientRect(), colle = niv > 0 && !!monde && el !== monde && monde.contains(el); return { haut: colle ? b.top - mh : b.top + scrollY, gauche: b.left, largeur: b.width, hauteur: b.height, el, colle }; };
   const voy = document.querySelector<HTMLElement>('.voyage'); voyage = voy && niv > 0 ? { el: voy, haut: voy.getBoundingClientRect().top + scrollY, h: voy.offsetHeight, arrets: [...voy.querySelectorAll<HTMLElement>('[data-de]')].map((el) => ({ el, de: +el.dataset.de!, a: +el.dataset.a!, ent: +(el.dataset.ent ?? 0.3), sor: +(el.dataset.sor ?? 0.3), e: -1, s: -1 })), lieux: [...voy.querySelectorAll<HTMLElement>('.lieu')].map((el) => ({ el, onde: el.previousElementSibling as HTMLElement, de: +el.dataset.debut!, i: +el.dataset.i!, vu: -9 })) } : null;

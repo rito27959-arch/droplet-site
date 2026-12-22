@@ -238,8 +238,10 @@ export class Appareils extends Acteur {
     }
   }
   /** q de 0 (dans l'écran) à 1 (la dernière bulle remplit la vue). */
-  envoler(q: number) {
-    const t = performance.now() / 1000, va = [[-0.021, 0.022, 0.118, -16], [0.024, 0.006, 0.090, 14], [-0.023, -0.013, 0.058, -12], [0, 0, 0.018, 0]];
+  envoler(q: number, etroit = false) {
+    const t = performance.now() / 1000, va = etroit
+      ? [[0.004, 0.026, 0.112, -8], [-0.006, 0.010, 0.082, 8], [0.002, -0.022, 0.052, -6], [0, 0, 0.018, 0]]
+      : [[-0.021, 0.022, 0.118, -16], [0.024, 0.006, 0.090, 14], [-0.023, -0.013, 0.058, -12], [0, 0, 0.018, 0]];
     this.bulles.forEach((b, i) => {
       const [dx, dy, dz, rot] = va[i], a = Math.min(1, Math.max(0, q * 1.75 - i * 0.15)), e = a * a * (3 - 2 * a), fin = i === 3 ? Math.max(0, (q - 0.5) / 0.5) ** 3 : 0;
       b.g.visible = q > 0; b.m.uniforms.uA.value = Math.min(1, q * 60);

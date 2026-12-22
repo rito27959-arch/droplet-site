@@ -39,7 +39,7 @@ export class Portrait extends Acteur {
         vec2 e=vec2(.007);vec2 n=-vec2(texture2D(uCarte,vUv+vec2(e.x,0.)).r-texture2D(uCarte,vUv-vec2(e.x,0.)).r,texture2D(uCarte,vUv+vec2(0.,e.y)).r-texture2D(uCarte,vUv-vec2(0.,e.y)).r);
         vec2 na=-vec2(texture2D(uPhoto,vUv+vec2(e.x,0.)).a-texture2D(uPhoto,vUv-vec2(e.x,0.)).a,texture2D(uPhoto,vUv+vec2(0.,e.y)).a-texture2D(uPhoto,vUv-vec2(0.,e.y)).a);
         vec2 l=normalize(uLum);float face=max(0.,dot(normalize(na+n*3.+1e-5),l));float bas=smoothstep(.0,.3,vUv.y);
-        float liser=pow(k.b,1.5)*pow(face,1.4)*1.25+pow(k.b,.42)*pow(face,3.)*.2;
+        float liser=pow(k.b,.85)*pow(face,1.3)*1.05+pow(k.b,.3)*pow(face,2.4)*.16;
         vec3 lumi=vec3(.10,.46,1.)*liser*uForce*bas;
         vec3 vrai=ph.rgb+lumi*(1.-ph.rgb*.55);
         vec2 g=vec2(${COL}.,${RANGS}.);vec2 c=(fract(vUv*g)-.5);vec2 ci=(floor(vUv*g)+.5)/g;
@@ -65,7 +65,7 @@ export class Portrait extends Acteur {
         vertexShader: `attribute vec4 aA;uniform sampler2D uCarte,uPhoto;uniform float uForme,uRevele,uDepart,uT,uPx,uPlan,uForce;uniform vec2 uVue,uLum;uniform vec3 uCoul[5];varying vec3 vC;varying float vO,vF;${TRAME}
         void main(){
           vec2 uv0=position.xy;vec3 k=texture2D(uCarte,uv0).rgb;float a=step(.5,texture2D(uPhoto,uv0).a);
-          float orb=step(.975,aA.w);
+          float orb=step(.984,aA.w);
           vec3 but=vec3((uv0-.5)*vec2(${RATIO.toFixed(5)},1.),(k.r-.4)*mix(.34,${RELIEF},smoothstep(.72,1.,uForme)));
           vec3 dep=vec3((aA.xy-.5)*uVue*1.25,(aA.z-.5)*1.7*smoothstep(0.,.3,uForme));
           // Le tourbillon : une spirale autour de lui, plus serrée à mesure qu'elle approche.
@@ -75,15 +75,15 @@ export class Portrait extends Acteur {
           float entre=smoothstep(0.,.34,e),fin=smoothstep(.5,1.,e);
           vec3 p=mix(mix(dep,spi,entre),but,fin);
           // Quelques-uns ne se posent jamais : ils restent en orbite, devant et derrière lui.
-          float ao=aA.x*6.283+uT*(.16+.16*aA.y),ro=.34+.42*aA.z;
-          vec3 po=vec3(cos(ao)*ro*1.15,(aA.y-.60)*.95+sin(ao*2.+aA.z*9.)*.05+cos(ao)*.10,sin(ao)*ro);
+          float voie=step(.42,aA.y),ao=aA.x*6.283+uT*mix(.20,-.13,voie),ro=mix(.50,.72,voie)+(aA.z-.5)*.035;
+          vec3 po=vec3(cos(ao)*ro*1.12,mix(-.17,-.05,voie)+cos(ao+mix(.5,2.4,voie))*mix(.10,.17,voie)+(fract(aA.z*7.)-.5)*.022,sin(ao)*ro);
           p=mix(p,po,orb*smoothstep(.3,.9,uForme));
           float s=uDepart*(.4+aA.w);float ad=s*2.2;p+=vec3((aA.x-.5)*1.6,(aA.y-.35)*1.5,aA.z*1.8)*s*s;p.xz=mat2(cos(ad),-sin(ad),sin(ad),cos(ad))*p.xz;
           int c=int(min(4.,floor(aA.x*5.)));vec3 proj=c==0?uCoul[0]:c==1?uCoul[1]:c==2?uCoul[2]:c==3?uCoul[3]:uCoul[4];
           float eclat=.45+.75*max(0.,dot(normalize(vec3(p.x,p.y*.4,p.z*.6)+1e-4),normalize(vec3(uLum,.5))));
           vC=mix(proj*mix(1.,eclat,entre),bleu(k.g),fin);vC=mix(vC,vec3(.30,.60,1.)*eclat,orb*fin);
           gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-          float t=mix(.34+.5*aA.y,taille(k.g),fin)*2.;t=mix(t,1.1+aA.y*1.5,orb);
+          float t=mix(.34+.5*aA.y,taille(k.g),fin)*2.;t=mix(t,.7+2.1*pow(fract(aA.z*13.),3.),orb);
           float pose=mix(1.,a*step(.04,k.g),smoothstep(.25,.8,fin))*(1.-step(.0001,uRevele)*step(.98,fin));
           vO=mix(pose,1.,orb)*(1.-smoothstep(.75,1.,uDepart))*smoothstep(0.,.05,uForme);
           // Les points proches grossissent et deviennent flous, les lointains s'éteignent.
@@ -108,13 +108,13 @@ export class Portrait extends Acteur {
     this.pulse *= Math.exp(-dt * 1.6);
     this.lum.value.set(1, 0.25 + Math.sin(this.t * 0.55) * 0.75 - page.py * 0.5); this.force.value = 0.72 + 0.22 * Math.sin(this.t * 1.1) + this.pulse * 1.1;
     a.uSim.value = this.sim; a.uEcran.value.set(page.L * this.dpr, page.H * this.dpr); a.uRevele.value = this.revele; a.uDepart.value = Math.min(1, this.depart * 5);
-    a.uFond.value = Math.min(1, Math.max(0, (this.forme - 0.7) / 0.25));
+    a.uFond.value = Math.min(1, Math.max(0, (this.forme - 0.5) / 0.15));
     (this.om.material as ShaderMaterial).uniforms.uA.value = a.uFond.value * (1 - a.uDepart.value);
     for (const m of this.pts) {
       const b = m.uniforms; b.uForme.value = this.forme; b.uDepart.value = this.depart; b.uRevele.value = this.revele; b.uT.value = this.t; b.uVue.value.set(page.L / v.s, page.H / v.s);
       b.uPx.value = (v.s * this.dpr * v.d) / RANGS;
     }
-    this.mp.visible = this.forme > 0.7 && this.depart < 0.2; this.om.visible = this.mp.visible;
+    this.mp.visible = this.forme > 0.5 && this.depart < 0.2; this.om.visible = this.mp.visible;
     super.rendre(r, dt, souffle);
   }
 }
