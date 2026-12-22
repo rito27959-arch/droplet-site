@@ -42,10 +42,11 @@ function voyager(y: number) {
     if (e !== a.e || s !== a.s) { a.e = e; a.s = s; a.el.style.setProperty('--e', String(e)); a.el.style.setProperty('--s', String(s)); a.el.dataset.etat = e < 0.5 ? 'avant' : s > 0.5 ? 'apres' : 'la'; }
   }
   for (const l of w.lieux) {
-    const premier = l.i === 0, u = premier ? +(v >= l.de - 0.02) : borne((v - l.de + 0.42) / 0.42), dernier = l.i === w.lieux.length - 1;
+    const premier = l.i === 0, u = premier ? +(v >= l.de - 0.5) : borne((v - l.de + 0.42) / 0.42), dernier = l.i === w.lieux.length - 1;
     const pas = l.el.dataset.fin ? borne((v - +l.el.dataset.fin) / 0.8) : 0, cle = u + pas * 10;
     // Une fois recouvert par le suivant, un lieu ne coûte plus rien.
     const passe = !dernier && v > l.de + 1.16; l.el.dataset.etat = u <= 0 || passe || pas >= 1 ? 'hors' : 'la';
+    if (premier) l.el.style.backgroundColor = v < l.de - 0.03 ? 'transparent' : '';
     if (cle === l.vu) continue; l.vu = cle;
     const ox = +l.el.dataset.ox! * page.L, oy = +l.el.dataset.oy! * page.H;
     if (!premier && u < 1) { anneaux(l.el, doux(u) * 0.92, false, ox, oy, 1); anneaux(l.onde, Math.min(1, doux(u) * 0.92 + 0.13 * Math.sin(u * 3.14)), false, ox, oy, 0.6); l.onde.style.opacity = u > 0 && u < 1 ? '1' : '0'; }
@@ -76,8 +77,8 @@ function defile(force = false) {
   const milieu = y + page.H * 0.55;
   const g = tons.filter((t) => !t.plein && t.haut <= milieu).pop();
   const enVoyage = !!voyage && milieu < voyage.haut + voyage.h, lieu = voyage?.lieux.some((l) => l.el.dataset.etat === 'la' && page.v > l.de - 0.12) && page.v < 14.6;
-  const ton = enVoyage ? tonVoyage(page.v) : g?.ton ?? 'jour'; page.accent = g?.accent ?? '';
-  const couvert = enVoyage ? page.v > 9.06 && page.v < 13.9 : tons.some((t) => t.plein && t.haut <= y && t.bas >= y + page.H);
+  const ton = enVoyage ? voyage!.el.dataset.ton ?? tonVoyage(page.v) : g?.ton ?? 'jour'; page.accent = g?.accent ?? '';
+  const couvert = enVoyage && page.nom === 'accueil' ? page.v > 9.06 && page.v < 13.9 : tons.some((t) => t.plein && t.haut <= y && t.bas >= y + page.H);
   page.ton = couvert ? 'cache' : ton;
   if (html.dataset.ton !== ton) html.dataset.ton = ton;
   if (ton === 'accent' && g?.accent) html.style.setProperty('--accent-page', g.accent);
@@ -95,7 +96,7 @@ const PHRASE: [number, Voix, number][] = [[0, 'grave', 1], [0.46, 'aigu', 0.7], 
 const COURT: [number, Voix, number][] = [[0, 'grave', 0.6], [0.4, 'aigu', 0.5]];
 let horloge = -1.2, note = 0;
 function rythme(dt: number) {
-  const z = voyage && page.v >= 0 ? (page.v < 0.4 || page.v > 20 ? zones.get('heros-cadre') : undefined) : [...zones.values()].find((q) => 'rythme' in q.el.dataset && q.haut - page.y < page.H * 0.8 && q.haut + q.hauteur - page.y > page.H * 0.3);
+  const z = voyage && page.nom === 'accueil' ? (page.v < 0.4 || page.v > 20 ? zones.get('heros-cadre') : undefined) : [...zones.values()].find((q) => 'rythme' in q.el.dataset && q.haut - page.y < page.H * 0.8 && q.haut + q.hauteur - page.y > page.H * 0.3);
   if (!z || !scene?.pretNkul() || document.hidden || couvre) return;
   const court = z.el.dataset.rythme === 'court', ph = court ? COURT : PHRASE;
   horloge += dt;
@@ -120,6 +121,7 @@ gsap.ticker.add((t) => {
   rythme(Math.min(dt, 0.1));
   curseur(dt);
   page.elan += dt * (couvre ? 0.55 : 0);
+  if (page.nom === 'fondateur' && scene?.pretEffi()) page.temps += Math.min(dt, 0.1);
   scene?.image(dt);
 });
 
@@ -212,7 +214,7 @@ function entrer() {
   remettre();
   nettoyer.forEach((f) => f()); nettoyer = [];
   document.body.classList.remove('part');
-  page.nom = document.getElementById('main')?.dataset.page ?? ''; horloge = -1.0; note = 0;
+  page.nom = document.getElementById('main')?.dataset.page ?? ''; horloge = -1.0; note = 0; page.temps = 0;
   mesurer(); lenis?.scrollTo(scrollY, { immediate: true }); lenis?.resize();
   yVu = -1; defile(true); etatBoutons(); scene?.nouvellePage();
   const ro = new ResizeObserver(remesurer); ro.observe(document.body); nettoyer.push(() => ro.disconnect());
@@ -240,7 +242,7 @@ async function lancer() {
     const m = await import('./scene/stage');
     scene = await m.creerScene(renoncer); (window as unknown as { __scene: unknown }).__scene = scene;
     scene.nouvellePage(); html.classList.add('toile');
-    if (['projet', 'innovation', 'texte'].includes(page.nom)) return;
+    if (['projet', 'innovation', 'texte', 'fondateur'].includes(page.nom)) return;
     await scene.besoin('nkul'); html.classList.add('nkul-pret');
   } catch (e) { console.warn('3D indisponible', e); renoncer(); }
 }

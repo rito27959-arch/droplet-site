@@ -5,7 +5,7 @@ import { BufferAttribute, BufferGeometry, Color, Mesh, PlaneGeometry, Points, Sh
 import { page } from '../bus';
 import { Acteur } from './acteurs';
 
-const RATIO = 853 / 1280, COL = 104, RANGS = Math.round(COL / RATIO), RELIEF = 0.085;
+const RATIO = 853 / 1280, COL = 128, RANGS = Math.round(COL / RATIO), RELIEF = 0.085;
 const TRAME = /* glsl */ `
 float taille(float l){return .13+.40*pow(l,.75);}
 vec3 bleu(float l){return mix(vec3(.03,.27,.80),mix(vec3(.16,.50,1.),vec3(.86,.93,1.),smoothstep(.62,.95,l)),smoothstep(.12,.6,l));}`;
@@ -17,9 +17,9 @@ export class Portrait extends Acteur {
     super(env);
     const communs = { uCarte: { value: carte }, uRelief: { value: RELIEF } };
     this.photo = new ShaderMaterial({ transparent: true, depthWrite: false,
-      uniforms: { ...communs, uPhoto: { value: photo }, uSim: { value: null }, uEcran: { value: new Vector2() }, uRevele: { value: 0 }, uDepart: { value: 0 } },
+      uniforms: { ...communs, uPhoto: { value: photo }, uSim: { value: null }, uEcran: { value: new Vector2() }, uRevele: { value: 0 }, uFond: { value: 0 }, uDepart: { value: 0 } },
       vertexShader: `varying vec2 vUv;uniform sampler2D uCarte;uniform float uRelief;void main(){vUv=uv;vec3 p=position;p.z+=(texture2D(uCarte,uv).r-.45)*uRelief;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-      fragmentShader: `varying vec2 vUv;uniform sampler2D uPhoto,uCarte,uSim;uniform vec2 uEcran;uniform float uRevele,uDepart;${TRAME}
+      fragmentShader: `varying vec2 vUv;uniform sampler2D uPhoto,uCarte,uSim;uniform vec2 uEcran;uniform float uRevele,uDepart,uFond;${TRAME}
       void main(){
         vec4 ph=texture2D(uPhoto,vUv);vec3 k=texture2D(uCarte,vUv).rgb;
         vec2 g=vec2(${COL}.,${RANGS}.);vec2 c=(fract(vUv*g)-.5);vec2 ci=(floor(vUv*g)+.5)/g;
@@ -29,13 +29,15 @@ export class Portrait extends Acteur {
         float vague=clamp(uRevele*1.7-(vUv.x*.35+(1.-vUv.y)*.35),0.,1.)*(1.-touche);
         float d=length(c),w=fwidth(d)+.01,t=taille(lc);
         float net=smoothstep(d-w,d+w,mix(t*.2,.78,vague))*step(.001,vague);
-        float point=smoothstep(t+w,t-w,d)*step(.5,ac);
+        float point=smoothstep(t+w,t-w,d)*step(.5,ac)*step(.0001,uRevele);
         vec3 col=mix(bleu(lc),ph.rgb,net);float a=max(point,net*ph.a);a=mix(a,ph.a,step(.999,vague));col=mix(col,ph.rgb,step(.999,vague));
+        // Entre les points : l'ombre, jamais les lettres. Le visage reste lisible.
+        float fo=ph.a*uFond;col=mix(vec3(.082,.067,.055),col,a/max(a+fo*(1.-a),.001));a=a+fo*(1.-a);
         // Le contour de lumière est derrière lui, du côté d'où vient l'onde.
         float halo=smoothstep(.04,.62,k.g)*(1.-ph.a)*smoothstep(.98,.1,vUv.x)*smoothstep(0.,.25,vUv.y)*uRevele;
         col=mix(vec3(.04,.42,1.),col,a/max(a+halo*(1.-a),.001));a=a+halo*.85*(1.-a);
         gl_FragColor=vec4(col,a*(1.-uDepart));}` });
-    this.mp = new Mesh(new PlaneGeometry(RATIO, 1, 72, 108), this.photo); this.mp.renderOrder = 1;
+    this.mp = new Mesh(new PlaneGeometry(RATIO, 1, 72, 108), this.photo); this.mp.renderOrder = 0;
     const n = COL * RANGS, g = new BufferGeometry(), uv = new Float32Array(n * 3), al = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) { uv.set([((i % COL) + 0.5) / COL, (Math.floor(i / COL) + 0.5) / RANGS, 0], i * 3); al.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4); }
     g.setAttribute('position', new BufferAttribute(uv, 3)); g.setAttribute('aA', new BufferAttribute(al, 4));
@@ -59,7 +61,7 @@ export class Portrait extends Acteur {
         float t=mix(.42+.3*aA.y,taille(k.b),e)*2.;vO=mix(1.,a,smoothstep(.35,.8,e))*(1.-smoothstep(.75,1.,uDepart))*smoothstep(0.,.05,uForme);
         gl_PointSize=t*uPx/gl_Position.w;if(vO<.01)gl_Position=vec4(9.);}`,
       fragmentShader: `varying vec3 vC;varying float vO;void main(){float d=length(gl_PointCoord-.5);float w=fwidth(d);gl_FragColor=vec4(vC,smoothstep(.5,.5-w*1.4,d)*vO);}` });
-    this.pp = new Points(g, this.pts); this.pp.frustumCulled = false; this.pivot.add(this.pp, this.mp);
+    this.pp = new Points(g, this.pts); this.pp.frustumCulled = false; this.pp.renderOrder = 1; this.pivot.add(this.pp, this.mp);
   }
   static async charger(env: Texture) {
     const l = new TextureLoader(), [p, c] = await Promise.all([l.loadAsync('/portrait/effi.webp'), l.loadAsync('/portrait/carte.webp')]);
@@ -68,10 +70,10 @@ export class Portrait extends Acteur {
   rendre(r: WebGLRenderer, dt: number, souffle: number) {
     if (!this.cible) { super.rendre(r, dt, souffle); return; }
     const a = this.photo.uniforms, b = this.pts.uniforms, v = this.cible;
-    a.uSim.value = this.sim; a.uEcran.value.set(page.L * this.dpr, page.H * this.dpr); a.uRevele.value = this.revele; a.uDepart.value = Math.min(1, this.depart * 5);
+    a.uSim.value = this.sim; a.uEcran.value.set(page.L * this.dpr, page.H * this.dpr); a.uRevele.value = this.revele; a.uFond.value = Math.min(1, Math.max(0, (this.forme - 0.62) / 0.25)); a.uDepart.value = Math.min(1, this.depart * 5);
     b.uForme.value = this.forme; b.uDepart.value = this.depart; b.uT.value += dt; b.uVue.value.set(page.L / v.s, page.H / v.s);
     b.uPx.value = (v.s * this.dpr * v.d) / RANGS;
-    this.mp.visible = this.revele > 0 && this.depart < 0.2; this.pp.visible = !this.mp.visible || this.depart > 0;
+    this.mp.visible = this.forme > 0.62 && this.depart < 0.2; this.pp.visible = this.revele <= 0 || this.depart > 0;
     super.rendre(r, dt, souffle * 0.85);
   }
 }

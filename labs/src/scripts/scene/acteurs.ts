@@ -114,7 +114,7 @@ export class Nkul extends Acteur {
     this.vib.value.set(f('grave'), f('aigu'), 0);
     const u = (this.sol.material as ShaderMaterial).uniforms.uO; u.value += ((page.ton === 'nuit' ? 0.9 : page.ton === 'bleu' ? 0.55 : 0.5) - u.value) * 0.1;
     const pu = (this.porte.material as ShaderMaterial).uniforms; pu.uT.value += dt; pu.uB.value = this.bout; pu.uN.value = this.seuil; this.porte.visible = this.bout > 0.01;
-    this.lampe.intensity = 0.085 * this.dedans; this.lueur.intensity = 0.16 * this.bout;
+    this.lampe.intensity = 0.42 * this.dedans; this.lueur.intensity = 0.75 * this.bout;
     this.lampe.position.copy(this.cam.position); this.lampe.position.y -= 0.015;
     super.rendre(r, dt, souffle * (1 - this.dedans));
   }

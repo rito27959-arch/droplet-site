@@ -3,7 +3,7 @@ import { frapper, page, zones, type Zone } from '../bus';
 import { cles, doux, entre, melange, mix, vue, type Vue } from './vue';
 import { tel, type Tel } from './acteurs';
 import type { Nom, Scene3D } from './stage';
-import { T } from '../../trajet';
+import { F, T } from '../../trajet';
 
 type Besoin = (n: Nom) => Promise<void>;
 const haut = (z: Zone) => (z.colle ? z.haut + page.decal : z.haut - page.y);
@@ -68,11 +68,12 @@ function accueil(s: Scene3D, besoin: Besoin) {
     else {
       const [A, B, C] = LIEUX as Tel[];
       const pres = (q: Tel, d: number, az: number, x: number, y: number, el = 3) => vue({ x: L * x, y: H * y, d, s: H / (0.86 * d), az, el, tx: q.x, ty: q.y, tz: q.z });
-      const loinV = vue({ x: L * 0.5, y: H * (p ? 0.56 : 0.6), d: p ? 1.25 : 0.8, s: H / (0.86 * (p ? 1.25 : 0.8)), az: p ? 34 : 21, el: 8, tx: -0.01, ty: 0.02, tz: -0.26 });
-      const s0 = Math.max(L / 0.066, H / 0.1465) * 1.06, dans = vue({ x: L / 2, y: H / 2, s: s0, d: H / (0.86 * s0), az: C.ry, el: 0, roul: -2, tx: C.x, ty: C.y, tz: C.z + 0.005 });
+      const loinV = vue({ x: L * 0.5, y: H * (p ? 0.56 : 0.6), d: p ? 1.2 : 0.7, s: H / (0.86 * (p ? 1.2 : 0.7)), az: p ? 34 : 21, el: 8, tx: -0.01, ty: 0.02, tz: -0.26 });
+      const s0 = Math.max(L / 0.066, H / 0.1465) * 1.06, dans = vue({ x: L / 2, y: H / 2, s: s0, d: H / (0.86 * s0), az: C.ry, el: 0, roul: 2, tx: C.x, ty: C.y, tz: C.z + 0.005 });
       te.cible = cles(v, [
         [T.nuit - 0.1, pres(A, 1.5, 4, 0.5, 0.5, 0)], [T.chute[0] + 0.35, pres(A, p ? 0.44 : 0.33, 13, p ? 0.5 : 0.7, p ? 0.6 : 0.54)], [T.chute[1] - 0.1, pres(A, p ? 0.42 : 0.315, 20, p ? 0.5 : 0.71, p ? 0.6 : 0.54)],
-        [6.75, loinV], [T.relais[1] - 0.35, { ...loinV, az: loinV.az - 9, d: loinV.d * 0.96, s: loinV.s / 0.96 }],
+        // En hauteur, le cadre est étroit : la caméra suit le message au lieu de tout montrer.
+        ...(p ? [[6.6, pres(B, 0.52, 4, 0.5, 0.56)], [7.25, pres(B, 0.47, -12, 0.5, 0.56)]] : [[6.75, loinV], [T.relais[1] - 0.35, { ...loinV, az: loinV.az - 9, d: loinV.d * 0.96, s: loinV.s / 0.96 }]]) as [number, Vue][],
         [T.zoom[0], pres(C, p ? 0.36 : 0.3, C.ry - 5, 0.5, 0.52)], [T.zoom[1] - 0.04, dans],
       ]);
       te.vif = true;
@@ -91,19 +92,31 @@ function accueil(s: Scene3D, besoin: Besoin) {
   s.papier.monte = v < 2 ? 0 : 1 - doux(t(v, ...(T.lettres as [number, number])));
   s.papier.epais = v < 1.4 ? Math.max(46, Math.min(L, H) * 0.115) : v > T.recul[0] ? 56 : 20;
   s.papier.flaque = 1; s.papier.calmer = v < 0.7;
-  s.air.avance = v < T.plonge ? v * 0.3 : v; s.air.force = v < T.plonge ? 0.55 : 1;
+  s.air.avance = v < T.plonge ? v * 0.3 : v; s.air.force = page.ton === 'nuit' ? 1 : 0;
 }
 
 /** Effi, à l'accueil comme sur sa page : la même mécanique, deux minutages. */
-type Minutage = { visage: number[]; photo: number[]; recul: number[]; liens?: number[] };
+type Minutage = { visage: number[]; photo: number[]; recul: number[]; liens?: number[]; cote?: number };
 function effi(s: Scene3D, v: number, m: Minutage, p: boolean, z?: Zone) {
   const e = s.effi; if (!e) return;
   if (v < m.visage[0] - 0.05 || v > m.recul[1]) { e.cible = null; return; }
   const L = page.L, H = page.H, lent = entre(v, m.visage[1], m.recul[0]);
   const ech = (p ? Math.min(L * 1.86, H * 0.92) : H * 1.03) * mix(1, 1.045, lent), tete = H * (p ? 0.215 : 0.125);
   const r = doux(entre(v, ...(m.recul as [number, number])));
-  e.cible = vue({ x: L * 0.5 + (p ? L * 0.02 : 0), y: tete + ech * (0.5 - 0.074) + (z ? haut(z) : 0), s: ech * mix(1, 0.45, r), d: 2.8 });
+  // Sur téléphone, il remonte pour laisser la place aux projets, sous le portrait.
+  const monte = p && m.liens ? doux(entre(v, m.liens[0] - 0.35, m.liens[0] + 0.1)) : 0, cote = m.cote ?? 0;
+  e.cible = vue({ x: L * (0.5 + cote * (p ? 0 : 0.23)) + (p ? L * 0.02 : 0), y: -H * 0.085 * Math.max(monte, p ? cote : 0) + tete + ech * (0.5 - 0.074) + (z ? haut(z) : 0), s: ech * mix(1, 0.45, r) * (1 - 0.06 * monte), d: 2.8 });
   e.forme = entre(v, ...(m.visage as [number, number])); e.revele = entre(v, ...(m.photo as [number, number])); e.depart = entre(v, m.recul[0], m.recul[0] + 0.7);
+}
+
+function fondateur(s: Scene3D, besoin: Besoin) {
+  void besoin('effi'); const v = page.v, p = portrait(), t = page.temps;
+  if (!s.effi) return;
+  const cote = doux(entre(v, 0.35, 0.95));
+  effi(s, v, { visage: [-9, -8], photo: [-9, -8], recul: F.recul, cote }, p);
+  if (s.effi.cible) { s.effi.forme = entre(t, 0.1, 3); s.effi.revele = entre(t, 2.9, 4.4); }
+  s.papier.titreActif = v < 1.2 ? 'nom' : ''; s.papier.monte = 1 - doux(entre(t, 1.5, 2.7)); s.papier.alpha = 1 - doux(entre(v, 0.35, 0.9)); s.papier.zoom = 1 + entre(v, 0, 1.2) * 0.5;
+  s.papier.epais = 16; s.papier.flaque = 1;
 }
 
 function projet(s: Scene3D, besoin: Besoin) {
@@ -132,10 +145,11 @@ const dernier: { a: unknown; k: string } = { a: null, k: '' }; let pret = false,
 
 export function mettreEnScene(s: Scene3D, besoin: Besoin, _dt: number) {
   Object.assign(s.papier, { epais: 13, flaque: 0, titreActif: '', zoom: 1, monte: 0, alpha: 1, calmer: true });
-  s.air.avance = page.y / page.H; s.air.force = 0.4;
+  s.air.avance = page.y / page.H; s.air.force = page.ton === 'nuit' ? 0.7 : 0;
   const garder = new Set<unknown>();
   if (page.nom === 'accueil') { accueil(s, besoin); garder.add(s.nkul).add(s.tels).add(s.effi); }
   else if (page.nom === 'projet') { projet(s, besoin); garder.add(s.tel).add(s.portable); if (zones.get('appareil-1')?.el.dataset.appareil !== 'portable') garder.delete(s.portable); else garder.delete(s.tel); if (!zones.get('appareil-1')) garder.clear(); }
+  else if (page.nom === 'fondateur') { fondateur(s, besoin); garder.add(s.effi); }
   if (page.nom !== 'projet') { dernier.k = ''; ouvert = 0; }
   if (page.nom !== 'accueil') {
     // Pages simples : le tambour se range dans le cadre [data-pose] visible.

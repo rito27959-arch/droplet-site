@@ -12,10 +12,8 @@ const d = t[lang], h = d.home, m = d.mot, fr = lang === 'fr';
 const reperes: [string, string, number][] = fr
   ? [['tambour', 'Tambour', T.phrases[0][0] + 0.45], ['relais', 'Relais', T.relais[0] + 0.45], ['projets', 'Projets', T.projets + 0.4], ['effi', 'Fondateur', T.photo[1] + 0.2], ['passer', 'Passer le mot', T.total]]
   : [['tambour', 'Drum', T.phrases[0][0] + 0.45], ['relais', 'Relay', T.relais[0] + 0.45], ['projets', 'Projects', T.projets + 0.4], ['effi', 'Founder', T.photo[1] + 0.2], ['passer', 'Pass it on', T.total]];
-// Les noms des projets autour de lui (en % de l'écran), et le tracé qui y mène.
+// Les noms des projets autour de lui, en % de l'écran.
 const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
-const arcs = places.map(([x, y], i) => { const b = x < 50 ? 27 : 74, dx = x < 50 ? 40 + i * 2 : 60 - (i - 2) * 2, dy = 86 - (i % 3) * 5; return `M${dx * 1.6} ${dy} Q${((dx + b) / 2 + (x < 50 ? -9 : 9)) * 1.6} ${Math.min(dy, y) - 4} ${b * 1.6} ${y + 2.6}`; });
-const arcsP = products.map((_, i) => `M23 50 Q${[9, 15, 27, 35, 40][i]} 51 ${[8, 20, 33, 11, 30][i]} ${i < 3 ? 60 : 65}`);
 ---
 <Base lang={lang} title={h.title} description={h.description} page="accueil">
   <!-- Les repères : des liens directs vers chaque partie du voyage. -->
@@ -64,7 +62,7 @@ const arcsP = products.map((_, i) => `M23 50 Q${[9, 15, 27, 35, 40][i]} 51 ${[8,
         {products.map((p, i) => (<>
           {i > 0 && <span class="onde" aria-hidden="true" style={`background:${i % 2 ? 'var(--ivoire)' : 'var(--bleu)'}`}></span>}
           <article class={`lieu lieu--${p.slug}`} style={`--accent:${p.accent};--long:${p.name.length}`} data-etat="hors" data-i={i} data-debut={debutProjet(i)} data-ox={[0.5, 0.78, 0.6, 0.62, 0.7][i]} data-oy={[0.5, 0.62, 0.6, 0.6, 0.55][i]} data-fin={i === 4 ? T.trame[0] : undefined}>
-            <div class="lieu__plan" data-de={debutProjet(i) - (i ? 0.3 : 0.02)} data-ent="0.42" data-a={i === 4 ? T.trame[0] + 0.3 : debutProjet(i + 1) + 0.02} data-sor="0.44">
+            <div class="lieu__plan" data-de={debutProjet(i) - (i ? 0.3 : 0.42)} data-ent="0.42" data-a={i === 4 ? T.trame[0] + 0.3 : debutProjet(i + 1) + 0.02} data-sor="0.44">
               <span class="lieu__trame" aria-hidden="true"></span>
               <div class="lieu__haut mono"><span>{String(i + 1).padStart(2, '0')} / 05</span><span>{p.stage[lang]}</span></div>
               <h2 class="lieu__nom t">{p.name}</h2>
@@ -89,8 +87,7 @@ const arcsP = products.map((_, i) => `M23 50 Q${[9, 15, 27, 35, 40][i]} 51 ${[8,
         <p class="effi__nom" data-titre-onde="effi" aria-hidden="true"><span data-mot>EFFI</span></p>
         <img class="effi__fixe" src="/portrait/effi.webp" alt={founder.name ? `${fr ? 'Portrait de' : 'Portrait of'} ${founder.name}` : d.portraitAlt} width="853" height="1280" loading="lazy" />
         <div class="effi__plan" data-de={T.liens[0]} data-a={T.recul[0] + 0.2} data-ent="0.6" data-sor="0.3">
-          <svg class="effi__liens gd" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true">{products.map((p, i) => <path d={arcs[i]} pathLength="1" style={`--c:${p.accent};--i:${i}`} />)}</svg>
-          <svg class="effi__liens pt" viewBox="0 0 46 100" preserveAspectRatio="none" aria-hidden="true">{products.map((p, i) => <path d={arcsP[i]} pathLength="1" style={`--c:${p.accent};--i:${i}`} />)}</svg>
+          <svg class="effi__liens" aria-hidden="true">{products.map((p, i) => <path pathLength="1" style={`--c:${p.accent};--i:${i}`} />)}<circle r="7" /><circle r="15" /></svg>
           <ul class="effi__projets">{products.map((p, i) => <li style={`--c:${p.accent};--x:${places[i][0]}%;--y:${places[i][1]}%;--i:${i}`} class={places[i][0] > 50 ? 'dr' : ''}><a class="t" href={href(lang, `/products/${p.slug}`)} data-accent={p.accent} data-nom={p.name}>{p.name}</a></li>)}</ul>
           <div class="effi__txt">
             <h2 id="effi-t" class="moyen">{m.fondateur}</h2>
@@ -115,10 +112,23 @@ const arcsP = products.map((_, i) => `M23 50 Q${[9, 15, 27, 35, 40][i]} 51 ${[8,
     </div>
   </div>
 </Base>
+<script>
+  // Les tracés de relais partent de lui et rejoignent chaque nom, où qu'il soit.
+  function tracer() {
+    const svg = document.querySelector<SVGSVGElement>('.effi__liens'); if (!svg) return;
+    const b = svg.getBoundingClientRect(), haut = b.width < b.height * 0.85, x0 = b.width / 2, y0 = b.height * (haut ? 0.5 : 0.8);
+    const li = document.querySelectorAll('.effi__projets a');
+    svg.querySelectorAll('path').forEach((p, i) => {
+      const r = li[i].getBoundingClientRect(), dr = !haut && r.left > x0, x = haut ? r.left + 4 : dr ? r.left - 10 : r.right + 10, y = r.top - b.top + (haut ? r.height * 0.28 : r.height / 2);
+      p.setAttribute('d', haut ? `M${x0} ${y0}Q${x} ${y0} ${x} ${y}` : `M${x0} ${y0}Q${x + (x0 - x) * 0.55} ${y} ${x} ${y}`);
+    });
+    svg.querySelectorAll('circle').forEach((c) => { c.setAttribute('cx', String(x0)); c.setAttribute('cy', String(y0)); });
+  }
+  document.addEventListener('labs:page', () => { tracer(); void document.fonts.ready.then(tracer); }); addEventListener('resize', tracer);
+</script>
 <style is:global>
   /* Sans le voyage (pas de WebGL, mouvement réduit), la page se lit de haut en bas.
      Avec lui, .monde reste à l'écran et chaque arrêt traverse la profondeur. */
-  .repere { position: absolute; top: 0; } .fil { display: none; }
   .heros { position: relative; height: 100svh; min-height: 560px; }
   .heros__titre { position: absolute; inset: 0; font-size: min(27.5vw, 47svh); line-height: 0.8; letter-spacing: -0.05em; --wd: 75; }
   .heros__l { position: absolute; white-space: nowrap; line-height: 0.8; }
@@ -145,17 +155,15 @@ const arcsP = products.map((_, i) => `M23 50 Q${[9, 15, 27, 35, 40][i]} 51 ${[8,
   .lieu__media img { width: 100%; height: auto; }
   .lieu--droplet-messenger .lieu__media { bottom: 40px; width: min(60vw, 98svh); }
   .lieu--droplet-drop .lieu__media { bottom: 40px; width: 64vw; }
-  .lieu--kunfox .lieu__media { width: min(50vw, 74svh); right: 7vw; bottom: -5svh; }
+  .lieu--kunfox .lieu__media { width: min(35vw, 62svh); right: 4vw; bottom: 1svh; }
+  .lieu--kunfox .lieu__nom { font-size: 37svh; }
   .lieu--parole .lieu__media { width: min(56vw, 104svh); right: 2vw; bottom: -9svh; }
   .lieu--nexfleet .lieu__media { width: min(62vw, 112svh); right: 0; }
   .lieu__trame, .onde { display: none; }
   .effi { position: relative; height: 100svh; min-height: 620px; overflow: clip; background: var(--ebene); color: var(--ivoire); }
-  .effi__nom { position: absolute; left: 0; right: 0; top: 74px; text-align: center; font-family: var(--titres); font-weight: 800; --wd: 100; font-stretch: 100%; font-size: min(46vw, 78svh); line-height: 0.74; letter-spacing: -0.045em; }
-  .effi__nom span { display: inline-block; line-height: 0.74; padding-top: 0.03em; }
-  .effi__fixe { position: absolute; left: 50%; top: calc(12.5svh - 7.6svh); height: 103svh; width: auto; max-width: none; transform: translateX(-50%); }
   .effi__plan { position: absolute; inset: 0; }
   .effi__liens { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .effi__liens path { fill: none; stroke: var(--c); stroke-width: 0.34; } .effi__liens.pt { display: none; }
+  .effi__liens path { fill: none; stroke: var(--c); stroke-width: 2.5; } .effi__liens circle { fill: none; stroke: var(--bleu-clair); stroke-width: 2; }
   .effi__projets li { position: absolute; left: var(--x); top: var(--y); } .effi__projets li.dr { left: auto; right: calc(100% - var(--x)); }
   .effi__projets a { display: flex; align-items: center; gap: 0.35em; min-height: 44px; color: var(--c); font-size: clamp(1.5rem, 2.7vw, 2.7rem); line-height: 1; --wd: 80; }
   .effi__projets a::before { content: ''; width: 0.4em; height: 0.4em; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 0.18em var(--ebene), 0 0 0 0.24em var(--c); transition: box-shadow 0.5s var(--sortie); margin: 0 0.25em; } .effi__projets .dr a { flex-direction: row-reverse; }
@@ -171,19 +179,10 @@ const arcsP = products.map((_, i) => `M23 50 Q${[9, 15, 27, 35, 40][i]} 51 ${[8,
   /* ── Le voyage ── */
   .js:not([data-niveau='0']) {
     main { position: relative; }
-    .voyage { height: calc((var(--total) + 1) * 100svh); }
-    .monde { position: sticky; top: 0; z-index: 2; height: 100svh; overflow: clip; perspective: 1000px; }
-    .monde > section { position: absolute; inset: 0; height: auto; min-height: 0; padding: 0; overflow: visible; background: none; pointer-events: none; color: inherit; }
-    .repere { top: calc(var(--v) * 100svh); }
-    .relais__fixe, .effi__fixe { display: none; }
+    .relais__fixe { display: none; }
     .relais__reseau { display: flex; }
 
     /* Un arrêt : --e 0→1 il arrive du fond, --s 0→1 il passe derrière nous. */
-    .arret { position: absolute; margin: 0; --e: 0; --s: 0; opacity: calc(var(--e) * var(--e) * (1 - var(--s) * 1.15)); transform: translate3d(calc(var(--s) * var(--dx, -12vw)), 0, calc((1 - var(--e)) * -1500px + var(--s) * 620px)); }
-    .arret--fixe { transform: translateY(calc((1 - var(--e)) * 26px)); opacity: calc(var(--e) * (1 - var(--s) * 1.3)); }
-    .arret--pres { inset: 0; }
-    .arret--d { --dx: 14vw; }
-    [data-etat='la'] :is(a, button), .arret[data-etat='la']:is(button) { pointer-events: auto; }
     &.toile.titre-onde .heros__titre { opacity: 0; }
     &.nkul-pret .heros__fixe img { opacity: 0; }
     .avant__titre { left: var(--marge); top: 88px; }
@@ -205,7 +204,6 @@ const arcsP = products.map((_, i) => `M23 50 Q${[9, 15, 27, 35, 40][i]} 51 ${[8,
     .lieu__media { transform: translate3d(calc((1 - var(--e)) * 6vw + var(--s) * 12vw), calc((1 - var(--e)) * 34svh + var(--s) * 8svh), calc((1 - var(--e)) * -420px + var(--s) * 560px)); }
     .lieu__texte, .lieu__haut { opacity: calc(var(--e) * 2 - 1 - var(--s) * 1.6); transform: translate3d(calc(var(--s) * -8vw), calc((1 - var(--e)) * 40px), 0); }
     .lieu__trame { display: block; position: absolute; inset: -30%; background: radial-gradient(circle, rgb(21 17 14 / 0.2) 2.2px, transparent 2.8px) 0 0 / 44px 44px; transform: scale(calc(0.8 + var(--e) * 0.25 + var(--s) * 0.8)); }
-    .effi__nom { opacity: 0; }
     .effi__plan { --e: 0; --s: 0; }
     .effi__plan[data-etat='la'] a { pointer-events: auto; }
     .effi__liens { opacity: calc(var(--e) * 6 - var(--s) * 7); }
@@ -231,14 +229,14 @@ const arcsP = products.map((_, i) => `M23 50 Q${[9, 15, 27, 35, 40][i]} 51 ${[8,
     .heros__indice { display: none; }
     .lieu__nom { font-size: min(calc(245vw / var(--long)), 32vw); }
     .lieu__texte { width: auto; right: var(--marge); bottom: 26px; }
-    .lieu .lieu__media { right: var(--marge); left: var(--marge); width: auto; bottom: 236px; }
-    .lieu--kunfox .lieu__media, .lieu.lieu--parole .lieu__media { max-width: 80vw; margin-inline: auto; } .lieu.lieu--nexfleet .lieu__media { left: 0; right: 0; }
+    .lieu .lieu__media { right: var(--marge); left: var(--marge); width: auto; top: 25svh; bottom: 232px; display: grid; align-items: center; justify-items: center; }
+    .lieu .lieu__media img { max-height: 100%; object-fit: contain; }
+    .lieu .kabi { width: 78vw; } .lieu.lieu--nexfleet .lieu__media { left: 0; right: 0; }
     .effi__nom { top: 78px; font-size: 47vw; } .effi__fixe { height: auto; width: 124vw; top: calc(21.5svh - 14vw); }
-    .effi__liens.gd { display: none; } .effi__liens.pt { display: block; }
-    .effi__projets { position: absolute; left: var(--marge); right: var(--marge); bottom: 262px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
-    .effi__projets li, .effi__projets li.dr { position: static; } .effi__projets a { font-size: 1.3rem; } .effi__projets .dr a { flex-direction: row; }
+    .effi__projets { position: absolute; left: var(--marge); right: var(--marge); bottom: 232px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
+    .effi__projets li, .effi__projets li.dr { position: static; } .effi__projets a { font-size: 1.42rem; } .effi__projets .dr a { flex-direction: row; }
     .effi__projets a::before { box-shadow: none; }
-    .effi__plan::before { content: ''; position: absolute; inset: 56% 0 0; background: linear-gradient(transparent, var(--ebene) 34%); opacity: calc(var(--e, 1) - var(--s, 0)); }
+    .effi__plan::before { content: ''; position: absolute; inset: 48% 0 0; background: linear-gradient(transparent, var(--ebene) 24%); opacity: calc(var(--e, 1) - var(--s, 0)); }
     .effi__txt { width: auto; right: var(--marge); bottom: 20px; font-size: 0.92rem; line-height: 1.4; } .effi__txt .moyen { font-size: 1.7rem; } .effi__txt p { margin-top: 8px; } .effi__txt .bouton { margin-top: 12px; }
     .finale__t { font-size: 21vw; top: 92px; } .finale__cadre { width: 104vw; top: 45%; }
     .finale__bas { flex-direction: column; align-items: flex-start; bottom: 28px; }

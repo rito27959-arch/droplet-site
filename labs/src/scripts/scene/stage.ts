@@ -70,10 +70,9 @@ export async function creerScene(renoncer: () => void) {
     propre = false;
     // Les ombres du tambour ne sont recalculées que quand les mailloches bougent.
     if (ombres > 0 && scene.nkul?.visible) { ombres -= dt; r.shadowMap.needsUpdate = true; }
-    r.clear(); scene.papier.rendre(r, dt); scene.air.avancer(dt, dpr); scene.air.rendre(r, 0);
+    r.clear(); scene.papier.rendre(r, dt); scene.air.avancer(dt, dpr); scene.air.rendre(r, 0); scene.air.rendre(r, 1);
     if (scene.effi) { scene.effi.sim = scene.papier.textures; scene.effi.dpr = dpr; }
     for (const a of tous) a?.rendre(r, dt, 1);
-    scene.air.rendre(r, 1);
     // La définition s'ajuste seule quand les images ralentissent, et remonte quand il y a de la marge.
     if (!essai && scene.nkul) {
       temps.push(dt * 1000);
@@ -90,7 +89,7 @@ export async function creerScene(renoncer: () => void) {
     image, besoin, atelier: (f: (s: Scene3D) => void) => { atelier = f; },
     nouvellePage() { scene.papier.titre(dpr); },
     toucher: (x: number, y: number, saut?: boolean) => scene.papier.toucher(x, y, saut),
-    pretNkul: () => !!scene.nkul,
+    pretNkul: () => !!scene.nkul, pretEffi: () => !!scene.effi,
     zones,
   };
 }

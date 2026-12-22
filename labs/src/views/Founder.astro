@@ -1,5 +1,109 @@
 ---
 import Base from '../layouts/Base.astro';
+import Mots from '../components/Mots.astro';
+import Suivant from '../components/Suivant.astro';
+import { products } from '../products';
+import { t, href, type Lang } from '../i18n';
+import { founder, site, social } from '../config';
+import { F } from '../trajet';
+import photo from '../assets/founder.jpg';
+interface Props { lang: Lang }
 const { lang } = Astro.props;
+const d = t[lang], f = d.founder, h = d.home, fr = lang === 'fr';
+// La page « qui est-ce » de Google : une ProfilePage autour d'une Person.
+// Uniquement des faits vérifiables sur ce site. Rien sur l'université ni le quartier.
+const urlPage = new URL(fr ? '/fr/founder' : '/founder', Astro.site).href;
+const jsonLd = founder.name ? {
+  '@context': 'https://schema.org', '@type': 'ProfilePage', url: urlPage, inLanguage: lang,
+  mainEntity: {
+    '@type': 'Person', '@id': 'https://labs.dropletmesh.app/founder#personne', name: founder.name, alternateName: 'Effi', jobTitle: d.roleTitle, url: urlPage,
+    image: new URL(photo.src, Astro.site).href,
+    address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'CM' },
+    worksFor: { '@type': 'Organization', name: site.name, url: new URL('/', Astro.site).href },
+    sameAs: social.map((s) => s.url),
+    knowsAbout: ['Dart', 'Flutter', 'Kotlin', 'Rust', 'Java', 'TypeScript', 'Mesh networking', 'End-to-end encryption'],
+    owns: products.map((p) => ({ '@type': 'CreativeWork', name: p.name, url: new URL(`${fr ? '/fr' : ''}/products/${p.slug}`, Astro.site).href })),
+  },
+} : undefined;
+const titre = founder.name ? (fr ? `${founder.name}, fondateur` : `${founder.name}, founder`) : f.title;
+const noms = (founder.name ?? 'Effi').split(' ');
+const lignes = noms.length > 3 ? [noms.slice(0, 2).join(' '), noms.slice(2).join(' ')] : [noms.join(' ')];
 ---
-<Base lang={lang} title="Founder" description="" page="texte"><section style="height:100vh"><h1 class="geant">Founder</h1></section></Base>
+<Base lang={lang} title={titre} description={f.description} jsonLd={jsonLd} page="fondateur" ton="nuit">
+  <!-- Il se forme sous les yeux du visiteur, puis on avance dans sa biographie à côté de lui. -->
+  <div class="voyage" style={`--total:${F.total}`} data-ton="nuit">
+    <div class="monde">
+      <section class="lui" data-ton="nuit">
+        <p class="lui__nom" data-titre-onde="nom" aria-hidden="true">{lignes.map((l, i) => <span class={`t lui__l${i}`} data-mot>{l.toUpperCase()}</span>)}</p>
+        <img class="lui__fixe" src="/portrait/effi.webp" alt={`${fr ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`} width="853" height="1280" fetchpriority="high" />
+        <div class="lui__tete arret arret--fixe" data-de="-1" data-ent="0" data-a="0.7" data-sor="0.35">
+          <h1 class="petit">{founder.name ?? d.TheFounder}</h1>
+          <p class="mt-1">{d.roleTitle}. {site.city}, {fr ? 'Cameroun' : site.country}</p>
+        </div>
+        <h2 class="lui__bio mono arret arret--fixe" data-de={F.bio[0][0]} data-a={F.recul[0] + 0.1}>{f.bioTitle}</h2>
+        {f.bio.map((p, i) => <p class="lui__p arret" data-de={F.bio[i][0]} data-a={F.bio[i][1]} data-ent="0.36" data-sor="0.28">{p}</p>)}
+      </section>
+    </div>
+  </div>
+
+  <section class="section" data-ton="nuit">
+    <Mots texte={f.pathTitle} class="grand devant max-w-[14ch]" />
+    <ol class="frise devant mt-16 md:ml-[38vw]" data-p="passe">{f.path.map((e) => <li><p class="mono" style="color:var(--signal)">{e.when}</p><p class="petit t mt-3 max-w-[26ch]">{e.what}</p></li>)}</ol>
+  </section>
+
+  <section class="cite" data-ton="bleu" data-p="passe">
+    <figure class="devant">
+      <blockquote><Mots as="p" texte={fr ? `« ${f.quote} »` : `“${f.quote}”`} class="grand" /></blockquote>
+      <figcaption class="mt-10 mono">{f.quoteBy}</figcaption>
+    </figure>
+  </section>
+
+  <section class="section duo" data-ton="jour">
+    <Mots texte={f.philosophyTitle} class="grand devant" />
+    <ol class="lignes devant">{f.philosophy.map((p) => <li class="moyen t monte" data-vu>{p}</li>)}</ol>
+  </section>
+
+  <section class="section duo" data-ton="jour">
+    <Mots texte={h.timelineTitle} class="grand devant" />
+    <ol class="frise devant" data-p="passe">{h.timeline.map((e) => <li><p class="mono gris">{e.when}</p><p class="petit t mt-2">{e.what}</p></li>)}</ol>
+  </section>
+
+  <section class="section" data-ton="nuit">
+    <h2 class="mono devant">{f.projectsTitle}</h2>
+    <ul class="ses devant mt-6">{products.map((p) => <li><a class="t" href={href(lang, `/products/${p.slug}`)} data-accent={p.accent} data-nom={p.name} style={`color:${p.accent}`}>{p.name}<span class="mono">{p.stage[lang]}</span></a></li>)}</ul>
+    <h2 class="mono devant mt-32">{f.ambitionsTitle}</h2>
+    <Mots as="p" texte={f.ambitions} class="moyen devant mt-6 max-w-[34ch]" />
+  </section>
+  <Suivant href={href(lang, '/vision')} sur={h.visionLink} nom={d.nav.vision} accent="#0a6cff" />
+</Base>
+<style is:global>
+  .lui { position: relative; min-height: 100svh; overflow: clip; color: var(--ivoire); }
+  .lui__nom { position: absolute; inset: 0; }
+  .lui__nom span { position: absolute; white-space: nowrap; --wd: 75; font-size: min(21vw, 37svh); line-height: 0.86; letter-spacing: -0.045em; }
+  .lui__l0 { left: var(--marge); top: 84px; } .lui__l1 { right: var(--marge); top: calc(84px + min(19vw, 34svh)); }
+  .lui__fixe { position: absolute; left: 50%; top: 5svh; height: 103svh; width: auto; max-width: none; transform: translateX(-50%); }
+  .lui__tete { position: absolute; left: var(--marge); bottom: 34px; }
+  .lui__p { font-size: clamp(1.25rem, 2vw, 1.95rem); line-height: 1.36; font-weight: 520; }
+  .cite { min-height: 100svh; display: grid; align-items: center; padding: 14vw var(--marge); }
+  .cite p.grand { max-width: 19ch; }
+  .ses a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; --wd: 78; font-size: clamp(2.3rem, 7vw, 6.6rem); line-height: 1; letter-spacing: -0.04em; padding: 0.12em 0; border-top: 1.5px solid rgb(243 238 230 / 0.22); transition: padding 0.5s var(--sortie); }
+  .ses a:hover { padding-left: 0.3em; } .ses .mono { color: var(--ivoire); letter-spacing: 0; }
+  :is([data-niveau='0'], html:not(.js)) .lui { min-height: 0; background: var(--ebene); }
+  :is([data-niveau='0'], html:not(.js)) :is(.lui__tete, .lui__bio, .lui__p) { position: relative; left: auto; bottom: auto; margin: 0 var(--marge) 26px; max-width: 46rem; }
+  :is([data-niveau='0'], html:not(.js)) .lui__tete { margin-top: calc(100svh - 110px); }
+  .js:not([data-niveau='0']) {
+    .lui__fixe { display: none; }
+    &.toile.titre-onde .lui__nom { opacity: 0; }
+    .lui__bio { left: var(--marge); top: 92px; }
+    .lui__p { left: var(--marge); top: 50%; translate: 0 -50%; width: min(47vw, 33em); }
+  }
+  @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) {
+    .lui__nom span { font-size: 15.6vw; } .lui__l1 { top: calc(84px + 13.4vw); right: auto; left: var(--marge); }
+    .lui__fixe { height: auto; width: 124vw; top: calc(21.5svh - 14vw); }
+    .ses a { flex-direction: column; gap: 6px; font-size: 12vw; }
+    .js:not([data-niveau='0']) {
+      .lui__bio { display: none; }
+      .lui__p { top: auto; translate: none; bottom: 0; left: 0; width: 100%; padding: 90px var(--marge) 26px; font-size: 1.02rem; line-height: 1.42; background: linear-gradient(transparent, var(--ebene) 90px); }
+    }
+  }
+</style>
