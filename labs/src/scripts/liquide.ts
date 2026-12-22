@@ -406,7 +406,7 @@ export class Liquide {
     };
     this.courant = structuredClone(initial);
     this.cible = structuredClone(initial);
-    this.echelle = this.modeste ? 0.3 : 0.42;
+    this.echelle = this.modeste ? 0.5 : 0.8;
     const imposee = Number(new URLSearchParams(location.search).get('qualite'));
     if (imposee > 0) {
       this.echelle = imposee;
@@ -419,6 +419,15 @@ export class Liquide {
       this.souris.actif = e.pointerType === 'mouse' ? 1 : 0;
     });
     addEventListener('pointerdown', () => (this.agite = 1));
+    // Sur téléphone, pencher l'appareil fait glisser la goutte (comme la souris
+    // sur ordinateur). Android l'envoie sans demander ; ailleurs, rien ne change.
+    addEventListener('deviceorientation', (e) => {
+      if (this.calme || e.gamma == null || e.beta == null || (this.souris.actif === 1 && matchMedia('(pointer: fine)').matches)) return;
+      const borne = (v: number) => Math.max(-1, Math.min(1, v));
+      this.souris.x = borne(e.gamma / 28) * 0.7;
+      this.souris.y = borne(-(e.beta - 50) / 28) * 0.6;
+      this.souris.actif = 0.85;
+    });
     document.documentElement.addEventListener('pointerleave', () => (this.souris.actif = 0));
     document.addEventListener('visibilitychange', () => (document.hidden ? this.arreter() : this.demarrer()));
   }
@@ -555,7 +564,9 @@ export class Liquide {
   }
 
   redimensionner() {
-    const dpr = Math.min(devicePixelRatio || 1, 1);
+    // Jusqu'à 1,5 pixel physique par pixel CSS : net sur les écrans denses ;
+    // la boucle d'adaptation redescend si l'appareil ne suit pas.
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
     const l = Math.max(2, Math.round(this.toile.clientWidth * dpr * this.echelle));
     const h = Math.max(2, Math.round(this.toile.clientHeight * dpr * this.echelle));
     if (l === this.toile.width && h === this.toile.height && this.cibleScene) return;
@@ -615,12 +626,12 @@ export class Liquide {
     // La résolution suit ce que l'appareil peut tenir.
     this.moyenne = this.moyenne * 0.95 + dt * 1000 * 0.05;
     if (!this.fixe) {
-      if (this.moyenne > 21 && this.echelle > 0.18) {
+      if (this.moyenne > 21 && this.echelle > (this.modeste ? 0.32 : 0.45)) {
         this.echelle *= 0.8;
         this.moyenne = 16;
         this.redimensionner();
-      } else if (this.moyenne < 12 && this.echelle < (this.modeste ? 0.45 : 0.65)) {
-        this.echelle = Math.min(this.modeste ? 0.45 : 0.65, this.echelle * 1.06);
+      } else if (this.moyenne < 12 && this.echelle < (this.modeste ? 0.7 : 1)) {
+        this.echelle = Math.min(this.modeste ? 0.7 : 1, this.echelle * 1.06);
         this.moyenne = 16;
         this.redimensionner();
       }

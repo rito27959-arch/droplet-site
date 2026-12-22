@@ -253,6 +253,8 @@ const country = lang === 'fr' ? 'Cameroun' : site.country;
     transition: opacity 0.6s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s;
   }
   .specimens__fiche h3 { color: color-mix(in oklab, var(--accent) 35%, var(--color-foam)); }
+  /* Le texte reste lisible quand une goutte passe derrière lui. */
+  .specimens__fiche { text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 4px 28px rgb(0 0 0 / 0.7); }
   /* Le projet lu : son nom s'allume, sa fiche apparaît. */
   .specimens[data-actif='0'] .specimens__fiche[data-specimen='0'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
   .specimens[data-actif='0'] li:nth-child(1) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }

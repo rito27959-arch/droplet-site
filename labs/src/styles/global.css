@@ -81,7 +81,7 @@
   /* The display face: Bricolage, narrowed and set at its largest optical size. */
   h1, h2, .text-hero, .text-mega, .text-title, .display {
     font-family: var(--font-display);
-    font-variation-settings: 'opsz' 96, 'wdth' 84;
+    font-variation-settings: 'opsz' 96, 'wdth' 94;
   }
   p { text-wrap: pretty; }
   img, video { display: block; max-width: 100%; }
