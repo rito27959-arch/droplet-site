@@ -38,7 +38,9 @@ let voyage: Voyage | null = null;
 const borne = (x: number) => Math.min(1, Math.max(0, x)), doux = (x: number) => { x = borne(x); return x * x * (3 - 2 * x); };
 /** Le voyage : chaque arrêt arrive du lointain, se pose, puis passe derrière nous. */
 function voyager(y: number) {
-  const w = voyage!; const v = (y - w.haut) / page.H; page.v = v; page.decal = Math.max(0, w.haut - y) + Math.min(0, w.haut + w.h - page.H - y);
+  const w = voyage!; const brut = (y - w.haut) / page.H;
+  // Une seule valeur pour les textes et la 3D. Au doigt, sans Lenis, c'est elle qu'on amortit.
+  page.v = fin || page.v < -0.5 || Math.abs(brut - page.v) > 3 ? brut : page.v + (brut - page.v) * (1 - Math.exp(-pasDt * 10)); if (Math.abs(brut - page.v) < 0.0005) page.v = brut; enRoute = page.v !== brut; const v = page.v; page.decal = Math.max(0, w.haut - y) + Math.min(0, w.haut + w.h - page.H - y);
   for (const a of w.arrets) {
     const e = +(a.ent ? doux((v - a.de) / a.ent) : 1).toFixed(3), s = +(a.sor ? borne((v - a.a + a.sor) / a.sor) ** 1.6 : 0).toFixed(3);
     if (e !== a.e || s !== a.s) { a.e = e; a.s = s; a.el.style.setProperty('--e', String(e)); a.el.style.setProperty('--s', String(s)); a.el.dataset.etat = e < 0.5 ? 'avant' : s > 0.5 ? 'apres' : 'la'; }
@@ -64,17 +66,17 @@ document.addEventListener('focusin', (e) => {
 let aMesurer = 0;
 const remesurer = () => { clearTimeout(aMesurer); aMesurer = window.setTimeout(() => { mesurer(); scene?.nouvellePage(); defile(true); }, 120); };
 
-let yVu = -1, sens = 0;
+let yVu = -1, sens = 0, enRoute = false, pasDt = 0.016;
 function defile(force = false) {
-  const y = scrollY; if (y === yVu && !force) return;
-  sens = y > yVu ? 1 : -1; page.y = y; yVu = y;
+  const y = scrollY; if (y === yVu && !force && !enRoute) return;
+  if (y !== yVu) sens = y > yVu ? 1 : -1; page.y = y; yVu = y;
   for (const s of suivis) {
     const a = s.mode === 'epingle' ? (y - s.haut) / Math.max(1, s.h - page.H) : s.mode === 'bas' ? (y + page.H - s.haut) / s.h : s.mode === 'entre' ? (y + page.H - s.haut) / page.H : (y + page.H - s.haut) / (page.H + s.h);
     const v = Math.min(1, Math.max(0, a)), t = v.toFixed(4);
     if (t !== s.vu) { s.vu = t; s.el.style.setProperty('--p', t); }
     if (s.n) { const i = Math.min(s.n - 1, Math.floor(v * s.n)); if (i !== s.actif) { s.actif = i; s.el.dataset.actif = String(i); } }
   }
-  if (voyage) voyager(y); else { page.v = -1; page.decal = 0; }
+  if (voyage) voyager(y); else { page.v = -1; page.decal = 0; enRoute = false; }
   const milieu = y + page.H * 0.55;
   const g = tons.filter((t) => !t.plein && t.haut <= milieu).pop();
   const enVoyage = !!voyage && milieu < voyage.haut + voyage.h, lieu = voyage?.lieux.some((l) => l.el.dataset.etat === 'la' && page.v > l.de - 0.12) && page.v < 14.6;
@@ -117,7 +119,7 @@ gsap.ticker.lagSmoothing(0);
 let avant = performance.now();
 gsap.ticker.add((t) => {
   const m = performance.now(), dt = Math.min(0.25, (m - avant) / 1000); avant = m;
-  lenis?.raf(t * 1000);
+  lenis?.raf(t * 1000); pasDt = dt;
   defile();
   rythme(Math.min(dt, 0.1));
   curseur(dt);
@@ -217,7 +219,7 @@ function entrer() {
   document.body.classList.remove('part');
   page.nom = document.getElementById('main')?.dataset.page ?? ''; horloge = -1.0; note = 0; page.temps = 0;
   mesurer(); lenis?.scrollTo(scrollY, { immediate: true }); lenis?.resize();
-  yVu = -1; defile(true); etatBoutons(); scene?.nouvellePage();
+  yVu = -1; page.v = -1; defile(true); etatBoutons(); scene?.nouvellePage();
   const ro = new ResizeObserver(remesurer); ro.observe(document.body); nettoyer.push(() => ro.disconnect());
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); } }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
   const pose = () => document.querySelectorAll('[data-vu]').forEach((el) => io.observe(el));

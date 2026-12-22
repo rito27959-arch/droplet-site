@@ -30,7 +30,8 @@ export class Acteur {
     if (!this.cible) { this.v = null; return; }
     const t = this.cible;
     // Les angles glissent ; la place à l'écran suit la page de près.
-    if (this.v) { const a = this.v, k = 1 - Math.exp(-dt * 18); this.v = melange(a, t, 1 - Math.exp(-dt * 7)); this.v.x = a.x + (t.x - a.x) * k; this.v.y = a.y + (t.y - a.y) * k; this.v.s = Math.exp(Math.log(a.s) + (Math.log(t.s) - Math.log(a.s)) * (this.vif ? 1 - Math.exp(-dt * 7) : k)); }
+    // En voyage, tout suit la page ensemble ; ailleurs, l'objet glisse d'une pose à l'autre.
+    if (this.v) { const a = this.v, k = 1 - Math.exp(-dt * (this.vif ? 30 : 18)); this.v = melange(a, t, 1 - Math.exp(-dt * (this.vif ? 30 : 7))); this.v.x = a.x + (t.x - a.x) * k; this.v.y = a.y + (t.y - a.y) * k; this.v.s = Math.exp(Math.log(a.s) + (Math.log(t.s) - Math.log(a.s)) * k); }
     else this.v = { ...t };
     const v = this.v; souffle *= Math.min(1, Math.max(0, (v.d - 0.06) / 0.24));
     const temps = performance.now() / 1000;
@@ -253,6 +254,12 @@ export class Appareils extends Acteur {
   async montrer(i: number, a: string, b = a) { const u = this.ecr[i].uniforms; u.uA.value = await ecran(a); u.uB.value = await ecran(b); }
   couleur(h: string) { this.ecr.forEach((e) => (e.uniforms.uC.value as Color).setStyle(h, '')); }
   ouverture(p: number) { if (this.ouvre && this.mixeur) { this.ouvre.time = p * this.ouvre.getClip().duration; this.mixeur.update(0); } }
+  /** Où chaque appareil touche le sol (px), pour son ombre et le reflet de son écran. */
+  sols(largeur: number, demi: number) {
+    if (!this.visible) return [];
+    return this.etats.map((e, i) => { const c = Math.cos(e.ry * RAD), m = this.pivot.matrixWorld, f = (x: number, y: number) => this.ecran(new Vector3(e.x + x * c, e.y + y, e.z).applyMatrix4(m)); const g = f(-largeur / 2, -demi), d = f(largeur / 2, -demi), h = f(0, demi);
+      return { x: (g.x + d.x) / 2, y: (g.y + d.y) / 2, l: Math.abs(d.x - g.x), h: Math.abs(g.y - h.y), lum: e.lum * (e.anneaux ? 0.5 : 1), vu: this.objets[i].visible }; }).filter((q) => q.vu);
+  }
   private cleArc = '';
   rendre(r: WebGLRenderer, dt: number, souffle: number) {
     const t = performance.now() / 1000;

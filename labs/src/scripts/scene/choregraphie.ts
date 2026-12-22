@@ -57,7 +57,7 @@ function accueil(s: Scene3D, besoin: Besoin) {
       nk.dedans = t(v, 1.2, T.dedans); nk.bout = Math.max(0.12, t(v, 2.2, T.lumiere)) * nk.dedans; nk.seuil = 0.2 * t(v, 4.5, T.nuit) ** 2; nk.vif = v > 0.3;
     } else if (v > T.recul[0]) {
       const c = dansCadre(fin, 'dessus'), k = doux(t(v, T.recul[0], T.fin));
-      nk.cible = { ...c, s: c.s * mix(0.05, 1, k), az: mix(-46, 0, k), roul: mix(4, c.roul, k), el: mix(58, c.el, k) }; nk.dedans = nk.bout = 0; nk.vif = false;
+      nk.cible = { ...c, s: c.s * mix(0.05, 1, k), az: mix(-46, 0, k), roul: mix(4, c.roul, k), el: mix(58, c.el, k) }; nk.dedans = nk.bout = 0; nk.vif = true;
     } else nk.cible = null;
   }
 
@@ -96,6 +96,7 @@ function accueil(s: Scene3D, besoin: Besoin) {
   const tt = performance.now() / 1000;
   s.papier.nuit = v < T.nuit ? 0 : 1; s.papier.lettres = v > 2 ? 1 : 0;
   s.papier.lampe = v < T.projets ? { x: mix(0.15, 0.95, t(v, T.a1[0], T.zoom[0])) + Math.sin(tt * 0.4) * 0.05, y: 0.46 } : { x: 0.8 + 0.3 * Math.sin(tt * 0.42), y: 0.36 + 0.12 * Math.sin(tt * 0.31) };
+  s.papier.sols = te?.visible && v < T.zoom[0] + 0.3 ? te.sols(0.075, 0.0815) : [];
   s.papier.decalage = v > 2 ? -page.px * 20 : 0;
   if (nk?.visible && v < 1.1) { const a = nk.axe(), e = nk.cible!.s, dx = 0.075 * e, dy = 0.125 * e; s.papier.seg = { a: { x: a.a.x + dx, y: a.a.y + dy }, b: { x: a.b.x + dx, y: a.b.y + dy }, r: 0.2 * e }; s.papier.ombre = 1 - t(v, 0.4, 0.95); } else s.papier.ombre = 0;
   s.air.avance = v < T.plonge ? v * 0.3 : v; s.air.force = page.ton === 'nuit' ? 1 : 0;
@@ -104,7 +105,7 @@ function accueil(s: Scene3D, besoin: Besoin) {
 /** Effi, à l'accueil comme sur sa page : la même mécanique, deux minutages. */
 type Minutage = { visage: number[]; photo: number[]; recul: number[]; liens?: number[]; cote?: number; tete?: number };
 function effi(s: Scene3D, v: number, m: Minutage, p: boolean, z?: Zone) {
-  const e = s.effi; if (!e) return; e.ombre = 1;
+  const e = s.effi; if (!e) return; e.ombre = 1; e.vif = true;
   if (v < m.visage[0] - 0.05 || v > m.recul[1]) { e.cible = null; return; }
   const L = page.L, H = page.H, lent = entre(v, m.visage[1], m.recul[0]);
   const ech = (p ? Math.min(L * 1.86, H * 0.92) : H * 1.03) * mix(1, 1.045, lent), tete = H * (m.tete ?? (p ? 0.25 : 0.125));
@@ -153,7 +154,7 @@ function projet(s: Scene3D, besoin: Besoin) {
 const dernier: { a: unknown; k: string } = { a: null, k: '' }; let pret = false, ouvert = 0;
 
 export function mettreEnScene(s: Scene3D, besoin: Besoin, _dt: number) {
-  Object.assign(s.papier, { epais: 13, flaque: 0, titreActif: '', zoom: 1, monte: 0, alpha: 1, calmer: true, nuit: page.nom === 'perdu' ? 1 : 0.34, lettres: 0, ombre: 0, decalage: 0, lampe: { x: 0.78 + 0.1 * Math.sin(performance.now() / 2600), y: 0.4 } });
+  Object.assign(s.papier, { epais: 13, flaque: 0, titreActif: '', zoom: 1, monte: 0, alpha: 1, calmer: true, nuit: page.nom === 'perdu' ? 1 : 0.34, lettres: 0, ombre: 0, decalage: 0, sols: s.tel?.visible ? s.tel.sols(0.075, 0.0815) : [], lampe: { x: 0.78 + 0.1 * Math.sin(performance.now() / 2600), y: 0.4 } });
   s.air.avance = page.y / page.H; s.air.force = page.ton === 'nuit' ? 0.7 : 0;
   const garder = new Set<unknown>();
   if (page.nom === 'accueil') { accueil(s, besoin); garder.add(s.nkul).add(s.tels).add(s.effi); }

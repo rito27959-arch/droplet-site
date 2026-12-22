@@ -16,9 +16,18 @@ export function melange(a: Vue, b: Vue, t: number): Vue {
   for (const k of CLES) o[k] = k === 's' || k === 'd' ? Math.exp(mix(Math.log(a[k]), Math.log(b[k]), t)) : mix(a[k], b[k], t);
   return o;
 }
-/** Images-clés : [[0, vueA], [0.5, vueB], …] lues à p. */
-export function cles(p: number, etapes: [number, Vue][]): Vue {
-  if (p <= etapes[0][0]) return etapes[0][1];
-  for (let i = 1; i < etapes.length; i++) if (p < etapes[i][0]) return melange(etapes[i - 1][1], etapes[i][1], doux(entre(p, etapes[i - 1][0], etapes[i][0])));
-  return etapes[etapes.length - 1][1];
+const LOG = (k: keyof Vue) => k === 's' || k === 'd';
+/** Images-clés lues à p, sans arrêt entre elles : Hermite monotone (pente = moyenne
+    harmonique des segments voisins), donc la caméra ne s'immobilise qu'aux deux bouts. */
+export function cles(p: number, e: [number, Vue][]): Vue {
+  const n = e.length; if (p <= e[0][0]) return e[0][1]; if (p >= e[n - 1][0]) return e[n - 1][1];
+  let i = 1; while (p >= e[i][0]) i++;
+  const h = e[i][0] - e[i - 1][0], u = (p - e[i - 1][0]) / h, u2 = u * u, u3 = u2 * u, o = {} as Vue;
+  for (const k of CLES) {
+    const f = LOG(k) ? Math.log : (x: number) => x, v = (j: number) => f(e[j][1][k]), seg = (j: number) => (v(j) - v(j - 1)) / (e[j][0] - e[j - 1][0]);
+    const m = (j: number) => { if (j === 0 || j === n - 1) return 0; const a = seg(j), b = seg(j + 1); return a * b <= 0 ? 0 : (2 * a * b) / (a + b); };
+    const r = (2 * u3 - 3 * u2 + 1) * v(i - 1) + (u3 - 2 * u2 + u) * h * m(i - 1) + (3 * u2 - 2 * u3) * v(i) + (u3 - u2) * h * m(i);
+    o[k] = LOG(k) ? Math.exp(r) : r;
+  }
+  return o;
 }
