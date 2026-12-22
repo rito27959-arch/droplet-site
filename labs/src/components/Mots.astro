@@ -1,0 +1,6 @@
+---
+// Un titre dont les mots montent l'un après l'autre derrière un masque.
+interface Props { texte: string; as?: string; class?: string; [k: string]: unknown }
+const { texte, as: T = 'h2', class: cls = '', ...reste } = Astro.props;
+---
+<T class={`mots ${cls}`} data-vu {...reste}>{texte.split(/ (?![?!:;»])/).map((m, i) => <><span class="m"><span style={`--i:${i}`}>{m}</span></span>{' '}</>)}</T>

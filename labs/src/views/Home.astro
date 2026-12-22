@@ -1,293 +1,225 @@
 ---
+import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Story from '../components/Story.astro';
-import Rise from '../components/Rise.astro';
-import Portrait from '../components/Portrait.astro';
+import Mots from '../components/Mots.astro';
+import Film from '../components/Film.astro';
+import Kabi from '../components/Kabi.astro';
+import photo from '../assets/founder.jpg';
 import { products } from '../products';
-import { t, href, type Lang } from '../i18n';
-import { site, contact, founder } from '../config';
-
+import { t, href, sources, type Lang } from '../i18n';
+import { founder } from '../config';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const d = t[lang];
-const h = d.home;
-const country = lang === 'fr' ? 'Cameroun' : site.country;
+const d = t[lang], h = d.home, m = d.mot, fr = lang === 'fr';
+const phrases = (s: string) => s.split(/(?<=\.)\s/);
 ---
-<Base lang={lang} title={h.title} description={h.description} accueil>
-  <!-- ── Hero: one drop of liquid, the name seen through it ───────────
-       The giant « Droplet Labs » is drawn by the WebGL scene behind the
-       page (scripts/liquide.ts), bent and split into colours by the drop.
-       Without WebGL, the same words are set in HTML.                  -->
-  <section class="relative flex min-h-[100svh] flex-col justify-between overflow-hidden" data-scene="heros">
-    <div class="wrap flex items-start justify-between pt-28 text-[0.85rem] text-haze md:pt-32">
-      <p data-reveal class="flex items-center gap-2.5">
-        <span class="relative flex size-2"><span class="absolute inset-0 animate-ping rounded-full bg-ice/60 motion-reduce:animate-none"></span><span class="relative size-2 rounded-full bg-ice"></span></span>
-        {site.city}, {country}
-      </p>
-      <p data-reveal style="--d:120ms" class="text-right tabular-nums">{site.coordinates.lat}<br />{site.coordinates.lon}</p>
+<Base lang={lang} title={h.title} description={h.description} page="accueil">
+  <!-- 1 ── Le tambour, entre les deux moitiés du titre -->
+  <section class="heros" data-ton="jour" data-zone="heros" data-rythme>
+    <h1 class="heros__titre derriere" data-titre-onde>
+      {m.lignes.map((l, i) => <span class={`heros__l heros__l${i}`} data-mot data-long={l.length}>{l.toUpperCase()}</span>)}
+    </h1>
+    <div class="heros__cadre" data-zone="heros-cadre" data-pose-accueil>
+      <picture class="heros__fixe"><source media="(max-aspect-ratio: 85/100)" srcset="/fixe/heros-mobile.webp" /><img src="/fixe/heros.webp" alt="" width="1500" height="1000" fetchpriority="high" /></picture>
     </div>
-
-    <p class="marque-secours" aria-hidden="true">Droplet<br />Labs</p>
-
-    <div class="wrap mt-[40svh] grid gap-8 pb-12 md:mt-0 md:grid-cols-12 md:items-end md:pb-16">
-      <div class="md:col-span-6">
-        <Rise as="h1" text={h.headline} class="max-w-[16ch] text-[clamp(2rem,1.2rem+2.6vw,3.6rem)] leading-[1.02] tracking-[-0.035em] font-[600]" />
-      </div>
-      <div class="md:col-span-5 md:col-start-8">
-        <p class="max-w-[44ch] text-haze" data-reveal style="--d:400ms">{h.lead}</p>
-        <p class="mt-4 max-w-[44ch] text-[0.85rem] text-haze/70" data-reveal style="--d:480ms">{d.status}</p>
-        <div class="mt-7 flex flex-wrap gap-3" data-reveal style="--d:550ms">
-          <a class="btn btn-light" href="#projets" data-magnet>{h.ctaProducts}</a>
-          <a class="btn btn-glass" href={href(lang, '/founder')} data-magnet>{h.ctaFounder}</a>
-        </div>
-      </div>
+    <button type="button" class="heros__frapper devant" data-action="frapper" aria-label={m.frapper}></button>
+    <div class="heros__sous devant">
+      <p class="chapo">{m.sous}</p>
+      <p class="mt-4 flex items-center gap-4"><span class="puce"></span><strong class="font-[650]">{m.statut}</strong></p>
     </div>
-    <span class="defile" aria-hidden="true"></span>
+    <p class="heros__indice devant mono" aria-hidden="true">{m.touchez}</p>
   </section>
 
-  <!-- ── Manifesto: words light up as you read ─────────────────────── -->
-  <section class="wrap py-28 md:py-44" data-scene="manifeste">
-    <p class="lit-words max-w-[24ch] text-[clamp(1.9rem,1.1rem+3.4vw,4.4rem)] leading-[1.08] tracking-[-0.035em] font-[480]">
-      {h.manifesto.split(' ').map((w) => <><span class="w">{w}</span>{' '}</>)}
-    </p>
-  </section>
-
-  <!-- ── The story, pinned to the screen as you scroll ─────────────── -->
-  <div data-scene="histoire"><Story lang={lang} /></div>
-
-  <!-- ── The projects: five drops, one per project ─────────────────────
-       The section is pinned while it scrolls; the drop of the project being
-       read grows and lights up in its brand colour, the others orbit it. -->
-  <section id="projets" aria-labelledby="projects-title" class="specimens relative" data-scene="specimens" data-actif="0" style={`--n:${products.length}`}>
-    <div class="specimens__scene">
-      <div class="wrap grid h-full items-center gap-10 md:grid-cols-12">
-        <div class="md:col-span-5">
-          <p class="text-[0.85rem] text-haze" data-reveal>{h.productsLead}</p>
-          <h2 id="projects-title" class="mt-4 text-[clamp(2.2rem,1.4rem+2.6vw,4rem)] leading-[0.95] tracking-[-0.04em] font-[650]" data-reveal>{h.productsTitle}</h2>
-          <ol class="specimens__noms mt-10">
-            {products.map((p, i) => (
-              <li style={`--accent:${p.accent}`}>
-                <a href={href(lang, `/products/${p.slug}`)} data-aller-specimen={i} class="specimens__nom">
-                  <span class="specimens__point" aria-hidden="true"></span>{p.name}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div class="specimens__fiches md:col-span-4 md:col-start-9">
-          {products.map((p, i) => (
-            <article class="specimens__fiche" data-specimen={i} data-accent={p.accent} style={`--accent:${p.accent}`}>
-              <p class="text-[0.85rem] text-haze">{p.stage[lang]}</p>
-              <h3 class="mt-3 text-[clamp(1.8rem,1.3rem+1.6vw,2.8rem)] leading-[1] tracking-[-0.035em] font-[650] display">{p.name}</h3>
-              <p class="mt-4 text-haze">{p.line[lang]}</p>
-              <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <a class="btn btn-glass" href={href(lang, `/products/${p.slug}`)}>{h.discover} {p.name}</a>
-                {p.website && <a class="link text-[0.92rem] text-haze hover:text-foam" href={p.website} rel="noopener">{new URL(p.website).host}</a>}
-              </div>
-            </article>
-          ))}
-        </div>
+  <!-- 2 ── Avant les réseaux : la caméra entre dans le bois -->
+  <section class="avant" data-ton="nuit" data-zone="avant" data-p="epingle" data-n="3">
+    <div class="avant__vue">
+      <h2 class="avant__titre devant mono">{m.avantTitre}</h2>
+      <div class="avant__phrases devant">
+        {m.avant.map((p, i) => <p class="avant__p t" data-i={i}>{p.split(' ').map((w, k) => <><span class="w"><span style={`--i:${k}`}>{w}</span></span>{' '}</>)}</p>)}
       </div>
+      <p class="avant__src devant mono">{m.sources} : {sources.map((s, i) => <>{i > 0 && ', '}<a class="underline underline-offset-4" href={s.url} rel="noopener">{s.nom.split(',')[0]}</a></>)}</p>
     </div>
   </section>
 
-  <!-- ── Real numbers ──────────────────────────────────────────────── -->
-  <section class="border-t border-foam/[0.08] bg-trench/70" data-scene="chiffres">
-    <div class="wrap py-24 md:py-32">
-      <Rise text={h.statsTitle} class="text-title max-w-[14ch]" />
-      <dl class="mt-16 grid gap-px overflow-hidden rounded-[28px] bg-foam/[0.08] sm:grid-cols-2 lg:grid-cols-4">
-        {h.stats.map((s, i) => (
-          <div class="bg-abyss/90 p-8 md:p-10" data-reveal style={`--d:${i * 90}ms`}>
-            <dt class="sr-only">{s.label}</dt>
-            <dd>
-              <span class="block text-[clamp(3.2rem,2rem+3vw,5rem)] leading-none tracking-[-0.05em] font-[500] tabular-nums" data-count={s.value} data-suffix={s.suffix}>{s.value}{s.suffix}</span>
-              <span class="mt-5 block max-w-[24ch] text-[0.95rem] text-haze">{s.label}</span>
-            </dd>
+  <!-- 3 ── Le réseau tombe, les téléphones se passent le mot -->
+  <section class="relais" data-ton="nuit" data-zone="relais" data-p="epingle" data-n="4">
+    <div class="relais__vue">
+      <div class="relais__tete devant">
+        <h2 class="relais__t">
+          <span class="grand" data-e="0">{m.puis}</span>
+          <span class="grand" data-e="1">{m.relais}</span>
+        </h2>
+      </div>
+      <p class="relais__reseau devant mono" aria-hidden="true"><span class="barres">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}></i>)}</span><span>{m.pasDeReseau}</span></p>
+      <p class="relais__txt chapo devant">{m.relaisTexte}</p>
+      <div class="relais__fixe" aria-hidden="true"><img src="/fixe/relais.webp" alt="" loading="lazy" width="1500" height="900" /></div>
+    </div>
+  </section>
+
+  <!-- 4 ── Cinq projets, cinq couleurs pleines -->
+  <section class="projets devant" aria-label={m.projets}>
+    {products.map((p, i) => (
+      <article class={`panneau panneau--${p.slug}`} style={`--accent:${p.accent};--long:${p.name.length};--z:${i}`} data-ton="accent" data-plein data-p="entre">
+        <div class="panneau__fond">
+          <div class="panneau__haut mono"><span>{String(i + 1).padStart(2, '0')} / 05</span><span>{p.stage[lang]}</span></div>
+          <h2 class="panneau__nom t">{p.name}</h2>
+          <div class="panneau__texte">
+            <p class="petit t">{p.line[lang]}</p>
+            <a class="bouton mt-7" href={href(lang, `/products/${p.slug}`)} data-accent={p.accent} data-nom={p.name} aria-label={`${m.ouvrir} : ${p.name}`}>{m.ouvrir}</a>
           </div>
-        ))}
-      </dl>
-      <p class="mt-6 text-[0.85rem] text-haze/70">{h.statsNote}</p>
-    </div>
-  </section>
-
-  <!-- ── The founder ───────────────────────────────────────────────── -->
-  <section class="relative isolate overflow-hidden border-t border-foam/[0.08]">
-    <div class="glow -z-10 left-[5%] top-[20%] h-[34rem] w-[34rem] bg-current/30"></div>
-    <div class="wrap grid gap-14 py-24 md:grid-cols-12 md:items-center md:gap-10 md:py-36">
-      <div class="md:col-span-5" data-lift>
-        <div class="relative">
-          <Portrait lang={lang} sizes="(min-width: 48rem) 40vw, 100vw" class="!rounded-[40px]" />
-          <div class="pointer-events-none absolute inset-0 rounded-[40px] ring-1 ring-inset ring-foam/15"></div>
-          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 rounded-b-[40px] bg-gradient-to-t from-abyss/80 to-transparent"></div>
-          <p class="absolute bottom-6 left-6 right-6 text-[0.95rem]">{founder.name ?? d.TheFounder}<span class="block text-haze">{d.roleTitle}</span></p>
+          <div class="panneau__media">
+            {p.slug === 'droplet-messenger' && <Film nom="messenger" ratio="16/9" label={fr ? 'Trois téléphones se passent un message sans réseau' : 'Three phones pass a message along without a network'} />}
+            {p.slug === 'droplet-drop' && <Film nom="drop-group" ratio="1280/466" label={fr ? 'Un ordinateur envoie les mêmes fichiers à plusieurs téléphones' : 'A laptop sends the same files to several phones'} />}
+            {p.slug === 'kunfox' && <Kabi lang={lang} />}
+            {p.slug === 'parole' && <img src="/fixe/parole.webp" alt={fr ? 'Deux écrans de Parole : l’accueil et une question du jury' : 'Two Parole screens: the home page and a question from the jury'} loading="lazy" width="1400" height="1100" />}
+            {p.slug === 'nexfleet' && <img src="/fixe/nexfleet.webp" alt={fr ? 'NexFleet sur un ordinateur : une mission et son tracé GPS (données de démonstration)' : 'NexFleet on a laptop: a mission and its GPS track (demo data)'} loading="lazy" width="1500" height="1000" />}
+          </div>
         </div>
-      </div>
-      <div class="md:col-span-6 md:col-start-7">
-        <Rise text={h.founderTitle} class="text-title" />
-        <p class="mt-8 max-w-[42ch] text-[clamp(1.25rem,1.05rem+0.8vw,1.75rem)] leading-[1.4] tracking-[-0.015em]" data-reveal>{h.founderText}</p>
+      </article>
+    ))}
+  </section>
 
-        <h3 class="mt-14 text-[0.95rem] text-haze" data-reveal>{h.timelineTitle}</h3>
-        <ol class="relative mt-6 border-l border-foam/15 pl-7">
-          {h.timeline.map((e, i) => (
-            <li class="relative pb-6 last:pb-0" data-reveal style={`--d:${i * 80}ms`}>
-              <span class:list={['absolute -left-[calc(1.75rem+5px)] top-[0.45rem] size-[9px] rounded-full', i === h.timeline.length - 1 ? 'bg-ice shadow-[0_0_16px_#8eeaf5]' : 'bg-foam/40']}></span>
-              <p class="text-[0.9rem] text-haze">{e.when}</p>
-              <p>{e.what}</p>
-            </li>
-          ))}
-        </ol>
-        <a class="btn btn-light mt-12" href={href(lang, '/founder')} data-magnet>{h.founderLink}</a>
-      </div>
+  <!-- 5 ── Le fondateur, révélé par un cercle -->
+  <section class="qui devant" data-ton="jour" data-p="passe">
+    <div class="qui__photo"><Picture src={photo} alt={founder.name ? `${d.portraitAlt.split(' ')[0]} ${fr ? 'de' : 'of'} ${founder.name}` : d.portraitAlt} formats={['avif', 'webp']} widths={[420, 640, 853]} sizes="(min-width: 48rem) 46vw, 92vw" class="qui__img" /></div>
+    <span class="qui__anneau" aria-hidden="true"></span><span class="qui__anneau qui__anneau--2" aria-hidden="true"></span>
+    <div class="qui__txt">
+      <Mots texte={m.fondateur} class="geant" />
+      {phrases(h.founderText).map((x, i) => <p class="chapo monte mt-6" data-vu style={`--r:${200 + i * 120}ms`}>{x}</p>)}
+      <a class="bouton mt-9 monte" data-vu style="--r:420ms" href={href(lang, '/founder')} data-nom={d.nav.founder}>{h.founderLink}</a>
     </div>
   </section>
 
-  <!-- ── Vision and contact ────────────────────────────────────────── -->
-  <section class="border-t border-foam/[0.08]" data-scene="fin">
-    <div class="wrap grid gap-20 py-24 md:grid-cols-2 md:gap-10 md:py-32">
-      <div>
-        <Rise text={h.visionTitle} class="text-title max-w-[12ch]" />
-        <p class="mt-8 max-w-[42ch] text-lead text-haze" data-reveal>{h.visionText}</p>
-        <a class="mt-8 inline-block link text-lead" href={href(lang, '/vision')} data-reveal>{h.visionLink}</a>
-      </div>
-      <div class="glass rounded-[32px] p-8 md:p-12" data-lift>
-        <h2 class="text-title">{h.contactTitle}</h2>
-        <p class="mt-6 max-w-[38ch] text-haze">{h.contactText}</p>
-        {contact.general && (
-          <a class="mt-10 block break-all text-[clamp(1.5rem,1rem+1.8vw,2.4rem)] tracking-[-0.025em] text-ice link" href={`mailto:${contact.general}`}>{contact.general}</a>
-        )}
-        <a class="mt-8 inline-block link text-haze hover:text-foam" href={href(lang, '/contact')}>{h.contactLink}</a>
+  <!-- 6 ── Finale : à vous de passer le mot -->
+  <section class="finale" data-ton="bleu" data-zone="finale" data-rythme>
+    <Mots texte={m.finTitre} class="finale__t geant devant" data-bat />
+    <div class="finale__cadre" data-zone="finale-cadre"><img class="fixe0" src="/fixe/dessus.webp" alt="" loading="lazy" width="1200" height="1000" /></div>
+    <div class="finale__bas devant">
+      <p class="petit t max-w-[20ch]">{m.finTexte}</p>
+      <div class="flex flex-wrap gap-3">
+        <button type="button" class="bouton" style="background:#fff" data-action="passer" data-url={href(lang, '/')} data-fait={m.copie}><span data-dit>{m.passer}</span></button>
+        <a class="bouton contour" style="color:#fff" href={href(lang, '/contact')} data-nom={d.nav.contact}>{d.nav.contact}</a>
       </div>
     </div>
   </section>
-
-  <script>
-    // Numbers count up once, when they come into view.
-    function counters() {
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const els = document.querySelectorAll<HTMLElement>('[data-count]');
-      if (calm) return;
-      const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        const el = e.target as HTMLElement;
-        const end = Number(el.dataset.count), suffix = el.dataset.suffix ?? '';
-        const t0 = performance.now(), dur = 1400;
-        const step = (now: number) => {
-          const k = Math.min(1, (now - t0) / dur), ease = 1 - Math.pow(1 - k, 4);
-          el.textContent = Math.round(end * ease) + suffix;
-          if (k < 1) requestAnimationFrame(step);
-        };
-        el.textContent = '0' + suffix;
-        requestAnimationFrame(step);
-      }), { threshold: 0.6 });
-      els.forEach((el) => io.observe(el));
-    }
-    document.addEventListener('astro:page-load', counters);
-  </script>
-<style>
-  /* Sans WebGL : le nom en très grand, en HTML. */
-  .marque-secours {
-    display: none;
-    margin: auto;
-    text-align: center;
-    font-family: var(--font-display);
-    font-variation-settings: 'opsz' 96, 'wdth' 84;
-    font-weight: 800;
-    font-size: clamp(4rem, 2rem + 14vw, 17rem);
-    line-height: 0.86;
-    letter-spacing: -0.05em;
-  }
-  :global(html.sans-liquide) .marque-secours,
-  :global(html:not(.js)) .marque-secours { display: block; }
-
-  .defile {
-    position: absolute;
-    left: 50%;
-    bottom: 18px;
-    width: 1px;
-    height: 44px;
-    background: linear-gradient(transparent, var(--color-foam));
-    animation: defile 2.2s ease-in-out infinite;
-  }
-  @keyframes defile {
-    0% { transform: scaleY(0); transform-origin: top; }
-    50% { transform: scaleY(1); transform-origin: top; }
-    51% { transform-origin: bottom; }
-    100% { transform: scaleY(0); transform-origin: bottom; }
-  }
-
-  /* Les projets : la section reste à l'écran pendant qu'on lit les cinq. */
-  .specimens { height: calc(var(--n) * 90svh + 100svh); }
-  .specimens__scene { position: sticky; top: 0; height: 100svh; }
-  .specimens__noms { list-style: none; padding: 0; display: grid; gap: 4px; }
-  .specimens__nom {
-    display: inline-flex;
-    align-items: center;
-    gap: 14px;
-    padding: 6px 0;
-    font-family: var(--font-display);
-    font-variation-settings: 'opsz' 96, 'wdth' 84;
-    font-weight: 600;
-    font-size: clamp(1.3rem, 1rem + 1vw, 1.9rem);
-    letter-spacing: -0.03em;
-    color: color-mix(in oklab, var(--color-foam) 32%, transparent);
-    transition: color 0.4s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .specimens__nom:hover { color: var(--color-foam); }
-  .specimens__point {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--accent);
-    opacity: 0.35;
-    transition: opacity 0.4s, box-shadow 0.4s, transform 0.4s;
-  }
-  .specimens__fiches { position: relative; min-height: 18rem; }
-  .specimens__fiche {
-    position: absolute;
-    inset: 0 0 auto 0;
-    opacity: 0;
-    transform: translateY(24px);
-    filter: blur(8px);
-    pointer-events: none;
-    transition: opacity 0.6s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s;
-  }
-  .specimens__fiche h3 { color: color-mix(in oklab, var(--accent) 35%, var(--color-foam)); }
-  /* Le projet lu : son nom s'allume, sa fiche apparaît. */
-  .specimens[data-actif='0'] .specimens__fiche[data-specimen='0'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='0'] li:nth-child(1) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='0'] li:nth-child(1) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='1'] .specimens__fiche[data-specimen='1'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='1'] li:nth-child(2) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='1'] li:nth-child(2) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='2'] .specimens__fiche[data-specimen='2'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='2'] li:nth-child(3) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='2'] li:nth-child(3) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='3'] .specimens__fiche[data-specimen='3'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='3'] li:nth-child(4) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='3'] li:nth-child(4) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='4'] .specimens__fiche[data-specimen='4'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='4'] li:nth-child(5) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='4'] li:nth-child(5) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='5'] .specimens__fiche[data-specimen='5'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='5'] li:nth-child(6) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='5'] li:nth-child(6) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='6'] .specimens__fiche[data-specimen='6'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='6'] li:nth-child(7) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='6'] li:nth-child(7) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='7'] .specimens__fiche[data-specimen='7'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='7'] li:nth-child(8) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='7'] li:nth-child(8) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  @media (max-width: 47.99rem) {
-    .specimens__scene .wrap { align-content: end; padding-bottom: 7svh; }
-    .specimens__noms { display: none; }
-    .specimens__fiches { min-height: 15rem; }
-  }
-  :global(html.sans-liquide) .specimens,
-  :global(html:not(.js)) .specimens { height: auto; }
-  :global(html.sans-liquide) .specimens__scene,
-  :global(html:not(.js)) .specimens__scene { position: relative; height: auto; padding: 6rem 0; }
-  :global(html.sans-liquide) .specimens__fiche,
-  :global(html:not(.js)) .specimens__fiche { position: relative; opacity: 1; transform: none; filter: none; pointer-events: auto; margin-bottom: 3rem; }
-</style>
 </Base>
+<style is:global>
+  .fixe0 { display: none; }
+  [data-niveau='0'] .fixe0, html:not(.js) .fixe0 { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+  /* 1 */
+  .heros { height: 100svh; min-height: 560px; overflow: clip; }
+  .heros__titre { position: absolute; inset: 0; font-size: min(27.5vw, 47svh); line-height: 0.8; letter-spacing: -0.05em; --wd: 75; }
+  .heros__l { position: absolute; white-space: nowrap; line-height: 0.8; }
+  .heros__l0 { left: calc(var(--marge) * 0.7); top: 78px; }
+  .heros__l1 { right: calc(var(--marge) * 0.9); bottom: 10px; }
+  .toile.titre-onde .heros__titre { opacity: 0; }
+  .heros__cadre { position: absolute; left: 50%; top: 51%; width: min(76vw, 118svh); aspect-ratio: 3 / 2; transform: translate(-50%, -50%); }
+  .heros__fixe img { width: 100%; height: 100%; object-fit: contain; transition: opacity 0.3s 0.15s; }
+  .nkul-pret .heros__fixe img { opacity: 0; }
+  .heros__frapper { position: absolute; inset: 24% 14%; border-radius: 40%; }
+  .heros__sous { position: absolute; right: var(--marge); top: 100px; width: min(24vw, 23em); }
+  .heros__indice { position: absolute; left: var(--marge); bottom: 26px; }
+  @media (max-aspect-ratio: 85/100) {
+    .heros__titre { font-size: 27.5vw; }
+    .heros__l0 { top: 74px; font-size: 1.28em; left: 10px; }
+    .heros__l1 { bottom: 184px; right: 12px; }
+    .heros__cadre { width: 108vw; aspect-ratio: 1; top: 42%; }
+    .heros__fixe img { transform: scale(1.14); }
+    .heros__sous { right: auto; left: var(--marge); top: auto; bottom: 22px; width: calc(100% - 2 * var(--marge)); }
+    .heros__sous .chapo { font-size: 1.06rem; line-height: 1.35; }
+    .heros__indice { display: none; }
+  }
+
+  /* 2 */
+  .avant { height: 380svh; }
+  .avant__vue { position: sticky; z-index: 2; top: 0; height: 100svh; overflow: clip; }
+  .avant__titre { position: absolute; left: var(--marge); top: 84px; letter-spacing: 0.02em; }
+  .avant__phrases { position: absolute; inset: auto var(--marge) 74px; }
+  .avant__p { position: absolute; bottom: 0; left: 0; max-width: 15ch; font-size: clamp(2.6rem, 6.6vw, 6.6rem); line-height: 0.93; --wd: 80; text-shadow: 0 0 50px rgb(21 17 14 / 0.75), 0 0 14px rgb(21 17 14 / 0.4); }
+  .w { display: inline-block; overflow: clip; vertical-align: top; padding: 0.05em 0.03em 0.17em; margin: -0.05em -0.03em -0.17em; }
+  .w > span { display: inline-block; transform: translateY(118%); transition: transform 0.5s cubic-bezier(0.6, 0, 0.8, 0.2); }
+  .avant[data-actif='0'] [data-i='0'] .w > span, .avant[data-actif='1'] [data-i='1'] .w > span, .avant[data-actif='2'] [data-i='2'] .w > span { transform: none; transition: transform 0.9s var(--sortie); transition-delay: calc(0.12s + var(--i) * 34ms); }
+  .avant__src { position: absolute; left: var(--marge); right: var(--marge); bottom: 24px; opacity: 0.85; text-shadow: 0 0 10px #15110e; }
+
+  /* 3 */
+  .relais { height: 400svh; }
+  .relais__vue { position: sticky; z-index: 2; top: 0; height: 100svh; overflow: clip; }
+  .relais__tete { position: absolute; left: var(--marge); right: var(--marge); top: 88px; display: flex; justify-content: space-between; gap: 2rem; }
+  .relais__t { display: grid; }
+  .relais__t > span { grid-area: 1 / 1; max-width: min(21ch, 64vw); font-size: clamp(2.7rem, 6.1vw, 6rem); clip-path: inset(0 0 100% 0); transform: translateY(30px); transition: clip-path 0.7s var(--sortie), transform 0.9s var(--sortie); }
+  .relais[data-actif='0'] [data-e='0'], .relais:not([data-actif='0']) [data-e='1'] { clip-path: inset(-10% -10% -15% -10%); transform: none; }
+  .relais__reseau { position: absolute; left: var(--marge); bottom: 34px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; white-space: nowrap; }
+  .barres { display: flex; align-items: flex-end; gap: 6px; }
+  .barres i { width: 13px; height: calc(16px + var(--i) * 14px); border-radius: 3px; background: currentColor; transform-origin: 50% 100%; transform: scaleY(clamp(0.09, calc(1 - (var(--p) - (3 - var(--i)) * 0.045) * 24), 1)); }
+  .relais__txt { position: absolute; right: var(--marge); top: 100px; max-width: min(21em, 27vw); opacity: clamp(0, calc((var(--p) - 0.3) * 9), 1); }
+  .relais__fixe { display: none; }
+
+  /* 4 */
+  .projets { background: var(--ebene); }
+  .panneau { position: sticky; top: 0; height: 100svh; min-height: 620px; color: var(--ebene); background: var(--accent); overflow: clip; border-radius: clamp(18px, 2.4vw, 38px) clamp(18px, 2.4vw, 38px) 0 0; }
+  .panneau__fond { position: absolute; inset: 0; }
+  .panneau__haut { position: absolute; inset: 82px var(--marge) auto; display: flex; justify-content: space-between; }
+  .panneau__nom { position: absolute; left: calc(var(--marge) * 0.8); top: 110px; font-size: min(calc(248vw / var(--long)), 42svh); line-height: 0.9; letter-spacing: -0.05em; --wd: 75; white-space: nowrap; transform: translateX(calc((1 - var(--p, 1)) * 32vw)); }
+  .panneau__texte { position: absolute; left: var(--marge); bottom: 40px; width: min(29vw, 24em); z-index: 2; }
+  .panneau__media { position: absolute; right: var(--marge); bottom: 0; width: 60vw; transform: translateY(calc((1 - var(--p, 1)) * 26vh)); }
+  .panneau__media img { width: 100%; height: auto; }
+  .panneau .bouton { background: var(--ebene); color: #fff; --signal-b: #fff; --texte-b: var(--ebene); }
+  .panneau--droplet-messenger .panneau__media { bottom: 40px; width: min(60vw, 100svh); }
+  .panneau--droplet-drop .panneau__media { bottom: 40px; width: 64vw; }
+  .panneau--kunfox .panneau__media { width: min(50vw, 74svh); right: 7vw; bottom: -5svh; }
+  .panneau--parole .panneau__media { width: min(56vw, 104svh); right: 2vw; bottom: -9svh; }
+  .panneau--nexfleet .panneau__media { width: min(62vw, 112svh); right: 0; bottom: 0; }
+
+  /* 5 */
+  .qui { min-height: 100svh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4vw; padding: 18svh var(--marge); overflow: clip; }
+  .qui__photo picture { position: absolute; inset: 0; }
+  .qui__photo { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: clip; width: min(46vw, 88svh); clip-path: circle(calc(clamp(0, (var(--p) - 0.12) * 3.2, 1) * 50%)); }
+  .qui__photo .qui__img { width: 100%; height: 124%; object-fit: cover; object-position: 50% 0; transform: translateY(calc(var(--p) * -14%)) scale(1.04); }
+  .qui__anneau { position: absolute; left: calc(var(--marge) + min(23vw, 44svh)); top: 50%; width: min(46vw, 88svh); aspect-ratio: 1; margin: calc(min(46vw, 88svh) / -2); border-radius: 50%; border: 2px solid var(--bleu); transform: scale(calc(0.4 + var(--p) * 1.25)); opacity: clamp(0, calc((0.86 - var(--p)) * 5), 1); }
+  .qui__anneau--2 { transform: scale(calc(0.3 + var(--p) * 1.65)); border-width: 1px; }
+  .qui .geant { font-size: clamp(3.2rem, 8.4vw, 8.6rem); }
+
+  /* 6 */
+  .finale { height: 100svh; min-height: 640px; overflow: clip; }
+  .finale__t { position: absolute; left: 0; right: 0; top: 84px; text-align: center; white-space: nowrap; font-size: min(17vw, 34svh); }
+  .finale__cadre { position: absolute; left: 50%; top: 57%; width: min(70vw, 88svh); aspect-ratio: 6 / 5; transform: translate(-50%, -50%); }
+  .finale__bas { position: absolute; inset: auto var(--marge) 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; }
+
+  @media (max-width: 47.99rem) {
+    .avant { height: 330svh; } .relais { height: 330svh; }
+    .avant__p { max-width: 11ch; }
+    .avant__phrases { bottom: 92px; } .avant__src { bottom: 18px; font-size: 11px; }
+    .relais__tete { top: 78px; } .relais__t > span { max-width: 9ch; }
+    .panneau--kunfox .panneau__media { margin-block: 6vw; }
+    .relais__reseau { left: auto; right: var(--marge); top: 84px; bottom: auto; } .relais__reseau > span:last-child { display: none; } .barres { transform: scale(0.7); transform-origin: 100% 0; }
+    .relais__txt { top: auto; right: var(--marge); left: var(--marge); max-width: none; bottom: 22px; font-size: 1rem; line-height: 1.4; }
+    .panneau { position: relative; height: auto; min-height: 0; padding: 22px var(--marge) 34px; margin-top: -20px; }
+    .panneau__fond { position: static; display: flex; flex-direction: column; gap: 18px; }
+    .panneau__haut, .panneau__nom, .panneau__texte, .panneau .panneau__media { position: static; width: auto; }
+    .panneau__nom { font-size: min(calc(245vw / var(--long)), 30vw); margin-left: -4px; }
+    .panneau__media { order: 3; } .panneau__texte { order: 4; }
+    .panneau--droplet-messenger .panneau__media, .panneau--droplet-drop .panneau__media { transform: none; }
+    .panneau--kunfox .panneau__media { width: 76vw; margin-inline: auto; }
+    .panneau--parole .panneau__media, .panneau--nexfleet .panneau__media { margin-inline: calc(var(--marge) * -1); }
+    .qui { grid-template-columns: 1fr; padding-block: 90px; gap: 34px; }
+    .qui__photo { width: 100%; clip-path: circle(calc(clamp(0, (var(--p) - 0.04) * 5, 1) * 50%)); }
+    .qui__anneau { top: calc(90px + 46vw); left: 50%; width: 92vw; margin: -46vw; }
+    .finale__t { font-size: 21vw; top: 92px; } .finale__cadre { width: 104vw; top: 45%; }
+    .finale__bas { flex-direction: column; align-items: flex-start; bottom: 28px; }
+  }
+
+  /* Sans mouvement : tout est posé, rien n'est épinglé. */
+  :is([data-niveau='0'], html:not(.js)) :is(.avant, .relais) { height: auto; }
+  :is([data-niveau='0'], html:not(.js)) :is(.avant__vue, .relais__vue) { position: relative; height: auto; padding: 110px var(--marge) 60px; }
+  :is([data-niveau='0'], html:not(.js)) :is(.avant__titre, .avant__phrases, .avant__p, .avant__src, .relais__tete, .relais__txt) { position: static; margin-bottom: 56px; opacity: 1; }
+  :is([data-niveau='0'], html:not(.js)) .avant__p { max-width: 20ch; }
+  :is([data-niveau='0'], html:not(.js)) .w > span { transform: none !important; }
+  :is([data-niveau='0'], html:not(.js)) .relais__t { gap: 0.3em; }
+  :is([data-niveau='0'], html:not(.js)) .relais__t > span { grid-area: auto; max-width: 18ch; clip-path: none; transform: none; }
+  :is([data-niveau='0'], html:not(.js)) .relais__reseau { display: none; }
+  :is([data-niveau='0'], html:not(.js)) .relais__fixe { display: block; max-width: 1100px; margin-inline: auto; }
+  :is([data-niveau='0'], html:not(.js)) .panneau { position: relative; }
+  :is([data-niveau='0'], html:not(.js)) :is(.panneau__nom, .panneau__media) { transform: none; }
+  :is([data-niveau='0'], html:not(.js)) .qui__photo { clip-path: none; }
+</style>

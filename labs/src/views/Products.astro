@@ -1,17 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
-import ProductIndex from '../components/ProductIndex.astro';
-import { t, type Lang } from '../i18n';
-
-interface Props { lang: Lang }
 const { lang } = Astro.props;
-const p = t[lang].products;
 ---
-<Base lang={lang} title={p.title} description={p.description}>
-  <PageHead title={p.headline} lead={p.lead} />
-  <section class="wrap pb-28 md:pb-36">
-    <ProductIndex lang={lang} headingLevel="h2" />
-    <p class="mt-6 text-[0.88rem] text-haze/80">{p.checked}</p>
-  </section>
-</Base>
+<Base lang={lang} title="Products" description="" page="texte"><section style="height:100vh"><h1 class="geant">Products</h1></section></Base>

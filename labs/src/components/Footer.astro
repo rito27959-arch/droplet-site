@@ -1,47 +1,41 @@
 ---
-import Logo from './Logo.astro';
-import Finale from './Finale.astro';
-import { t, href, type Lang } from '../i18n';
+import { t, href, sources, type Lang } from '../i18n';
 import { site, social, contact } from '../config';
-
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t[lang];
+const liens = [['/products', d.nav.products], ['/innovation', d.nav.innovation], ['/vision', d.nav.vision], ['/about', d.nav.about], ['/founder', d.nav.founder], ['/contact', d.nav.contact]];
 ---
-
-<footer class="relative isolate mt-auto overflow-hidden border-t border-foam/[0.08]">
-  <div class="glow -z-10 bottom-[-40%] left-1/2 h-[30rem] w-[60rem] -translate-x-1/2 bg-current/25"></div>
-  <div class="wrap grid gap-14 pt-20 pb-10 md:grid-cols-12 md:pt-28">
+<footer class="pied" data-ton="nuit" data-plein>
+  <div class="cadre grid gap-12 pt-16 pb-14 md:grid-cols-12 md:pt-24">
     <div class="md:col-span-6">
-      <p class="max-w-[16ch] text-[clamp(2rem,1.3rem+2.6vw,3.6rem)] leading-[1.02] tracking-[-0.04em] font-[480]">{d.footer.tagline}</p>
-      <p class="mt-8 max-w-[44ch] text-[0.92rem] text-haze">{d.status}</p>
+      <p class="t moyen max-w-[15ch]">{d.footer.tagline}</p>
+      <p class="mt-6 flex items-center gap-4"><span class="puce"></span><strong class="font-[650]">{d.mot.statut}</strong></p>
     </div>
-    <nav class="md:col-span-3" aria-label="Footer">
-      <ul class="space-y-3 text-[0.97rem]">
-        <li><a class="text-haze hover:text-foam" href={href(lang, '/products')}>{d.nav.products}</a></li>
-        <li><a class="text-haze hover:text-foam" href={href(lang, '/innovation')}>{d.nav.innovation}</a></li>
-        <li><a class="text-haze hover:text-foam" href={href(lang, '/vision')}>{d.nav.vision}</a></li>
-        <li><a class="text-haze hover:text-foam" href={href(lang, '/about')}>{d.nav.about}</a></li>
-        <li><a class="text-haze hover:text-foam" href={href(lang, '/founder')}>{d.nav.founder}</a></li>
-        <li><a class="text-haze hover:text-foam" href={href(lang, '/contact')}>{d.nav.contact}</a></li>
-      </ul>
+    <nav class="md:col-span-2" aria-label={lang === 'fr' ? 'Pied de page' : 'Footer'}>
+      <ul>{liens.map(([to, l]) => <li><a class="inline-block py-1.5 hover:underline" href={href(lang, to)} data-nom={l}>{l}</a></li>)}</ul>
     </nav>
-    <div class="md:col-span-3 space-y-3 text-[0.97rem] [overflow-wrap:anywhere]">
-      <p>{site.city}, {lang === 'fr' ? 'Cameroun' : site.country}</p>
-      <p class="text-haze">{site.coordinates.lat}, {site.coordinates.lon}</p>
-      {contact.general && <p><a class="link" href={`mailto:${contact.general}`}>{contact.general}</a></p>}
-      {social.map((s) => <p><a class="link" href={s.url} rel="me noopener">{s.label}</a></p>)}
+    <div class="md:col-span-4 [overflow-wrap:anywhere]">
+      <p class="py-1.5">{site.city}, {lang === 'fr' ? 'Cameroun' : site.country}</p>
+      {contact.general && <p class="py-1.5"><a class="lien" href={`mailto:${contact.general}`}>{contact.general}</a></p>}
+      {social.map((s) => <p class="py-1.5"><a class="lien" href={s.url} rel="me noopener">{s.label}</a></p>)}
     </div>
   </div>
-  <!-- The name, made of the mesh: the points gather as the page ends. -->
-  <div class="wrap pb-4 pt-6">
-    <Finale />
+  <div class="cadre grid gap-6 pb-10 text-[0.88rem] md:grid-cols-12">
+    <details class="gris md:col-span-6">
+      <summary class="cursor-pointer py-2">{d.mot.legende} : {d.mot.sources.toLowerCase()}</summary>
+      <ul class="mt-2 space-y-1.5">{sources.map((s) => <li><a class="lien" href={s.url} rel="noopener">{s.nom}</a></li>)}</ul>
+      <p class="mt-3 max-w-[56ch]">{d.mot.sourcesNote}</p>
+    </details>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-1 md:col-span-6 md:justify-end">
+      <button type="button" class="min-h-11 hover:underline" data-action="mouvement" aria-pressed="true">{d.mot.mouvement} : <span class="oui">{d.mot.oui}</span><span class="non">{d.mot.non}</span></button>
+      <a class="py-2.5 hover:underline" href={href(lang, '/legal')} data-nom={d.nav.legal}>{d.nav.legal}</a>
+      <a class="py-2.5 hover:underline" href={href(lang, '/privacy')} data-nom={d.nav.privacy}>{d.nav.privacy}</a>
+      <span>© 2026 Droplet Labs</span>
+    </div>
   </div>
-  <div class="wrap flex flex-wrap items-center justify-between gap-4 border-t border-foam/[0.08] py-6 text-[0.85rem] text-haze">
-    <a href={href(lang, '/')} class="flex items-center gap-2" aria-label={d.nav.home}><Logo class="size-5 text-ice" /> © 2026 {d.footer.rights}</a>
-    <nav class="flex gap-6" aria-label={d.nav.legal}>
-      <a class="hover:text-foam" href={href(lang, '/legal')}>{d.nav.legal}</a>
-      <a class="hover:text-foam" href={href(lang, '/privacy')}>{d.nav.privacy}</a>
-    </nav>
-  </div>
+  <div data-p="bas"><p class="pied__nom t" aria-hidden="true" data-bat-doux>Droplet Labs</p></div>
 </footer>
+<style>
+  [aria-pressed='true'] .non, [aria-pressed='false'] .oui { display: none; }
+</style>

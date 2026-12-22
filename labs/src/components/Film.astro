@@ -1,0 +1,7 @@
+---
+// Une vraie séquence du film Droplet, lue seulement quand on la voit.
+interface Props { nom: string; ratio: string; label: string; class?: string }
+const { nom, ratio, label, class: cls = '' } = Astro.props;
+---
+<video class={`film ${cls}`} data-auto muted loop playsinline preload="none" poster={`/media/${nom}.jpg`} src={`/media/${nom}.mp4`} style={`aspect-ratio:${ratio}`} aria-label={label}></video>
+<style>.film { width: 100%; object-fit: cover; border-radius: clamp(14px, 1.6vw, 26px); background: #f2f3f5; }</style>

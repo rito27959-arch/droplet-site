@@ -3,7 +3,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Liquide from '../components/Liquide.astro';
+import police from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
 import { cleanPath, t, switchHref, type Lang } from '../i18n';
 import { founder, site } from '../config';
 
@@ -13,12 +13,13 @@ interface Props {
   description: string;
   /** Extra JSON-LD, only for facts that can be checked. */
   jsonLd?: Record<string, unknown>;
-  /** The home page: the drop splits into the five projects. */
-  accueil?: boolean;
-  /** The colour of the drop on this page (#rrggbb). */
-  goutte?: string;
+  /** Which scene the 3D stage plays on this page. */
+  page: string;
+  /** Tone of the top of the page: jour, nuit, bleu or accent. */
+  ton?: string;
+  accent?: string;
 }
-const { lang, title, description, jsonLd, accueil = false, goutte } = Astro.props;
+const { lang, title, description, jsonLd, page, ton = 'jour', accent } = Astro.props;
 const d = t[lang];
 const path = cleanPath(Astro.url.pathname);
 const canonical = new URL(path, Astro.site).href;
@@ -39,7 +40,7 @@ const website = {
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-ton={ton} style={accent ? `--accent-page:${accent}` : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -51,7 +52,8 @@ const website = {
     <link rel="alternate" hreflang="x-default" href={enUrl} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content={ton === 'nuit' ? '#15110e' : '#f3eee6'} />
+    <link rel="preload" href={police} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
@@ -68,111 +70,19 @@ const website = {
     <meta name="twitter:image" content={og} />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd ? [website, jsonLd] : website)} />
-    <script is:inline>
-      // Dark by default. Light only if this visitor chose it (kept in this browser only),
-      // applied before the first paint, and again after every page change.
-      (function () {
-        var apply = function () {
-          var t = null;
-          try { t = localStorage.getItem('theme'); } catch (e) {}
-          var el = document.documentElement;
-          if (t === 'light') el.dataset.theme = 'light'; else delete el.dataset.theme;
-          var m = document.querySelector('meta[name="theme-color"]');
-          if (m) m.setAttribute('content', t === 'light' ? '#eef5f7' : '#000000');
-        };
-        document.documentElement.classList.add('js');
-        apply();
-        document.addEventListener('astro:after-swap', function () { document.documentElement.classList.add('js'); apply(); });
-        window.__applyTheme = apply;
-      })();
-    </script>
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <ClientRouter fallback="swap" />
   </head>
-  <body class="min-h-dvh flex flex-col overflow-x-clip">
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn btn-light">{d.skip}</a>
-    <div id="progress" aria-hidden="true"></div>
-    <Liquide />
-    <Header lang={lang} />
-    <main id="main" class="flex-1" data-accueil={accueil ? 'oui' : 'non'} data-goutte={goutte}>
+  <body>
+    <a href="#main" class="bouton sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60]">{d.skip}</a>
+    <canvas id="scene" aria-hidden="true" transition:persist></canvas>
+    <Header lang={lang} ton={ton} />
+    <main id="main" data-page={page}>
       <slot />
     </main>
     <Footer lang={lang} />
-
-    <script>
-      // ── Motion for every page ────────────────────────────────────────
-      // Reveals, the lit manifesto, videos that play only when seen, and
-      // buttons that lean towards the pointer. Re-run after each page swap.
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let cleanups: (() => void)[] = [];
-
-      function init() {
-        cleanups.forEach((f) => f());
-        cleanups = [];
-        document.documentElement.classList.add('js');
-
-        // Reveal once, when 15% of the element is visible.
-        const io = new IntersectionObserver(
-          (entries) => entries.forEach((e) => {
-            if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-          }),
-          { threshold: 0.15, rootMargin: '0px 0px -5% 0px' },
-        );
-        document.querySelectorAll('[data-reveal],[data-lift],[data-rise]').forEach((el) => io.observe(el));
-        cleanups.push(() => io.disconnect());
-
-        // Videos: play when on screen, pause when not (battery, data).
-        const vids = new IntersectionObserver(
-          (entries) => entries.forEach((e) => {
-            const v = e.target as HTMLVideoElement;
-            if (e.isIntersecting && !calm) v.play().catch(() => {}); else v.pause();
-          }),
-          { threshold: 0.35 },
-        );
-        document.querySelectorAll('video[data-auto]').forEach((v) => vids.observe(v));
-        cleanups.push(() => vids.disconnect());
-
-        // The manifesto: each word lights up as it crosses 65% of the screen.
-        const lit = document.querySelectorAll<HTMLElement>('.lit-words .w');
-        if (lit.length && !calm) {
-          let raf = 0;
-          const tick = () => {
-            raf = 0;
-            const line = innerHeight * 0.68;
-            lit.forEach((w) => w.classList.toggle('on', w.getBoundingClientRect().top < line));
-          };
-          const onScroll = () => { if (!raf) raf = requestAnimationFrame(tick); };
-          addEventListener('scroll', onScroll, { passive: true });
-          tick();
-          cleanups.push(() => removeEventListener('scroll', onScroll));
-        }
-
-        // Buttons lean a few pixels towards the pointer (fine pointers only).
-        if (!calm && matchMedia('(pointer: fine)').matches) {
-          document.querySelectorAll<HTMLElement>('[data-magnet]').forEach((b) => {
-            const move = (e: PointerEvent) => {
-              const r = b.getBoundingClientRect();
-              const x = (e.clientX - r.left - r.width / 2) * 0.18;
-              const y = (e.clientY - r.top - r.height / 2) * 0.28;
-              b.style.transform = `translate(${x}px, ${y}px)`;
-            };
-            const leave = () => { b.style.transform = ''; };
-            b.addEventListener('pointermove', move);
-            b.addEventListener('pointerleave', leave);
-            cleanups.push(() => { b.removeEventListener('pointermove', move); b.removeEventListener('pointerleave', leave); });
-          });
-        }
-      }
-      // Header: hide when scrolling down past the hero, show when scrolling up.
-      // Progress: the hairline grows with the page.
-      let lastY = scrollY;
-      addEventListener('scroll', () => {
-        const y = scrollY, header = document.querySelector('header');
-        if (header) header.dataset.hidden = String(y > 400 && y > lastY && !calm);
-        lastY = y;
-        const max = document.documentElement.scrollHeight - innerHeight;
-        document.getElementById('progress')?.style.setProperty('--p', String(max > 0 ? y / max : 0));
-      }, { passive: true });
-      document.addEventListener('astro:page-load', init);
-    </script>
+    <div id="curseur" aria-hidden="true" transition:persist><i></i></div>
+    <div id="voile" aria-hidden="true" hidden transition:persist><span><b class="t"></b></span></div>
+    <script>import '../scripts/mouvement';</script>
   </body>
 </html>
