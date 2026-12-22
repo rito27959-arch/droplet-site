@@ -127,8 +127,11 @@ export class Jeu {
   private nettoyages: (() => void)[] = [];
   private camPos = new THREE.Vector3();
   private camVise = new THREE.Vector3();
+  private vue: { x: number; z: number; r: number; h: number };
+  private noms = 1;
 
   constructor(private toile: HTMLCanvasElement, private lieux: Lieu[], private cb: Callbacks) {
+    this.vue = { x: 0, z: 0, r: 40, h: 24 };
     this.rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, powerPreference: 'high-performance' });
     this.rendu.setPixelRatio(Math.min(devicePixelRatio || 1, this.petit ? 1.6 : 2));
     this.rendu.toneMapping = THREE.ACESFilmicToneMapping;
@@ -193,6 +196,39 @@ export class Jeu {
     document.addEventListener('visibilitychange', cache);
     this.nettoyages.push(() => document.removeEventListener('visibilitychange', cache));
     this.demarrer();
+  }
+
+  /** Change ce qui réagit aux découvertes (chaque page de l'accueil branche les siens). */
+  brancher(cb: Callbacks) {
+    this.cb = cb;
+  }
+
+  /** La caméra vole vers un lieu (une page = un endroit du quartier). */
+  viser(id: string) {
+    // Les noms flottants servent à s'orienter : vue d'ensemble seulement.
+    this.noms = id === 'accueil' || id === 'apercu' ? 1 : 0;
+    const l = this.lieux.find((x) => x.id === id);
+    if (l) this.vue = { x: l.x, z: l.z, r: 17, h: 9 };
+    else if (id === 'antenne') this.vue = { x: 9, z: -27, r: 15, h: 11 };
+    else if (id === 'apercu') this.vue = { x: 0, z: -2, r: 50, h: 36 };
+    else this.vue = { x: 0, z: 0, r: this.petit ? 46 : 40, h: this.petit ? 30 : 24 };
+  }
+
+  /** Quitte la partie (on change de page). */
+  quitter() {
+    this.actif = false;
+    this.touches.clear();
+    this.doigt = null;
+    if (this.procheId) {
+      this.procheId = null;
+      this.cb.proche(null);
+    }
+  }
+
+  /** Le monde est-il à l'écran ? (caché sous le contenu, il ne se dessine plus) */
+  montrer(v: boolean) {
+    this.visible = v || this.actif;
+    if (this.visible) this.demarrer();
   }
 
   /** Lance la partie : les touches répondent, la caméra suit la moto. */
@@ -630,9 +666,11 @@ export class Jeu {
       this.camVise.lerp(new THREE.Vector3(p.x - Math.sin(this.cap) * 4, 1.2, p.z - Math.cos(this.cap) * 4), k);
     } else {
       const a = this.calme ? 0.6 : t * 0.05 + 0.6;
-      const r = this.petit ? 46 : 40;
-      this.camPos.lerp(new THREE.Vector3(Math.sin(a) * r, this.petit ? 30 : 24, Math.cos(a) * r), k);
-      this.camVise.lerp(new THREE.Vector3(0, 0, this.petit ? -2 : 0), k);
+      const v = this.vue;
+      // En défilant, la caméra monte : le monde s'éloigne sous le contenu.
+      const monte = Math.min(1.5, scrollY / Math.max(1, innerHeight)) * 7;
+      this.camPos.lerp(new THREE.Vector3(v.x + Math.sin(a) * v.r, v.h + monte, v.z + Math.cos(a) * v.r), k);
+      this.camVise.lerp(new THREE.Vector3(v.x, 1.5 + monte * 0.4, v.z + (this.petit ? -2 : 0)), k);
     }
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.camVise);
@@ -652,7 +690,7 @@ export class Jeu {
       }
       (b.anneau.material as THREE.MeshBasicMaterial).opacity = this.decouverts.has(b.lieu.id) ? 0.35 : 0.75;
       // Le nom flottant s'efface de près, pour laisser voir l'enseigne.
-      if (b.etiquette) (b.etiquette.material as THREE.SpriteMaterial).opacity = this.actif ? THREE.MathUtils.clamp((d - 7) / 6, 0, 1) : 1;
+      if (b.etiquette) (b.etiquette.material as THREE.SpriteMaterial).opacity = this.actif ? THREE.MathUtils.clamp((d - 7) / 6, 0, 1) : this.noms;
     }
     if (proche !== this.procheId) {
       this.procheId = proche;

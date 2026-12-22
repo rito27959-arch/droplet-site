@@ -6,6 +6,7 @@ import Portrait from '../components/Portrait.astro';
 import { products } from '../products';
 import { t, href, type Lang } from '../i18n';
 import { site, contact, founder } from '../config';
+import { lieuxQuartier } from '../quartier';
 import ecranMessenger from '../assets/media/screen-messenger.png';
 import ecranDrop from '../assets/media/screen-drop.png';
 import kabi from '../assets/media/kabi.png';
@@ -18,28 +19,7 @@ const d = t[lang];
 const h = d.home;
 const m = h.monde;
 const j = h.jeu;
-const produit = (slug: string) => products.find((p) => p.slug === slug)!;
-const place = (id: keyof typeof j.lieux, x: number, z: number, couleur: string, slug: string | null) => {
-  const p = slug ? produit(slug) : null;
-  return {
-    id, x, z, couleur,
-    nom: j.lieux[id].nom,
-    enseigne: j.lieux[id].enseigne,
-    intro: j.lieux[id].intro,
-    titre: p ? p.name : 'Droplet Labs',
-    ligne: p ? p.line[lang] : '',
-    lien: p ? href(lang, `/products/${p.slug}`) : href(lang, '/founder'),
-    action: p ? `${j.voir} ${p.name}` : j.fondateur,
-  };
-};
-const lieux = [
-  place('marche', 0, 0, produit('droplet-messenger').accent, 'droplet-messenger'),
-  place('cyber', -21, -4, produit('droplet-drop').accent, 'droplet-drop'),
-  place('ecole', 21, -6, produit('kunfox').accent, 'kunfox'),
-  place('studio', -20, 19, produit('parole').accent, 'parole'),
-  place('garage', 21, 19, produit('nexfleet').accent, 'nexfleet'),
-  place('labs', 0, -25, '#0a6cff', null),
-];
+const lieux = lieuxQuartier(lang);
 const country = lang === 'fr' ? 'Cameroun' : site.country;
 const visuels: Record<string, ImageMetadata> = {
   'droplet-messenger': ecranMessenger,
@@ -53,9 +33,7 @@ const visuels: Record<string, ImageMetadata> = {
   <!-- ── Le quartier Droplet : un petit jeu en 3D (scripts/jeu.ts) ──────
        On conduit une moto-taxi ; chaque bâtiment fait découvrir un projet.
        Tout le contenu reste aussi plus bas, en texte, sans jouer.        -->
-  <section class="quartier" data-quartier aria-label={j.label} data-lieux={JSON.stringify(lieux.map(({ id, nom, enseigne, couleur, x, z }) => ({ id, nom: nom, enseigne: enseigne || nom.toUpperCase(), couleur, x, z })))}>
-    <canvas class="quartier__toile" data-jeu tabindex="-1" aria-hidden="true"></canvas>
-
+  <section class="quartier" data-quartier aria-label={j.label}>
     <div class="quartier__accueil" data-accueil-jeu>
       <div class="quartier__panneau">
         <p class="quartier__lieu">
@@ -72,6 +50,7 @@ const visuels: Record<string, ImageMetadata> = {
     </div>
 
     <div class="quartier__hud" data-hud hidden>
+      <button type="button" class="quartier__sortir" data-sortir>{j.sortir}</button>
       <p class="quartier__compteur"><span data-compte>0</span> / {lieux.length} <span class="text-[#52607a]">{j.compteur}</span></p>
       <p class="quartier__aide"><span class="aide-clavier">{j.aide}</span><span class="aide-tactile">{j.aideTactile}</span></p>
       <nav class="quartier__raccourcis" aria-label={j.aller}>
@@ -213,54 +192,62 @@ const visuels: Record<string, ImageMetadata> = {
   </script>
 
   <script>
-    import { Jeu, type Lieu } from '../scripts/jeu';
-    let jeu: Jeu | null = null;
-    let arret: (() => void) | null = null;
-
-    function demarrerQuartier() {
+    import type { Jeu } from '../scripts/jeu';
+    // Le monde 3D est celui du site entier (components/Quartier.astro) ;
+    // l'accueil y branche la partie : la moto, le compteur, les cartes.
+    function brancher(e: Event) {
+      const jeu = (e as CustomEvent<Jeu>).detail;
       const section = document.querySelector<HTMLElement>('[data-quartier]');
-      const toile = section?.querySelector<HTMLCanvasElement>('[data-jeu]');
-      if (!section || !toile) return;
-      const lieux: Lieu[] = JSON.parse(section.dataset.lieux ?? '[]');
+      if (!section || !jeu) return;
       const hud = section.querySelector<HTMLElement>('[data-hud]')!;
+      const accueil = section.querySelector<HTMLElement>('[data-accueil-jeu]')!;
       const compte = section.querySelector<HTMLElement>('[data-compte]')!;
       const bravo = section.querySelector<HTMLElement>('[data-bravo]')!;
+      const total = section.querySelectorAll('[data-carte]').length;
       let n = 0;
-      try {
-        jeu = new Jeu(toile, lieux, {
-          proche: (id) => section.querySelectorAll<HTMLElement>('[data-carte]').forEach((c) => (c.hidden = c.dataset.carte !== id)),
-          decouvert: () => {
-            n++;
-            compte.textContent = String(n);
-            if (n === lieux.length) { bravo.hidden = false; setTimeout(() => (bravo.hidden = true), 5000); }
-          },
-        });
-      } catch {
-        section.classList.add('quartier--sans-3d');
-        return;
-      }
-      const lancer = () => {
-        section.classList.add('en-jeu');
-        section.querySelector<HTMLElement>('[data-accueil-jeu]')!.hidden = true;
-        hud.hidden = false;
-        scrollTo({ top: section.offsetTop, behavior: 'smooth' });
-        jeu?.jouer();
+      jeu.brancher({
+        proche: (id) => section.querySelectorAll<HTMLElement>('[data-carte]').forEach((c) => (c.hidden = c.dataset.carte !== id)),
+        decouvert: () => {
+          n++;
+          compte.textContent = String(n);
+          if (n === total) { bravo.hidden = false; setTimeout(() => (bravo.hidden = true), 5000); }
+        },
+      });
+      const sortir = () => {
+        document.documentElement.classList.remove('en-jeu');
+        accueil.hidden = false;
+        hud.hidden = true;
+        jeu.quitter();
+        jeu.viser('accueil');
       };
-      section.querySelector('[data-jouer]')?.addEventListener('click', lancer);
-      section.querySelectorAll<HTMLButtonElement>('[data-aller]').forEach((b) => b.addEventListener('click', () => jeu?.allerA(b.dataset.aller!)));
-      arret = () => { jeu?.detruire(); jeu = null; };
+      section.querySelector('[data-jouer]')?.addEventListener('click', () => {
+        scrollTo({ top: 0, behavior: 'smooth' });
+        document.documentElement.classList.add('en-jeu');
+        accueil.hidden = true;
+        hud.hidden = false;
+        jeu.jouer();
+      });
+      section.querySelector('[data-sortir]')?.addEventListener('click', sortir);
+      section.querySelectorAll<HTMLButtonElement>('[data-aller]').forEach((b) => b.addEventListener('click', () => jeu.allerA(b.dataset.aller!)));
+      // Défiler vers le bas, c'est quitter la partie.
+      const surDefile = () => { if (document.documentElement.classList.contains('en-jeu') && scrollY > innerHeight * 0.4) sortir(); };
+      addEventListener('scroll', surDefile, { passive: true });
+      document.addEventListener('astro:before-swap', () => { removeEventListener('scroll', surDefile); document.documentElement.classList.remove('en-jeu'); }, { once: true });
     }
-    document.addEventListener('astro:page-load', demarrerQuartier);
-    document.addEventListener('astro:before-swap', () => { arret?.(); arret = null; });
+    document.addEventListener('quartier:pret', brancher);
   </script>
 </Base>
 
 <style>
   /* ── Le quartier ───────────────────────────────────────────────────── */
-  .quartier { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: linear-gradient(180deg, #9fd3ff, #fdebd6); color: #0b1020; }
-  .quartier__toile { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
-  .quartier.en-jeu .quartier__toile { touch-action: none; cursor: grab; }
-  .quartier__accueil { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 0 0 clamp(1.5rem, 4vh, 3rem); background: linear-gradient(90deg, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0) 55%); }
+  .quartier { position: relative; height: 100svh; min-height: 560px; overflow: hidden; color: #0b1020; }
+  .quartier__accueil, .quartier__hud, .quartier__carte, .quartier__bravo { z-index: 10; }
+  .quartier__hud { position: absolute; inset: 0; pointer-events: none; }
+  .quartier__hud > * { pointer-events: auto; }
+  .quartier__sortir { position: absolute; left: 50%; translate: -50% 0; top: 6.2rem; padding: 0.55rem 1rem; border-radius: 99px; background: rgb(255 255 255 / 0.92); font-weight: 600; font-size: 0.85rem; box-shadow: 0 8px 24px -14px rgb(11 16 32 / 0.5); }
+  .quartier__accueil { pointer-events: none; }
+  .quartier__panneau { pointer-events: auto; }
+  .quartier__accueil { position: absolute; inset: 0; z-index: 10; display: flex; align-items: flex-end; padding: 0 0 clamp(1.5rem, 4vh, 3rem); background: linear-gradient(90deg, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0) 55%); }
   .quartier__panneau { width: min(100% - 2rem, 80rem); margin-inline: auto; max-width: 80rem; }
   .quartier__panneau > * { max-width: 36rem; }
   .quartier__lieu { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.9rem; border-radius: 99px; background: rgb(255 255 255 / 0.85); backdrop-filter: blur(10px); font-size: 0.85rem; color: #33405a; }

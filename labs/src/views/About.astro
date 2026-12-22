@@ -11,7 +11,7 @@ const { lang } = Astro.props;
 const d = t[lang];
 const a = d.about;
 ---
-<Base lang={lang} title={a.title} description={a.description}>
+<Base lang={lang} lieu="labs" title={a.title} description={a.description}>
   <PageHead title={a.headline} />
 
   <section class="wrap grid gap-8 border-t border-foam/[0.08] py-20 md:grid-cols-12 md:gap-10 md:py-28">

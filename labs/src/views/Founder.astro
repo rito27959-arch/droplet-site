@@ -45,7 +45,7 @@ const jsonLd = founder.name
 // Le titre que Google affiche quand on cherche son nom.
 const titre = founder.name ? (lang === 'fr' ? `${founder.name}, fondateur` : `${founder.name}, founder`) : f.title;
 ---
-<Base lang={lang} title={titre} description={f.description} jsonLd={jsonLd}>
+<Base lang={lang} lieu="labs" title={titre} description={f.description} jsonLd={jsonLd}>
   <!-- A portrait lit from above, in deep water. -->
   <section class="relative isolate overflow-hidden">
     <div class="absolute inset-0 -z-10 bg-[radial-gradient(70%_60%_at_30%_10%,var(--color-photo)_0%,var(--color-deeper)_45%,var(--color-abyss)_80%)]"></div>

@@ -16,7 +16,7 @@ const mailto = (k: Key) => {
 };
 const hues = ['#22b4cb', '#8e7bff', '#2e8bff', '#12b68a'];
 ---
-<Base lang={lang} title={c.title} description={c.description}>
+<Base lang={lang} lieu="marche" title={c.title} description={c.description}>
   <PageHead title={c.headline} lead={c.lead}>
     {contact.general && (
       <a class="mt-12 inline-flex items-center gap-4 break-all text-[clamp(1.6rem,1rem+2.6vw,3.4rem)] tracking-[-0.035em] text-ice link" href={`mailto:${contact.general}`} data-reveal style="--d:450ms">

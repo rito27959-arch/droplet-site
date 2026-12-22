@@ -199,3 +199,26 @@ header > div:first-child { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3,
 /* With the drop drawn behind the page, the old header washes step back:
    they would otherwise hide it. */
 html.liquide-actif main .absolute.inset-0.\-z-10 { opacity: 0.35; }
+
+/* ── Le site entier vit dans le quartier ─────────────────────────────────
+   Le monde 3D est fixé derrière les pages (components/Quartier.astro).
+   La première partie de chaque page le laisse voir ; tout ce qui suit
+   glisse par-dessus, comme une feuille posée sur la ville.              */
+@layer components {
+  .feuilles > :first-child:not(.quartier) { position: relative; isolation: isolate; min-height: 92svh; display: flex; flex-direction: column; justify-content: flex-end; }
+  .feuilles > :first-child:not(.quartier) > [class*='-z-10'] { display: none; }
+  .feuilles > :first-child:not(.quartier)::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(var(--rgb-abyss), 0.95) 0%, rgba(var(--rgb-abyss), 0.78) 36%, rgba(var(--rgb-abyss), 0) 70%);
+  }
+  .feuilles > :first-child:not(.quartier) h1 { font-weight: 720; letter-spacing: -0.035em; }
+  .feuilles > :not(:first-child) { position: relative; background: var(--color-abyss); }
+  .feuilles > :nth-child(2) { border-radius: 44px 44px 0 0; box-shadow: 0 -40px 90px -40px rgba(11, 16, 32, 0.4); }
+  html.monde-actif footer { background: var(--color-trench); }
+  @media (max-width: 760px) {
+    .feuilles > :first-child:not(.quartier)::before {
+      background: linear-gradient(0deg, rgba(var(--rgb-abyss), 0.96) 0%, rgba(var(--rgb-abyss), 0.82) 45%, rgba(var(--rgb-abyss), 0) 80%);
+    }
+    .feuilles > :nth-child(2) { border-radius: 30px 30px 0 0; }
+  }
+}

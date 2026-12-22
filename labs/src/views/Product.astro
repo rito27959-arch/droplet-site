@@ -9,6 +9,7 @@ import screenDrop from '../assets/media/screen-drop.png';
 import paroleSession from '../assets/media/parole-session.png';
 import { products, type Product } from '../products';
 import { t, href, type Lang } from '../i18n';
+import { lieuDuProjet } from '../quartier';
 
 interface Props { lang: Lang; product: Product }
 const { lang, product: p } = Astro.props;
@@ -39,7 +40,7 @@ const phone = {
     alt: fr ? 'Parole : une question du jury, tirée de la page 18 du rapport' : 'Parole: a jury question, taken from page 18 of the report' },
 }[p.slug as 'parole'];
 ---
-<Base lang={lang} title={p.name} description={p.line[lang]} jsonLd={jsonLd} goutte={p.accent}>
+<Base lang={lang} lieu={lieuDuProjet[p.slug] ?? 'apercu'} title={p.name} description={p.line[lang]} jsonLd={jsonLd} goutte={p.accent}>
   <!-- A hero lit in the project's own colour. -->
   <header class="relative isolate overflow-hidden">
     <div class="absolute inset-0 -z-10" style={`background:radial-gradient(80% 70% at 75% 10%, color-mix(in oklab, ${p.accent} 18%, transparent) 0%, transparent 70%)`}></div>

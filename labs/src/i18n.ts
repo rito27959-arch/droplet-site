@@ -78,6 +78,7 @@ const en = {
         labs: { nom: 'Droplet Labs', enseigne: 'DROPLET LABS', intro: 'The headquarters: everything is designed and built here, from the interface to the servers.' },
       },
       fondateur: 'Meet the founder',
+      sortir: 'Leave the game',
     },
     monde: {
       title: 'Software that keeps working when the network doesn’t.',
@@ -466,6 +467,7 @@ const fr: typeof en = {
         labs: { nom: 'Droplet Labs', enseigne: 'DROPLET LABS', intro: 'Le QG : tout est conçu et construit ici, de l’interface jusqu’aux serveurs.' },
       },
       fondateur: 'Rencontrer le fondateur',
+      sortir: 'Quitter le jeu',
     },
     monde: {
       title: 'Des logiciels qui marchent quand le réseau ne marche plus.',

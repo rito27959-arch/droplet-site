@@ -1,0 +1,59 @@
+---
+// Le monde 3D derrière tout le site (scripts/jeu.ts). Il survit aux
+// changements de page : la caméra vole d'un lieu à l'autre au lieu de
+// recharger la scène. Chaque page dit où regarder (Base, prop « lieu »).
+import { lieuxQuartier } from '../quartier';
+import type { Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const lieux = lieuxQuartier(lang).map(({ id, nom, enseigne, couleur, x, z }) => ({ id, nom, enseigne, couleur, x, z }));
+---
+<canvas id="quartier" class="quartier-monde" aria-hidden="true" tabindex="-1" transition:persist data-lieux={JSON.stringify(lieux)}></canvas>
+
+<script>
+  import { Jeu } from '../scripts/jeu';
+  let jeu: Jeu | null = null;
+  let io: IntersectionObserver | null = null;
+
+  function installer() {
+    const toile = document.getElementById('quartier') as HTMLCanvasElement | null;
+    const main = document.querySelector<HTMLElement>('main');
+    if (!toile || !main) return;
+    if (!jeu) {
+      try {
+        jeu = new Jeu(toile, JSON.parse(toile.dataset.lieux ?? '[]'), { proche: () => {}, decouvert: () => {} });
+        (window as any).__quartier = jeu;
+        document.documentElement.classList.add('monde-actif');
+      } catch {
+        document.documentElement.classList.add('sans-monde');
+        return;
+      }
+    }
+    jeu.quitter();
+    jeu.viser(main.dataset.lieu || 'apercu');
+    // Quand le contenu recouvre tout l'écran, le monde cesse de se dessiner.
+    io?.disconnect();
+    const tete = main.firstElementChild;
+    if (tete) {
+      io = new IntersectionObserver(([e]) => jeu?.montrer(e.isIntersecting), { rootMargin: '0px 0px 0px 0px' });
+      io.observe(tete);
+    }
+    document.dispatchEvent(new CustomEvent('quartier:pret', { detail: jeu }));
+  }
+  document.addEventListener('astro:page-load', installer);
+</script>
+
+<style>
+  .quartier-monde {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100lvh;
+    z-index: -1;
+    display: block;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  :global(html.monde-actif) .quartier-monde { opacity: 1; }
+  :global(html.en-jeu) .quartier-monde { z-index: 5; touch-action: none; }
+</style>

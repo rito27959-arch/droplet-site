@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
+import Quartier from '../components/Quartier.astro';
 import Footer from '../components/Footer.astro';
 import { cleanPath, t, switchHref, type Lang } from '../i18n';
 import { founder, site } from '../config';
@@ -16,8 +17,10 @@ interface Props {
   accueil?: boolean;
   /** The colour of the drop on this page (#rrggbb). */
   goutte?: string;
+  /** Where the 3D camera looks on this page (a place of the neighbourhood). */
+  lieu?: string;
 }
-const { lang, title, description, jsonLd, accueil = false, goutte } = Astro.props;
+const { lang, title, description, jsonLd, accueil = false, goutte, lieu = 'apercu' } = Astro.props;
 const d = t[lang];
 const path = cleanPath(Astro.url.pathname);
 const canonical = new URL(path, Astro.site).href;
@@ -90,8 +93,9 @@ const website = {
   <body class="min-h-dvh flex flex-col overflow-x-clip">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn btn-light">{d.skip}</a>
     <div id="progress" aria-hidden="true"></div>
+    <Quartier lang={lang} />
     <Header lang={lang} />
-    <main id="main" class="flex-1" data-accueil={accueil ? 'oui' : 'non'} data-goutte={goutte}>
+    <main id="main" class="flex-1 feuilles" data-accueil={accueil ? 'oui' : 'non'} data-goutte={goutte} data-lieu={accueil ? 'accueil' : lieu}>
       <slot />
     </main>
     <Footer lang={lang} />

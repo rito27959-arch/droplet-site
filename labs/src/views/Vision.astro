@@ -17,7 +17,7 @@ const ring = v.apps.map((a, i) => {
   return { ...a, x: 50 + Math.cos(ang) * 38, y: 50 + Math.sin(ang) * 38 };
 });
 ---
-<Base lang={lang} title={v.title} description={v.description}>
+<Base lang={lang} lieu="antenne" title={v.title} description={v.description}>
   <PageHead title={v.motto} lead={v.lead}>
     <!-- The target, stated as a target. -->
     <div class="mt-14 grid gap-6 border-t border-foam/10 pt-10 md:grid-cols-12 md:items-end" data-reveal style="--d:500ms">
