@@ -1,124 +1,226 @@
 ---
-import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Mots from '../components/Mots.astro';
 import Film from '../components/Film.astro';
 import Kabi from '../components/Kabi.astro';
-import photo from '../assets/founder.jpg';
 import { products } from '../products';
 import { t, href, sources, type Lang } from '../i18n';
 import { founder } from '../config';
+import { T, debutProjet } from '../trajet';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t[lang], h = d.home, m = d.mot, fr = lang === 'fr';
-const phrases = (s: string) => s.split(/(?<=\.)\s/);
+const reperes: [string, string, number][] = fr
+  ? [['tambour', 'Tambour', T.phrases[0][0] + 0.45], ['relais', 'Relais', T.relais[0] + 0.45], ['projets', 'Projets', T.projets + 0.4], ['effi', 'Fondateur', T.photo[1] + 0.2], ['passer', 'Passer le mot', T.total]]
+  : [['tambour', 'Drum', T.phrases[0][0] + 0.45], ['relais', 'Relay', T.relais[0] + 0.45], ['projets', 'Projects', T.projets + 0.4], ['effi', 'Founder', T.photo[1] + 0.2], ['passer', 'Pass it on', T.total]];
+// Les noms des projets autour de lui (en % de l'écran), et le tracé qui y mène.
+const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
+const arcs = places.map(([x, y], i) => { const b = x < 50 ? 27 : 74, dx = x < 50 ? 40 + i * 2 : 60 - (i - 2) * 2, dy = 86 - (i % 3) * 5; return `M${dx * 1.6} ${dy} Q${((dx + b) / 2 + (x < 50 ? -9 : 9)) * 1.6} ${Math.min(dy, y) - 4} ${b * 1.6} ${y + 2.6}`; });
+const arcsP = products.map((_, i) => `M23 50 Q${[9, 15, 27, 35, 40][i]} 51 ${[8, 20, 33, 11, 30][i]} ${i < 3 ? 60 : 65}`);
 ---
 <Base lang={lang} title={h.title} description={h.description} page="accueil">
-  <!-- 1 ── Le tambour, entre les deux moitiés du titre -->
-  <section class="heros" data-ton="jour" data-zone="heros" data-rythme>
-    <h1 class="heros__titre derriere" data-titre-onde>
-      {m.lignes.map((l, i) => <span class={`heros__l heros__l${i}`} data-mot data-long={l.length}>{l.toUpperCase()}</span>)}
-    </h1>
-    <div class="heros__cadre" data-zone="heros-cadre" data-pose-accueil>
-      <picture class="heros__fixe"><source media="(max-aspect-ratio: 85/100)" srcset="/fixe/heros-mobile.webp" /><img src="/fixe/heros.webp" alt="" width="1500" height="1000" fetchpriority="high" /></picture>
-    </div>
-    <button type="button" class="heros__frapper devant" data-action="frapper" aria-label={m.frapper}></button>
-    <div class="heros__sous devant" data-zone="heros-texte" data-calme>
-      <p class="chapo">{m.sous}</p>
-      <p class="mt-4 flex items-center gap-4"><span class="puce"></span><strong class="font-[650]">{m.statut}</strong></p>
-    </div>
-    <p class="heros__indice devant mono" aria-hidden="true">{m.touchez}</p>
-  </section>
+  <!-- Les repères : des liens directs vers chaque partie du voyage. -->
+  {reperes.map(([id, , v]) => <span id={id} class="repere" style={`--v:${v}`}></span>)}
+  <nav class="fil" aria-label={fr ? 'Parties de la page' : 'Parts of the page'}>{reperes.map(([id, nom]) => <a href={`#${id}`}><span>{nom}</span></a>)}</nav>
+  <div id="sol" aria-hidden="true"></div>
 
-  <!-- 2 ── Avant les réseaux : la caméra entre dans le bois -->
-  <section class="avant" data-ton="nuit" data-zone="avant" data-p="epingle" data-n="3">
-    <div class="avant__vue">
-      <h2 class="avant__titre devant mono">{m.avantTitre}</h2>
-      <div class="avant__phrases devant">
-        {m.avant.map((p, i) => <p class="avant__p t" data-i={i}>{p.split(' ').map((w, k) => <><span class="w"><span style={`--i:${k}`}>{w}</span></span>{' '}</>)}</p>)}
-      </div>
-      <p class="avant__src devant mono">{m.sources} : {sources.map((s, i) => <>{i > 0 && ', '}<a class="underline underline-offset-4" href={s.url} rel="noopener">{s.nom.split(',')[0]}</a></>)}</p>
-    </div>
-  </section>
-
-  <!-- 3 ── Le réseau tombe, les téléphones se passent le mot -->
-  <section class="relais" data-ton="nuit" data-zone="relais" data-p="epingle" data-n="4">
-    <div class="relais__vue">
-      <div class="relais__tete devant">
-        <h2 class="relais__t">
-          <span class="grand" data-e="0">{m.puis}</span>
-          <span class="grand" data-e="1">{m.relais}</span>
-        </h2>
-      </div>
-      <p class="relais__reseau devant mono" aria-hidden="true"><span class="barres">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}></i>)}</span><span>{m.pasDeReseau}</span></p>
-      <p class="relais__txt chapo devant">{m.relaisTexte}</p>
-      <div class="relais__fixe" aria-hidden="true"><img src="/fixe/relais.webp" alt="" loading="lazy" width="1500" height="900" /></div>
-    </div>
-  </section>
-
-  <!-- 4 ── Cinq projets, cinq couleurs pleines -->
-  <section class="projets devant" aria-label={m.projets}>
-    {products.map((p, i) => (
-      <article class={`panneau panneau--${p.slug}`} style={`--accent:${p.accent};--long:${p.name.length};--z:${i}`} data-ton="accent" data-plein data-p="entre">
-        <div class="panneau__fond">
-          <div class="panneau__haut mono"><span>{String(i + 1).padStart(2, '0')} / 05</span><span>{p.stage[lang]}</span></div>
-          <h2 class="panneau__nom t">{p.name}</h2>
-          <div class="panneau__texte">
-            <p class="petit t">{p.line[lang]}</p>
-            <a class="bouton mt-7" href={href(lang, `/products/${p.slug}`)} data-accent={p.accent} data-nom={p.name} aria-label={`${m.ouvrir} : ${p.name}`}>{m.ouvrir}</a>
+  <div class="voyage" style={`--total:${T.total}`}>
+    <div class="monde">
+      <!-- 1 ── Le tambour, entre les deux moitiés du titre -->
+      <section class="heros" id="tambour-haut">
+        <h1 class="heros__titre" data-titre-onde="heros">
+          {m.lignes.map((l, i) => <span class={`heros__l heros__l${i}`} data-mot>{l.toUpperCase()}</span>)}
+        </h1>
+        <div class="heros__cadre" data-zone="heros-cadre">
+          <picture class="heros__fixe"><source media="(max-aspect-ratio: 85/100)" srcset="/fixe/heros-mobile.webp" /><img src="/fixe/heros.webp" alt="" width="1500" height="1000" fetchpriority="high" /></picture>
+        </div>
+        <div class="heros__plan arret arret--pres" data-de="-1" data-ent="0" data-a={T.plonge + 0.3} data-sor="0.45">
+          <button type="button" class="heros__frapper" data-action="frapper" aria-label={m.frapper}></button>
+          <div class="heros__sous" data-zone="heros-texte" data-calme>
+            <p class="chapo">{m.sous}</p>
+            <p class="mt-4 flex items-center gap-4"><span class="puce"></span><strong class="font-[650]">{m.statut}</strong></p>
           </div>
-          <div class="panneau__media">
-            {p.slug === 'droplet-messenger' && <Film nom="messenger" ratio="16/9" label={fr ? 'Trois téléphones se passent un message sans réseau' : 'Three phones pass a message along without a network'} />}
-            {p.slug === 'droplet-drop' && <Film nom="drop-group" ratio="1280/466" label={fr ? 'Un ordinateur envoie les mêmes fichiers à plusieurs téléphones' : 'A laptop sends the same files to several phones'} />}
-            {p.slug === 'kunfox' && <Kabi lang={lang} />}
-            {p.slug === 'parole' && <img src="/fixe/parole.webp" alt={fr ? 'Deux écrans de Parole : l’accueil et une question du jury' : 'Two Parole screens: the home page and a question from the jury'} loading="lazy" width="1400" height="1100" />}
-            {p.slug === 'nexfleet' && <img src="/fixe/nexfleet.webp" alt={fr ? 'NexFleet sur un ordinateur : une mission et son tracé GPS (données de démonstration)' : 'NexFleet on a laptop: a mission and its GPS track (demo data)'} loading="lazy" width="1500" height="1000" />}
+          <p class="heros__indice mono" aria-hidden="true">{m.touchez}</p>
+        </div>
+      </section>
+
+      <!-- 2 ── À l'intérieur du nkul : on passe à côté des phrases -->
+      <section class="avant" aria-labelledby="avant-t">
+        <h2 id="avant-t" class="avant__titre mono arret arret--fixe" data-de={T.dedans} data-a={T.lumiere + 0.3}>{m.avantTitre}</h2>
+        {m.avant.map((p, i) => <p class={`avant__p t arret arret--passe arret--${i % 2 ? 'd' : 'g'}`} data-de={T.phrases[i][0]} data-a={T.phrases[i][1]} data-ent="0.34" data-sor="0.26"><span>{p}</span></p>)}
+        <p class="avant__src mono arret arret--fixe" data-de={T.dedans + 0.2} data-a={T.lumiere + 0.3}>{m.sources} : {sources.map((s, i) => <>{i > 0 && ', '}<a class="underline underline-offset-4" href={s.url} rel="noopener">{s.nom.split(',')[0]}</a></>)}</p>
+      </section>
+
+      <!-- 3 ── La nuit : le message vole de téléphone en téléphone -->
+      <section class="relais">
+        <h2 class="relais__t relais__t1 grand arret" data-de={T.chute[0] + 0.12} data-a={T.chute[1]}><span>{m.puis}</span></h2>
+        <p class="relais__reseau mono arret arret--fixe" data-de={T.chute[0]} data-a={T.chute[1] + 0.1} aria-hidden="true"><span class="barres">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}></i>)}</span><span>{m.pasDeReseau}</span></p>
+        <h2 class="relais__t relais__t2 grand arret" data-de={T.relais[0]} data-a={T.relais[1]}><span>{m.relais}</span></h2>
+        <p class="relais__txt chapo arret arret--fixe" data-de={T.relais[0] + 0.22} data-a={T.relais[1]}><span>{m.relaisTexte}</span></p>
+        <div class="relais__fixe" aria-hidden="true"><img src="/fixe/relais.webp" alt="" loading="lazy" width="1500" height="900" /></div>
+      </section>
+
+      <!-- 4 ── Les projets : cinq lieux, l'onde mène de l'un à l'autre -->
+      <section class="projets" aria-label={m.projets}>
+        {products.map((p, i) => (<>
+          {i > 0 && <span class="onde" aria-hidden="true" style={`background:${i % 2 ? 'var(--ivoire)' : 'var(--bleu)'}`}></span>}
+          <article class={`lieu lieu--${p.slug}`} style={`--accent:${p.accent};--long:${p.name.length}`} data-etat="hors" data-i={i} data-debut={debutProjet(i)} data-ox={[0.5, 0.78, 0.6, 0.62, 0.7][i]} data-oy={[0.5, 0.62, 0.6, 0.6, 0.55][i]} data-fin={i === 4 ? T.trame[0] : undefined}>
+            <div class="lieu__plan" data-de={debutProjet(i) - (i ? 0.3 : 0.02)} data-ent="0.42" data-a={i === 4 ? T.trame[0] + 0.3 : debutProjet(i + 1) + 0.02} data-sor="0.44">
+              <span class="lieu__trame" aria-hidden="true"></span>
+              <div class="lieu__haut mono"><span>{String(i + 1).padStart(2, '0')} / 05</span><span>{p.stage[lang]}</span></div>
+              <h2 class="lieu__nom t">{p.name}</h2>
+              <div class="lieu__media">
+                {p.slug === 'droplet-messenger' && <Film nom="messenger" ratio="16/9" label={fr ? 'Trois téléphones se passent un message sans réseau' : 'Three phones pass a message along without a network'} />}
+                {p.slug === 'droplet-drop' && <Film nom="drop-group" ratio="1280/466" label={fr ? 'Un ordinateur envoie les mêmes fichiers à plusieurs appareils' : 'A computer sends the same files to several devices'} />}
+                {p.slug === 'kunfox' && <Kabi lang={lang} />}
+                {p.slug === 'parole' && <img src="/fixe/parole.webp" alt={fr ? 'Deux écrans de Parole : l’accueil et une question du jury' : 'Two Parole screens: the home page and a question from the jury'} loading="lazy" width="1400" height="1100" />}
+                {p.slug === 'nexfleet' && <img src="/fixe/nexfleet.webp" alt={fr ? 'NexFleet sur un ordinateur : une mission et son tracé GPS (données de démonstration)' : 'NexFleet on a laptop: a mission and its GPS track (demo data)'} loading="lazy" width="1500" height="1000" />}
+              </div>
+              <div class="lieu__texte">
+                <p class="petit t">{p.line[lang]}</p>
+                <a class="bouton mt-6" href={href(lang, `/products/${p.slug}`)} data-accent={p.accent} data-nom={p.name} aria-label={`${m.ouvrir} : ${p.name}`}>{m.ouvrir}</a>
+              </div>
+            </div>
+          </article>
+        </>))}
+      </section>
+
+      <!-- 5 ── Effi : les cinq couleurs se défont en points et dessinent son visage -->
+      <section class="effi" aria-labelledby="effi-t">
+        <p class="effi__nom" data-titre-onde="effi" aria-hidden="true"><span data-mot>EFFI</span></p>
+        <img class="effi__fixe" src="/portrait/effi.webp" alt={founder.name ? `${fr ? 'Portrait de' : 'Portrait of'} ${founder.name}` : d.portraitAlt} width="853" height="1280" loading="lazy" />
+        <div class="effi__plan" data-de={T.liens[0]} data-a={T.recul[0] + 0.2} data-ent="0.6" data-sor="0.3">
+          <svg class="effi__liens gd" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true">{products.map((p, i) => <path d={arcs[i]} pathLength="1" style={`--c:${p.accent};--i:${i}`} />)}</svg>
+          <svg class="effi__liens pt" viewBox="0 0 46 100" preserveAspectRatio="none" aria-hidden="true">{products.map((p, i) => <path d={arcsP[i]} pathLength="1" style={`--c:${p.accent};--i:${i}`} />)}</svg>
+          <ul class="effi__projets">{products.map((p, i) => <li style={`--c:${p.accent};--x:${places[i][0]}%;--y:${places[i][1]}%;--i:${i}`} class={places[i][0] > 50 ? 'dr' : ''}><a class="t" href={href(lang, `/products/${p.slug}`)} data-accent={p.accent} data-nom={p.name}>{p.name}</a></li>)}</ul>
+          <div class="effi__txt">
+            <h2 id="effi-t" class="moyen">{m.fondateur}</h2>
+            <p class="mt-4">{h.founderText}</p>
+            <a class="bouton mt-6" href={href(lang, '/founder')} data-nom={d.nav.founder}>{h.founderLink}</a>
           </div>
         </div>
-      </article>
-    ))}
-  </section>
+      </section>
 
-  <!-- 5 ── Le fondateur, révélé par un cercle -->
-  <section class="qui devant" data-ton="jour" data-p="passe">
-    <div class="qui__photo"><Picture src={photo} alt={founder.name ? `${d.portraitAlt.split(' ')[0]} ${fr ? 'de' : 'of'} ${founder.name}` : d.portraitAlt} formats={['avif', 'webp']} widths={[420, 640, 853]} sizes="(min-width: 48rem) 46vw, 92vw" class="qui__img" /></div>
-    <span class="qui__anneau" aria-hidden="true"></span><span class="qui__anneau qui__anneau--2" aria-hidden="true"></span>
-    <div class="qui__txt">
-      <Mots texte={m.fondateur} class="geant" />
-      {phrases(h.founderText).map((x, i) => <p class="chapo monte mt-6" data-vu style={`--r:${200 + i * 120}ms`}>{x}</p>)}
-      <a class="bouton mt-9 monte" data-vu style="--r:420ms" href={href(lang, '/founder')} data-nom={d.nav.founder}>{h.founderLink}</a>
+      <!-- 6 ── La caméra recule : le tambour, de loin, et le mot à passer -->
+      <section class="finale">
+        <h2 class="finale__t geant arret" data-de={T.recul[0] + 0.5} data-a="99" data-ent="0.4" data-bat><span>{m.finTitre}</span></h2>
+        <div class="finale__cadre" data-zone="finale-cadre"><img class="fixe0" src="/fixe/dessus.webp" alt="" loading="lazy" width="1200" height="1000" /></div>
+        <div class="finale__bas arret arret--fixe" data-de={T.recul[0] + 0.7} data-a="99">
+          <p class="petit t max-w-[20ch]">{m.finTexte}</p>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" class="bouton" data-action="passer" data-url={href(lang, '/')} data-fait={m.copie}><span data-dit>{m.passer}</span></button>
+            <a class="bouton contour" href={href(lang, '/contact')} data-nom={d.nav.contact}>{d.nav.contact}</a>
+          </div>
+        </div>
+      </section>
     </div>
-  </section>
-
-  <!-- 6 ── Finale : à vous de passer le mot -->
-  <section class="finale devant-fond" data-ton="bleu" data-zone="finale" data-rythme>
-    <Mots texte={m.finTitre} class="finale__t geant devant" data-bat />
-    <div class="finale__cadre" data-zone="finale-cadre"><img class="fixe0" src="/fixe/dessus.webp" alt="" loading="lazy" width="1200" height="1000" /></div>
-    <div class="finale__bas devant">
-      <p class="petit t max-w-[20ch]">{m.finTexte}</p>
-      <div class="flex flex-wrap gap-3">
-        <button type="button" class="bouton" data-action="passer" data-url={href(lang, '/')} data-fait={m.copie}><span data-dit>{m.passer}</span></button>
-        <a class="bouton contour" href={href(lang, '/contact')} data-nom={d.nav.contact}>{d.nav.contact}</a>
-      </div>
-    </div>
-  </section>
+  </div>
 </Base>
 <style is:global>
-
-  /* 1 */
-  .heros { height: 100svh; min-height: 560px; overflow: clip; }
+  /* Sans le voyage (pas de WebGL, mouvement réduit), la page se lit de haut en bas.
+     Avec lui, .monde reste à l'écran et chaque arrêt traverse la profondeur. */
+  .repere { position: absolute; top: 0; } .fil { display: none; }
+  .heros { position: relative; height: 100svh; min-height: 560px; }
   .heros__titre { position: absolute; inset: 0; font-size: min(27.5vw, 47svh); line-height: 0.8; letter-spacing: -0.05em; --wd: 75; }
   .heros__l { position: absolute; white-space: nowrap; line-height: 0.8; }
   .heros__l0 { left: calc(var(--marge) * 0.7); top: 78px; }
   .heros__l1 { right: calc(var(--marge) * 0.9); bottom: 10px; }
-  .toile.titre-onde .heros__titre { opacity: 0; }
   .heros__cadre { position: absolute; left: 50%; top: 51%; width: min(76vw, 118svh); aspect-ratio: 3 / 2; transform: translate(-50%, -50%); }
   .heros__fixe img { width: 100%; height: 100%; object-fit: contain; transition: opacity 0.3s 0.15s; }
-  .nkul-pret .heros__fixe img { opacity: 0; }
   .heros__frapper { position: absolute; inset: 24% 14%; border-radius: 40%; }
   .heros__sous { position: absolute; right: var(--marge); top: 100px; width: min(24vw, 23em); }
   .heros__indice { position: absolute; left: var(--marge); bottom: 26px; }
-  @media (max-aspect-ratio: 85/100) {
+  .avant, .relais { padding: 90px var(--marge); }
+  .avant__p { font-size: clamp(2.5rem, 6.2vw, 6.2rem); line-height: 0.95; --wd: 80; max-width: 17ch; margin: 0.6em 0; }
+  .relais__t { max-width: 18ch; margin-bottom: 0.4em; font-size: clamp(2.7rem, 6.1vw, 6rem); }
+  .relais__reseau { display: none; }
+  .barres { display: flex; align-items: flex-end; gap: 6px; }
+  .barres i { width: 13px; height: calc(16px + var(--i) * 14px); border-radius: 3px; background: currentColor; transform-origin: 50% 100%; }
+  .lieu { position: relative; background: var(--accent); color: var(--ebene); overflow: clip; min-height: 100svh; }
+  .lieu .bouton { background: var(--ebene); color: #fff; --signal-b: #fff; --texte-b: var(--ebene); }
+  .lieu__plan { position: absolute; inset: 0; }
+  .lieu__haut { position: absolute; inset: 82px var(--marge) auto; display: flex; justify-content: space-between; }
+  .lieu__nom { position: absolute; left: calc(var(--marge) * 0.8); top: 110px; font-size: min(calc(248vw / var(--long)), 42svh); line-height: 0.9; letter-spacing: -0.05em; --wd: 75; white-space: nowrap; }
+  .lieu__texte { position: absolute; left: var(--marge); bottom: 40px; width: min(29vw, 24em); }
+  .lieu__media { position: absolute; right: var(--marge); bottom: 0; }
+  .lieu__media img { width: 100%; height: auto; }
+  .lieu--droplet-messenger .lieu__media { bottom: 40px; width: min(60vw, 98svh); }
+  .lieu--droplet-drop .lieu__media { bottom: 40px; width: 64vw; }
+  .lieu--kunfox .lieu__media { width: min(50vw, 74svh); right: 7vw; bottom: -5svh; }
+  .lieu--parole .lieu__media { width: min(56vw, 104svh); right: 2vw; bottom: -9svh; }
+  .lieu--nexfleet .lieu__media { width: min(62vw, 112svh); right: 0; }
+  .lieu__trame, .onde { display: none; }
+  .effi { position: relative; height: 100svh; min-height: 620px; overflow: clip; background: var(--ebene); color: var(--ivoire); }
+  .effi__nom { position: absolute; left: 0; right: 0; top: 74px; text-align: center; font-family: var(--titres); font-weight: 800; --wd: 100; font-stretch: 100%; font-size: min(46vw, 78svh); line-height: 0.74; letter-spacing: -0.045em; }
+  .effi__nom span { display: inline-block; line-height: 0.74; padding-top: 0.03em; }
+  .effi__fixe { position: absolute; left: 50%; top: calc(12.5svh - 7.6svh); height: 103svh; width: auto; max-width: none; transform: translateX(-50%); }
+  .effi__plan { position: absolute; inset: 0; }
+  .effi__liens { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .effi__liens path { fill: none; stroke: var(--c); stroke-width: 0.34; } .effi__liens.pt { display: none; }
+  .effi__projets li { position: absolute; left: var(--x); top: var(--y); } .effi__projets li.dr { left: auto; right: calc(100% - var(--x)); }
+  .effi__projets a { display: flex; align-items: center; gap: 0.35em; min-height: 44px; color: var(--c); font-size: clamp(1.5rem, 2.7vw, 2.7rem); line-height: 1; --wd: 80; }
+  .effi__projets a::before { content: ''; width: 0.4em; height: 0.4em; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 0.18em var(--ebene), 0 0 0 0.24em var(--c); transition: box-shadow 0.5s var(--sortie); margin: 0 0.25em; } .effi__projets .dr a { flex-direction: row-reverse; }
+  .effi__projets a:hover::before { box-shadow: 0 0 0 0.4em var(--ebene), 0 0 0 0.48em var(--c); }
+  .effi__txt { position: absolute; left: var(--marge); bottom: 38px; width: min(27vw, 25em); font-size: 0.98rem; }
+  .effi .bouton { background: var(--ivoire); color: var(--ebene); }
+  .finale { position: relative; height: 100svh; min-height: 640px; background: var(--bleu); color: #fff; }
+  .finale__t { position: absolute; left: 0; right: 0; top: 84px; text-align: center; white-space: nowrap; font-size: min(17vw, 34svh); }
+  .finale__cadre { position: absolute; left: 50%; top: 57%; width: min(70vw, 88svh); aspect-ratio: 6 / 5; transform: translate(-50%, -50%); }
+  .finale__bas { position: absolute; inset: auto var(--marge) 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; }
+  .finale .bouton { background: #fff; color: var(--bleu); --signal-b: var(--ebene); } .finale .contour { background: none; color: #fff; }
+
+  /* ── Le voyage ── */
+  .js:not([data-niveau='0']) {
+    main { position: relative; }
+    .voyage { height: calc((var(--total) + 1) * 100svh); }
+    .monde { position: sticky; top: 0; z-index: 2; height: 100svh; overflow: clip; perspective: 1000px; }
+    .monde > section { position: absolute; inset: 0; height: auto; min-height: 0; padding: 0; overflow: visible; background: none; pointer-events: none; color: inherit; }
+    .repere { top: calc(var(--v) * 100svh); }
+    .relais__fixe, .effi__fixe { display: none; }
+    .relais__reseau { display: flex; }
+
+    /* Un arrêt : --e 0→1 il arrive du fond, --s 0→1 il passe derrière nous. */
+    .arret { position: absolute; margin: 0; --e: 0; --s: 0; opacity: calc(var(--e) * var(--e) * (1 - var(--s) * 1.15)); transform: translate3d(calc(var(--s) * var(--dx, -12vw)), 0, calc((1 - var(--e)) * -1500px + var(--s) * 620px)); }
+    .arret--fixe { transform: translateY(calc((1 - var(--e)) * 26px)); opacity: calc(var(--e) * (1 - var(--s) * 1.3)); }
+    .arret--pres { inset: 0; }
+    .arret--d { --dx: 14vw; }
+    [data-etat='la'] :is(a, button), .arret[data-etat='la']:is(button) { pointer-events: auto; }
+    &.toile.titre-onde .heros__titre { opacity: 0; }
+    &.nkul-pret .heros__fixe img { opacity: 0; }
+    .avant__titre { left: var(--marge); top: 88px; }
+    .avant__src { left: var(--marge); right: var(--marge); bottom: 26px; }
+    .avant__p { bottom: 84px; max-width: 14ch; font-size: clamp(2.5rem, 5.7vw, 5.7rem); text-shadow: 0 0 60px rgb(21 17 14 / 0.9), 0 0 18px rgb(21 17 14 / 0.6); }
+    .avant__p.arret--g { left: 7vw; } .avant__p.arret--d { right: 7vw; }
+    .relais__t1 { left: var(--marge); top: 30svh; max-width: 8ch; }
+    .relais__t2 { left: var(--marge); top: 96px; max-width: min(21ch, 64vw); --wd: 80; }
+    .relais__reseau { left: var(--marge); bottom: 38px; flex-direction: column; gap: 10px; }
+    .relais__reseau .barres i { transform: scaleY(clamp(0.09, calc(1 - (var(--e) - (3 - var(--i)) * 0.18) * 3.2), 1)); }
+    .relais__txt { right: var(--marge); top: 104px; max-width: min(21em, 27vw); }
+    .onde { display: block; position: absolute; inset: 0; opacity: 0; }
+    .lieu { position: absolute; inset: 0; min-height: 0; }
+    .lieu[data-etat='hors'] { opacity: 0; }
+    .lieu[data-etat='la'] :is(a, .kabi) { pointer-events: auto; }
+    /* Dans un lieu, le nom est loin, l'image est proche : on les dépasse à des vitesses différentes. */
+    .lieu__plan { --e: 0; --s: 0; perspective: 1000px; }
+    .lieu__nom { transform: translate3d(calc(var(--s) * -10vw), 0, calc((1 - var(--e)) * -1300px + var(--s) * 260px)); transform-origin: 0 50%; }
+    .lieu__media { transform: translate3d(calc((1 - var(--e)) * 6vw + var(--s) * 12vw), calc((1 - var(--e)) * 34svh + var(--s) * 8svh), calc((1 - var(--e)) * -420px + var(--s) * 560px)); }
+    .lieu__texte, .lieu__haut { opacity: calc(var(--e) * 2 - 1 - var(--s) * 1.6); transform: translate3d(calc(var(--s) * -8vw), calc((1 - var(--e)) * 40px), 0); }
+    .lieu__trame { display: block; position: absolute; inset: -30%; background: radial-gradient(circle, rgb(21 17 14 / 0.2) 2.2px, transparent 2.8px) 0 0 / 44px 44px; transform: scale(calc(0.8 + var(--e) * 0.25 + var(--s) * 0.8)); }
+    .effi__nom { opacity: 0; }
+    .effi__plan { --e: 0; --s: 0; }
+    .effi__plan[data-etat='la'] a { pointer-events: auto; }
+    .effi__liens { opacity: calc(var(--e) * 6 - var(--s) * 7); }
+    .effi__liens path { stroke-dasharray: 1 1.1; stroke-dashoffset: calc(1 - clamp(0, var(--e) * 1.9 - var(--i) * 0.17, 1)); }
+    .effi__projets li { opacity: calc(clamp(0, (var(--e) * 1.9 - var(--i) * 0.17 - 0.6) * 4, 1) - var(--s) * 1.4); }
+    .effi__txt { opacity: calc(clamp(0, var(--e) * 3 - 1.6, 1) - var(--s) * 1.4); transform: translateY(calc((1 - var(--e)) * 40px)); }
+    .finale { color: #fff; }
+    .fil { position: fixed; right: 12px; top: 50%; z-index: 40; display: grid; gap: 2px; transform: translateY(-50%); }
+    .fil a { position: relative; display: grid; place-items: center; width: 28px; height: 28px; }
+    .fil a::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; transition: transform 0.3s; }
+    .fil a:hover::before, .fil a:focus-visible::before { transform: scale(1.8); }
+    .fil span { position: absolute; right: 100%; padding: 4px 10px; border-radius: 99px; background: var(--ebene); color: var(--ivoire); font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .fil a:hover span, .fil a:focus-visible span { opacity: 1; }
+  }
+  @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) {
     .heros__titre { font-size: 27.5vw; }
     .heros__l0 { top: 74px; font-size: 1.28em; left: 10px; }
     .heros__l1 { bottom: 184px; right: 12px; }
@@ -127,101 +229,26 @@ const phrases = (s: string) => s.split(/(?<=\.)\s/);
     .heros__sous { right: auto; left: var(--marge); top: auto; bottom: 22px; width: calc(100% - 2 * var(--marge)); }
     .heros__sous .chapo { font-size: 1.06rem; line-height: 1.35; }
     .heros__indice { display: none; }
-  }
-
-  /* 2 */
-  .avant { height: 380svh; }
-  .avant__vue { position: sticky; z-index: 2; top: 0; height: 100svh; overflow: clip; }
-  .avant__titre { position: absolute; left: var(--marge); top: 84px; letter-spacing: 0.02em; }
-  .avant__phrases { position: absolute; inset: auto var(--marge) 74px; }
-  .avant__p { position: absolute; bottom: 0; left: 0; max-width: 15ch; font-size: clamp(2.6rem, 6.6vw, 6.6rem); line-height: 0.93; --wd: 80; text-shadow: 0 0 50px rgb(21 17 14 / 0.75), 0 0 14px rgb(21 17 14 / 0.4); }
-  .w { display: inline-block; overflow: clip; vertical-align: top; padding: 0.05em 0.03em 0.17em; margin: -0.05em -0.03em -0.17em; }
-  .w > span { display: inline-block; transform: translateY(118%); transition: transform 0.5s cubic-bezier(0.6, 0, 0.8, 0.2); }
-  .avant[data-actif='0'] [data-i='0'] .w > span, .avant[data-actif='1'] [data-i='1'] .w > span, .avant[data-actif='2'] [data-i='2'] .w > span { transform: none; transition: transform 0.9s var(--sortie); transition-delay: calc(0.12s + var(--i) * 34ms); }
-  .avant__src { position: absolute; left: var(--marge); right: var(--marge); bottom: 24px; opacity: 0.85; text-shadow: 0 0 10px #15110e; }
-
-  /* 3 */
-  .relais { height: 400svh; }
-  .relais__vue { position: sticky; z-index: 2; top: 0; height: 100svh; overflow: clip; }
-  .relais__tete { position: absolute; left: var(--marge); right: var(--marge); top: 88px; display: flex; justify-content: space-between; gap: 2rem; }
-  .relais__t { display: grid; }
-  .relais__t > span { grid-area: 1 / 1; max-width: min(21ch, 64vw); font-size: clamp(2.7rem, 6.1vw, 6rem); clip-path: inset(0 0 100% 0); transform: translateY(30px); transition: clip-path 0.7s var(--sortie), transform 0.9s var(--sortie); }
-  .relais[data-actif='0'] [data-e='0'], .relais:not([data-actif='0']) [data-e='1'] { clip-path: inset(-10% -10% -15% -10%); transform: none; }
-  .relais__reseau { position: absolute; left: var(--marge); bottom: 34px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; white-space: nowrap; }
-  .barres { display: flex; align-items: flex-end; gap: 6px; }
-  .barres i { width: 13px; height: calc(16px + var(--i) * 14px); border-radius: 3px; background: currentColor; transform-origin: 50% 100%; transform: scaleY(clamp(0.09, calc(1 - (var(--p) - (3 - var(--i)) * 0.045) * 24), 1)); }
-  .relais__txt { position: absolute; right: var(--marge); top: 100px; max-width: min(21em, 27vw); opacity: clamp(0, calc((var(--p) - 0.3) * 9), 1); }
-  .relais__fixe { display: none; }
-
-  /* 4 */
-  .projets { background: var(--ebene); }
-  .panneau { position: sticky; top: 0; height: 100svh; min-height: 620px; color: var(--ebene); background: var(--accent); overflow: clip; border-radius: clamp(18px, 2.4vw, 38px) clamp(18px, 2.4vw, 38px) 0 0; }
-  .panneau__fond { position: absolute; inset: 0; }
-  .panneau__haut { position: absolute; inset: 82px var(--marge) auto; display: flex; justify-content: space-between; }
-  .panneau__nom { position: absolute; left: calc(var(--marge) * 0.8); top: 110px; font-size: min(calc(248vw / var(--long)), 42svh); line-height: 0.9; letter-spacing: -0.05em; --wd: 75; white-space: nowrap; transform: translateX(calc((1 - var(--p, 1)) * 32vw)); }
-  .panneau__texte { position: absolute; left: var(--marge); bottom: 40px; width: min(29vw, 24em); z-index: 2; }
-  .panneau__media { position: absolute; right: var(--marge); bottom: 0; width: 60vw; transform: translateY(calc((1 - var(--p, 1)) * 26vh)); }
-  .panneau__media img { width: 100%; height: auto; }
-  .panneau .bouton { background: var(--ebene); color: #fff; --signal-b: #fff; --texte-b: var(--ebene); }
-  .panneau--droplet-messenger .panneau__media { bottom: 40px; width: min(60vw, 100svh); }
-  .panneau--droplet-drop .panneau__media { bottom: 40px; width: 64vw; }
-  .panneau--kunfox .panneau__media { width: min(50vw, 74svh); right: 7vw; bottom: -5svh; }
-  .panneau--parole .panneau__media { width: min(56vw, 104svh); right: 2vw; bottom: -9svh; }
-  .panneau--nexfleet .panneau__media { width: min(62vw, 112svh); right: 0; bottom: 0; }
-
-  /* 5 */
-  .qui { min-height: 100svh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4vw; padding: 18svh var(--marge); overflow: clip; }
-  .qui__photo picture { position: absolute; inset: 0; }
-  .qui__photo { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: clip; width: min(46vw, 88svh); clip-path: circle(calc(clamp(0, (var(--p) - 0.12) * 3.2, 1) * 50%)); }
-  .qui__photo .qui__img { width: 100%; height: 124%; object-fit: cover; object-position: 50% 0; transform: translateY(calc(var(--p) * -14%)) scale(1.04); }
-  .qui__anneau { position: absolute; left: calc(var(--marge) + min(23vw, 44svh)); top: 50%; width: min(46vw, 88svh); aspect-ratio: 1; margin: calc(min(46vw, 88svh) / -2); border-radius: 50%; border: 2px solid var(--bleu); transform: scale(calc(0.4 + var(--p) * 1.25)); opacity: clamp(0, calc((0.86 - var(--p)) * 5), 1); }
-  .qui__anneau--2 { transform: scale(calc(0.3 + var(--p) * 1.65)); border-width: 1px; }
-  .qui .geant { font-size: clamp(3.2rem, 8.4vw, 8.6rem); }
-
-  /* 6 */
-  .finale { height: 100svh; min-height: 640px; overflow: clip; }
-  /* Ses propres couleurs : la page peut changer de ton, le bloc reste lisible. */
-  .finale .bouton { color: var(--fond); }
-  .finale .bouton.contour { color: var(--encre); }
-  .finale__t { position: absolute; left: 0; right: 0; top: 84px; text-align: center; white-space: nowrap; font-size: min(17vw, 34svh); }
-  .finale__cadre { position: absolute; left: 50%; top: 57%; width: min(70vw, 88svh); aspect-ratio: 6 / 5; transform: translate(-50%, -50%); }
-  .finale__bas { position: absolute; inset: auto var(--marge) 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; }
-
-  @media (max-width: 47.99rem) {
-    .avant { height: 330svh; } .relais { height: 330svh; }
-    .avant__p { max-width: 11ch; }
-    .avant__phrases { bottom: 92px; } .avant__src { bottom: 18px; font-size: 11px; }
-    .relais__tete { top: 78px; } .relais__t > span { max-width: 9ch; }
-    .panneau--kunfox .panneau__media { margin-block: 6vw; }
-    .relais__reseau { left: auto; right: var(--marge); top: 84px; bottom: auto; } .relais__reseau > span:last-child { display: none; } .barres { transform: scale(0.7); transform-origin: 100% 0; }
-    .relais__txt { top: auto; right: var(--marge); left: var(--marge); max-width: none; bottom: 22px; font-size: 1rem; line-height: 1.4; }
-    .panneau { position: relative; height: auto; min-height: 0; padding: 22px var(--marge) 34px; margin-top: -20px; }
-    .panneau__fond { position: static; display: flex; flex-direction: column; gap: 18px; }
-    .panneau__haut, .panneau__nom, .panneau__texte, .panneau .panneau__media { position: static; width: auto; }
-    .panneau__nom { font-size: min(calc(245vw / var(--long)), 30vw); margin-left: -4px; }
-    .panneau__nom { transform: translateX(calc(max(0, 1 - var(--p, 1) * 2.2) * 22vw)); }
-    .panneau__media { order: 3; } .panneau__texte { order: 4; }
-    .panneau--droplet-messenger .panneau__media, .panneau--droplet-drop .panneau__media { transform: none; }
-    .panneau--kunfox .panneau__media { width: 76vw; margin-inline: auto; }
-    .panneau--parole .panneau__media, .panneau--nexfleet .panneau__media { margin-inline: calc(var(--marge) * -1); }
-    .qui { grid-template-columns: 1fr; padding-block: 90px; gap: 34px; }
-    .qui__photo { width: 100%; clip-path: circle(calc(clamp(0, (var(--p) - 0.04) * 5, 1) * 50%)); }
-    .qui__anneau { top: calc(90px + 46vw); left: 50%; width: 92vw; margin: -46vw; }
+    .lieu__nom { font-size: min(calc(245vw / var(--long)), 32vw); }
+    .lieu__texte { width: auto; right: var(--marge); bottom: 26px; }
+    .lieu .lieu__media { right: var(--marge); left: var(--marge); width: auto; bottom: 236px; }
+    .lieu--kunfox .lieu__media, .lieu.lieu--parole .lieu__media { max-width: 80vw; margin-inline: auto; } .lieu.lieu--nexfleet .lieu__media { left: 0; right: 0; }
+    .effi__nom { top: 78px; font-size: 47vw; } .effi__fixe { height: auto; width: 124vw; top: calc(21.5svh - 14vw); }
+    .effi__liens.gd { display: none; } .effi__liens.pt { display: block; }
+    .effi__projets { position: absolute; left: var(--marge); right: var(--marge); bottom: 262px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
+    .effi__projets li, .effi__projets li.dr { position: static; } .effi__projets a { font-size: 1.3rem; } .effi__projets .dr a { flex-direction: row; }
+    .effi__projets a::before { box-shadow: none; }
+    .effi__plan::before { content: ''; position: absolute; inset: 56% 0 0; background: linear-gradient(transparent, var(--ebene) 34%); opacity: calc(var(--e, 1) - var(--s, 0)); }
+    .effi__txt { width: auto; right: var(--marge); bottom: 20px; font-size: 0.92rem; line-height: 1.4; } .effi__txt .moyen { font-size: 1.7rem; } .effi__txt p { margin-top: 8px; } .effi__txt .bouton { margin-top: 12px; }
     .finale__t { font-size: 21vw; top: 92px; } .finale__cadre { width: 104vw; top: 45%; }
     .finale__bas { flex-direction: column; align-items: flex-start; bottom: 28px; }
+    .js:not([data-niveau='0']) {
+      .avant__p { bottom: 84px; max-width: 11ch; font-size: 2.6rem; } .avant__p.arret--d { right: auto; left: var(--marge); } .avant__p.arret--g { left: var(--marge); }
+      .avant__src { font-size: 11px; bottom: 20px; }
+      .relais__t1 { top: 84px; max-width: 9ch; } .relais__t2 { top: 84px; max-width: 11ch; } .relais__t { font-size: 2.6rem; }
+      .relais__reseau { left: auto; right: var(--marge); top: 88px; bottom: auto; align-items: flex-end; }
+      .relais__txt { top: auto; bottom: 22px; left: var(--marge); max-width: none; font-size: 1rem; line-height: 1.4; }
+      .fil { display: none; }
+    }
   }
-
-  /* Sans mouvement : tout est posé, rien n'est épinglé. */
-  :is([data-niveau='0'], html:not(.js)) :is(.avant, .relais) { height: auto; }
-  :is([data-niveau='0'], html:not(.js)) :is(.avant__vue, .relais__vue) { position: relative; height: auto; padding: 110px var(--marge) 60px; }
-  :is([data-niveau='0'], html:not(.js)) :is(.avant__titre, .avant__phrases, .avant__p, .avant__src, .relais__tete, .relais__txt) { position: static; margin-bottom: 56px; opacity: 1; }
-  :is([data-niveau='0'], html:not(.js)) .avant__p { max-width: 20ch; }
-  :is([data-niveau='0'], html:not(.js)) .w > span { transform: none !important; }
-  :is([data-niveau='0'], html:not(.js)) .relais__t { gap: 0.3em; }
-  :is([data-niveau='0'], html:not(.js)) .relais__t > span { grid-area: auto; max-width: 18ch; clip-path: none; transform: none; }
-  :is([data-niveau='0'], html:not(.js)) .relais__reseau { display: none; }
-  :is([data-niveau='0'], html:not(.js)) .relais__fixe { display: block; max-width: 1100px; margin-inline: auto; }
-  :is([data-niveau='0'], html:not(.js)) .panneau { position: relative; }
-  :is([data-niveau='0'], html:not(.js)) :is(.panneau__nom, .panneau__media) { transform: none; }
-  :is([data-niveau='0'], html:not(.js)) .qui__photo { clip-path: none; }
 </style>

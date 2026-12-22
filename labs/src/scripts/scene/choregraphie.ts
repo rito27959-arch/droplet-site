@@ -1,13 +1,12 @@
 // Qui est en scène, où, et comment, sur chaque page.
-import { page, zones, type Zone } from '../bus';
+import { frapper, page, zones, type Zone } from '../bus';
 import { cles, doux, entre, melange, mix, vue, type Vue } from './vue';
 import { tel, type Tel } from './acteurs';
-import type { Scene3D } from './stage';
+import type { Nom, Scene3D } from './stage';
+import { T } from '../../trajet';
 
-type Besoin = (n: 'nkul' | 'tels' | 'tel' | 'portable') => Promise<void>;
-const haut = (z: Zone) => z.haut - page.y;
-/** Avancement d'une section épinglée : 0 à l'accroche, 1 au départ. */
-const epingle = (z: Zone) => entre(page.y, z.haut, z.haut + z.hauteur - page.H);
+type Besoin = (n: Nom) => Promise<void>;
+const haut = (z: Zone) => (z.colle ? z.haut + page.decal : z.haut - page.y);
 const portrait = () => page.L < page.H * 0.85;
 
 /** Poses du tambour dans un cadre du DOM (attribut data-pose). */
@@ -24,59 +23,87 @@ function dansCadre(z: Zone, pose: string): Vue {
 }
 const loin = (z: Zone) => haut(z) > page.H * 1.25 || haut(z) + z.hauteur < -page.H * 0.35;
 
-function accueil(s: Scene3D, besoin: Besoin) {
-  const h = zones.get('heros-cadre'), avant = zones.get('avant'), relais = zones.get('relais'), fin = zones.get('finale-cadre');
-  if (!h || !avant || !relais || !fin) return;
-  const L = page.L, H = page.H, m = Math.min(L, H * 1.5), p = portrait();
-  const y = page.y;
-  if (y > H * 0.2) void besoin('tels');
+/** Une vue donnée par la place de l'œil et ce qu'il regarde ; champ = hauteur vue à 1 m. */
+function oeil(o: [number, number, number], c: [number, number, number], champ: number, x = 0.5, y = 0.5): Vue {
+  const dx = o[0] - c[0], dy = o[1] - c[1], dz = o[2] - c[2], d = Math.hypot(dx, dy, dz);
+  return vue({ x: page.L * x, y: page.H * y, d, s: page.H / (champ * d), az: Math.atan2(dx, dz) * 57.29578, el: Math.asin(dy / d) * 57.29578, tx: c[0], ty: c[1], tz: c[2] });
+}
+// Les trois téléphones, à trois profondeurs : on vole de l'un à l'autre.
+const LIEUX: Partial<Tel>[] = [{ x: -0.27, y: 0, z: 0, ry: 16, rz: 3 }, { x: 0.02, y: 0.055, z: -0.36, ry: -12, rz: -3 }, { x: 0.33, y: -0.02, z: -0.74, ry: 10, rz: 2 }];
+let frappe = false;
 
-  // ── Le tambour ──
+function accueil(s: Scene3D, besoin: Besoin) {
+  const h = zones.get('heros-cadre'), fin = zones.get('finale-cadre'); if (!h || !fin) return;
+  const L = page.L, H = page.H, p = portrait(), v = page.v, t = entre;
+  if (v > 0.15) void besoin('tels'); if (v > T.relais[0]) void besoin('effi');
+
+  // La frappe du départ : c'est elle qui lance l'onde que l'on va suivre.
+  if (v > T.plonge && v < 1.2 && !frappe) { frappe = true; frapper({ voix: 'grave', force: 1 }); }
+  if (v < 0.1) frappe = false;
+
+  // ── Le tambour : dehors, par l'ouïe, dedans, puis de très loin ──
   const nk = s.nkul;
   if (nk) {
-    if (!loin(fin)) nk.cible = dansCadre(fin, 'dessus');
-    else if (haut(relais) > 0) {
+    if (v < T.nuit + 0.1) {
       const dep = dansCadre(h, 'heros');
-      const arrivee = entre(y, avant.haut - H, avant.haut), q = epingle(avant);
-      // Trois plans : la fente en enfilade, la gravure, puis le recul.
-      const fente = vue({ x: L * (p ? 0.5 : 0.56), y: H * (p ? 0.44 : 0.55), s: m * (p ? 3.4 : 1.95), d: 0.82, az: 74, el: 33, roul: -5, tx: 0.16, ty: 0.12 });
-      const fente2 = { ...fente, az: 58, el: 40, tx: 0.0, roul: -10, s: fente.s * 1.12 };
-      const grave = vue({ x: L * (p ? 0.5 : 0.63), y: H * (p ? 0.36 : 0.45), s: m * (p ? 2.7 : 1.75), d: 0.95, az: 38, el: 20, roul: 8, tx: 0.47, ty: 0.03 });
-      const grave2 = { ...grave, az: 62, el: 28, tx: 0.42, roul: 2 };
-      const recul = vue({ x: L * 0.5, y: H * 0.62, s: m * 0.62, d: 2.6, az: -14, el: 14 });
-      const sortie = { ...recul, y: H * 1.75, el: 34, s: m * 0.5 };
-      if (arrivee < 1) nk.cible = melange(dep, { ...fente, y: fente.y + Math.max(0, haut(avant)) * 0.35 }, doux(entre(arrivee, 0.12, 1)));
-      else nk.cible = cles(q, [[0, fente], [0.27, fente2], [0.42, grave], [0.62, grave2], [0.76, recul], [0.94, sortie]]);
+      const bord = oeil([0.86, 0.5, p ? 0.1 : 0.16], [0.34, 0.12, 0], p ? 1.15 : 0.95);
+      const seuil = oeil([0.505, 0.235, 0.012], [0.375, 0.08, 0], 1.35);
+      const ouie = oeil([0.425, 0.105, 0.002], [0.24, 0.0, 0], 1.5);
+      const entree = oeil([0.33, 0.012, 0], [0.09, 0.0, 0], 1.5);
+      const milieu = oeil([0.06, 0.016, 0.014], [-0.18, 0.004, 0], 1.45);
+      const bout = oeil([-0.2, 0.004, 0], [-0.43, 0, 0], 1.4);
+      const porte = oeil([-0.4, 0, 0], [-0.43, 0, 0], 1.3);
+      nk.cible = cles(v, [[T.plonge * 0.6, dep], [1.02, bord], [1.36, seuil], [1.58, ouie], [T.dedans, entree], [3.1, milieu], [T.lumiere, bout], [T.nuit, porte]]);
+      nk.dedans = t(v, 1.2, T.dedans); nk.bout = Math.max(0.12, t(v, 2.2, T.lumiere)) * nk.dedans; nk.seuil = 0.2 * t(v, 4.5, T.nuit) ** 2; nk.vif = v > 0.3;
+    } else if (v > T.recul[0]) {
+      const c = dansCadre(fin, 'dessus'), k = doux(t(v, T.recul[0], T.fin));
+      nk.cible = { ...c, s: c.s * mix(0.05, 1, k), az: mix(-46, 0, k), roul: mix(4, c.roul, k), el: mix(58, c.el, k) }; nk.dedans = nk.bout = 0; nk.vif = false;
     } else nk.cible = null;
   }
 
-  // ── Les trois téléphones et le relais ──
-  const t = s.tels;
-  if (t) {
-    const q2 = epingle(avant), q = epingle(relais), sort = entre(y, relais.haut + relais.hauteur - H, relais.haut + relais.hauteur);
-    if (q2 < 0.68 || sort >= 1) { t.cible = null; }
+  // ── La nuit : le message vole de téléphone en téléphone ──
+  const te = s.tels;
+  if (te) {
+    if (v < T.nuit - 0.12 || v > T.projets + 0.06) te.cible = null;
     else {
-      const seul = doux(entre(q2, 0.7, 0.92)), trio = doux(entre(q, 0.02, 0.2));
-      const s1 = p ? L / 0.2 : H * 0.74 / 0.163;
-      const s3 = p ? L / 0.345 : Math.min(H * 0.53 / 0.163, L / 0.6);
-      const enUn = vue({ x: L * (p ? 0.5 : 0.72), y: mix(H * 1.75, H * (p ? 0.45 : 0.53), seul), s: s1, d: 0.62, az: 0, el: 0 });
-      const tourne = mix(-9, 9, q);
-      const enTrois = vue({ x: L * 0.5, y: H * (p ? 0.6 : 0.65) - sort * H, s: s3, d: 0.62, az: p ? tourne * 0.4 : tourne, el: 5 });
-      t.cible = melange(enUn, enTrois, trio);
-      const ec = p ? 0.105 : 0.182;
-      const a1 = entre(q, 0.24, 0.46), a2 = entre(q, 0.54, 0.78);
-      const lum = (a: number) => entre(a, 0.93, 1);
-      const cotes = (sens: number, lumi: number, an: number): Tel => tel({ x: sens * mix(ec * 2.6, ec, trio), y: -0.006, z: mix(-0.3, p ? -0.02 : 0, trio), ry: sens * mix(-70, p ? -18 : -24, trio), lum: lumi, anneaux: an });
-      t.etats[0] = tel({ x: mix(0, -ec, trio), ry: mix(mix(-60, -8, seul), p ? 18 : 24, trio), rx: mix(24, 0, seul), rz: mix(-14, 0, seul), lum: 1, z: mix(0, p ? -0.02 : 0, trio) });
-      t.etats[1] = { ...cotes(0, lum(a1), 1), z: mix(-0.6, p ? 0.02 : 0.035, trio), y: mix(-0.35, 0.004, trio), ry: 0 };
-      t.etats[2] = cotes(1, lum(a2), 0);
-      if (trio < 0.01) { t.etats[1].z = t.etats[2].z = -9; }
-      t.arc = [doux(a1), doux(a2)];
-      t.eclat = [entre(q, 0.45, 0.62), entre(q, 0.77, 0.98)];
+      const [A, B, C] = LIEUX as Tel[];
+      const pres = (q: Tel, d: number, az: number, x: number, y: number, el = 3) => vue({ x: L * x, y: H * y, d, s: H / (0.86 * d), az, el, tx: q.x, ty: q.y, tz: q.z });
+      const loinV = vue({ x: L * 0.5, y: H * (p ? 0.56 : 0.6), d: p ? 1.25 : 0.8, s: H / (0.86 * (p ? 1.25 : 0.8)), az: p ? 34 : 21, el: 8, tx: -0.01, ty: 0.02, tz: -0.26 });
+      const s0 = Math.max(L / 0.066, H / 0.1465) * 1.06, dans = vue({ x: L / 2, y: H / 2, s: s0, d: H / (0.86 * s0), az: C.ry, el: 0, roul: -2, tx: C.x, ty: C.y, tz: C.z + 0.005 });
+      te.cible = cles(v, [
+        [T.nuit - 0.1, pres(A, 1.5, 4, 0.5, 0.5, 0)], [T.chute[0] + 0.35, pres(A, p ? 0.44 : 0.33, 13, p ? 0.5 : 0.7, p ? 0.6 : 0.54)], [T.chute[1] - 0.1, pres(A, p ? 0.42 : 0.315, 20, p ? 0.5 : 0.71, p ? 0.6 : 0.54)],
+        [6.75, loinV], [T.relais[1] - 0.35, { ...loinV, az: loinV.az - 9, d: loinV.d * 0.96, s: loinV.s / 0.96 }],
+        [T.zoom[0], pres(C, p ? 0.36 : 0.3, C.ry - 5, 0.5, 0.52)], [T.zoom[1] - 0.04, dans],
+      ]);
+      te.vif = true;
+      const a1 = doux(t(v, ...(T.a1 as [number, number]))), a2 = doux(t(v, ...(T.a2 as [number, number])));
+      te.etats[0] = tel({ ...A }); te.etats[1] = tel({ ...B, lum: t(a1, 0.94, 1), anneaux: 1 });
+      te.etats[2] = tel({ ...C, lum: t(a2, 0.94, 1), plein: doux(t(v, T.zoom[0] + 0.12, T.zoom[1] - 0.12)) });
+      te.arc = [a1, a2]; te.eclat = [t(v, T.a1[1] - 0.04, T.a1[1] + 0.6), t(v, T.a2[1] - 0.04, T.a2[1] + 0.5)];
     }
   }
-  s.papier.epais = y < H * 0.9 ? Math.max(46, Math.min(L, H) * 0.115) : loin(fin) ? 12 : 56;
-  s.papier.flaque = 1;
+
+  effi(s, v, T, p);
+  s.papier.titreActif = v < 1.3 ? 'heros' : v > T.lettres[0] - 0.05 && v < T.recul[0] + 0.5 ? 'effi' : '';
+  const dive = t(v, T.plonge * 0.8, 1.15);
+  s.papier.zoom = v < 2 ? 1 + dive * dive * 2.6 : 1 + t(v, T.photo[0], T.recul[0]) * 0.03;
+  s.papier.alpha = v < 2 ? 1 - t(v, 0.95, 1.25) : 1 - 0.86 * doux(t(v, T.liens[0] - 0.25, T.liens[0] + 0.25)) - 0.14 * t(v, T.recul[0], T.recul[0] + 0.3);
+  s.papier.monte = v < 2 ? 0 : 1 - doux(t(v, ...(T.lettres as [number, number])));
+  s.papier.epais = v < 1.4 ? Math.max(46, Math.min(L, H) * 0.115) : v > T.recul[0] ? 56 : 20;
+  s.papier.flaque = 1; s.papier.calmer = v < 0.7;
+  s.air.avance = v < T.plonge ? v * 0.3 : v; s.air.force = v < T.plonge ? 0.55 : 1;
+}
+
+/** Effi, à l'accueil comme sur sa page : la même mécanique, deux minutages. */
+type Minutage = { visage: number[]; photo: number[]; recul: number[]; liens?: number[] };
+function effi(s: Scene3D, v: number, m: Minutage, p: boolean, z?: Zone) {
+  const e = s.effi; if (!e) return;
+  if (v < m.visage[0] - 0.05 || v > m.recul[1]) { e.cible = null; return; }
+  const L = page.L, H = page.H, lent = entre(v, m.visage[1], m.recul[0]);
+  const ech = (p ? Math.min(L * 1.86, H * 0.92) : H * 1.03) * mix(1, 1.045, lent), tete = H * (p ? 0.215 : 0.125);
+  const r = doux(entre(v, ...(m.recul as [number, number])));
+  e.cible = vue({ x: L * 0.5 + (p ? L * 0.02 : 0), y: tete + ech * (0.5 - 0.074) + (z ? haut(z) : 0), s: ech * mix(1, 0.45, r), d: 2.8 });
+  e.forme = entre(v, ...(m.visage as [number, number])); e.revele = entre(v, ...(m.photo as [number, number])); e.depart = entre(v, m.recul[0], m.recul[0] + 0.7);
 }
 
 function projet(s: Scene3D, besoin: Besoin) {
@@ -104,16 +131,17 @@ function projet(s: Scene3D, besoin: Besoin) {
 const dernier: { a: unknown; k: string } = { a: null, k: '' }; let pret = false, ouvert = 0;
 
 export function mettreEnScene(s: Scene3D, besoin: Besoin, _dt: number) {
-  s.papier.epais = 13; s.papier.flaque = 0.0;
+  Object.assign(s.papier, { epais: 13, flaque: 0, titreActif: '', zoom: 1, monte: 0, alpha: 1, calmer: true });
+  s.air.avance = page.y / page.H; s.air.force = 0.4;
   const garder = new Set<unknown>();
-  if (page.nom === 'accueil') { accueil(s, besoin); garder.add(s.nkul).add(s.tels); }
+  if (page.nom === 'accueil') { accueil(s, besoin); garder.add(s.nkul).add(s.tels).add(s.effi); }
   else if (page.nom === 'projet') { projet(s, besoin); garder.add(s.tel).add(s.portable); if (zones.get('appareil-1')?.el.dataset.appareil !== 'portable') garder.delete(s.portable); else garder.delete(s.tel); if (!zones.get('appareil-1')) garder.clear(); }
   if (page.nom !== 'projet') { dernier.k = ''; ouvert = 0; }
   if (page.nom !== 'accueil') {
     // Pages simples : le tambour se range dans le cadre [data-pose] visible.
     const c = [...zones.values()].find((z) => z.el.dataset.pose && !loin(z));
-    if (c) { void besoin('nkul'); if (s.nkul) { s.nkul.cible = dansCadre(c, c.el.dataset.pose!); garder.add(s.nkul); } s.papier.epais = Number(c.el.dataset.epais ?? 26); }
+    if (c) { void besoin('nkul'); if (s.nkul) { s.nkul.dedans = s.nkul.bout = 0; s.nkul.vif = false; s.nkul.cible = dansCadre(c, c.el.dataset.pose!); garder.add(s.nkul); } s.papier.epais = Number(c.el.dataset.epais ?? 26); }
     if ([...zones.values()].some((z) => z.el.dataset.pose)) void besoin('nkul');
   } else void besoin('nkul');
-  for (const a of [s.nkul, s.tels, s.tel, s.portable]) if (a && !garder.has(a)) a.cible = null;
+  for (const a of [s.nkul, s.tels, s.tel, s.portable, s.effi]) if (a && !garder.has(a)) a.cible = null;
 }

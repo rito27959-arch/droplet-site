@@ -33,7 +33,7 @@ void main(){
 
 const FEUILLE = /* glsl */ `
 precision highp float;
-uniform sampler2D uSim,uTexte; uniform vec2 uRes,uPas; uniform float uDpr,uTexteOn,uBat,uEpais,uFlaque,uTrame,uOpac;
+uniform sampler2D uSim,uTexte; uniform vec2 uRes,uPas; uniform float uDpr,uTexteOn,uBat,uZoom,uMonte,uEpais,uFlaque,uTrame,uOpac;
 uniform vec4 uCadre; uniform vec4 uCalme[2]; uniform vec4 uFrappes[${N}];
 uniform vec3 uEncre,uFond2,uEncre2;
 // Près des petits textes, l'onde s'affine jusqu'à n'être plus qu'un filet.
@@ -43,7 +43,8 @@ float calme(vec2 p){
   return k;
 }
 float encre(vec2 p){
-  vec2 q=(p-uCadre.xy)/uCadre.zw; q.x=(q.x-.5)/(1.-.10*uBat)+.5;
+  p=(p-uRes*.5)/uZoom+uRes*.5; p.y-=uMonte*uCadre.w*1.05;
+  vec2 q=(p-uCadre.xy)/uCadre.zw; if(uMonte>.001&&q.y+uMonte*1.05>1.0) return 0.; q.x=(q.x-.5)/(1.-.10*uBat)+.5;
   if(uTexteOn<.01||q.x<0.||q.y<0.||q.x>1.||q.y>1.) return 0.;
   return texture2D(uTexte,vec2(q.x,1.-q.y)).a*uTexteOn;
 }
@@ -99,20 +100,20 @@ export class Papier {
   private frappes = Array.from({ length: N }, () => new Vector4(0, 0, 1, 0));
   private i = 0; private reste = 0;
   private doigt = { x: 0, y: 0, px: 0, py: 0, f: 0, repos: 9, pas: 999 };
-  private toile = document.createElement('canvas'); private texte: CanvasTexture;
-  private cadre: { haut: number; gauche: number } | null = null;
-  bat = 0; epais = 60; flaque = 1; presence = 0;
+  private titres = new Map<string, { t: CanvasTexture; x: number; y: number; l: number; h: number; colle: boolean }>();
+  titreActif = ''; zoom = 1; monte = 0; alpha = 1; calmer = true;
+  get textures() { return this.sim[0].texture; }
+  bat = 0; epais = 60; flaque = 1;
 
   constructor(private grand: boolean) {
     const o = { type: HalfFloatType, format: RGBAFormat, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false };
     this.sim = [new WebGLRenderTarget(4, 4, o), new WebGLRenderTarget(4, 4, o)];
-    this.texte = new CanvasTexture(this.toile); this.texte.generateMipmaps = false; this.texte.minFilter = LinearFilter;
     this.onde = new ShaderMaterial({ vertexShader: PLEIN, fragmentShader: ONDE, depthTest: false, depthWrite: false, blending: NoBlending,
       uniforms: { uAvant: { value: null }, uPas: { value: new Vector2() }, uRatio: { value: 1 }, uDoigt: { value: new Vector4() }, uForce: { value: 0 } } });
     this.feuille = new ShaderMaterial({ vertexShader: PLEIN, fragmentShader: FEUILLE, depthTest: false, depthWrite: false, blending: NoBlending, transparent: true,
       uniforms: {
-        uSim: { value: null }, uTexte: { value: this.texte }, uRes: { value: new Vector2() }, uPas: { value: new Vector2() }, uDpr: { value: 1 },
-        uTexteOn: { value: 0 }, uBat: { value: 0 }, uEpais: { value: 60 }, uFlaque: { value: 1 }, uTrame: { value: 1 }, uOpac: { value: 1 },
+        uSim: { value: null }, uTexte: { value: null }, uRes: { value: new Vector2() }, uPas: { value: new Vector2() }, uDpr: { value: 1 },
+        uTexteOn: { value: 0 }, uZoom: { value: 1 }, uMonte: { value: 0 }, uBat: { value: 0 }, uEpais: { value: 60 }, uFlaque: { value: 1 }, uTrame: { value: 1 }, uOpac: { value: 1 },
         uCadre: { value: new Vector4(0, 0, 1, 1) }, uCalme: { value: [new Vector4(), new Vector4()] }, uFrappes: { value: this.frappes },
         uEncre: { value: brut(TONS.jour.encre).clone() }, uFond2: { value: brut(TONS.jour.fond2).clone() }, uEncre2: { value: brut(TONS.jour.encre2).clone() },
       } });
@@ -128,25 +129,27 @@ export class Papier {
     this.onde.uniforms.uPas.value.set(1 / l, 1 / h); this.onde.uniforms.uRatio.value = L / H;
   }
 
-  /** Redessine le grand titre du DOM dans une texture, à la même place. */
+  /** Redessine les grands titres du DOM dans des textures, à la même place. */
   titre(dpr: number) {
-    const el = document.querySelector<HTMLElement>('[data-titre-onde]');
-    document.documentElement.classList.toggle('titre-onde', !!el);
-    if (!el) { this.cadre = null; return; }
-    const r = el.getBoundingClientRect(), k = Math.min(dpr, 1.5);
-    this.toile.width = Math.max(2, Math.round(r.width * k)); this.toile.height = Math.max(2, Math.round(r.height * k));
-    const c = this.toile.getContext('2d')!; c.scale(k, k); c.fillStyle = '#000'; c.textBaseline = 'alphabetic';
-    el.querySelectorAll<HTMLElement>('[data-mot]').forEach((m) => {
-      const s = getComputedStyle(m), b = m.getBoundingClientRect();
-      c.font = `800 condensed ${s.fontSize} "Bricolage Grotesque Variable"`;
-      (c as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = s.letterSpacing;
-      const t = m.textContent!.trim(), q = c.measureText(t), asc = q.fontBoundingBoxAscent, desc = q.fontBoundingBoxDescent;
-      c.save(); c.translate(b.left - r.left, b.top - r.top + (b.height - asc - desc) / 2 + asc);
-      c.scale(b.width / Math.max(1, q.width), 1); c.fillText(t, 0, 0); c.restore();
+    const els = document.querySelectorAll<HTMLElement>('[data-titre-onde]');
+    document.documentElement.classList.toggle('titre-onde', els.length > 0);
+    this.titres.forEach((x) => x.t.dispose()); this.titres.clear();
+    const monde = document.querySelector('.monde')?.getBoundingClientRect();
+    els.forEach((el) => {
+      const r = el.getBoundingClientRect(), k = Math.min(dpr, 1.5), toile = document.createElement('canvas'), colle = !!el.closest('.monde');
+      toile.width = Math.max(2, Math.round(r.width * k)); toile.height = Math.max(2, Math.round(r.height * k));
+      const c = toile.getContext('2d')!; c.scale(k, k); c.fillStyle = '#000'; c.textBaseline = 'alphabetic';
+      el.querySelectorAll<HTMLElement>('[data-mot]').forEach((m) => {
+        const s = getComputedStyle(m), b = m.getBoundingClientRect(), large = Number(s.getPropertyValue('--wd')) > 90;
+        c.font = `800 ${large ? 'normal' : 'condensed'} ${s.fontSize} "Bricolage Grotesque Variable"`;
+        (c as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = s.letterSpacing;
+        const t = m.textContent!.trim(), q = c.measureText(t), asc = q.fontBoundingBoxAscent, desc = q.fontBoundingBoxDescent;
+        c.save(); c.translate(b.left - r.left, b.top - r.top + (b.height - asc - desc) / 2 + asc);
+        c.scale(b.width / Math.max(1, q.width), 1); c.fillText(t, 0, 0); c.restore();
+      });
+      const t = new CanvasTexture(toile); t.generateMipmaps = false; t.minFilter = LinearFilter;
+      this.titres.set(el.dataset.titreOnde || 'titre', { t, x: r.left, y: colle ? r.top - monde!.top : r.top + scrollY, l: r.width, h: r.height, colle });
     });
-    this.texte.dispose(); this.texte.needsUpdate = true;
-    this.cadre = { haut: r.top + scrollY, gauche: r.left };
-    this.feuille.uniforms.uCadre.value.set(r.left, r.top, r.width, r.height);
   }
 
   frappe(x: number, y: number, force: number) { this.frappes[this.i++ % N].set(x, y, 0, force); }
@@ -154,7 +157,7 @@ export class Papier {
     const d = this.doigt; if (saut || d.repos > 0.5) { d.px = x; d.py = y; }
     d.x = x; d.y = y; d.f = 1; d.repos = 0; d.pas = 0;
   }
-  get vivant() { return this.doigt.pas < 260 || this.frappes.some((f) => f.z < 1) || !!this.cadre && page.y < page.H; }
+  get vivant() { return this.doigt.pas < 260 || this.frappes.some((f) => f.z < 1) || !!this.titreActif; }
 
   rendre(r: WebGLRenderer, dt: number) {
     const u = this.feuille.uniforms, d = this.doigt;
@@ -177,10 +180,11 @@ export class Papier {
     u.uFond2.value.lerp(brut(page.ton === 'nuit' && page.accent ? page.accent : ton.fond2), k);
     this.bat *= Math.exp(-dt * 7);
     u.uSim.value = this.sim[0].texture; u.uBat.value = this.bat; u.uEpais.value = this.epais; u.uFlaque.value = this.flaque; u.uTrame.value = 1;
-    const tete = u.uCalme.value[0] as Vector4, bloc = u.uCalme.value[1] as Vector4, z = [...zones.values()].find((q) => 'calme' in q.el.dataset && q.haut - page.y < page.H && q.haut + q.hauteur > page.y);
+    const tete = u.uCalme.value[0] as Vector4, bloc = u.uCalme.value[1] as Vector4, z = [...zones.values()].find((q) => this.calmer && 'calme' in q.el.dataset && q.haut - page.y < page.H && q.haut + q.hauteur > page.y);
     tete.set(0, -60, page.L, page.y < 300 || page.ton !== 'bleu' ? 118 : 0); if (z) bloc.set(z.gauche - 8, z.haut - page.y - 8, z.largeur + 16, z.hauteur + 16); else bloc.set(0, 0, 0, 0);
-    if (this.cadre) { u.uCadre.value.y = this.cadre.haut - page.y; }
-    this.presence += ((this.cadre ? 1 : 0) - this.presence) * (1 - Math.exp(-dt * 12)); u.uTexteOn.value = this.cadre ? 1 : 0;
+    const ti = this.titres.get(this.titreActif);
+    if (ti) { u.uTexte.value = ti.t; u.uCadre.value.set(ti.x, ti.colle ? ti.y + page.decal : ti.y - page.y, ti.l, ti.h); }
+    u.uTexteOn.value = ti ? this.alpha : 0; u.uZoom.value = this.zoom; u.uMonte.value = this.monte;
     r.render(this.scene, this.cam);
   }
 }

@@ -7,6 +7,7 @@ import { calme, niveau, type Niveau } from './niveau';
 import { ecouter, frapper, page, zones, type Voix } from './bus';
 import { jouer, reglerSon, sonActif } from './son';
 import type { creerScene } from './scene/stage';
+import { tonVoyage } from '../trajet';
 
 const html = document.documentElement;
 const fin = matchMedia('(pointer: fine)').matches;
@@ -21,13 +22,43 @@ let suivis: Suivi[] = [], tons: { ton: string; haut: number; bas: number; plein:
 function mesurer() {
   html.classList.add('mesure'); // les panneaux collants reprennent leur vraie place
   page.L = innerWidth; page.H = innerHeight; page.y = scrollY;
-  const r = (el: HTMLElement) => { const b = el.getBoundingClientRect(); return { haut: b.top + scrollY, gauche: b.left, largeur: b.width, hauteur: b.height, el }; };
+  const monde = document.querySelector<HTMLElement>('.monde'), mh = monde?.getBoundingClientRect().top ?? 0;
+  const r = (el: HTMLElement) => { const b = el.getBoundingClientRect(), colle = niv > 0 && !!monde && el !== monde && monde.contains(el); return { haut: colle ? b.top - mh : b.top + scrollY, gauche: b.left, largeur: b.width, hauteur: b.height, el, colle }; };
+  const voy = document.querySelector<HTMLElement>('.voyage'); voyage = voy && niv > 0 ? { el: voy, haut: voy.getBoundingClientRect().top + scrollY, h: voy.offsetHeight, arrets: [...voy.querySelectorAll<HTMLElement>('[data-de]')].map((el) => ({ el, de: +el.dataset.de!, a: +el.dataset.a!, ent: +(el.dataset.ent ?? 0.3), sor: +(el.dataset.sor ?? 0.3), e: -1, s: -1 })), lieux: [...voy.querySelectorAll<HTMLElement>('.lieu')].map((el) => ({ el, onde: el.previousElementSibling as HTMLElement, de: +el.dataset.debut!, i: +el.dataset.i!, vu: -9 })) } : null;
   zones.clear();
   document.querySelectorAll<HTMLElement>('[data-zone]').forEach((el) => zones.set(el.dataset.zone!, r(el)));
   suivis = [...document.querySelectorAll<HTMLElement>('[data-p]')].map((el) => { const b = r(el); return { el, haut: b.haut, h: b.hauteur, mode: el.dataset.p!, n: Number(el.dataset.n ?? 0), vu: '', actif: -1 }; });
   tons = [...document.querySelectorAll<HTMLElement>('[data-ton]')].filter((e) => e !== html).map((el) => { const b = r(el); return { ton: el.dataset.ton!, haut: b.haut, bas: b.haut + b.hauteur, plein: 'plein' in el.dataset, accent: el.dataset.accent }; });
   html.classList.remove('mesure');
 }
+type Voyage = { el: HTMLElement; haut: number; h: number; arrets: { el: HTMLElement; de: number; a: number; ent: number; sor: number; e: number; s: number }[]; lieux: { el: HTMLElement; onde: HTMLElement; de: number; i: number; vu: number }[] };
+let voyage: Voyage | null = null;
+const borne = (x: number) => Math.min(1, Math.max(0, x)), doux = (x: number) => { x = borne(x); return x * x * (3 - 2 * x); };
+/** Le voyage : chaque arrêt arrive du lointain, se pose, puis passe derrière nous. */
+function voyager(y: number) {
+  const w = voyage!; const v = (y - w.haut) / page.H; page.v = v; page.decal = Math.max(0, w.haut - y) + Math.min(0, w.haut + w.h - page.H - y);
+  for (const a of w.arrets) {
+    const e = +(a.ent ? doux((v - a.de) / a.ent) : 1).toFixed(3), s = +(a.sor ? borne((v - a.a + a.sor) / a.sor) ** 1.6 : 0).toFixed(3);
+    if (e !== a.e || s !== a.s) { a.e = e; a.s = s; a.el.style.setProperty('--e', String(e)); a.el.style.setProperty('--s', String(s)); a.el.dataset.etat = e < 0.5 ? 'avant' : s > 0.5 ? 'apres' : 'la'; }
+  }
+  for (const l of w.lieux) {
+    const premier = l.i === 0, u = premier ? +(v >= l.de - 0.02) : borne((v - l.de + 0.42) / 0.42), dernier = l.i === w.lieux.length - 1;
+    const pas = l.el.dataset.fin ? borne((v - +l.el.dataset.fin) / 0.8) : 0, cle = u + pas * 10;
+    // Une fois recouvert par le suivant, un lieu ne coûte plus rien.
+    const passe = !dernier && v > l.de + 1.16; l.el.dataset.etat = u <= 0 || passe || pas >= 1 ? 'hors' : 'la';
+    if (cle === l.vu) continue; l.vu = cle;
+    const ox = +l.el.dataset.ox! * page.L, oy = +l.el.dataset.oy! * page.H;
+    if (!premier && u < 1) { anneaux(l.el, doux(u) * 0.92, false, ox, oy, 1); anneaux(l.onde, Math.min(1, doux(u) * 0.92 + 0.13 * Math.sin(u * 3.14)), false, ox, oy, 0.6); l.onde.style.opacity = u > 0 && u < 1 ? '1' : '0'; }
+    else if (!pas) { l.el.style.maskImage = l.el.style.webkitMaskImage = 'none'; if (l.onde) l.onde.style.opacity = '0'; }
+    if (pas) { const m = `radial-gradient(circle, #000 ${19.5 * (1 - pas)}px, transparent ${19.5 * (1 - pas) + 0.8}px)`; l.el.style.maskImage = l.el.style.webkitMaskImage = m; l.el.style.maskSize = l.el.style.webkitMaskSize = '26px 26px'; } else l.el.style.maskSize = l.el.style.webkitMaskSize = '';
+  }
+  const sol = document.getElementById('sol'); if (sol) { const u = borne((v - 19.25) / 0.7); if (u > 0 && u < 1) anneaux(sol, doux(u), false, page.L / 2, page.H * 0.55, 1); sol.style.opacity = u > 0 && u < 1 ? '1' : '0'; }
+}
+/** Sous le pointeur ou au clavier : aller à l'arrêt qui contient l'élément. */
+document.addEventListener('focusin', (e) => {
+  const a = (e.target as Element).closest<HTMLElement>('[data-de]'); if (!a || !voyage || a.dataset.etat === 'la') return;
+  const v = +a.dataset.de! + +(a.dataset.ent ?? 0.3) + 0.12; if (lenis) lenis.scrollTo(voyage.haut + v * page.H, { immediate: true }); else scrollTo(0, voyage.haut + v * page.H);
+});
 let aMesurer = 0;
 const remesurer = () => { clearTimeout(aMesurer); aMesurer = window.setTimeout(() => { mesurer(); scene?.nouvellePage(); defile(true); }, 120); };
 
@@ -41,17 +72,19 @@ function defile(force = false) {
     if (t !== s.vu) { s.vu = t; s.el.style.setProperty('--p', t); }
     if (s.n) { const i = Math.min(s.n - 1, Math.floor(v * s.n)); if (i !== s.actif) { s.actif = i; s.el.dataset.actif = String(i); } }
   }
+  if (voyage) voyager(y); else { page.v = -1; page.decal = 0; }
   const milieu = y + page.H * 0.55;
   const g = tons.filter((t) => !t.plein && t.haut <= milieu).pop();
-  const ton = g?.ton ?? 'jour'; page.accent = g?.accent ?? '';
-  const couvert = tons.some((t) => t.plein && t.haut <= y && t.bas >= y + page.H);
+  const enVoyage = !!voyage && milieu < voyage.haut + voyage.h, lieu = voyage?.lieux.some((l) => l.el.dataset.etat === 'la' && page.v > l.de - 0.12) && page.v < 14.6;
+  const ton = enVoyage ? tonVoyage(page.v) : g?.ton ?? 'jour'; page.accent = g?.accent ?? '';
+  const couvert = enVoyage ? page.v > 9.06 && page.v < 13.9 : tons.some((t) => t.plein && t.haut <= y && t.bas >= y + page.H);
   page.ton = couvert ? 'cache' : ton;
   if (html.dataset.ton !== ton) html.dataset.ton = ton;
   if (ton === 'accent' && g?.accent) html.style.setProperty('--accent-page', g.accent);
   const tete = document.querySelector<HTMLElement>('.tete');
   if (tete) {
     const sous = tons.filter((t) => t.plein && t.haut <= y + 36 && t.bas > y + 36).pop();
-    const tt = sous ? sous.ton : ton; if (tete.dataset.ton !== tt) tete.dataset.ton = tt;
+    const tt = sous ? sous.ton : enVoyage && lieu ? 'encre' : ton; if (tete.dataset.ton !== tt) tete.dataset.ton = tt;
     tete.dataset.cachee = String(y > 300 && sens > 0 && niv > 0);
     const max = html.scrollHeight - page.H; tete.style.setProperty('--lu', (max > 0 ? y / max : 0).toFixed(3));
   }
@@ -62,7 +95,7 @@ const PHRASE: [number, Voix, number][] = [[0, 'grave', 1], [0.46, 'aigu', 0.7], 
 const COURT: [number, Voix, number][] = [[0, 'grave', 0.6], [0.4, 'aigu', 0.5]];
 let horloge = -1.2, note = 0;
 function rythme(dt: number) {
-  const z = [...zones.values()].find((q) => 'rythme' in q.el.dataset && q.haut - page.y < page.H * 0.8 && q.haut + q.hauteur - page.y > page.H * 0.3);
+  const z = voyage && page.v >= 0 ? (page.v < 0.4 || page.v > 20 ? zones.get('heros-cadre') : undefined) : [...zones.values()].find((q) => 'rythme' in q.el.dataset && q.haut - page.y < page.H * 0.8 && q.haut + q.hauteur - page.y > page.H * 0.3);
   if (!z || !scene?.pretNkul() || document.hidden || couvre) return;
   const court = z.el.dataset.rythme === 'court', ph = court ? COURT : PHRASE;
   horloge += dt;
@@ -86,6 +119,7 @@ gsap.ticker.add((t) => {
   defile();
   rythme(Math.min(dt, 0.1));
   curseur(dt);
+  page.elan += dt * (couvre ? 0.55 : 0);
   scene?.image(dt);
 });
 
@@ -97,6 +131,9 @@ addEventListener('pointermove', (e) => {
   const c = document.getElementById('curseur'); if (c) c.dataset.lien = String(!!(e.target as Element).closest?.('a,button'));
 }, { passive: true });
 addEventListener('pointerdown', (e) => { scene?.toucher(e.clientX, e.clientY, true); }, { passive: true });
+if (!fin && niv > 0 && !('requestPermission' in (window.DeviceOrientationEvent ?? {}))) addEventListener('deviceorientation', (e) => {
+  if (e.gamma === null || e.beta === null) return; vis.x = Math.max(-1, Math.min(1, e.gamma / 28)); vis.y = Math.max(-1, Math.min(1, (e.beta - 48) / 34));
+}, { passive: true });
 const cx = { x: -100, y: -100 };
 function curseur(dt: number) {
   const k = 1 - Math.exp(-dt * 5); page.px += (vis.x - page.px) * k; page.py += (vis.y - page.py) * k;
@@ -133,11 +170,12 @@ function etatBoutons() {
 // l'écran pendant que la page change, puis se creuse depuis le centre.
 let couvre = false; const clic = { x: 0, y: 0, accent: '', nom: '' };
 const voile = () => document.getElementById('voile')!;
-function masque(v: HTMLElement, p: number, creux: boolean) {
-  const R = Math.hypot(innerWidth, innerHeight) * 1.25, r = p * R, e = 26 + 90 * (1 - p), a = creux ? 'transparent' : '#000', b = creux ? '#000' : 'transparent';
-  const m = `radial-gradient(circle at ${clic.x}px ${clic.y}px, ${a} ${r}px, ${b} ${r + 1}px, ${b} ${r + e * 0.5}px, ${a} ${r + e * 0.5 + 1}px, ${a} ${r + e}px, ${b} ${r + e + 1}px, ${b} ${r + e * 1.7}px, ${a} ${r + e * 1.7 + 1}px, ${a} ${r + e * 1.9}px, ${b} ${r + e * 1.9 + 1}px)`;
-  v.style.maskImage = m; v.style.setProperty('-webkit-mask-image', m);
+function anneaux(v: HTMLElement, p: number, creux: boolean, x: number, y: number, ep = 1) {
+  const R = Math.hypot(innerWidth, innerHeight) * 1.25, r = p * R, e = (26 + 90 * (1 - p)) * ep, a = creux ? 'transparent' : '#000', b = creux ? '#000' : 'transparent';
+  const m = `radial-gradient(circle at ${x}px ${y}px, ${a} ${r}px, ${b} ${r + 1}px, ${b} ${r + e * 0.5}px, ${a} ${r + e * 0.5 + 1}px, ${a} ${r + e}px, ${b} ${r + e + 1}px, ${b} ${r + e * 1.7}px, ${a} ${r + e * 1.7 + 1}px, ${a} ${r + e * 1.9}px, ${b} ${r + e * 1.9 + 1}px)`;
+  v.style.maskImage = v.style.webkitMaskImage = p <= 0 && !creux ? 'linear-gradient(transparent, transparent)' : m;
 }
+const masque = (v: HTMLElement, p: number, creux: boolean) => anneaux(v, p, creux, clic.x, clic.y);
 addEventListener('click', (e) => {
   const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]'); if (!a) return;
   clic.x = (e as MouseEvent).clientX || innerWidth / 2; clic.y = (e as MouseEvent).clientY || innerHeight / 2;
@@ -200,9 +238,9 @@ async function lancer() {
   try {
     await document.fonts?.ready;
     const m = await import('./scene/stage');
-    scene = await m.creerScene(niv, renoncer); (window as unknown as { __scene: unknown }).__scene = scene;
+    scene = await m.creerScene(renoncer); (window as unknown as { __scene: unknown }).__scene = scene;
     scene.nouvellePage(); html.classList.add('toile');
-    if (['projet', 'innovation', 'fondateur', 'texte'].includes(page.nom)) return;
+    if (['projet', 'innovation', 'texte'].includes(page.nom)) return;
     await scene.besoin('nkul'); html.classList.add('nkul-pret');
   } catch (e) { console.warn('3D indisponible', e); renoncer(); }
 }

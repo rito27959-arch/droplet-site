@@ -22,6 +22,7 @@
   --mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 :is(html, .tete, [data-plein])[data-ton='nuit'] { --fond: var(--ebene); --encre: var(--ivoire); --gris: #a39b91; --lien: var(--bleu-clair); --signal: var(--bleu-clair); }
+.tete[data-ton='encre'] { --encre: var(--ebene); --signal: var(--ebene); }
 :is(html, .tete, [data-plein])[data-ton='bleu'] { --fond: var(--bleu); --encre: #fff; --gris: #fff; --lien: #fff; --signal: #fff; }
 :is(html, .tete, [data-plein])[data-ton='accent'] { --fond: var(--accent, var(--accent-page)); --encre: var(--ebene); --gris: var(--ebene); --lien: var(--ebene); --signal: var(--ebene); }
 
@@ -109,6 +110,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-event
 #curseur[data-lien='true'] i { transform: scale(1.25); }
 @media (pointer: fine) { .js:not([data-niveau='0']) #curseur { opacity: 1; } }
 
+#sol { position: fixed; inset: 0; z-index: 0; background: var(--bleu); opacity: 0; pointer-events: none; }
 #voile { position: fixed; inset: 0; z-index: 85; background: var(--voile, var(--bleu)); color: #fff; display: grid; place-items: center; overflow: clip; }
 #voile[hidden] { display: none; }
 #voile[data-fonce='1'] { color: var(--ebene); }

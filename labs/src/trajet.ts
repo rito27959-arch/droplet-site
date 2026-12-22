@@ -1,0 +1,12 @@
+// Le plan-séquence de l'accueil, en hauteurs d'écran depuis le haut.
+// Un seul endroit pour les durées : la page, la 3D et les liens s'y réfèrent.
+export const PROJ = 1.12;
+export const T = {
+  plonge: 0.45, dedans: 1.75, phrases: [[1.85, 2.72], [2.82, 3.62], [3.72, 4.5]], lumiere: 4.15, nuit: 4.9,
+  chute: [4.95, 5.95], relais: [6.35, 7.75], a1: [5.75, 6.7], a2: [7.2, 8.1], zoom: [8.25, 9.0],
+  projets: 9.0, trame: [14.15, 14.95], visage: [14.35, 16.05], lettres: [15.5, 16.3], photo: [16.05, 16.85], liens: [17.35, 18.1],
+  recul: [19.2, 20.1], fin: 20.15, total: 20.9,
+};
+export const debutProjet = (i: number) => T.projets + i * PROJ;
+/** Le fond du monde : ivoire, puis nuit, puis bleu. */
+export const tonVoyage = (v: number) => (v < 1.05 ? 'jour' : v < T.recul[0] + 0.45 ? 'nuit' : 'bleu');
