@@ -45,22 +45,22 @@
    surface. Every colour above has its counterpart here; nothing else
    changes. Chosen in the header, remembered in this browser only.       */
 :root[data-theme='light'] {
-  --color-abyss: #eef5f7;
-  --color-trench: #e1ecf0;
-  --color-shelf: #d2e2e8;
-  --color-foam: #08212d;
-  --color-haze: #4a6470;
-  --color-ice: #00788a;
-  --color-current: #5cc8d8;
-  --color-deep: #c7e5ee;
-  --color-deeper: #dcedf2;
-  --color-lit: #bfe2ec;
-  --color-photo: #cfe8ef;
-  --rgb-ice: 0, 120, 138;
-  --rgb-foam: 8, 33, 45;
-  --rgb-glint: 8, 52, 66;
-  --rgb-abyss: 238, 245, 247;
-  --grain: 0.03;
+  --color-abyss: #f7f9fc;
+  --color-trench: #eef2f8;
+  --color-shelf: #e3e9f3;
+  --color-foam: #0b1020;
+  --color-haze: #566176;
+  --color-ice: #0a6cff;
+  --color-current: #7cc0ff;
+  --color-deep: #dbe9ff;
+  --color-deeper: #eaf2ff;
+  --color-lit: #cfe3ff;
+  --color-photo: #e3edfa;
+  --rgb-ice: 10, 108, 255;
+  --rgb-foam: 11, 16, 32;
+  --rgb-glint: 11, 16, 32;
+  --rgb-abyss: 247, 249, 252;
+  --grain: 0.02;
   color-scheme: light;
 }
 

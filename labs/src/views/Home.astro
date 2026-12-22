@@ -1,92 +1,119 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Story from '../components/Story.astro';
 import Rise from '../components/Rise.astro';
 import Portrait from '../components/Portrait.astro';
 import { products } from '../products';
 import { t, href, type Lang } from '../i18n';
 import { site, contact, founder } from '../config';
+import ecranMessenger from '../assets/media/screen-messenger.png';
+import ecranDrop from '../assets/media/screen-drop.png';
+import kabi from '../assets/media/kabi.png';
+import parole from '../assets/media/parole-home.png';
+import nexfleet from '../assets/media/nexfleet-missions.png';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t[lang];
 const h = d.home;
+const m = h.monde;
+const j = h.jeu;
+const produit = (slug: string) => products.find((p) => p.slug === slug)!;
+const place = (id: keyof typeof j.lieux, x: number, z: number, couleur: string, slug: string | null) => {
+  const p = slug ? produit(slug) : null;
+  return {
+    id, x, z, couleur,
+    nom: j.lieux[id].nom,
+    enseigne: j.lieux[id].enseigne,
+    intro: j.lieux[id].intro,
+    titre: p ? p.name : 'Droplet Labs',
+    ligne: p ? p.line[lang] : '',
+    lien: p ? href(lang, `/products/${p.slug}`) : href(lang, '/founder'),
+    action: p ? `${j.voir} ${p.name}` : j.fondateur,
+  };
+};
+const lieux = [
+  place('marche', 0, 0, produit('droplet-messenger').accent, 'droplet-messenger'),
+  place('cyber', -21, -4, produit('droplet-drop').accent, 'droplet-drop'),
+  place('ecole', 21, -6, produit('kunfox').accent, 'kunfox'),
+  place('studio', -20, 19, produit('parole').accent, 'parole'),
+  place('garage', 21, 19, produit('nexfleet').accent, 'nexfleet'),
+  place('labs', 0, -25, '#0a6cff', null),
+];
 const country = lang === 'fr' ? 'Cameroun' : site.country;
+const visuels: Record<string, ImageMetadata> = {
+  'droplet-messenger': ecranMessenger,
+  'droplet-drop': ecranDrop,
+  kunfox: kabi,
+  parole,
+  nexfleet,
+};
 ---
 <Base lang={lang} title={h.title} description={h.description} accueil>
-  <!-- ── Hero: one drop of liquid, the name seen through it ───────────
-       The giant « Droplet Labs » is drawn by the WebGL scene behind the
-       page (scripts/liquide.ts), bent and split into colours by the drop.
-       Without WebGL, the same words are set in HTML.                  -->
-  <section class="relative flex min-h-[100svh] flex-col justify-between overflow-hidden" data-scene="heros">
-    <div class="wrap flex items-start justify-between pt-28 text-[0.85rem] text-haze md:pt-32">
-      <p data-reveal class="flex items-center gap-2.5">
-        <span class="relative flex size-2"><span class="absolute inset-0 animate-ping rounded-full bg-ice/60 motion-reduce:animate-none"></span><span class="relative size-2 rounded-full bg-ice"></span></span>
-        {site.city}, {country}
-      </p>
-      <p data-reveal style="--d:120ms" class="text-right tabular-nums">{site.coordinates.lat}<br />{site.coordinates.lon}</p>
-    </div>
+  <!-- ── Le quartier Droplet : un petit jeu en 3D (scripts/jeu.ts) ──────
+       On conduit une moto-taxi ; chaque bâtiment fait découvrir un projet.
+       Tout le contenu reste aussi plus bas, en texte, sans jouer.        -->
+  <section class="quartier" data-quartier aria-label={j.label} data-lieux={JSON.stringify(lieux.map(({ id, nom, enseigne, couleur, x, z }) => ({ id, nom: nom, enseigne: enseigne || nom.toUpperCase(), couleur, x, z })))}>
+    <canvas class="quartier__toile" data-jeu tabindex="-1" aria-hidden="true"></canvas>
 
-    <p class="marque-secours" aria-hidden="true">Droplet<br />Labs</p>
-
-    <div class="wrap mt-[40svh] grid gap-8 pb-12 md:mt-0 md:grid-cols-12 md:items-end md:pb-16">
-      <div class="md:col-span-6">
-        <Rise as="h1" text={h.headline} class="max-w-[16ch] text-[clamp(2rem,1.2rem+2.6vw,3.6rem)] leading-[1.02] tracking-[-0.035em] font-[600]" />
-      </div>
-      <div class="md:col-span-5 md:col-start-8">
-        <p class="max-w-[44ch] text-haze" data-reveal style="--d:400ms">{h.lead}</p>
-        <p class="mt-4 max-w-[44ch] text-[0.85rem] text-haze/70" data-reveal style="--d:480ms">{d.status}</p>
-        <div class="mt-7 flex flex-wrap gap-3" data-reveal style="--d:550ms">
-          <a class="btn btn-light" href="#projets" data-magnet>{h.ctaProducts}</a>
-          <a class="btn btn-glass" href={href(lang, '/founder')} data-magnet>{h.ctaFounder}</a>
+    <div class="quartier__accueil" data-accueil-jeu>
+      <div class="quartier__panneau">
+        <p class="quartier__lieu">
+          <span class="relative flex size-2"><span class="absolute inset-0 animate-ping rounded-full bg-[#14c38e]/60 motion-reduce:animate-none"></span><span class="relative size-2 rounded-full bg-[#14c38e]"></span></span>
+          {site.city}, {country}
+        </p>
+        <h1 class="quartier__titre display">{m.title}</h1>
+        <p class="quartier__texte">{j.texte}</p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <button type="button" class="bouton bouton--plein" data-jouer>{j.jouer}</button>
+          <a class="bouton bouton--clair" href="#projets">{j.passer}</a>
         </div>
       </div>
     </div>
-    <span class="defile" aria-hidden="true"></span>
+
+    <div class="quartier__hud" data-hud hidden>
+      <p class="quartier__compteur"><span data-compte>0</span> / {lieux.length} <span class="text-[#52607a]">{j.compteur}</span></p>
+      <p class="quartier__aide"><span class="aide-clavier">{j.aide}</span><span class="aide-tactile">{j.aideTactile}</span></p>
+      <nav class="quartier__raccourcis" aria-label={j.aller}>
+        {lieux.map((l) => <button type="button" data-aller={l.id} style={`--c:${l.couleur}`}><span></span>{l.nom}</button>)}
+      </nav>
+    </div>
+
+    {lieux.map((l) => (
+      <article class="quartier__carte" data-carte={l.id} style={`--c:${l.couleur}`} aria-live="polite" hidden>
+        <p class="quartier__carte-lieu">{l.nom}</p>
+        <h2 class="quartier__carte-titre display">{l.titre}</h2>
+        <p class="quartier__carte-intro">{l.intro}</p>
+        {l.ligne && <p class="quartier__carte-ligne">{l.ligne}</p>}
+        <a class="quartier__carte-lien" href={l.lien}>{l.action} <span aria-hidden="true">→</span></a>
+      </article>
+    ))}
+    <p class="quartier__bravo" data-bravo hidden>{j.tous}</p>
   </section>
 
-  <!-- ── Manifesto: words light up as you read ─────────────────────── -->
-  <section class="wrap py-28 md:py-44" data-scene="manifeste">
-    <p class="lit-words max-w-[24ch] text-[clamp(1.9rem,1.1rem+3.4vw,4.4rem)] leading-[1.08] tracking-[-0.035em] font-[480]">
-      {h.manifesto.split(' ').map((w) => <><span class="w">{w}</span>{' '}</>)}
-    </p>
-  </section>
-
-  <!-- ── The story, pinned to the screen as you scroll ─────────────── -->
-  <div data-scene="histoire"><Story lang={lang} /></div>
-
-  <!-- ── The projects: five drops, one per project ─────────────────────
-       The section is pinned while it scrolls; the drop of the project being
-       read grows and lights up in its brand colour, the others orbit it. -->
-  <section id="projets" aria-labelledby="projects-title" class="specimens relative" data-scene="specimens" data-actif="0" style={`--n:${products.length}`}>
-    <div class="specimens__scene">
-      <div class="wrap grid h-full items-center gap-10 md:grid-cols-12">
-        <div class="md:col-span-5">
-          <p class="text-[0.85rem] text-haze" data-reveal>{h.productsLead}</p>
-          <h2 id="projects-title" class="mt-4 text-[clamp(2.2rem,1.4rem+2.6vw,4rem)] leading-[0.95] tracking-[-0.04em] font-[650]" data-reveal>{h.productsTitle}</h2>
-          <ol class="specimens__noms mt-10">
-            {products.map((p, i) => (
-              <li style={`--accent:${p.accent}`}>
-                <a href={href(lang, `/products/${p.slug}`)} data-aller-specimen={i} class="specimens__nom">
-                  <span class="specimens__point" aria-hidden="true"></span>{p.name}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div class="specimens__fiches md:col-span-4 md:col-start-9">
-          {products.map((p, i) => (
-            <article class="specimens__fiche" data-specimen={i} data-accent={p.accent} style={`--accent:${p.accent}`}>
-              <p class="text-[0.85rem] text-haze">{p.stage[lang]}</p>
-              <h3 class="mt-3 text-[clamp(1.8rem,1.3rem+1.6vw,2.8rem)] leading-[1] tracking-[-0.035em] font-[650] display">{p.name}</h3>
-              <p class="mt-4 text-haze">{p.line[lang]}</p>
-              <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <a class="btn btn-glass" href={href(lang, `/products/${p.slug}`)}>{h.discover} {p.name}</a>
-                {p.website && <a class="link text-[0.92rem] text-haze hover:text-foam" href={p.website} rel="noopener">{new URL(p.website).host}</a>}
+  <!-- ── Les projets : une mosaïque lumineuse, chacun dans sa couleur ── -->
+  <section id="projets" aria-labelledby="projects-title" class="projets">
+    <div class="wrap py-24 md:py-36">
+      <div class="grid gap-6 md:grid-cols-12 md:items-end">
+        <h2 id="projects-title" class="md:col-span-7 text-[clamp(2.6rem,1.4rem+4.4vw,5.6rem)] leading-[0.95] tracking-[-0.04em] font-[700] display" data-reveal>{h.productsTitle}</h2>
+        <p class="md:col-span-4 md:col-start-9 text-lead text-haze" data-reveal style="--d:120ms">{h.productsLead}</p>
+      </div>
+      <div class="mosaique mt-14">
+        {products.map((p, i) => (
+          <a class:list={['tuile', i === 0 && 'tuile--grande']} href={href(lang, `/products/${p.slug}`)} style={`--accent:${p.accent}`} data-reveal>
+            <div class="tuile__texte">
+              <p class="tuile__etape">{p.stage[lang]}</p>
+              <h3 class="tuile__nom display">{p.name}</h3>
+              <p class="tuile__ligne">{p.line[lang]}</p>
+              <span class="tuile__lien">{h.discover} <span aria-hidden="true" class="tuile__fleche"></span></span>
+            </div>
+            {visuels[p.slug] && (
+              <div class="tuile__visuel">
+                <Image src={visuels[p.slug]} alt="" widths={[360, 720]} sizes={i === 0 ? '(min-width: 48rem) 40vw, 80vw' : '(min-width: 48rem) 22vw, 70vw'} loading="lazy" />
               </div>
-            </article>
-          ))}
-        </div>
+            )}
+          </a>
+        ))}
       </div>
     </div>
   </section>
@@ -184,112 +211,136 @@ const country = lang === 'fr' ? 'Cameroun' : site.country;
     }
     document.addEventListener('astro:page-load', counters);
   </script>
-<style>
-  /* Sans WebGL : le nom en très grand, en HTML. */
-  .marque-secours {
-    display: none;
-    margin: auto;
-    text-align: center;
-    font-family: var(--font-display);
-    font-variation-settings: 'opsz' 96, 'wdth' 84;
-    font-weight: 800;
-    font-size: clamp(4rem, 2rem + 14vw, 17rem);
-    line-height: 0.86;
-    letter-spacing: -0.05em;
-  }
-  :global(html.sans-liquide) .marque-secours,
-  :global(html:not(.js)) .marque-secours { display: block; }
 
-  .defile {
-    position: absolute;
-    left: 50%;
-    bottom: 18px;
-    width: 1px;
-    height: 44px;
-    background: linear-gradient(transparent, var(--color-foam));
-    animation: defile 2.2s ease-in-out infinite;
-  }
-  @keyframes defile {
-    0% { transform: scaleY(0); transform-origin: top; }
-    50% { transform: scaleY(1); transform-origin: top; }
-    51% { transform-origin: bottom; }
-    100% { transform: scaleY(0); transform-origin: bottom; }
-  }
+  <script>
+    import { Jeu, type Lieu } from '../scripts/jeu';
+    let jeu: Jeu | null = null;
+    let arret: (() => void) | null = null;
 
-  /* Les projets : la section reste à l'écran pendant qu'on lit les cinq. */
-  .specimens { height: calc(var(--n) * 90svh + 100svh); }
-  .specimens__scene { position: sticky; top: 0; height: 100svh; }
-  .specimens__noms { list-style: none; padding: 0; display: grid; gap: 4px; }
-  .specimens__nom {
-    display: inline-flex;
-    align-items: center;
-    gap: 14px;
-    padding: 6px 0;
-    font-family: var(--font-display);
-    font-variation-settings: 'opsz' 96, 'wdth' 84;
-    font-weight: 600;
-    font-size: clamp(1.3rem, 1rem + 1vw, 1.9rem);
-    letter-spacing: -0.03em;
-    color: color-mix(in oklab, var(--color-foam) 32%, transparent);
-    transition: color 0.4s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .specimens__nom:hover { color: var(--color-foam); }
-  .specimens__point {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--accent);
-    opacity: 0.35;
-    transition: opacity 0.4s, box-shadow 0.4s, transform 0.4s;
-  }
-  .specimens__fiches { position: relative; min-height: 18rem; }
-  .specimens__fiche {
-    position: absolute;
-    inset: 0 0 auto 0;
-    opacity: 0;
-    transform: translateY(24px);
-    filter: blur(8px);
-    pointer-events: none;
-    transition: opacity 0.6s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s;
-  }
-  .specimens__fiche h3 { color: color-mix(in oklab, var(--accent) 35%, var(--color-foam)); }
-  /* Le texte reste lisible quand une goutte passe derrière lui. */
-  .specimens__fiche { text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 4px 28px rgb(0 0 0 / 0.7); }
-  /* Le projet lu : son nom s'allume, sa fiche apparaît. */
-  .specimens[data-actif='0'] .specimens__fiche[data-specimen='0'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='0'] li:nth-child(1) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='0'] li:nth-child(1) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='1'] .specimens__fiche[data-specimen='1'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='1'] li:nth-child(2) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='1'] li:nth-child(2) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='2'] .specimens__fiche[data-specimen='2'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='2'] li:nth-child(3) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='2'] li:nth-child(3) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='3'] .specimens__fiche[data-specimen='3'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='3'] li:nth-child(4) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='3'] li:nth-child(4) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='4'] .specimens__fiche[data-specimen='4'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='4'] li:nth-child(5) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='4'] li:nth-child(5) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='5'] .specimens__fiche[data-specimen='5'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='5'] li:nth-child(6) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='5'] li:nth-child(6) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='6'] .specimens__fiche[data-specimen='6'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='6'] li:nth-child(7) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='6'] li:nth-child(7) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='7'] .specimens__fiche[data-specimen='7'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='7'] li:nth-child(8) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='7'] li:nth-child(8) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  @media (max-width: 47.99rem) {
-    .specimens__scene .wrap { align-content: end; padding-bottom: 7svh; }
-    .specimens__noms { display: none; }
-    .specimens__fiches { min-height: 15rem; }
-  }
-  :global(html.sans-liquide) .specimens,
-  :global(html:not(.js)) .specimens { height: auto; }
-  :global(html.sans-liquide) .specimens__scene,
-  :global(html:not(.js)) .specimens__scene { position: relative; height: auto; padding: 6rem 0; }
-  :global(html.sans-liquide) .specimens__fiche,
-  :global(html:not(.js)) .specimens__fiche { position: relative; opacity: 1; transform: none; filter: none; pointer-events: auto; margin-bottom: 3rem; }
-</style>
+    function demarrerQuartier() {
+      const section = document.querySelector<HTMLElement>('[data-quartier]');
+      const toile = section?.querySelector<HTMLCanvasElement>('[data-jeu]');
+      if (!section || !toile) return;
+      const lieux: Lieu[] = JSON.parse(section.dataset.lieux ?? '[]');
+      const hud = section.querySelector<HTMLElement>('[data-hud]')!;
+      const compte = section.querySelector<HTMLElement>('[data-compte]')!;
+      const bravo = section.querySelector<HTMLElement>('[data-bravo]')!;
+      let n = 0;
+      try {
+        jeu = new Jeu(toile, lieux, {
+          proche: (id) => section.querySelectorAll<HTMLElement>('[data-carte]').forEach((c) => (c.hidden = c.dataset.carte !== id)),
+          decouvert: () => {
+            n++;
+            compte.textContent = String(n);
+            if (n === lieux.length) { bravo.hidden = false; setTimeout(() => (bravo.hidden = true), 5000); }
+          },
+        });
+      } catch {
+        section.classList.add('quartier--sans-3d');
+        return;
+      }
+      const lancer = () => {
+        section.classList.add('en-jeu');
+        section.querySelector<HTMLElement>('[data-accueil-jeu]')!.hidden = true;
+        hud.hidden = false;
+        scrollTo({ top: section.offsetTop, behavior: 'smooth' });
+        jeu?.jouer();
+      };
+      section.querySelector('[data-jouer]')?.addEventListener('click', lancer);
+      section.querySelectorAll<HTMLButtonElement>('[data-aller]').forEach((b) => b.addEventListener('click', () => jeu?.allerA(b.dataset.aller!)));
+      arret = () => { jeu?.detruire(); jeu = null; };
+    }
+    document.addEventListener('astro:page-load', demarrerQuartier);
+    document.addEventListener('astro:before-swap', () => { arret?.(); arret = null; });
+  </script>
 </Base>
+
+<style>
+  /* ── Le quartier ───────────────────────────────────────────────────── */
+  .quartier { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: linear-gradient(180deg, #9fd3ff, #fdebd6); color: #0b1020; }
+  .quartier__toile { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+  .quartier.en-jeu .quartier__toile { touch-action: none; cursor: grab; }
+  .quartier__accueil { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 0 0 clamp(1.5rem, 4vh, 3rem); background: linear-gradient(90deg, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0) 55%); }
+  .quartier__panneau { width: min(100% - 2rem, 80rem); margin-inline: auto; max-width: 80rem; }
+  .quartier__panneau > * { max-width: 36rem; }
+  .quartier__lieu { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.9rem; border-radius: 99px; background: rgb(255 255 255 / 0.85); backdrop-filter: blur(10px); font-size: 0.85rem; color: #33405a; }
+  .quartier__titre { margin-top: 1.2rem; font-size: clamp(2.5rem, 1.3rem + 4.2vw, 5.2rem); line-height: 0.96; letter-spacing: -0.032em; font-weight: 720; text-wrap: balance; text-shadow: 0 2px 30px rgb(255 255 255 / 0.6); }
+  .quartier__texte { margin-top: 1.2rem; max-width: 34ch; font-size: clamp(1.05rem, 0.98rem + 0.4vw, 1.3rem); line-height: 1.5; color: #24304a; }
+  .quartier__hud[hidden], .quartier__carte[hidden], .quartier__bravo[hidden], .quartier__accueil[hidden] { display: none; }
+  .quartier__compteur { position: absolute; left: clamp(1rem, 3vw, 2.5rem); top: 6.2rem; padding: 0.55rem 1rem; border-radius: 99px; background: rgb(255 255 255 / 0.9); font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: 0 8px 24px -14px rgb(11 16 32 / 0.5); }
+  .quartier__aide { position: absolute; right: clamp(1rem, 3vw, 2.5rem); top: 6.2rem; padding: 0.55rem 1rem; border-radius: 99px; background: rgb(11 16 32 / 0.75); color: #fff; font-size: 0.85rem; }
+  .aide-tactile { display: none; }
+  @media (pointer: coarse) { .aide-clavier { display: none; } .aide-tactile { display: inline; } }
+  .quartier__raccourcis { position: absolute; left: 0; right: 0; bottom: 1rem; display: flex; gap: 0.5rem; justify-content: flex-start; overflow-x: auto; padding: 0 1rem; scrollbar-width: none; }
+  .quartier__raccourcis button:first-child { margin-left: auto; }
+  .quartier__raccourcis button:last-child { margin-right: auto; }
+  .quartier__raccourcis button { flex: none; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.9rem; border-radius: 99px; background: rgb(255 255 255 / 0.92); font-size: 0.85rem; font-weight: 600; box-shadow: 0 8px 20px -14px rgb(11 16 32 / 0.6); }
+  .quartier__raccourcis button span { width: 0.6rem; height: 0.6rem; border-radius: 99px; background: var(--c); }
+  .quartier__raccourcis button:focus-visible { outline: 3px solid var(--c); outline-offset: 2px; }
+  .quartier__carte {
+    position: absolute; left: 50%; bottom: 4.5rem; translate: -50% 0; width: min(100% - 2rem, 30rem);
+    padding: 1.4rem 1.5rem; border-radius: 26px; background: rgb(255 255 255 / 0.94); backdrop-filter: blur(16px);
+    box-shadow: 0 30px 60px -30px rgb(11 16 32 / 0.5), inset 0 0 0 2px color-mix(in oklab, var(--c) 40%, transparent);
+    animation: carte 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes carte { from { opacity: 0; transform: translateY(20px) scale(0.96); } }
+  .quartier__carte-lieu { font-size: 0.82rem; font-weight: 700; color: var(--c); }
+  .quartier__carte-titre { margin-top: 0.35rem; font-size: 1.9rem; line-height: 1; letter-spacing: -0.03em; font-weight: 720; }
+  .quartier__carte-intro { margin-top: 0.6rem; font-weight: 600; }
+  .quartier__carte-ligne { margin-top: 0.3rem; color: #3b475e; }
+  .quartier__carte-lien { margin-top: 0.9rem; display: inline-flex; gap: 0.4rem; padding: 0.6rem 1.1rem; border-radius: 99px; background: var(--c); color: #fff; font-weight: 600; text-decoration: none; }
+  .quartier__bravo { position: absolute; left: 50%; top: 9.5rem; translate: -50% 0; padding: 0.8rem 1.3rem; border-radius: 99px; background: #14c38e; color: #fff; font-weight: 700; animation: carte 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .quartier--sans-3d .quartier__accueil { background: none; }
+  @media (max-width: 760px) {
+    .quartier__accueil { background: linear-gradient(0deg, rgb(255 255 255 / 0.85) 0%, rgb(255 255 255 / 0) 60%); }
+    .quartier__titre { font-size: clamp(2.1rem, 1.2rem + 6vw, 2.9rem); }
+    .quartier__compteur, .quartier__aide { top: 5.4rem; font-size: 0.8rem; }
+    .quartier__aide { top: 8.2rem; left: 1rem; right: auto; }
+    .quartier__carte { bottom: 4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .quartier__carte, .quartier__bravo { animation: none; } }
+
+  /* ── Les projets ───────────────────────────────────────────────────── */
+  .projets { position: relative; }
+  .mosaique { display: grid; gap: 1.1rem; grid-template-columns: 1fr; }
+  @media (min-width: 48rem) {
+    .mosaique { grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(20rem, auto); }
+    .tuile--grande { grid-column: span 2; grid-row: span 2; }
+    .mosaique .tuile--grande { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 1.5rem; }
+    .mosaique .tuile--grande .tuile__visuel { align-self: start; justify-self: center; width: min(100%, 17rem); margin: 0.5rem 0 -8rem; }
+  }
+  .tuile {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+    border-radius: 30px; padding: clamp(1.4rem, 1rem + 1.4vw, 2.2rem); min-height: 22rem;
+    background:
+      radial-gradient(90% 70% at 100% 100%, color-mix(in oklab, var(--accent) 38%, transparent) 0%, transparent 70%),
+      linear-gradient(160deg, color-mix(in oklab, var(--accent) 10%, #ffffff) 0%, color-mix(in oklab, var(--accent) 22%, #ffffff) 100%);
+    color: #0b1020; text-decoration: none; isolation: isolate;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 30px 60px -40px color-mix(in oklab, var(--accent) 70%, transparent);
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s;
+  }
+  .tuile:hover { transform: translateY(-6px); box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 40px 80px -36px color-mix(in oklab, var(--accent) 85%, transparent); }
+  .tuile:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  .tuile__texte { position: relative; z-index: 1; max-width: 26ch; }
+  .tuile--grande .tuile__texte { max-width: 30ch; }
+  .tuile__etape { font-size: 0.82rem; font-weight: 600; color: color-mix(in oklab, var(--accent) 70%, #0b1020); }
+  .tuile__nom { margin-top: 0.6rem; font-size: clamp(1.7rem, 1.3rem + 1.3vw, 2.4rem); line-height: 1; letter-spacing: -0.035em; font-weight: 750; }
+  .tuile--grande .tuile__nom { font-size: clamp(2.2rem, 1.4rem + 2.6vw, 4rem); }
+  .tuile__ligne { margin-top: 0.8rem; color: #3b475e; line-height: 1.45; }
+  .tuile__lien { margin-top: 1.2rem; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; color: color-mix(in oklab, var(--accent) 75%, #0b1020); }
+  .tuile__fleche { width: 0.6em; height: 0.6em; border-top: 2px solid currentColor; border-right: 2px solid currentColor; rotate: 45deg; transition: translate 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  .tuile:hover .tuile__fleche { translate: 4px 0; }
+  .tuile__visuel { position: relative; margin: 1.6rem -0.4rem -3.5rem auto; width: min(72%, 18rem); transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+  .tuile--grande .tuile__visuel { width: min(58%, 26rem); }
+  .tuile__visuel :global(img) { width: 100%; height: auto; border-radius: 22px; box-shadow: 0 30px 60px -30px rgb(11 16 32 / 0.45); }
+  .tuile:hover .tuile__visuel { transform: translateY(-10px) rotate(-1.5deg); }
+  @media (prefers-reduced-motion: reduce) { .tuile, .tuile__visuel { transition: none; } .tuile:hover, .tuile:hover .tuile__visuel { transform: none; } }
+
+  /* ── Boutons de l'accueil ──────────────────────────────────────────── */
+  .bouton { display: inline-flex; align-items: center; justify-content: center; height: 3.25rem; padding: 0 1.6rem; border-radius: 99px; font-weight: 600; text-decoration: none; transition: transform 0.3s, box-shadow 0.3s, background 0.3s; }
+  .bouton--plein { background: #0a6cff; color: #fff; box-shadow: 0 14px 30px -12px rgb(10 108 255 / 0.7); }
+  .bouton--plein:hover { background: #0057d9; box-shadow: 0 18px 40px -12px rgb(10 108 255 / 0.8); }
+  .bouton--clair { background: rgb(255 255 255 / 0.8); color: #0b1020; backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgb(11 16 32 / 0.08); }
+  .bouton--clair:hover { background: #fff; }
+  .bouton:focus-visible { outline: 3px solid #0a6cff; outline-offset: 3px; }
+</style>

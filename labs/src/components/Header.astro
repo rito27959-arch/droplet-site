@@ -112,7 +112,7 @@ const other = lang === 'en' ? 'fr' : 'en';
       const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
       try { localStorage.setItem('theme', next); } catch {}
       if (next === 'light') document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#eef5f7' : '#03111a');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f7f9fc' : '#000000');
       sync();
     };
   }
