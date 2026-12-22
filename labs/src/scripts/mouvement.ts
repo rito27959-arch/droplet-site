@@ -7,7 +7,8 @@ import { calme, niveau, type Niveau } from './niveau';
 import { ecouter, frapper, page, zones, type Voix } from './bus';
 import { jouer, reglerSon, sonActif } from './son';
 import type { creerScene } from './scene/stage';
-import { T, tonVoyage } from '../trajet';
+import { debutProjet, T, tonVoyage } from '../trajet';
+import { products } from '../products';
 
 const html = document.documentElement;
 const fin = matchMedia('(pointer: fine)').matches;
@@ -26,15 +27,15 @@ function mesurer() {
   document.querySelectorAll<HTMLElement>('[data-etire]').forEach((el) => { el.style.setProperty('--ky', String(Math.min(1.5, Math.max(0.8, (page.H * +el.dataset.etire!) / (parseFloat(getComputedStyle(el).fontSize) * 0.7))))); });
   const monde = document.querySelector<HTMLElement>('.monde'), mh = monde?.getBoundingClientRect().top ?? 0;
   const r = (el: HTMLElement) => { const b = el.getBoundingClientRect(), colle = niv > 0 && !!monde && el !== monde && monde.contains(el); return { haut: colle ? b.top - mh : b.top + scrollY, gauche: b.left, largeur: b.width, hauteur: b.height, el, colle }; };
-  const voy = document.querySelector<HTMLElement>('.voyage'); voyage = voy && niv > 0 ? { el: voy, haut: voy.getBoundingClientRect().top + scrollY, h: voy.offsetHeight, arrets: [...voy.querySelectorAll<HTMLElement>('[data-de]')].map((el) => ({ el, de: +el.dataset.de!, a: +el.dataset.a!, ent: +(el.dataset.ent ?? 0.3), sor: +(el.dataset.sor ?? 0.3), e: -1, s: -1 })), lieux: [...voy.querySelectorAll<HTMLElement>('.lieu')].map((el) => ({ el, onde: el.previousElementSibling as HTMLElement, de: +el.dataset.debut!, i: +el.dataset.i!, vu: -9 })) } : null;
+  const voy = document.querySelector<HTMLElement>('.voyage'); voyage = voy && niv > 0 ? { el: voy, haut: voy.getBoundingClientRect().top + scrollY, h: voy.offsetHeight, arrets: [...voy.querySelectorAll<HTMLElement>('[data-de]')].map((el) => ({ el, de: +el.dataset.de!, a: +el.dataset.a!, ent: +(el.dataset.ent ?? 0.3), sor: +(el.dataset.sor ?? 0.3), e: -1, s: -1 })) } : null;
   zones.clear();
   document.querySelectorAll<HTMLElement>('[data-zone]').forEach((el) => zones.set(el.dataset.zone!, r(el)));
   suivis = [...document.querySelectorAll<HTMLElement>('[data-p]')].map((el) => { const b = r(el); return { el, haut: b.haut, h: b.hauteur, mode: el.dataset.p!, n: Number(el.dataset.n ?? 0), vu: '', actif: -1 }; });
   tons = [...document.querySelectorAll<HTMLElement>('[data-ton]')].filter((e) => e !== html).map((el) => { const b = r(el); return { ton: el.dataset.ton!, haut: b.haut, bas: b.haut + b.hauteur, plein: 'plein' in el.dataset, accent: el.dataset.accent }; });
   html.classList.remove('mesure');
 }
-type Voyage = { el: HTMLElement; haut: number; h: number; arrets: { el: HTMLElement; de: number; a: number; ent: number; sor: number; e: number; s: number }[]; lieux: { el: HTMLElement; onde: HTMLElement; de: number; i: number; vu: number }[] };
-let voyage: Voyage | null = null;
+type Voyage = { el: HTMLElement; haut: number; h: number; arrets: { el: HTMLElement; de: number; a: number; ent: number; sor: number; e: number; s: number }[] };
+let voyage: Voyage | null = null, passe = false;
 const borne = (x: number) => Math.min(1, Math.max(0, x)), doux = (x: number) => { x = borne(x); return x * x * (3 - 2 * x); };
 /** Le voyage : chaque arrêt arrive du lointain, se pose, puis passe derrière nous. */
 function voyager(y: number) {
@@ -45,18 +46,7 @@ function voyager(y: number) {
     const e = +(a.ent ? doux((v - a.de) / a.ent) : 1).toFixed(3), s = +(a.sor ? borne((v - a.a + a.sor) / a.sor) ** 1.6 : 0).toFixed(3);
     if (e !== a.e || s !== a.s) { a.e = e; a.s = s; a.el.style.setProperty('--e', String(e)); a.el.style.setProperty('--s', String(s)); a.el.dataset.etat = e < 0.5 ? 'avant' : s > 0.5 ? 'apres' : 'la'; }
   }
-  for (const l of w.lieux) {
-    const premier = l.i === 0, u = premier ? +(v >= l.de - 0.06) : borne((v - l.de + 0.42) / 0.42), dernier = l.i === w.lieux.length - 1;
-    const pas = l.el.dataset.fin ? borne((v - +l.el.dataset.fin) / 0.6) : 0, cle = u + pas * 10;
-    // Une fois recouvert par le suivant, un lieu ne coûte plus rien.
-    const passe = !dernier && v > l.de + 1.16; l.el.dataset.etat = u <= 0 || passe || pas >= 1 ? 'hors' : 'la';
-    if (cle === l.vu) continue; l.vu = cle;
-    const ox = +l.el.dataset.ox! * page.L, oy = +l.el.dataset.oy! * page.H;
-    if (!premier && u < 1) { anneaux(l.el, doux(u) * 0.92, false, ox, oy, 1); anneaux(l.onde, Math.min(1, doux(u) * 0.92 + 0.13 * Math.sin(u * 3.14)), false, ox, oy, 0.6); l.onde.style.opacity = u > 0 && u < 1 ? '1' : '0'; }
-    else if (!pas) { l.el.style.maskImage = l.el.style.webkitMaskImage = 'none'; if (l.onde) l.onde.style.opacity = '0'; }
-    if (pas) { const m = `radial-gradient(circle, #000 ${19.5 * (1 - pas)}px, transparent ${19.5 * (1 - pas) + 0.8}px)`; l.el.style.maskImage = l.el.style.webkitMaskImage = m; l.el.style.maskSize = l.el.style.webkitMaskSize = '26px 26px'; } else l.el.style.maskSize = l.el.style.webkitMaskSize = '';
-  }
-  const sol = document.getElementById('sol'); if (sol) { const u = borne((v - T.recul[0] - 0.05) / 0.7); if (u > 0 && u < 1) anneaux(sol, doux(u), false, page.L / 2, page.H * 0.55, 1); sol.style.opacity = u > 0 && u < 1 ? '1' : '0'; }
+  const sol = document.getElementById('sol'); if (sol && !passe) { const u = borne((v - T.recul[0] - 0.05) / 0.7); if (u > 0 && u < 1) anneaux(sol, doux(u), false, page.L / 2, page.H * 0.55, 1); sol.style.opacity = u > 0 && u < 1 ? '1' : '0'; }
 }
 /** Sous le pointeur ou au clavier : aller à l'arrêt qui contient l'élément. */
 document.addEventListener('focusin', (e) => {
@@ -79,16 +69,17 @@ function defile(force = false) {
   if (voyage) voyager(y); else { page.v = -1; page.decal = 0; enRoute = false; }
   const milieu = y + page.H * 0.55;
   const g = tons.filter((t) => !t.plein && t.haut <= milieu).pop();
-  const enVoyage = !!voyage && milieu < voyage.haut + voyage.h, lieu = voyage?.lieux.some((l) => l.el.dataset.etat === 'la' && page.v > l.de - 0.12) && page.v < T.trame[1] - 0.1;
+  const enVoyage = !!voyage && milieu < voyage.haut + voyage.h;
+  if (enVoyage && page.nom === 'accueil') html.style.setProperty('--accent-page', products[Math.min(4, Math.max(0, Math.floor((page.v + 0.1 - T.projets) / (debutProjet(1) - T.projets))))].accent);
   const ton = enVoyage ? voyage!.el.dataset.ton ?? tonVoyage(page.v) : g?.ton ?? 'jour'; page.accent = g?.accent ?? '';
-  const couvert = enVoyage && page.nom === 'accueil' ? page.v > T.projets + 0.1 && page.v < T.trame[0] - 0.1 : tons.some((t) => t.plein && t.haut <= y && t.bas >= y + page.H);
+  const couvert = !enVoyage && tons.some((t) => t.plein && t.haut <= y && t.bas >= y + page.H);
   page.ton = couvert ? 'cache' : ton;
   if (html.dataset.ton !== ton) html.dataset.ton = ton;
   if (ton === 'accent' && g?.accent) html.style.setProperty('--accent-page', g.accent);
   const tete = document.querySelector<HTMLElement>('.tete');
   if (tete) {
     const sous = tons.filter((t) => t.plein && t.haut <= y + 36 && t.bas > y + 36).pop();
-    const tt = sous ? sous.ton : enVoyage && lieu ? 'encre' : ton; if (tete.dataset.ton !== tt) tete.dataset.ton = tt;
+    const tt = sous ? sous.ton : ton === 'accent' ? 'encre' : ton; if (tete.dataset.ton !== tt) tete.dataset.ton = tt;
     tete.dataset.cachee = String(y > 300 && sens > 0 && niv > 0);
     const max = html.scrollHeight - page.H; tete.style.setProperty('--lu', (max > 0 ? y / max : 0).toFixed(3));
   }
@@ -156,6 +147,10 @@ document.addEventListener('click', (e) => {
   if (a === 'copier') { void navigator.clipboard?.writeText(b.dataset.texte!).then(() => dire(b)); frapper({ voix: 'grave', force: 0.8 }); }
   if (a === 'passer') {
     frapper({ voix: 'grave', force: 1 }); setTimeout(() => frapper({ voix: 'aigu', force: 1 }), 260);
+    // La seconde onde emplit l'écran d'ivoire, tient un instant, puis le bleu revient.
+    const sol = document.getElementById('sol');
+    if (sol && niv > 0) { const o = { p: 0 }, r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top; sol.style.background = 'var(--ivoire)'; sol.style.opacity = '1'; passe = true;
+      gsap.timeline({ delay: 0.26, onComplete: () => { passe = false; sol.style.opacity = '0'; sol.style.background = ''; } }).to(o, { p: 1, duration: 0.9, ease: 'power2.inOut', onUpdate: () => anneaux(sol, o.p, false, x, y, 1) }).to(o, { p: 0, duration: 0.8, delay: 0.4, ease: 'power2.inOut', onUpdate: () => anneaux(sol, o.p, false, x, y, 1) }); }
     const d = { title: document.title, url: location.origin + (b.dataset.url ?? '/') };
     if (navigator.share) navigator.share(d).catch(() => {}); else void navigator.clipboard?.writeText(d.url).then(() => dire(b));
   }
@@ -244,7 +239,7 @@ async function lancer() {
     await document.fonts?.ready;
     const m = await import('./scene/stage');
     scene = await m.creerScene(renoncer); (window as unknown as { __scene: unknown }).__scene = scene;
-    scene.nouvellePage(); html.classList.add('toile');
+    html.classList.add('toile'); scene.nouvellePage();
     if (['projet', 'innovation', 'texte', 'fondateur'].includes(page.nom)) return;
     await scene.besoin('nkul'); html.classList.add('nkul-pret');
   } catch (e) { console.warn('3D indisponible', e); renoncer(); }

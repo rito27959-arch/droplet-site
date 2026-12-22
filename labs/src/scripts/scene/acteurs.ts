@@ -37,6 +37,8 @@ export class Acteur {
     const temps = performance.now() / 1000;
     const az = v.az * RAD, el = v.el * RAD;
     this.pivot.rotation.set(v.rx * RAD + (Math.sin(temps * 0.62) * 1.3 * souffle + page.py * 4 * souffle) * RAD, v.ry * RAD + (Math.sin(temps * 0.44 + 1) * 2.4 * souffle + page.px * 6 * souffle) * RAD, v.rz * RAD + Math.sin(temps * 0.53) * 0.5 * souffle * RAD);
+    // Il respire autour du point regardé : le sujet ne dérive pas dans le cadre.
+    this.pivot.position.set(0, 0, 0); if (v.d < 1) { const g = new Vector3(v.tx, v.ty, v.tz); this.pivot.position.copy(g).sub(g.clone().applyEuler(this.pivot.rotation)); }
     const c = this.cam;
     const dir = new Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
     const tgt = new Vector3(v.tx, v.ty, v.tz);
@@ -170,10 +172,10 @@ export class Nkul extends Acteur {
 }
 
 const chargeur = new TextureLoader();
-const ecrans = new Map<string, Promise<Texture>>();
+const ecrans = new Map<string, Promise<Texture>>(); const prets = new Map<string, Texture>();
 export const ecran = (nom: string) => {
   let p = ecrans.get(nom);
-  if (!p) ecrans.set(nom, (p = chargeur.loadAsync(`/ecrans/${nom}.webp`).then((t) => { t.flipY = false; t.anisotropy = 8; return t; })));
+  if (!p) ecrans.set(nom, (p = chargeur.loadAsync(`/ecrans/${nom}.webp`).then((t) => { t.flipY = false; t.anisotropy = 8; prets.set(nom, t); return t; })));
   return p;
 };
 /** L'écran : la capture A, la capture B, leur fondu, la lumière et des anneaux de relais. */
@@ -186,7 +188,7 @@ const matEcran = () => new ShaderMaterial({
   float an=smoothstep(.0,w*1.5,a)*(1.-smoothstep(.2,.2+w*1.5,a))*smoothstep(.75,.1,d);
   vec3 n=mix(vec3(.02,.025,.035),uC,max(an,1.-smoothstep(.028,.032,d)));
   c=mix(c,n,uAnneaux);
-  c=mix(vec3(.018,.02,.026),min(c*1.07,1.),uLum);float pl=smoothstep(uPlein*1.25-.02,uPlein*1.25-.05,d);c=mix(c,uCP,uPlein>0.?pl:0.);
+  c=mix(vec3(.018,.02,.026),c,uLum);float pl=smoothstep(uPlein*1.25-.02,uPlein*1.25-.05,d);c=mix(c,uCP,uPlein>0.?pl:0.);
   gl_FragColor=vec4(c,1.);}`,
 });
 
@@ -203,7 +205,7 @@ export class Appareils extends Acteur {
     for (let i = 0; i < n; i++) {
       const o = i ? g.scene.clone(true) : g.scene, e = matEcran(); e.uniforms.uR.value = ratio;
       o.traverse((m) => { if (m.name === 'Ecran' && (m as Mesh).isMesh) (m as Mesh).material = e; });
-      for (const m of mats(o)) if (m.isMeshStandardMaterial) m.envMapIntensity = 1.3;
+      for (const m of mats(o)) if (m.isMeshStandardMaterial) { m.envMapIntensity = 1.3; if (m.transparent) { m.opacity = 0.03; m.envMapIntensity = 0.35; } }
       const p = new Group(); p.add(o); this.pivot.add(p); this.objets.push(p); this.ecr.push(e); this.etats.push(tel({}));
     }
     if (g.animations[0]) { this.mixeur = new AnimationMixer(g.scene); this.ouvre = this.mixeur.clipAction(g.animations[0]); this.ouvre.setLoop(LoopOnce, 1); this.ouvre.clampWhenFinished = true; this.ouvre.play(); this.ouvre.paused = true; this.ouvre.time = g.animations[0].duration; this.mixeur.update(0); }
@@ -221,38 +223,42 @@ export class Appareils extends Acteur {
       this.pivot.add(w); this.ondes.push({ m: w, u: v });
     }
   }
-  /** Les bulles de la conversation, redessinées nettes : elles quittent l'écran et passent de chaque côté. */
-  private bulles: { g: Group; m: ShaderMaterial; x: number; y: number; l: number }[] = [];
-  preparerBulles(i: number) {
+  /** Change d'écran tout de suite si la texture est là, sinon dès qu'elle arrive. */
+  poser(i: number, a: string, b = a) { const u = this.ecr[i].uniforms, x = prets.get(a), y = prets.get(b); if (x) u.uA.value = x; else void ecran(a); if (y) u.uB.value = y; else void ecran(b); }
+  /** Les bulles, dessinées nettes : elles quittent l'écran et passent de chaque côté. */
+  private bulles: { g: Group; m: ShaderMaterial; x: number; y: number; l: number }[] = []; private messager?: { g: Group; m: ShaderMaterial; x: number; y: number };
+  preparerBulles(i: number, de: number, fr: boolean) {
     const el = 0.0678, eh = 0.1506;
-    const B: [string, boolean, number, number, number, number][] = [['The concert starts at 9 pm 🎸', false, 0.056, 0.608, 0.485, 0.045], ['Meet at the front?', true, 0.552, 0.655, 0.418, 0.045], ['Where are you? No signal at all here 😅', false, 0.056, 0.722, 0.62, 0.062], ['In front of the main stage.', true, 0.385, 0.785, 0.585, 0.045]];
-    for (const [txt, moi, x, y, l, h] of B) {
-      const c = document.createElement('canvas'), ratio = (l * el) / (h * eh); c.height = 220; c.width = Math.round(220 * ratio); const k = c.getContext('2d')!;
-      k.fillStyle = moi ? '#ff3b5c' : '#e9eaed'; k.beginPath(); k.roundRect(0, 0, c.width, c.height, h > 0.05 ? 62 : 90); k.fill(); k.fillStyle = moi ? '#fff' : '#17181c'; k.textBaseline = 'middle';
-      const lignes = h > 0.05 ? ['Where are you? No signal at all', 'here 😅'] : [txt]; let t = h > 0.05 ? 66 : 92; k.font = `500 ${t}px "Schibsted Grotesk Variable", sans-serif`;
-      const larg = Math.max(...lignes.map((q) => k.measureText(q).width)); if (larg > c.width - 90) { t *= (c.width - 90) / larg; k.font = `500 ${t}px "Schibsted Grotesk Variable", sans-serif`; }
-      lignes.forEach((q, j) => k.fillText(q, 45, c.height / 2 + (j - (lignes.length - 1) / 2) * t * 1.2 + 4));
+    const T = fr ? ['Le concert commence à 21 h', 'On se retrouve devant ?', 'T’es où ? Aucun réseau ici', 'Devant la grande scène.'] : ['The concert starts at 9 pm', 'Meet at the front?', 'Where are you? No signal at all here', 'In front of the main stage.'];
+    const R = fr ? [[0.0515, 0.6177, 0.6695, 0.044], [0.3862, 0.6727, 0.5757, 0.044], [0.0515, 0.7276, 0.622, 0.044], [0.3819, 0.7926, 0.58, 0.044]] : [[0.0515, 0.6177, 0.6286, 0.044], [0.5141, 0.6727, 0.4478, 0.044], [0.0515, 0.7276, 0.7167, 0.068], [0.3494, 0.7926, 0.6125, 0.044]];
+    const faire = (k: number, tel: number) => {
+      const [x, y, l, h] = R[k], moi = k % 2 === 1, c = document.createElement('canvas'), px = 2.4; c.width = Math.round(l * 893 * px); c.height = Math.round(h * 2001 * px); const t = c.getContext('2d')!;
+      t.scale(px, px); t.fillStyle = moi ? '#ff2d55' : '#e9eaed'; t.beginPath(); t.roundRect(0, 0, c.width / px, c.height / px, 44); t.fill(); t.font = '480 40px "Schibsted Grotesk Variable", sans-serif'; t.fillStyle = moi ? '#fff' : '#17181c'; t.textBaseline = 'middle';
+      const deux = h > 0.05, mots = T[k].split(' '), q = deux ? [mots.slice(0, -2).join(' '), mots.slice(-2).join(' ')] : [T[k]]; q.forEach((z, j) => t.fillText(z, 34, c.height / px / 2 + (j - (q.length - 1) / 2) * 48 + 2));
       const tx = new CanvasTexture(c); tx.anisotropy = 8;
-      const m = new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, uniforms: { uX: { value: tx }, uA: { value: 0 }, uO: { value: 0 } },
+      const m = new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, uniforms: { uX: { value: tx }, uA: { value: 0 }, uTx: { value: 1 }, uC: { value: new Color().setStyle(moi ? '#ff2d55' : '#e9eaed', '') }, uFin: { value: 0 } },
         vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: 'varying vec2 vUv;uniform sampler2D uX;uniform float uA,uO;void main(){vec4 c=texture2D(uX,vUv);gl_FragColor=vec4(c.rgb,c.a*uA);}' });
-      const g = new Group(), q = new Mesh(new PlaneGeometry(l * el, h * eh), m); q.renderOrder = 5;
-      // Une ombre douce, portée sur l'écran d'où la bulle s'est détachée.
-      const o = new Mesh(new PlaneGeometry(l * el * 1.5, h * eh * 2.6), new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uA: m.uniforms.uO }, vertexShader: 'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 q;uniform float uA;void main(){float d=length(max(abs(q)-vec2(.45,.12),0.)/vec2(.55,.88));gl_FragColor=vec4(.02,.03,.06,smoothstep(1.,0.,d)*uA);}' })); o.renderOrder = 4; o.name = 'ombre';
-      const e = this.objets[i]; g.add(q); e.add(g, o); this.bulles.push({ g, m, x: (x + l / 2 - 0.5) * el, y: (0.5 - y - h / 2) * eh, l: l * el }); g.userData.o = o;
-    }
+        fragmentShader: 'varying vec2 vUv;uniform sampler2D uX;uniform float uA,uTx,uFin;uniform vec3 uC;void main(){vec4 c=texture2D(uX,vUv);vec3 k=mix(uC,vec3(1.,.231,.361),uFin);gl_FragColor=vec4(mix(k,c.rgb,uTx),c.a*uA);}' });
+      const g = new Group(), mm = new Mesh(new PlaneGeometry(l * el, h * eh), m); mm.renderOrder = 5; g.add(mm); this.objets[tel].add(g); g.visible = false;
+      return { g, m, x: (x + l / 2 - 0.5) * el, y: (0.5 - y - h / 2) * eh, l: l * el };
+    };
+    this.bulles = [0, 1, 2, 3].map((k) => faire(k, i)); this.messager = faire(3, de);
   }
-  /** q de 0 (dans l'écran) à 1 (la dernière bulle remplit la vue). */
-  envoler(q: number, etroit = false) {
-    const t = performance.now() / 1000, va = etroit
-      ? [[0.001, -0.004, 0.080, -8], [0, -0.019, 0.058, 8], [0, -0.046, 0.036, -6], [0, -0.030, 0.016, 0]]
-      : [[-0.013, -0.011, 0.074, -13], [0.020, -0.017, 0.058, 12], [-0.019, -0.047, 0.036, -10], [0.004, -0.031, 0.016, 0]];
+  /** Le message quitte le premier téléphone (part 0→1) ; il se pose dans le dernier (pose 0→1). */
+  passer(part: number, pose: number, nuit: boolean) {
+    const m = this.messager; if (!m) return; if (!nuit) { m.g.visible = false; this.bulles.forEach((b) => { b.g.visible = false; }); return; } const z = part * part * (3 - 2 * part);
+    m.g.visible = nuit && part < 1; m.m.uniforms.uA.value = 1; m.g.position.set(m.x * (1 - z), m.y + (0.086 - m.y) * z, 0.0052 + 0.014 * Math.sin(z * Math.PI)); m.g.scale.set(1 - 0.93 * z, 1 - 0.72 * z, 1);
+    const b = this.bulles[3]; if (nuit && pose > 0) { const k = pose * pose * (3 - 2 * pose); b.g.visible = true; b.m.uniforms.uA.value = 1; b.m.uniforms.uTx.value = 1; b.g.rotation.set(0, 0, 0); b.g.position.set(b.x * k, b.y + (0.08 - b.y) * (1 - k), 0.0052 + 0.012 * (1 - k)); b.g.scale.setScalar(0.12 + 0.88 * k); }
+  }
+  /** Les quatre bulles s'avancent dans l'ordre de lecture ; la dernière emplit l'écran. */
+  envoler(av: number, fin: number, etroit: boolean) {
+    const t = performance.now() / 1000, Y = [0.036, 0.012, -0.012, -0.036], X = etroit ? [-0.004, 0.004, -0.003, 0] : [-0.030, 0.030, -0.030, 0], Z = etroit ? [0.030, 0.024, 0.018, 0.012] : [0.060, 0.048, 0.036, 0.024], rot = etroit ? 4 : 8;
     this.bulles.forEach((b, i) => {
-      const [dx, dy, dz, rot] = va[i], a = Math.min(1, Math.max(0, q * 1.75 - i * 0.15)), e = a * a * (3 - 2 * a), fin = i === 3 ? Math.max(0, (q - 0.5) / 0.5) ** 3 : 0;
-      b.g.visible = q > 0; b.m.uniforms.uA.value = Math.min(1, q * 60);
-      const x = i === 3 ? b.x * (1 - e) : b.x + dx * e, y = i === 3 ? b.y + (dy - b.y) * e : b.y + (dy - b.y) * e;
-      b.g.position.set(x, y + Math.sin(t * 1.1 + i * 2) * 0.0009 * e, 0.0052 + dz * e); b.g.rotation.set(Math.sin(t * 0.8 + i) * 0.05 * e, (rot * e * Math.PI) / 180, Math.sin(t * 0.7 + i * 2) * 0.03 * e); b.g.scale.setScalar(1 + e * 0.42 + fin * 9);
-      const o = b.g.userData.o as Mesh; o.visible = q > 0 && q < 0.9; o.position.set(x * 0.96, y - 0.002 - dz * e * 0.05, 0.0048); b.m.uniforms.uO.value = 0.5 * e * Math.max(0, 1 - e * 1.7);
+      if (i < 3) b.g.visible = av > 0; if (av <= 0) return;
+      const a = Math.min(1, Math.max(0, av * 1.45 - i * 0.15)), e = a * a * (3 - 2 * a), f = i === 3 ? fin : 0, s = i < 3 ? fin : 0; b.g.visible = true;
+      b.m.uniforms.uA.value = 1 - Math.max(0, s * 2.2 - 1.2); b.m.uniforms.uTx.value = 1 - Math.min(1, Math.max(0, (f - 0.05) / 0.2)); b.m.uniforms.uFin.value = f;
+      b.g.position.set(b.x + (X[i] - b.x) * e + Math.sign(X[i]) * s * s * (etroit ? 0.05 : 0.06), b.y + (Y[i] - b.y) * e + Math.sin(t * 1.1 + i * 2) * 0.0007 * e, 0.0052 + Z[i] * e);
+      b.g.rotation.set(Math.sin(t * 0.8 + i) * 0.04 * e, (-Math.sign(X[i]) * rot * e * Math.PI) / 180, Math.sin(t * 0.7 + i * 2) * 0.02 * e); b.g.scale.setScalar(1 + f * f * f * 14);
     });
   }
   async montrer(i: number, a: string, b = a) { const u = this.ecr[i].uniforms; u.uA.value = await ecran(a); u.uB.value = await ecran(b); }

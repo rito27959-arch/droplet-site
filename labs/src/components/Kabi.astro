@@ -35,7 +35,8 @@ const { lang, class: cls = '', eager = false } = Astro.props;
       Rive.suppressDeprecationWarnings = ['state-machine-inputs'];
       const r: R = new Rive({ src: '/media/kabi.riv', canvas: c, stateMachine: 'Kabi', autoplay: true, layout: new Layout({ fit: Fit.Contain, alignment: Alignment.Center }),
         onLoad: () => {
-          r.resizeDrawingSurfaceToCanvas();
+          // Taille réelle, pas celle du moment : Kabi peut arriver du fond, tout petit.
+          const d = Math.min(devicePixelRatio || 1, 2) * 1.25; c.width = c.offsetWidth * d; c.height = c.offsetHeight * d; r.resizeToCanvas();
           const i = r.stateMachineInputs('Kabi') ?? [], de = (n: string) => i.find((x) => x.name === n);
           const col = de('color'); if (col) col.value = 6;
           requestAnimationFrame(() => c.parentElement?.classList.add('vit'));

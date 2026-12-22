@@ -33,7 +33,7 @@ void main(){
 
 const FEUILLE = /* glsl */ `
 precision highp float;
-uniform sampler2D uSim,uTexte; uniform vec2 uRes,uPas; uniform float uDpr,uTexteOn,uBat,uZoom,uMonte,uNuit,uT,uLettres,uOmbreF;uniform vec2 uLampe;uniform vec4 uSeg;uniform vec4 uSols[3];uniform float uAvance,uSegR,uEpais,uFlaque,uTrame,uOpac;
+uniform sampler2D uSim,uTexte; uniform vec2 uRes,uPas; uniform float uDpr,uTexteOn,uBat,uZoom,uMonte,uNuit,uT,uLettres,uOmbreF;uniform vec2 uLampe;uniform vec4 uSeg;uniform vec4 uSols[3];uniform float uAvance,uSegR,uFront,uDefaire,uAccSur,uAccAvantSur;uniform vec3 uAcc,uAccAvant;uniform vec2 uSource;uniform float uEpais,uFlaque,uTrame,uOpac;
 uniform vec4 uCadre; uniform vec4 uCalme[2]; uniform vec4 uFrappes[${N}];
 uniform vec3 uEncre,uFond2,uEncre2;
 // Près des petits textes, l'onde s'affine jusqu'à n'être plus qu'un filet.
@@ -49,7 +49,7 @@ float encre(vec2 p){
   return texture2D(uTexte,vec2(q.x,1.-q.y)).a*uTexteOn;
 }
 // L'espace de nuit : des plans de trame que la lumière de l'onde parcourt.
-vec3 nuit(vec2 p,out float a){
+vec4 lieu(vec2 p){
   vec2 q=(p-uLampe)/uRes.y;float d=length(q);
   float nappe=exp(-d*d*2.6)*.30+exp(-d*1.7)*.10;
   float sol=smoothstep(.52,1.1,p.y/uRes.y);
@@ -62,9 +62,19 @@ vec3 nuit(vec2 p,out float a){
   float pt2=0.;for(int i=0;i<2;i++){float f=fract(uAvance*.8+float(i)*.5);float e=34.*(1.+.55*f);vec2 g2=(p-uRes*.5)/e+float(i)*.37;vec2 c2=fract(g2)-.5;
     float v2=.5+.5*sin(length(((floor(g2)-float(i)*.37)*e+uRes*.5-uLampe))/uRes.y*9.-uT*1.5);pt2+=smoothstep(.10+.10*v2,.06+.10*v2,length(c2))*(1.-abs(f*2.-1.));}
   pt2*=1.-smoothstep(.40,.62,p.y/uRes.y);
-  vec3 bl=vec3(.05,.38,1.);
-  vec3 l=bl*nappe+mix(bl,vec3(.6,.78,1.),vague*.4)*pt*(.16+.85*exp(-d*2.2))+bl*pt2*(.05+.55*exp(-d*2.6));
+  return vec4(nappe,pt,pt2,vague);
+}
+vec3 nuitDe(vec4 m,vec2 p,out float a){
+  float d=length((p-uLampe)/uRes.y);vec3 bl=vec3(.05,.38,1.);
+  vec3 l=bl*m.x+mix(bl,vec3(.6,.78,1.),m.w*.4)*m.y*(.16+.85*exp(-d*2.2))+bl*m.z*(.05+.55*exp(-d*2.6));
   a=clamp(max(l.r,max(l.g,l.b))*1.15,0.,1.);return l;
+}
+// La même salle, repeinte : le mur et le sol prennent la couleur du projet, un halo suit l'appareil.
+vec3 salleDe(vec4 m,vec2 p,vec3 acc){
+  float d=length((p-uLampe)/uRes.y);vec3 eb=vec3(.082,.067,.055);
+  vec3 c=mix(acc,mix(acc,vec3(1.),.42),exp(-d*d*5.5));c*=1.-.20*smoothstep(.35,1.15,d);
+  float py=p.y/uRes.y-.46;c=mix(c,acc*.80,smoothstep(0.,.05,py)*smoothstep(.55,.0,py)*.75);
+  return mix(c,mix(acc,eb,.35),clamp(m.y*(.55+.3*m.w)+m.z*.55,0.,1.));
 }
 float segment(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.));}
 void main(){
@@ -101,14 +111,22 @@ void main(){
     vec2 q=(p-uLampe)/uRes.y;float d=length(q*vec2(1.,.8));float pas=abs(q.x+q.y*.25);
     float cote=smoothstep(-.1,1.,p.x/uRes.x);
     float raie=exp(-pas*pas*55.)+.45*exp(-pow(pas-.16,2.)*600.)+.25*exp(-pow(pas-.24,2.)*900.);
-    enc=uEncre*(.50+.50*cote)*mix(vec3(1.,.95,.87),vec3(1.),cote);
+    enc=uEncre*(.72+.28*cote)*mix(vec3(1.,.96,.90),vec3(1.),cote);
     enc=mix(enc,vec3(.07,.44,1.),clamp(raie*.92,0.,.95));enc+=vec3(.35,.45,.5)*pow(raie,4.)*.35;
     enc*=.80+.20*smoothstep(uRes.y,uRes.y*.25,p.y);
     enc=mix(uEncre,enc,uLettres);
   }
   float A1=a, A=mix(A1,1.,M);
   vec3 C=mix(enc*a,coul2,M);
-  if(uNuit>.01){float an;vec3 cn=nuit(p,an)*uNuit;an*=uNuit;C=C+cn*(1.-A);A=A+an*(1.-A);}
+  if(uNuit>.01||uAccSur>.0||uAccAvantSur>.0){
+    vec4 m=lieu(p);float an;vec3 cn=nuitDe(m,p,an)*uNuit;an*=uNuit;
+    vec4 av=uAccAvantSur>.5?vec4(salleDe(m,p,uAccAvant),1.):vec4(cn,an),ap=uAccSur>.5?vec4(salleDe(m,p,uAcc),1.):vec4(cn,an);
+    if(uDefaire>.0){vec2 t=fract(p/26.)-.5;float r=.75*(1.-uDefaire);float g=smoothstep(r+.03,r-.03,length(t));ap=mix(vec4(cn,an),ap,g);C*=g;A*=g;}
+    // L'onde repeint la salle : le front, et trois anneaux qui le précèdent.
+    float r=uFront*length(uRes)*1.1,x=r-length(p-uSource),t=max(20.,uRes.y*.075)*(1.-uFront*.6);float q=1.5;
+    float f=max(smoothstep(-q,q,x),max(smoothstep(-q,q,x+t*.95)*smoothstep(-q,q,-x-t*.4),max(smoothstep(-q,q,x+t*1.55)*smoothstep(-q,q,-x-t*1.35),smoothstep(-q,q,x+t*1.98)*smoothstep(-q,q,-x-t*1.88))))*step(.0001,uFront);
+    vec4 fd=mix(av,ap,f);C=C+fd.rgb*(1.-A);A=A+fd.a*(1.-A);
+  }
   for(int i=0;i<3;i++){
     // Les appareils sont posés : une ombre au sol, et le reflet de leur écran.
     vec4 o=uSols[i];if(o.w<=0.)continue;vec2 q=(p-o.xy)/vec2(o.z*.65,o.z*.12);float k=1.-smoothstep(.15,1.,length(q));k*=k*.62*min(1.,o.w*3.);
@@ -127,7 +145,7 @@ type Tons = { encre: string; fond2: string; encre2: string };
 const TONS: Record<string, Tons> = {
   jour: { encre: '#15110e', fond2: '#0a6cff', encre2: '#f3eee6' },
   nuit: { encre: '#f3eee6', fond2: '#0a6cff', encre2: '#f3eee6' },
-  bleu: { encre: '#f3eee6', fond2: '#0057d9', encre2: '#f3eee6' },
+  bleu: { encre: '#ffffff', fond2: '#0057d9', encre2: '#f3eee6' },
   accent: { encre: '#15110e', fond2: '#15110e', encre2: '#f3eee6' },
 };
 // Couleurs déjà en sRVB : on les écrit telles quelles.
@@ -146,7 +164,7 @@ export class Papier {
   titreActif = ''; zoom = 1; monte = 0; alpha = 1; calmer = true;
   get textures() { return this.sim[0].texture; }
   /** Lumière de nuit (px), force de l'espace, éclairage des lettres, ombre du tambour. */
-  nuit = 0; lettres = 0; ombre = 0; lampe = { x: 0.8, y: 0.4 }; seg = { a: { x: 0, y: 0 }, b: { x: 0, y: 0 }, r: 100 }; decalage = 0; sols: { x: number; y: number; l: number; h: number; lum: number }[] = [];
+  nuit = 0; lettres = 0; ombre = 0; lampe = { x: 0.8, y: 0.4 }; seg = { a: { x: 0, y: 0 }, b: { x: 0, y: 0 }, r: 100 }; decalage = 0; nuitVif = false; salle: { avant: string | null; apres: string | null; front: number; x: number; y: number; defaire: number } = { avant: null, apres: null, front: 1, x: 0, y: 0, defaire: 0 }; sols: { x: number; y: number; l: number; h: number; lum: number }[] = [];
   bat = 0; epais = 60; flaque = 1;
 
   constructor(private grand: boolean) {
@@ -157,7 +175,7 @@ export class Papier {
     this.feuille = new ShaderMaterial({ vertexShader: PLEIN, fragmentShader: FEUILLE, depthTest: false, depthWrite: false, blending: NoBlending, transparent: true,
       uniforms: {
         uSim: { value: null }, uTexte: { value: null }, uRes: { value: new Vector2() }, uPas: { value: new Vector2() }, uDpr: { value: 1 },
-        uTexteOn: { value: 0 }, uZoom: { value: 1 }, uNuit: { value: 0 }, uT: { value: 0 }, uLettres: { value: 0 }, uOmbreF: { value: 0 }, uLampe: { value: new Vector2() }, uSeg: { value: new Vector4() }, uSegR: { value: 100 }, uAvance: { value: 0 }, uSols: { value: [new Vector4(), new Vector4(), new Vector4()] }, uMonte: { value: 0 }, uBat: { value: 0 }, uEpais: { value: 60 }, uFlaque: { value: 1 }, uTrame: { value: 1 }, uOpac: { value: 1 },
+        uTexteOn: { value: 0 }, uZoom: { value: 1 }, uNuit: { value: 0 }, uT: { value: 0 }, uLettres: { value: 0 }, uOmbreF: { value: 0 }, uLampe: { value: new Vector2() }, uSeg: { value: new Vector4() }, uSegR: { value: 100 }, uFront: { value: 1 }, uDefaire: { value: 0 }, uAccSur: { value: 0 }, uAccAvantSur: { value: 0 }, uAcc: { value: new Color() }, uAccAvant: { value: new Color() }, uSource: { value: new Vector2() }, uAvance: { value: 0 }, uSols: { value: [new Vector4(), new Vector4(), new Vector4()] }, uMonte: { value: 0 }, uBat: { value: 0 }, uEpais: { value: 60 }, uFlaque: { value: 1 }, uTrame: { value: 1 }, uOpac: { value: 1 },
         uCadre: { value: new Vector4(0, 0, 1, 1) }, uCalme: { value: [new Vector4(), new Vector4()] }, uFrappes: { value: this.frappes },
         uEncre: { value: brut(TONS.jour.encre).clone() }, uFond2: { value: brut(TONS.jour.fond2).clone() }, uEncre2: { value: brut(TONS.jour.encre2).clone() },
       } });
@@ -202,7 +220,7 @@ export class Papier {
     const d = this.doigt; if (saut || d.repos > 0.5) { d.px = x; d.py = y; }
     d.x = x; d.y = y; d.f = 1; d.repos = 0; d.pas = 0;
   }
-  get vivant() { return this.nuit > 0 || this.doigt.pas < 260 || this.frappes.some((f) => f.z < 1) || !!this.titreActif; }
+  get vivant() { return this.nuit > 0 || !!this.salle.apres || this.doigt.pas < 260 || this.frappes.some((f) => f.z < 1) || !!this.titreActif; }
 
   rendre(r: WebGLRenderer, dt: number) {
     const u = this.feuille.uniforms, d = this.doigt;
@@ -227,7 +245,8 @@ export class Papier {
     u.uSim.value = this.sim[0].texture; u.uBat.value = this.bat; u.uEpais.value = this.epais; u.uFlaque.value = this.flaque; u.uTrame.value = 1;
     const tete = u.uCalme.value[0] as Vector4, bloc = u.uCalme.value[1] as Vector4, z = [...zones.values()].find((q) => this.calmer && 'calme' in q.el.dataset && q.haut - page.y < page.H && q.haut + q.hauteur > page.y);
     tete.set(0, -60, page.L, page.y < 300 || page.ton !== 'bleu' ? 118 : 0); if (z) bloc.set(z.gauche - 8, z.haut - page.y - 8, z.largeur + 16, z.hauteur + 16); else bloc.set(0, 0, 0, 0);
-    const kn = 1 - Math.exp(-dt * 5); u.uT.value += dt; u.uNuit.value += ((page.ton === 'nuit' ? this.nuit : 0) - u.uNuit.value) * kn; u.uLettres.value = this.lettres; u.uOmbreF.value += (this.ombre - u.uOmbreF.value) * (1 - Math.exp(-dt * 9));
+    const kn = 1 - Math.exp(-dt * 5); u.uT.value += dt; const vn = page.ton === 'nuit' || page.ton === 'accent' ? this.nuit : 0; u.uNuit.value += (vn - u.uNuit.value) * (this.nuitVif ? 1 : kn);
+    const sa = this.salle; u.uFront.value = sa.front; u.uDefaire.value = sa.defaire; u.uSource.value.set(sa.x, sa.y); u.uAccSur.value = sa.apres ? 1 : 0; u.uAccAvantSur.value = sa.avant ? 1 : 0; if (sa.apres) u.uAcc.value.copy(brut(sa.apres)); if (sa.avant) u.uAccAvant.value.copy(brut(sa.avant)); u.uLettres.value = this.lettres; u.uOmbreF.value += (this.ombre - u.uOmbreF.value) * (1 - Math.exp(-dt * 9));
     const L = u.uLampe.value as Vector2; L.x += (this.lampe.x * page.L - L.x) * kn; L.y += (this.lampe.y * page.H - L.y) * kn;
     u.uSeg.value.set(this.seg.a.x, this.seg.a.y, this.seg.b.x, this.seg.b.y); u.uSegR.value = this.seg.r; u.uAvance.value = page.v >= 0 ? page.v : page.y / page.H;
     (u.uSols.value as Vector4[]).forEach((o, i) => { const q = this.sols[i]; if (q) o.set(q.x, q.y + q.h * 0.05, q.l * 1.3, q.lum); else o.w = 0; });

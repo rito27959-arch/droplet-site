@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Film from '../components/Film.astro';
 import Kabi from '../components/Kabi.astro';
 import { products } from '../products';
 import { t, href, sources, type Lang } from '../i18n';
@@ -13,6 +12,7 @@ const reperes: [string, string, number][] = fr
   ? [['tambour', 'Tambour', T.phrases[0][0] + 0.45], ['relais', 'Relais', T.relais[0] + 0.45], ['projets', 'Projets', T.projets + 0.4], ['effi', 'Fondateur', T.photo[1] + 0.2], ['passer', 'Passer le mot', T.total]]
   : [['tambour', 'Drum', T.phrases[0][0] + 0.45], ['relais', 'Relay', T.relais[0] + 0.45], ['projets', 'Projects', T.projets + 0.4], ['effi', 'Founder', T.photo[1] + 0.2], ['passer', 'Pass it on', T.total]];
 // Les noms des projets autour de lui, en % de l'écran.
+const fixes: Record<string, string> = { 'droplet-messenger': '/fixe/tel-messenger.webp', 'droplet-drop': '/fixe/tel-drop.webp', parole: '/fixe/parole.webp', nexfleet: '/fixe/nexfleet.webp' };
 const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
 ---
 <Base lang={lang} title={h.title} description={h.description} page="accueil">
@@ -59,27 +59,21 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
 
       <!-- 4 ── Les projets : cinq lieux, l'onde mène de l'un à l'autre -->
       <section class="projets" aria-label={m.projets}>
-        {products.map((p, i) => (<>
-          {i > 0 && <span class="onde" aria-hidden="true" style={`background:${i % 2 ? 'var(--ivoire)' : 'var(--bleu)'}`}></span>}
-          <article class={`lieu lieu--${p.slug}`} style={`--accent:${p.accent};--long:${p.name.length}`} data-etat="hors" data-i={i} data-debut={debutProjet(i)} data-ox={[0.5, 0.78, 0.6, 0.62, 0.7][i]} data-oy={[0.5, 0.62, 0.6, 0.6, 0.55][i]} data-fin={i === 4 ? T.trame[0] : undefined}>
-            <div class="lieu__plan" data-de={debutProjet(i) - (i ? 0.3 : 0.06)} data-ent="0.42" data-a={i === 4 ? T.trame[0] + 0.3 : debutProjet(i + 1) + 0.02} data-sor="0.44">
-              <span class="lieu__trame" aria-hidden="true"></span>
+        {products.map((p, i) => (
+          <article class={`lieu lieu--${p.slug}`} style={`--accent:${p.accent};--long:${p.name.length}`}>
+            <h2 class="lieu__nom t" data-titre-onde={`p${i}`}><span data-mot>{p.name}</span></h2>
+            <div class="lieu__media" aria-hidden={p.slug !== 'kunfox'}>
+              {p.slug === 'kunfox' ? <div class="lieu__kabi" data-de={debutProjet(i) - 0.3} data-ent="0.42" data-a={debutProjet(i) + 1.12} data-sor="0.4"><Kabi lang={lang} /></div> : <img src={fixes[p.slug]} alt="" loading="lazy" width="800" height="1100" />}
+            </div>
+            <div class="lieu__plan" data-de={debutProjet(i) - 0.1} data-ent="0.3" data-a={i === 4 ? T.trame[0] + 0.25 : debutProjet(i) + 0.86} data-sor="0.22">
               <div class="lieu__haut mono"><span>{String(i + 1).padStart(2, '0')} / 05</span><span>{p.stage[lang]}</span></div>
-              <h2 class="lieu__nom t">{p.name}</h2>
-              <div class="lieu__media">
-                {p.slug === 'droplet-messenger' && <Film nom="messenger" ratio="16/9" label={fr ? 'Trois téléphones se passent un message sans réseau' : 'Three phones pass a message along without a network'} />}
-                {p.slug === 'droplet-drop' && <Film nom="drop-group" ratio="1280/466" label={fr ? 'Un ordinateur envoie les mêmes fichiers à plusieurs appareils' : 'A computer sends the same files to several devices'} />}
-                {p.slug === 'kunfox' && <Kabi lang={lang} />}
-                {p.slug === 'parole' && <img src="/fixe/parole.webp" alt={fr ? 'Deux écrans de Parole : l’accueil et une question du jury' : 'Two Parole screens: the home page and a question from the jury'} loading="lazy" width="1400" height="1100" />}
-                {p.slug === 'nexfleet' && <img src="/fixe/nexfleet.webp" alt={fr ? 'NexFleet sur un ordinateur : une mission et son tracé GPS (données de démonstration)' : 'NexFleet on a laptop: a mission and its GPS track (demo data)'} loading="lazy" width="1500" height="1000" />}
-              </div>
               <div class="lieu__texte">
                 <p class="petit t">{p.line[lang]}</p>
                 <a class="bouton mt-6" href={href(lang, `/products/${p.slug}`)} data-accent={p.accent} data-nom={p.name} aria-label={`${m.ouvrir} : ${p.name}`}>{m.ouvrir}</a>
               </div>
             </div>
           </article>
-        </>))}
+        ))}
       </section>
 
       <!-- 5 ── Effi : les cinq couleurs se défont en points et dessinent son visage -->
@@ -99,7 +93,7 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
 
       <!-- 6 ── La caméra recule : le tambour, de loin, et le mot à passer -->
       <section class="finale">
-        <h2 class="finale__t geant arret" data-de={T.recul[0] + 0.5} data-a="99" data-ent="0.4" data-bat><span>{m.finTitre}</span></h2>
+        <h2 class="finale__t t" data-titre-onde="fin"><span data-mot>{m.finTitre.toUpperCase()}</span></h2>
         <div class="finale__cadre" data-zone="finale-cadre"><img class="fixe0" src="/fixe/dessus.webp" alt="" loading="lazy" width="1200" height="1000" /></div>
         <div class="finale__bas arret arret--fixe" data-de={T.recul[0] + 0.7} data-a="99">
           <p class="petit t max-w-[20ch]">{m.finTexte}</p>
@@ -116,7 +110,7 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
   // Les tracés de relais partent de lui et rejoignent chaque nom, où qu'il soit.
   function tracer() {
     const svg = document.querySelector<SVGSVGElement>('.effi__liens'); if (!svg) return;
-    const b = svg.getBoundingClientRect(), haut = b.width < b.height * 0.85, x0 = b.width / 2, y0 = b.height * (haut ? 0.5 : 0.8);
+    const b = svg.getBoundingClientRect(), haut = b.width < b.height * 0.85, x0 = b.width * (haut ? 0.5 : 0.566), y0 = b.height * (haut ? 0.5 : 0.8);
     const li = document.querySelectorAll('.effi__projets a');
     svg.querySelectorAll('path').forEach((p, i) => {
       const r = li[i].getBoundingClientRect(), dr = !haut && r.left > x0, x = haut ? r.left + r.width / 2 : dr ? r.left - 10 : r.right + 10, y = r.top - b.top + (haut ? 4 : r.height / 2);
@@ -149,17 +143,15 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
   .lieu .bouton { background: var(--ebene); color: #fff; --signal-b: #fff; --texte-b: var(--ebene); }
   .lieu__plan { position: absolute; inset: 0; }
   .lieu__haut { position: absolute; inset: 82px var(--marge) auto; display: flex; justify-content: space-between; }
-  .lieu__nom { position: absolute; left: calc(var(--marge) * 0.8); top: 110px; font-size: min(calc(248vw / var(--long)), 42svh); line-height: 0.9; letter-spacing: -0.05em; --wd: 75; white-space: nowrap; }
-  .lieu__texte { position: absolute; left: var(--marge); bottom: 40px; width: min(29vw, 24em); }
-  .lieu__media { position: absolute; right: var(--marge); bottom: 0; }
-  .lieu__media img { width: 100%; height: auto; }
-  .lieu--droplet-messenger .lieu__media { bottom: 40px; width: min(60vw, 98svh); }
-  .lieu--droplet-drop .lieu__media { bottom: 40px; width: 64vw; }
-  .lieu--kunfox .lieu__media { width: min(35vw, 62svh); right: 4vw; bottom: 1svh; }
+  .lieu__nom { position: absolute; inset: 0 0 auto; height: 72svh; font-size: min(calc(248vw / var(--long)), 42svh); line-height: 0.9; letter-spacing: -0.05em; --wd: 75; white-space: nowrap; }
+  .lieu__nom span { position: absolute; left: calc(var(--marge) * 0.8); top: 110px; }
   .lieu--kunfox .lieu__nom { font-size: 37svh; }
-  .lieu--parole .lieu__media { width: min(56vw, 104svh); right: 2vw; bottom: -9svh; }
-  .lieu--nexfleet .lieu__media { width: min(62vw, 112svh); right: 0; }
-  .lieu__trame, .onde { display: none; }
+  .lieu__texte { position: absolute; left: var(--marge); bottom: 40px; width: min(29vw, 24em); }
+  .lieu__media { position: absolute; right: 6vw; bottom: 2svh; height: 84svh; }
+  .lieu__media img { height: 100%; width: auto; max-width: 60vw; object-fit: contain; }
+  .lieu--kunfox .lieu__media { right: 9vw; bottom: 6svh; height: auto; width: min(34vw, 62svh); }
+  .lieu .kabi::before { inset: auto; left: 50%; top: 50%; width: 118%; background: radial-gradient(circle, rgb(243 238 230 / 0.95) 38%, transparent 70%); box-shadow: none; }
+  .lieu .kabi::after { content: ''; position: absolute; left: 10%; right: 6%; bottom: -1.5%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(21 17 14 / 0.5), transparent); z-index: -1; }
   .effi { position: relative; height: 100svh; min-height: 620px; overflow: clip; background: var(--ebene); color: var(--ivoire); }
   .effi__plan { position: absolute; inset: 0; }
   .effi__liens { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -171,8 +163,9 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
   .effi__txt { position: absolute; left: var(--marge); bottom: 38px; width: min(27vw, 25em); font-size: 0.98rem; }
   .effi .bouton { background: var(--ivoire); color: var(--ebene); }
   .finale { position: relative; height: 100svh; min-height: 640px; background: var(--bleu); color: #fff; }
-  .finale__t { position: absolute; left: 0; right: 0; top: 84px; text-align: center; white-space: nowrap; font-size: min(17vw, 34svh); }
-  .finale__cadre { position: absolute; left: 50%; top: 57%; width: min(70vw, 88svh); aspect-ratio: 6 / 5; transform: translate(-50%, -50%); }
+  .finale__t { position: absolute; inset: 0 0 auto; height: 60svh; --wd: 75; font-size: min(17.6vw, 40svh); line-height: 0.8; letter-spacing: -0.05em; white-space: nowrap; }
+  .finale__t span { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); }
+  .finale__cadre { position: absolute; left: 50%; top: 59%; width: min(66vw, 88svh); aspect-ratio: 6 / 5; transform: translate(-50%, -50%); }
   .finale__bas { position: absolute; inset: auto var(--marge) 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; }
   .finale .bouton { background: #fff; color: var(--bleu); --signal-b: var(--ebene); } .finale .contour { background: none; color: #fff; }
 
@@ -194,23 +187,21 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
     .relais__reseau { left: var(--marge); bottom: 38px; flex-direction: column; gap: 10px; }
     .relais__reseau .barres i { transform: scaleY(clamp(0.09, calc(1 - (var(--e) - (3 - var(--i)) * 0.18) * 3.2), 1)); }
     .relais__txt { right: var(--marge); top: 104px; max-width: min(21em, 27vw); }
-    .onde { display: block; position: absolute; inset: 0; opacity: 0; }
-    .lieu { position: absolute; inset: 0; min-height: 0; }
-    .lieu[data-etat='hors'] { opacity: 0; }
-    .lieu[data-etat='la'] :is(a, .kabi) { pointer-events: auto; }
-    /* Dans un lieu, le nom est loin, l'image est proche : on les dépasse à des vitesses différentes. */
-    .lieu__plan { --e: 0; --s: 0; perspective: 1000px; }
-    .lieu__nom { transform: translate3d(calc(var(--s) * -10vw), 0, calc((1 - var(--e)) * -1300px + var(--s) * 260px)); transform-origin: 0 50%; }
-    .lieu__media { transform: translate3d(calc((1 - var(--e)) * 6vw + var(--s) * 12vw), calc((1 - var(--e)) * 34svh + var(--s) * 8svh), calc((1 - var(--e)) * -420px + var(--s) * 560px)); }
-    .lieu__texte, .lieu__haut { opacity: calc(var(--e) * 2 - 1 - var(--s) * 1.6); transform: translate3d(calc(var(--s) * -8vw), calc((1 - var(--e)) * 40px), 0); }
-    .lieu__trame { display: block; position: absolute; inset: -30%; background: radial-gradient(circle, rgb(21 17 14 / 0.2) 2.2px, transparent 2.8px) 0 0 / 44px 44px; transform: scale(calc(0.8 + var(--e) * 0.25 + var(--s) * 0.8)); }
+    .lieu { position: absolute; inset: 0; min-height: 0; background: none; overflow: visible; }
+    &.toile .lieu__nom { opacity: 0; }
+    &:not(.toile) .lieu__nom { visibility: hidden; }
+    .lieu__media { display: none; } .lieu--kunfox .lieu__media { display: block; }
+    .lieu__kabi { --e: 0; --s: 0; opacity: calc(var(--e) * 5 - clamp(0, (var(--s) - 0.8) * 30, 6)); transform: translate(calc((1 - var(--e)) * -18vw + var(--s) * 92vw), calc((1 - var(--e)) * -8svh)) scale(calc(0.22 + var(--e) * 0.78 + var(--s) * 1.7)) rotate(calc(var(--s) * 9deg)); }
+    .lieu__kabi[data-etat='la'] .kabi { pointer-events: auto; }
+    .lieu__plan { --e: 0; --s: 0; } .lieu__plan[data-etat='la'] a { pointer-events: auto; }
+    .lieu__texte, .lieu__haut { opacity: calc(var(--e) - var(--s) * 1.6); transform: translate3d(calc(var(--s) * -8vw), calc((1 - var(--e)) * 40px), 0); }
     .effi__plan { --e: 0; --s: 0; }
     .effi__plan[data-etat='la'] a { pointer-events: auto; }
     .effi__liens { opacity: calc(var(--e) * 6 - var(--s) * 7); }
     .effi__liens path { stroke-dasharray: 1 1.1; stroke-dashoffset: calc(1 - clamp(0, var(--e) * 1.9 - var(--i) * 0.17, 1)); }
     .effi__projets li { opacity: calc(clamp(0, (var(--e) * 1.9 - var(--i) * 0.17 - 0.6) * 4, 1) - var(--s) * 1.4); }
     .effi__txt { opacity: calc(clamp(0, var(--e) * 3 - 1.6, 1) - var(--s) * 1.4); transform: translateY(calc((1 - var(--e)) * 40px)); }
-    .finale { color: #fff; }
+    .finale { color: #fff; } &.toile .finale__t { opacity: 0; } &:not(.toile) .finale__t { visibility: hidden; }
     .fil { position: fixed; right: 12px; top: 50%; z-index: 40; display: grid; gap: 2px; transform: translateY(-50%); }
     .fil a { position: relative; display: grid; place-items: center; width: 28px; height: 28px; }
     .fil a::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; transition: transform 0.3s; }
@@ -229,16 +220,15 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
     .heros__indice { display: none; }
     .lieu .lieu__nom { font-size: min(calc(245vw / var(--long)), 32vw); }
     .lieu__texte { width: auto; right: var(--marge); bottom: 26px; }
-    .lieu .lieu__media { right: var(--marge); left: var(--marge); width: auto; top: 25svh; bottom: 232px; display: grid; align-items: center; justify-items: center; }
-    .lieu .lieu__media img { max-height: 100%; object-fit: contain; }
-    .lieu .kabi { width: 78vw; } .lieu.lieu--nexfleet .lieu__media { left: 0; right: 0; }
+    .lieu .lieu__media { right: 0; left: 0; top: 24svh; bottom: 236px; height: auto; width: auto; display: grid; place-items: center; }
+    .lieu .lieu__media img { max-height: 100%; max-width: 92vw; } .lieu .kabi { width: 74vw; }
     .effi__nom { top: 78px; font-size: 47vw; } .effi__fixe { height: auto; width: 124vw; top: calc(21.5svh - 14vw); }
-    .effi__projets { position: absolute; left: var(--marge); right: var(--marge); bottom: 232px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .effi__projets { position: absolute; left: var(--marge); right: var(--marge); bottom: 268px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
     .effi__projets li, .effi__projets li.dr { position: static; } .effi__projets .dr a { flex-direction: row; }
     .effi__projets a { padding: 0 14px 0 8px; min-height: 40px; border-radius: 99px; background: var(--ebene); box-shadow: inset 0 0 0 1.5px var(--c); font-size: 1.15rem; } .effi__projets a::before { box-shadow: none; }
     .effi__plan::before { content: ''; position: absolute; inset: 48% 0 0; background: linear-gradient(transparent, var(--ebene) 24%); opacity: calc(var(--e, 1) - var(--s, 0)); }
     .effi__txt { width: auto; right: var(--marge); bottom: 20px; font-size: 0.92rem; line-height: 1.4; } .effi__txt .moyen { font-size: 1.7rem; } .effi__txt p { margin-top: 8px; } .effi__txt .bouton { margin-top: 12px; }
-    .finale__t { font-size: 21vw; top: 92px; } .finale__cadre { width: 104vw; top: 45%; }
+    .finale__t { font-size: 18.4vw; } .finale__cadre { width: 104vw; top: 45%; }
     .finale__bas { flex-direction: column; align-items: flex-start; bottom: 28px; }
     .js:not([data-niveau='0']) {
       .avant__p { bottom: 74px; max-width: 15ch; font-size: 2.15rem; }
@@ -248,6 +238,8 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
       .relais__reseau { left: auto; right: var(--marge); top: 88px; bottom: auto; align-items: flex-end; }
       .relais__txt { top: auto; bottom: 22px; left: var(--marge); max-width: none; font-size: 1rem; line-height: 1.4; }
       .fil { display: none; }
+      .lieu:not(.lieu--kunfox) .lieu__media { display: none; }
+      .lieu__kabi { transform: translateY(calc((1 - var(--e)) * -4svh - var(--s) * 90svh)) scale(calc(0.22 + var(--e) * 0.78 + var(--s) * 1.1)); }
     }
   }
 </style>

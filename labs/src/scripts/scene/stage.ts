@@ -6,7 +6,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { ecouter, page, zones } from '../bus';
 import { Air } from './air';
 import { Portrait } from './portrait';
-import { Appareils, Nkul } from './acteurs';
+import { Appareils, ecran, Nkul } from './acteurs';
 import { Papier } from './papier';
 import { mettreEnScene } from './choregraphie';
 import { products } from '../../products';
@@ -39,7 +39,7 @@ export async function creerScene(renoncer: () => void) {
       const fichier = { nkul: `nkul@${grand ? 2 : 1}k`, tels: 'phone', tel: 'phone', portable: 'laptop' }[nom];
       const [g, e] = await Promise.all([gltf.loadAsync(`/models/${fichier}.glb`), env]);
       if (nom === 'nkul') scene.nkul = new Nkul(g, e, true);
-      else if (nom === 'tels') { const a = new Appareils(g, e, 3, 0.45, true); await Promise.all(['messenger', 'messenger', 'messenger-vide'].map((n, i) => a.montrer(i, 'messenger', n))); a.preparerBulles(2); scene.tels = a; }
+      else if (nom === 'tels') { const a = new Appareils(g, e, 3, 0.45, true); const l = document.documentElement.lang === 'fr' ? 'fr' : 'en'; await Promise.all([a.montrer(0, `msg-trois-${l}`, 'drop'), a.montrer(1, `msg-vide-${l}`, 'parole-1'), a.montrer(2, `msg-trois-${l}`, `msg-vide-${l}`), ecran(`msg-tout-${l}`), ecran('parole-2')]); a.preparerBulles(2, 0, l === 'fr'); scene.tels = a; }
       else if (nom === 'tel') scene.tel = new Appareils(g, e, 1, 0.45);
       else { const a = new Appareils(g, e, 1, 1.6); await a.montrer(0, 'nexfleet'); scene.portable = a; }
       if (nom === 'nkul') { r.compile(scene.nkul!.scene, new PerspectiveCamera()); }
