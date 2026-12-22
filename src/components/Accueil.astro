@@ -28,7 +28,7 @@ const t = textes(langue);
 const bientotSur = textesTelecharger[langue].bientotSur;
 // Les autres boutiques : leurs logos en petit, sous les deux badges.
 const autres = [
-  { nom: 'Uptodown', logo: `${BASE}/plateformes/uptodown.svg` },
+  ...(FICHES.uptodown ? [] : [{ nom: 'Uptodown', logo: `${BASE}/plateformes/uptodown.svg` }]),
   { nom: 'APKPure', logo: `${BASE}/plateformes/apkpure.svg` },
   { nom: 'Aptoide', logo: `${BASE}/plateformes/aptoide.png` },
   { nom: 'Huawei AppGallery', logo: `${BASE}/plateformes/appgallery.svg` },
@@ -149,6 +149,7 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
       <div class="a-canva__badges">
         <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" />
         <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" />
+        {FICHES.uptodown && <Badge href={FICHES.uptodown} icone="uptodown" haut={t.badgeSur} nom="Uptodown" />}
         <p class="a-bientot"><span>{bientotSur}</span>{autres.map((o) => <img src={o.logo} alt={o.nom} title={o.nom} width="22" height="22" loading="lazy" />)}</p>
       </div>
     </section>
@@ -389,6 +390,7 @@ const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#f
         <div class="a-badges a-badges--fin">
           <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" taille="grand" />
           <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" taille="grand" />
+          {FICHES.uptodown && <Badge href={FICHES.uptodown} icone="uptodown" haut={t.badgeSur} nom="Uptodown" taille="grand" />}
         </div>
         <p class="a-hero__note">{t.heroNote}</p>
         <div class="a-qr"><span class="a-qr__code" set:html={qr} /><p>{t.qrTexte}</p></div>
