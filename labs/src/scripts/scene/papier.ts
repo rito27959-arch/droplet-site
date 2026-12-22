@@ -33,7 +33,7 @@ void main(){
 
 const FEUILLE = /* glsl */ `
 precision highp float;
-uniform sampler2D uSim,uTexte; uniform vec2 uRes,uPas; uniform float uDpr,uTexteOn,uBat,uZoom,uMonte,uEpais,uFlaque,uTrame,uOpac;
+uniform sampler2D uSim,uTexte; uniform vec2 uRes,uPas; uniform float uDpr,uTexteOn,uBat,uZoom,uMonte,uNuit,uT,uLettres,uOmbreF;uniform vec2 uLampe;uniform vec4 uSeg;uniform float uSegR,uEpais,uFlaque,uTrame,uOpac;
 uniform vec4 uCadre; uniform vec4 uCalme[2]; uniform vec4 uFrappes[${N}];
 uniform vec3 uEncre,uFond2,uEncre2;
 // Près des petits textes, l'onde s'affine jusqu'à n'être plus qu'un filet.
@@ -48,6 +48,23 @@ float encre(vec2 p){
   if(uTexteOn<.01||q.x<0.||q.y<0.||q.x>1.||q.y>1.) return 0.;
   return texture2D(uTexte,vec2(q.x,1.-q.y)).a*uTexteOn;
 }
+// L'espace de nuit : des plans de trame que la lumière de l'onde parcourt.
+vec3 nuit(vec2 p,out float a){
+  vec2 q=(p-uLampe)/uRes.y;float d=length(q);
+  float nappe=exp(-d*d*2.6)*.30+exp(-d*1.7)*.10;
+  float sol=smoothstep(.52,1.1,p.y/uRes.y);
+  // Un plan de points en fuite, en bas ; un autre, plus lointain, derrière.
+  float py=(p.y/uRes.y-.46);float pro=1./max(py,.02);vec2 g=vec2((p.x-uRes.x*.5)/uRes.y*pro*2.2,pro*1.5+uT*.10);
+  vec2 c=fract(g)-.5;vec2 id=floor(g);float fw=max(fwidth(g.x),fwidth(g.y));
+  float vague=.5+.5*sin(length(id-vec2(0.,uT*.10))*.9-uT*1.8);
+  float pt=smoothstep(.16+.13*vague+fw,.16+.13*vague-fw,length(c))*smoothstep(.03,.30,py)*(1.-smoothstep(.18,.5,fw));
+  vec2 g2=p/34.;vec2 c2=fract(g2)-.5;float v2=.5+.5*sin(length((floor(g2)*34.-uLampe))/uRes.y*9.-uT*1.5);
+  float pt2=smoothstep(.10+.10*v2,.06+.10*v2,length(c2))*(1.-smoothstep(.40,.62,p.y/uRes.y));
+  vec3 bl=vec3(.05,.38,1.);
+  vec3 l=bl*nappe+mix(bl,vec3(.6,.78,1.),vague*.4)*pt*(.16+.85*exp(-d*2.2))+bl*pt2*(.05+.55*exp(-d*2.6));
+  a=clamp(max(l.r,max(l.g,l.b))*1.15,0.,1.);return l;
+}
+float segment(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.));}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;
   vec2 uv=vec2(p.x,uRes.y-p.y)/uRes;
@@ -76,8 +93,25 @@ void main(){
   // Seconde couche : trame de relais, points dont la taille suit l'onde.
   vec2 c=fract(p/26.)-.5; float pt=1.-smoothstep(-.03,.03,length(c)-(.055+.16*clamp(abs(s.r)*2.2,0.,1.)));
   vec3 coul2=mix(uFond2,uEncre2,clamp(max(a,pt*.45*uTrame),0.,1.));
+  vec3 enc=uEncre;
+  if(uLettres>.0){
+    // Lettres de nuit : de grands panneaux que l'onde éclaire par la droite en les traversant.
+    vec2 q=(p-uLampe)/uRes.y;float d=length(q*vec2(1.,.8));float pas=abs(q.x+q.y*.25);
+    float cote=smoothstep(-.1,1.,p.x/uRes.x);
+    float raie=exp(-pas*pas*55.)+.45*exp(-pow(pas-.16,2.)*600.)+.25*exp(-pow(pas-.24,2.)*900.);
+    enc=uEncre*(.30+.66*cote)*mix(vec3(1.),vec3(.80,.89,1.),1.-cote);
+    enc=mix(enc,vec3(.07,.44,1.),clamp(raie*.92,0.,.95));enc+=vec3(.35,.45,.5)*pow(raie,4.)*.35;
+    enc*=.80+.20*smoothstep(uRes.y,uRes.y*.25,p.y);
+    enc=mix(uEncre,enc,uLettres);
+  }
   float A1=a, A=mix(A1,1.,M);
-  vec3 C=mix(uEncre*a,coul2,M);
+  vec3 C=mix(enc*a,coul2,M);
+  if(uNuit>.01){float an;vec3 cn=nuit(p,an)*uNuit;an*=uNuit;C=C+cn*(1.-A);A=A+an*(1.-A);}
+  if(uOmbreF>.01){
+    // L'ombre du tambour sur le mur de papier et sur les lettres.
+    float d=segment(p,uSeg.xy,uSeg.zw)/uSegR;float o=(1.-smoothstep(.35,1.75,d))*.52+(1.-smoothstep(.7,1.08,d))*.16;o*=uOmbreF*(1.-M*.35);
+    C=C*(1.-o*.55)+vec3(.10,.062,.035)*o*(1.-A);A=A+o*(1.-A);
+  }
   gl_FragColor=vec4(C,A)*uOpac;
 }`;
 
@@ -103,6 +137,8 @@ export class Papier {
   private titres = new Map<string, { t: CanvasTexture; x: number; y: number; l: number; h: number; colle: boolean }>();
   titreActif = ''; zoom = 1; monte = 0; alpha = 1; calmer = true;
   get textures() { return this.sim[0].texture; }
+  /** Lumière de nuit (px), force de l'espace, éclairage des lettres, ombre du tambour. */
+  nuit = 0; lettres = 0; ombre = 0; lampe = { x: 0.8, y: 0.4 }; seg = { a: { x: 0, y: 0 }, b: { x: 0, y: 0 }, r: 100 }; decalage = 0;
   bat = 0; epais = 60; flaque = 1;
 
   constructor(private grand: boolean) {
@@ -113,7 +149,7 @@ export class Papier {
     this.feuille = new ShaderMaterial({ vertexShader: PLEIN, fragmentShader: FEUILLE, depthTest: false, depthWrite: false, blending: NoBlending, transparent: true,
       uniforms: {
         uSim: { value: null }, uTexte: { value: null }, uRes: { value: new Vector2() }, uPas: { value: new Vector2() }, uDpr: { value: 1 },
-        uTexteOn: { value: 0 }, uZoom: { value: 1 }, uMonte: { value: 0 }, uBat: { value: 0 }, uEpais: { value: 60 }, uFlaque: { value: 1 }, uTrame: { value: 1 }, uOpac: { value: 1 },
+        uTexteOn: { value: 0 }, uZoom: { value: 1 }, uNuit: { value: 0 }, uT: { value: 0 }, uLettres: { value: 0 }, uOmbreF: { value: 0 }, uLampe: { value: new Vector2() }, uSeg: { value: new Vector4() }, uSegR: { value: 100 }, uMonte: { value: 0 }, uBat: { value: 0 }, uEpais: { value: 60 }, uFlaque: { value: 1 }, uTrame: { value: 1 }, uOpac: { value: 1 },
         uCadre: { value: new Vector4(0, 0, 1, 1) }, uCalme: { value: [new Vector4(), new Vector4()] }, uFrappes: { value: this.frappes },
         uEncre: { value: brut(TONS.jour.encre).clone() }, uFond2: { value: brut(TONS.jour.fond2).clone() }, uEncre2: { value: brut(TONS.jour.encre2).clone() },
       } });
@@ -144,8 +180,9 @@ export class Papier {
         c.font = `800 ${large ? 'normal' : 'condensed'} ${s.fontSize} "Bricolage Grotesque Variable"`;
         (c as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = s.letterSpacing;
         const t = m.textContent!.trim(), q = c.measureText(t), asc = q.fontBoundingBoxAscent, desc = q.fontBoundingBoxDescent;
-        c.save(); c.translate(b.left - r.left, b.top - r.top + (b.height - asc - desc) / 2 + asc);
-        c.scale(b.width / Math.max(1, q.width), 1); c.fillText(t, 0, 0); c.restore();
+        const hy = b.height / Math.max(1, m.offsetHeight);
+        c.save(); c.translate(b.left - r.left, b.top - r.top + ((m.offsetHeight - asc - desc) / 2 + asc) * hy);
+        c.scale(b.width / Math.max(1, q.width), hy); c.fillText(t, 0, 0); c.restore();
       });
       const t = new CanvasTexture(toile); t.generateMipmaps = false; t.minFilter = LinearFilter;
       this.titres.set(el.dataset.titreOnde || 'titre', { t, x: r.left, y: colle ? r.top - monde!.top : r.top + scrollY, l: r.width, h: r.height, colle });
@@ -157,7 +194,7 @@ export class Papier {
     const d = this.doigt; if (saut || d.repos > 0.5) { d.px = x; d.py = y; }
     d.x = x; d.y = y; d.f = 1; d.repos = 0; d.pas = 0;
   }
-  get vivant() { return this.doigt.pas < 260 || this.frappes.some((f) => f.z < 1) || !!this.titreActif; }
+  get vivant() { return this.nuit > 0 || this.doigt.pas < 260 || this.frappes.some((f) => f.z < 1) || !!this.titreActif; }
 
   rendre(r: WebGLRenderer, dt: number) {
     const u = this.feuille.uniforms, d = this.doigt;
@@ -182,8 +219,11 @@ export class Papier {
     u.uSim.value = this.sim[0].texture; u.uBat.value = this.bat; u.uEpais.value = this.epais; u.uFlaque.value = this.flaque; u.uTrame.value = 1;
     const tete = u.uCalme.value[0] as Vector4, bloc = u.uCalme.value[1] as Vector4, z = [...zones.values()].find((q) => this.calmer && 'calme' in q.el.dataset && q.haut - page.y < page.H && q.haut + q.hauteur > page.y);
     tete.set(0, -60, page.L, page.y < 300 || page.ton !== 'bleu' ? 118 : 0); if (z) bloc.set(z.gauche - 8, z.haut - page.y - 8, z.largeur + 16, z.hauteur + 16); else bloc.set(0, 0, 0, 0);
+    const kn = 1 - Math.exp(-dt * 5); u.uT.value += dt; u.uNuit.value += ((page.ton === 'nuit' ? this.nuit : 0) - u.uNuit.value) * kn; u.uLettres.value = this.lettres; u.uOmbreF.value += (this.ombre - u.uOmbreF.value) * (1 - Math.exp(-dt * 9));
+    const L = u.uLampe.value as Vector2; L.x += (this.lampe.x * page.L - L.x) * kn; L.y += (this.lampe.y * page.H - L.y) * kn;
+    u.uSeg.value.set(this.seg.a.x, this.seg.a.y, this.seg.b.x, this.seg.b.y); u.uSegR.value = this.seg.r;
     const ti = this.titres.get(this.titreActif);
-    if (ti) { u.uTexte.value = ti.t; u.uCadre.value.set(ti.x, ti.colle ? ti.y + page.decal : ti.y - page.y, ti.l, ti.h); }
+    if (ti) { u.uTexte.value = ti.t; u.uCadre.value.set(ti.x + this.decalage, ti.colle ? ti.y + page.decal : ti.y - page.y, ti.l, ti.h); }
     u.uTexteOn.value = ti ? this.alpha : 0; u.uZoom.value = this.zoom; u.uMonte.value = this.monte;
     r.render(this.scene, this.cam);
   }

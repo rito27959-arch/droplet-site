@@ -1,6 +1,6 @@
 import {
-  AnimationMixer, Box3, Color, DirectionalLight, DoubleSide, Group, LoopOnce, Mesh, MeshStandardMaterial, PerspectiveCamera,
-  PlaneGeometry, PointLight, QuadraticBezierCurve3, Scene, ShaderMaterial, Texture, TextureLoader, TubeGeometry, Vector3,
+  AdditiveBlending, AnimationMixer, Box3, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Group, LoopOnce, Mesh, MeshStandardMaterial, PerspectiveCamera,
+  PlaneGeometry, PointLight, Points, QuadraticBezierCurve3, Scene, ShaderMaterial, Texture, TextureLoader, TubeGeometry, Vector3, Vector4,
   type AnimationAction, type Object3D, type WebGLRenderer,
 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -15,7 +15,7 @@ export class Acteur {
   protected cam = new PerspectiveCamera(); protected v: Vue | null = null;
   cible: Vue | null = null;
   /** En voyage, le cadre suit les angles : tout avance ensemble. */
-  vif = false;
+  vif = false; jourContre = 0.9;
   cle = new DirectionalLight('#fff1dc', 2.2); contre = new DirectionalLight('#7db0ff', 0.8);
   constructor(env: Texture) {
     this.scene.environment = env; this.scene.add(this.pivot, this.cle, this.contre);
@@ -47,7 +47,7 @@ export class Acteur {
     c.projectionMatrix.makePerspective(-v.x * pp, (page.L - v.x) * pp, y * pp, -(page.H - y) * pp, n, f, c.coordinateSystem);
     c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
     const nuit = page.ton === 'nuit' ? 1 : 0;
-    this.contre.intensity += ((nuit ? 2.4 : 0.9) - this.contre.intensity) * (1 - Math.exp(-dt * 4));
+    this.contre.intensity += ((nuit ? 3.2 : this.jourContre) - this.contre.intensity) * (1 - Math.exp(-dt * 4));
     r.clearDepth(); r.render(this.scene, c);
   }
 }
@@ -59,10 +59,11 @@ const ombre = () => new ShaderMaterial({ transparent: true, depthWrite: false, u
   vertexShader: 'varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `varying vec2 v;uniform float uO;
   float b(vec2 p,vec2 t,float f){vec2 q=abs(p)-t;float d=length(max(q,0.))+min(max(q.x,q.y),0.);float k=1.-smoothstep(-f,f,d);return k*k;}
-  void main(){float a=b(v,vec2(.56,.07),.17)*.8;a=max(a,b(v-vec2(.40,0.),vec2(.05,.2),.06)*.75);a=max(a,b(v+vec2(.40,0.),vec2(.05,.2),.06)*.75);gl_FragColor=vec4(.07,.045,.03,a*uO);}` });
+  void main(){float a=b(v,vec2(.56,.07),.17)*.8;vec2 w=v-vec2(.03,-.02);a=max(a,b(w-vec2(.40,0.),vec2(.045,.22),.035)*1.25);a=max(a,b(w+vec2(.40,0.),vec2(.045,.22),.035)*1.25);a=min(a,1.);gl_FragColor=vec4(.07,.045,.03,a*uO);}` });
 
 export class Nkul extends Acteur {
   private mixeur: AnimationMixer; private act = new Map<string, AnimationAction>();
+  private tunnel = { uDedans: { value: 0 }, uTemps: { value: 0 }, uOndes: { value: new Vector4() } };
   private vib = { value: new Vector3() }; private age = { grave: 9, aigu: 9 };
   private sol = new Mesh(new PlaneGeometry(2.4, 1.6), ombre());
   constructor(g: GLTF, env: Texture, ombres: boolean) {
@@ -71,17 +72,40 @@ export class Nkul extends Acteur {
     o.traverse((m) => {
       const x = m as Mesh; if (!x.isMesh) return;
       const lev = x.geometry.attributes.color; x.geometry.deleteAttribute('color');
-      const mat = (x.material as MeshStandardMaterial).clone(); mat.vertexColors = false; mat.envMapIntensity = 1.15; x.material = mat;
+      const mat = (x.material as MeshStandardMaterial).clone(); mat.vertexColors = false; mat.envMapIntensity = 0.62; x.material = mat;
       for (const t of [mat.map, mat.normalMap, mat.roughnessMap]) if (t) t.anisotropy = 8;
       x.castShadow = x.receiveShadow = ombres;
       if (lev && lev.count > 6000 && /nkul/i.test(x.name + (x.parent?.name ?? ''))) {
         x.geometry.setAttribute('aLevres', lev);
         mat.onBeforeCompile = (s) => {
-          s.uniforms.uVib = this.vib;
-          s.vertexShader = 'attribute vec4 aLevres;uniform vec3 uVib;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed+=normal*aLevres.r*mix(uVib.x,uVib.y,step(.5,aLevres.g));');
+          s.uniforms.uVib = this.vib; Object.assign(s.uniforms, this.tunnel);
+          s.vertexShader = 'attribute vec4 aLevres;uniform vec3 uVib;varying vec3 vLieu;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed+=normal*aLevres.r*mix(uVib.x,uVib.y,step(.5,aLevres.g));vLieu=(modelMatrix*vec4(transformed,1.)).xyz;');
+          // Dans la caisse : le jour qui tombe de la fente, et l'onde qui court sur les fibres.
+          s.fragmentShader = `varying vec3 vLieu;uniform float uDedans,uTemps;uniform vec4 uOndes;
+          float hT(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+          float nT(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hT(i),hT(i+vec2(1.,0.)),f.x),mix(hT(i+vec2(0.,1.)),hT(i+vec2(1.,1.)),f.x),f.y);}
+          // Le fil du bois dans la caisse, et les coups d'outil qui l'ont creusée.
+          float filT(vec3 v,out float gouge){float th=atan(v.z,v.y)*1.0;vec2 u=vec2(v.x,th);float dev=nT(u*vec2(5.,2.5))*.5;
+            float a=nT(vec2(u.x*7.,(u.y+dev)*46.)),b=nT(vec2(u.x*16.,(u.y+dev)*118.)),c=nT(vec2(u.x*2.2,(u.y+dev)*13.));
+            float g1=nT(vec2(u.x*11.,u.y*6.)),g2=nT(vec2(u.x*26.+3.,u.y*13.));gouge=smoothstep(.15,.85,g1*.7+g2*.3);
+            return a*.45+b*.3+c*.25;}\n` + s.fragmentShader.replace('#include <opaque_fragment>', `
+          if(uDedans>.001){
+            float gouge;float fil=filT(vLieu,gouge);float r=length(vLieu.yz);float dans=smoothstep(.17,.135,r)*uDedans;
+            vec3 bois=mix(vec3(.085,.034,.014),vec3(.46,.235,.105),smoothstep(.22,.78,fil))*(.55+.75*gouge);bois=mix(bois,bois*(.4+diffuseColor.rgb*3.),.35);
+            float sol=smoothstep(.02,-.09,vLieu.y);float bande=exp(-pow(vLieu.z/.030,2.))*sol+exp(-pow(vLieu.z/.085,2.))*.30*sol;
+            float coupe=.55+.45*sin(vLieu.x*23.+sin(vLieu.x*9.)*2.);float levre=smoothstep(.03,.12,vLieu.y)*exp(-pow(vLieu.z/.05,2.));
+            vec3 chaud=vec3(1.,.70,.40)*(bande*2.6*coupe+levre*1.0+.22+.14*smoothstep(.12,-.12,vLieu.y));
+            float o=0.;for(int i=0;i<3;i++){float e=vLieu.x-uOndes[i];o+=exp(-e*e*1500.)*1.5+.55*exp(-e*e*160.)*step(0.,e)+.16*exp(-e*e*40.);}
+            vec3 froid=vec3(.02,.30,1.)*(o*2.3+uOndes.w*exp((-.43-vLieu.x)*6.)*2.6);
+            float prof=.25+.75*smoothstep(.60,.06,abs(vLieu.x-cameraPosition.x));
+            outgoingLight=mix(outgoingLight,bois*(chaud*prof*(1.-uOndes.w*.45)+froid*1.7)+vec3(.004,.09,.36)*o*.20*(.3+fil),dans);
+          }
+          #include <opaque_fragment>`);
         };
       }
     });
+    // Lumière principale rasante, contre-jour chaud, et presque pas de remplissage.
+    this.cle.position.set(-1.9, 1.15, 1.05); this.cle.intensity = 5.2; this.cle.color.set('#ffe2bd'); this.contre.position.set(1.7, 1.5, -1.7); this.contre.color.set('#cfe0ff'); this.jourContre = 3.4;
     this.pivot.add(o);
     const b = new Box3().setFromObject(o);
     this.sol.rotation.x = -Math.PI / 2; this.sol.position.y = b.min.y - 0.002; this.sol.renderOrder = -1; this.pivot.add(this.sol);
@@ -91,6 +115,20 @@ export class Nkul extends Acteur {
     }
     this.porte.position.set(-0.43, 0, 0); this.porte.rotation.y = Math.PI / 2; this.porte.renderOrder = 2;
     this.lueur.position.set(-0.36, 0.01, 0); this.pivot.add(this.porte, this.lampe, this.lueur);
+    // Les rayons : des nappes de lumière qui descendent de la fente, et la poussière qui y danse.
+    for (let i = 0; i < 9; i++) {
+      const m = new Mesh(new PlaneGeometry(0.24, 0.30), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, uniforms: { uT: { value: 0 }, uA: { value: 0 } },
+        vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: `varying vec2 q;uniform float uT,uA;void main(){float l=mix(.10,.30,1.-q.y);float r=smoothstep(l,l*.25,abs(q.x-.5));float s=.55+.45*sin(q.x*46.+uT*.5+sin(q.y*4.+uT*.3)*1.2)*sin(q.x*17.-uT*.3);
+        float v=smoothstep(0.,.22,q.y)*smoothstep(1.,.86,q.y);gl_FragColor=vec4(vec3(1.,.70,.40)*r*s*v*.13*uA,1.);}` }));
+      m.position.set(0.32 - i * 0.082, 0, 0); m.rotation.y = Math.PI / 2; m.renderOrder = 3; this.rais.push(m); this.pivot.add(m);
+    }
+    const ng = 420, gg = new BufferGeometry(), gp = new Float32Array(ng * 3); for (let i = 0; i < ng; i++) gp.set([Math.random() * 0.85 - 0.43, Math.random() * 0.26 - 0.13, (Math.random() - 0.5) * 0.18], i * 3);
+    gg.setAttribute('position', new BufferAttribute(gp, 3));
+    this.grains = new Points(gg, new ShaderMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { uT: { value: 0 }, uA: { value: 0 }, uPx: { value: 1 } },
+      vertexShader: 'uniform float uT,uPx;varying float vL;void main(){vec3 p=position;float k=position.x*91.+position.z*300.;p+=vec3(sin(uT*.21+k),sin(uT*.17+k*1.3),cos(uT*.19+k*.7))*.014;vL=exp(-pow(p.z/(.02+.05*smoothstep(.13,-.13,p.y)),2.));vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(7.*uPx,(.55+fract(k)*.7)*uPx/-m.z);}',
+      fragmentShader: 'uniform float uA;varying float vL;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.80,.55)*smoothstep(.5,.05,d)*vL*uA*.9,1.);}' }));
+    this.grains.frustumCulled = false; this.grains.renderOrder = 4; this.pivot.add(this.grains);
     this.mixeur = new AnimationMixer(o);
     for (const c of g.animations) { const a = this.mixeur.clipAction(c); this.act.set(c.name, a); if (c.name !== 'idle') { a.setLoop(LoopOnce, 1); a.clampWhenFinished = false; } }
     this.act.get('idle')?.play(); this.mixeur.update(0);
@@ -101,12 +139,14 @@ export class Nkul extends Acteur {
     setTimeout(() => { this.age[voix] = 0; }, 160);
   }
   /** Lumière du voyage à l'intérieur : 0 dehors, 1 dedans ; bout = l'onde qui attend à la sortie. */
-  dedans = 0; bout = 0; seuil = 0;
+  dedans = 0; bout = 0; seuil = 0; private rais: Mesh[] = []; private grains?: Points;
   private lampe = new PointLight('#ffc78f', 0, 0, 1.6); private lueur = new PointLight('#2f7dff', 0, 0, 1.5);
   private porte = new Mesh(new PlaneGeometry(0.5, 0.5), new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: 0 }, uB: { value: 0 }, uN: { value: 0 } },
     vertexShader: 'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec2 q;uniform float uT,uB,uN;void main(){float d=length(q),w=fwidth(d);float a=fract(d*4.2-uT*.5);float an=smoothstep(0.,w*6.,a)*(1.-smoothstep(.34,.34+w*6.,a));
     float c=smoothstep(.16*uB+w,.16*uB-w,d);float bord=smoothstep(1.,.25,d);vec3 col=mix(vec3(.04,.42,1.),vec3(.75,.88,1.),c);float n=smoothstep(uN+w,uN-w,d)*step(.0005,uN),n2=smoothstep(uN*1.5+w,uN*1.5-w,d)*(1.-smoothstep(uN*1.25+w,uN*1.25-w,d))*step(.0005,uN);col=mix(col,vec3(.082,.067,.055),max(n,n2));gl_FragColor=vec4(col,max(max(c,an*bord)*uB,max(n,n2)));}` }));
+  /** L'axe du tambour à l'écran, pour porter son ombre sur le mur. */
+  axe() { const m = this.pivot.matrixWorld, f = (x: number) => this.ecran(new Vector3(x, -0.02, 0).applyMatrix4(m)); return { a: f(-0.6), b: f(0.6) }; }
   centre() { return this.ecran(new Vector3(0, 0.05, 0)); }
   rendre(r: WebGLRenderer, dt: number, souffle: number) {
     this.mixeur.update(dt);
@@ -114,7 +154,11 @@ export class Nkul extends Acteur {
     this.vib.value.set(f('grave'), f('aigu'), 0);
     const u = (this.sol.material as ShaderMaterial).uniforms.uO; u.value += ((page.ton === 'nuit' ? 0.9 : page.ton === 'bleu' ? 0.55 : 0.5) - u.value) * 0.1;
     const pu = (this.porte.material as ShaderMaterial).uniforms; pu.uT.value += dt; pu.uB.value = this.bout; pu.uN.value = this.seuil; this.porte.visible = this.bout > 0.01;
-    this.lampe.intensity = 0.42 * this.dedans; this.lueur.intensity = 0.75 * this.bout;
+    this.lampe.intensity = 0.05 * this.dedans; this.lueur.intensity = 0.12 * this.bout;
+    const tu = this.tunnel; tu.uDedans.value = this.dedans; tu.uTemps.value += dt; const x = (k: number) => -0.45 + (((tu.uTemps.value * 0.34 + k) % 1) * 1.05);
+    tu.uOndes.value.set(x(0), x(0.33), x(0.67), this.bout);
+    this.rais.forEach((m, i) => { const w = m.material as ShaderMaterial; m.visible = this.dedans > 0.05; w.uniforms.uT.value = tu.uTemps.value + i * 3; w.uniforms.uA.value = this.dedans; });
+    if (this.grains) { this.grains.visible = this.dedans > 0.05; const w = (this.grains.material as ShaderMaterial).uniforms; w.uT.value = tu.uTemps.value; w.uA.value = this.dedans; w.uPx.value = page.H * 0.0016; }
     this.lampe.position.copy(this.cam.position); this.lampe.position.y -= 0.015;
     super.rendre(r, dt, souffle * (1 - this.dedans));
   }
@@ -171,6 +215,38 @@ export class Appareils extends Acteur {
         fragmentShader: `varying vec2 q;uniform float uP;uniform vec3 uC;void main(){float d=length(q),a=0.,w=fwidth(d);for(int i=0;i<3;i++){float r=uP-float(i)*.2;if(r<=0.)continue;float e=.05*(1.-r);a=max(a,smoothstep(e+w,e,abs(d-r)));}gl_FragColor=vec4(uC,a*(1.-smoothstep(.7,1.,uP)));}` }));
       this.pivot.add(w); this.ondes.push({ m: w, u: v });
     }
+  }
+  /** Les bulles de la conversation, redessinées nettes : elles quittent l'écran et passent de chaque côté. */
+  private bulles: { g: Group; m: ShaderMaterial; x: number; y: number; l: number }[] = [];
+  preparerBulles(i: number) {
+    const el = 0.0678, eh = 0.1506;
+    const B: [string, boolean, number, number, number, number][] = [['The concert starts at 9 pm 🎸', false, 0.056, 0.608, 0.485, 0.045], ['Meet at the front?', true, 0.552, 0.655, 0.418, 0.045], ['Where are you? No signal at all here 😅', false, 0.056, 0.722, 0.62, 0.062], ['In front of the main stage.', true, 0.385, 0.785, 0.585, 0.045]];
+    for (const [txt, moi, x, y, l, h] of B) {
+      const c = document.createElement('canvas'), ratio = (l * el) / (h * eh); c.height = 220; c.width = Math.round(220 * ratio); const k = c.getContext('2d')!;
+      k.fillStyle = moi ? '#ff3b5c' : '#e9eaed'; k.beginPath(); k.roundRect(0, 0, c.width, c.height, h > 0.05 ? 62 : 90); k.fill(); k.fillStyle = moi ? '#fff' : '#17181c'; k.textBaseline = 'middle';
+      const lignes = h > 0.05 ? ['Where are you? No signal at all', 'here 😅'] : [txt]; let t = h > 0.05 ? 66 : 92; k.font = `500 ${t}px "Schibsted Grotesk Variable", sans-serif`;
+      const larg = Math.max(...lignes.map((q) => k.measureText(q).width)); if (larg > c.width - 90) { t *= (c.width - 90) / larg; k.font = `500 ${t}px "Schibsted Grotesk Variable", sans-serif`; }
+      lignes.forEach((q, j) => k.fillText(q, 45, c.height / 2 + (j - (lignes.length - 1) / 2) * t * 1.2 + 4));
+      const tx = new CanvasTexture(c); tx.anisotropy = 8;
+      const m = new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, uniforms: { uX: { value: tx }, uA: { value: 0 }, uO: { value: 0 } },
+        vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'varying vec2 vUv;uniform sampler2D uX;uniform float uA,uO;void main(){vec4 c=texture2D(uX,vUv);gl_FragColor=vec4(c.rgb,c.a*uA);}' });
+      const g = new Group(), q = new Mesh(new PlaneGeometry(l * el, h * eh), m); q.renderOrder = 5;
+      // Une ombre douce, portée sur l'écran d'où la bulle s'est détachée.
+      const o = new Mesh(new PlaneGeometry(l * el * 1.5, h * eh * 2.6), new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uA: m.uniforms.uO }, vertexShader: 'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 q;uniform float uA;void main(){float d=length(max(abs(q)-vec2(.45,.12),0.)/vec2(.55,.88));gl_FragColor=vec4(.02,.03,.06,smoothstep(1.,0.,d)*uA);}' })); o.renderOrder = 4; o.name = 'ombre';
+      const e = this.objets[i]; g.add(q); e.add(g, o); this.bulles.push({ g, m, x: (x + l / 2 - 0.5) * el, y: (0.5 - y - h / 2) * eh, l: l * el }); g.userData.o = o;
+    }
+  }
+  /** q de 0 (dans l'écran) à 1 (la dernière bulle remplit la vue). */
+  envoler(q: number) {
+    const t = performance.now() / 1000, va = [[-0.021, 0.022, 0.118, -16], [0.024, 0.006, 0.090, 14], [-0.023, -0.013, 0.058, -12], [0, 0, 0.018, 0]];
+    this.bulles.forEach((b, i) => {
+      const [dx, dy, dz, rot] = va[i], a = Math.min(1, Math.max(0, q * 1.75 - i * 0.15)), e = a * a * (3 - 2 * a), fin = i === 3 ? Math.max(0, (q - 0.5) / 0.5) ** 3 : 0;
+      b.g.visible = q > 0; b.m.uniforms.uA.value = Math.min(1, q * 60);
+      const x = i === 3 ? b.x * (1 - e) : b.x + dx * e, y = i === 3 ? b.y * (1 - e) : b.y + (dy - b.y * 0.72) * e;
+      b.g.position.set(x, y + Math.sin(t * 1.1 + i * 2) * 0.0009 * e, 0.0052 + dz * e); b.g.rotation.set(Math.sin(t * 0.8 + i) * 0.05 * e, (rot * e * Math.PI) / 180, Math.sin(t * 0.7 + i * 2) * 0.03 * e); b.g.scale.setScalar(1 + fin * 9);
+      const o = b.g.userData.o as Mesh; o.visible = q > 0 && q < 0.9; o.position.set(x * 0.96, y - 0.002 - dz * e * 0.05, 0.0048); b.m.uniforms.uO.value = 0.22 * e * (1 - e * 0.55);
+    });
   }
   async montrer(i: number, a: string, b = a) { const u = this.ecr[i].uniforms; u.uA.value = await ecran(a); u.uB.value = await ecran(b); }
   couleur(h: string) { this.ecr.forEach((e) => (e.uniforms.uC.value as Color).setStyle(h, '')); }

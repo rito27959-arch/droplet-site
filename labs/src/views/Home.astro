@@ -62,7 +62,7 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
         {products.map((p, i) => (<>
           {i > 0 && <span class="onde" aria-hidden="true" style={`background:${i % 2 ? 'var(--ivoire)' : 'var(--bleu)'}`}></span>}
           <article class={`lieu lieu--${p.slug}`} style={`--accent:${p.accent};--long:${p.name.length}`} data-etat="hors" data-i={i} data-debut={debutProjet(i)} data-ox={[0.5, 0.78, 0.6, 0.62, 0.7][i]} data-oy={[0.5, 0.62, 0.6, 0.6, 0.55][i]} data-fin={i === 4 ? T.trame[0] : undefined}>
-            <div class="lieu__plan" data-de={debutProjet(i) - (i ? 0.3 : 0.42)} data-ent="0.42" data-a={i === 4 ? T.trame[0] + 0.3 : debutProjet(i + 1) + 0.02} data-sor="0.44">
+            <div class="lieu__plan" data-de={debutProjet(i) - (i ? 0.3 : 0.06)} data-ent="0.42" data-a={i === 4 ? T.trame[0] + 0.3 : debutProjet(i + 1) + 0.02} data-sor="0.44">
               <span class="lieu__trame" aria-hidden="true"></span>
               <div class="lieu__haut mono"><span>{String(i + 1).padStart(2, '0')} / 05</span><span>{p.stage[lang]}</span></div>
               <h2 class="lieu__nom t">{p.name}</h2>
@@ -84,8 +84,8 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
 
       <!-- 5 ── Effi : les cinq couleurs se défont en points et dessinent son visage -->
       <section class="effi" aria-labelledby="effi-t">
-        <p class="effi__nom" data-titre-onde="effi" aria-hidden="true"><span data-mot>EFFI</span></p>
-        <img class="effi__fixe" src="/portrait/effi.webp" alt={founder.name ? `${fr ? 'Portrait de' : 'Portrait of'} ${founder.name}` : d.portraitAlt} width="853" height="1280" loading="lazy" />
+        <p class="effi__nom" data-titre-onde="effi" aria-hidden="true"><span data-mot data-etire="0.86">EFFI</span></p>
+        <img class="effi__fixe" src="/portrait/effi.webp" alt={founder.name ? `${fr ? 'Portrait de' : 'Portrait of'} ${founder.name}` : d.portraitAlt} width="1253" height="1280" loading="lazy" />
         <div class="effi__plan" data-de={T.liens[0]} data-a={T.recul[0] + 0.2} data-ent="0.6" data-sor="0.3">
           <svg class="effi__liens" aria-hidden="true">{products.map((p, i) => <path pathLength="1" style={`--c:${p.accent};--i:${i}`} />)}<circle r="7" /><circle r="15" /></svg>
           <ul class="effi__projets">{products.map((p, i) => <li style={`--c:${p.accent};--x:${places[i][0]}%;--y:${places[i][1]}%;--i:${i}`} class={places[i][0] > 50 ? 'dr' : ''}><a class="t" href={href(lang, `/products/${p.slug}`)} data-accent={p.accent} data-nom={p.name}>{p.name}</a></li>)}</ul>
@@ -227,7 +227,7 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
     .heros__sous { right: auto; left: var(--marge); top: auto; bottom: 22px; width: calc(100% - 2 * var(--marge)); }
     .heros__sous .chapo { font-size: 1.06rem; line-height: 1.35; }
     .heros__indice { display: none; }
-    .lieu__nom { font-size: min(calc(245vw / var(--long)), 32vw); }
+    .lieu .lieu__nom { font-size: min(calc(245vw / var(--long)), 32vw); }
     .lieu__texte { width: auto; right: var(--marge); bottom: 26px; }
     .lieu .lieu__media { right: var(--marge); left: var(--marge); width: auto; top: 25svh; bottom: 232px; display: grid; align-items: center; justify-items: center; }
     .lieu .lieu__media img { max-height: 100%; object-fit: contain; }

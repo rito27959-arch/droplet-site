@@ -9,6 +9,9 @@ import { Portrait } from './portrait';
 import { Appareils, Nkul } from './acteurs';
 import { Papier } from './papier';
 import { mettreEnScene } from './choregraphie';
+import { products } from '../../products';
+
+const COULEURS = products.map((p) => p.accent);
 
 export type Scene3D = { nkul?: Nkul; tels?: Appareils; tel?: Appareils; portable?: Appareils; effi?: Portrait; papier: Papier; air: Air };
 export type Nom = 'nkul' | 'tels' | 'tel' | 'portable' | 'effi';
@@ -32,11 +35,11 @@ export async function creerScene(renoncer: () => void) {
   const encours = new Map<string, Promise<void>>();
   const besoin = (nom: Nom) => {
     if (!encours.has(nom)) encours.set(nom, (async () => {
-      if (nom === 'effi') { scene.effi = await Portrait.charger(await env); return; }
+      if (nom === 'effi') { scene.effi = await Portrait.charger(await env, COULEURS); return; }
       const fichier = { nkul: `nkul@${grand ? 2 : 1}k`, tels: 'phone', tel: 'phone', portable: 'laptop' }[nom];
       const [g, e] = await Promise.all([gltf.loadAsync(`/models/${fichier}.glb`), env]);
       if (nom === 'nkul') scene.nkul = new Nkul(g, e, true);
-      else if (nom === 'tels') { const a = new Appareils(g, e, 3, 0.45, true); await Promise.all([0, 1, 2].map((i) => a.montrer(i, 'messenger'))); scene.tels = a; }
+      else if (nom === 'tels') { const a = new Appareils(g, e, 3, 0.45, true); await Promise.all(['messenger', 'messenger', 'messenger-vide'].map((n, i) => a.montrer(i, 'messenger', n))); a.preparerBulles(2); scene.tels = a; }
       else if (nom === 'tel') scene.tel = new Appareils(g, e, 1, 0.45);
       else { const a = new Appareils(g, e, 1, 1.6); await a.montrer(0, 'nexfleet'); scene.portable = a; }
       if (nom === 'nkul') { r.compile(scene.nkul!.scene, new PerspectiveCamera()); }
@@ -53,7 +56,7 @@ export async function creerScene(renoncer: () => void) {
 
   ecouter((f) => {
     const c = f.x !== undefined ? { x: f.x, y: f.y! } : scene.nkul?.visible ? scene.nkul.centre() : { x: page.L / 2, y: page.H / 2 };
-    scene.papier.frappe(c.x, c.y, f.force); scene.papier.bat = Math.max(scene.papier.bat, f.force);
+    scene.papier.frappe(c.x, c.y, f.force); scene.papier.bat = Math.max(scene.papier.bat, f.force); if (scene.effi) scene.effi.pulse = Math.max(scene.effi.pulse, f.force);
     if (scene.nkul?.visible) { scene.nkul.frapper(f.voix); ombres = 1; }
   });
 

@@ -155,8 +155,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-event
 /* ── Le voyage : .monde reste à l'écran, chaque arrêt traverse la profondeur.
    --e 0→1 : il arrive du fond ; --s 0→1 : il passe derrière nous.        */
   .repere { position: absolute; top: 0; }
-  .effi__nom { position: absolute; left: 0; right: 0; top: 74px; text-align: center; font-family: var(--titres); font-weight: 800; --wd: 100; font-stretch: 100%; font-size: min(46vw, 78svh); line-height: 0.74; letter-spacing: -0.045em; }
-  .effi__nom span { display: inline-block; line-height: 0.74; padding-top: 0.03em; }
+  .effi__nom { position: absolute; inset: 0; font-family: var(--titres); font-weight: 800; --wd: 75; font-stretch: 75%; font-size: 65vw; letter-spacing: -0.03em; }
+  .effi__nom span { position: absolute; left: 50%; top: 66px; display: block; line-height: 0.72; transform: translateX(-50%) scaleY(var(--ky, 1)); transform-origin: 50% 0; }
   .effi__fixe { position: absolute; left: 50%; top: calc(12.5svh - 7.6svh); height: 103svh; width: auto; max-width: none; transform: translateX(-50%); }
 .fil { display: none; }
 .js:not([data-niveau='0']) {
@@ -173,5 +173,5 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-event
     .effi__nom { opacity: 0; }
 }
 @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) {
-  .effi__nom { top: 78px; font-size: 47vw; } .effi__fixe { height: auto; width: 124vw; top: calc(21.5svh - 14vw); }
+  .effi__nom span { top: 74px; } .effi__fixe { height: auto; width: 182vw; top: calc(21.5svh - 14vw); }
 }
