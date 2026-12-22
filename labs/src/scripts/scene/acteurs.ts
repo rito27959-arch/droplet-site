@@ -24,7 +24,7 @@ export class Acteur {
   get visible() { return !!this.cible; }
   oublier() { this.v = null; this.cible = null; }
   /** Projette un point du monde en pixels d'écran. */
-  ecran(p: Vector3) { const q = p.clone().project(this.cam); return { x: ((q.x + 1) / 2) * page.L, y: ((1 - q.y) / 2) * page.H }; }
+  ecran(p: Vector3) { const q = p.clone().project(this.cam); return { x: ((q.x + 1) / 2) * page.L, y: ((1 - q.y) / 2) * page.H, devant: q.z < 1 }; }
 
   rendre(r: WebGLRenderer, dt: number, souffle: number) {
     if (!this.cible) { this.v = null; return; }
@@ -269,7 +269,7 @@ export class Appareils extends Acteur {
   sols(largeur: number, demi: number) {
     if (!this.visible) return [];
     return this.etats.map((e, i) => { const c = Math.cos(e.ry * RAD), m = this.pivot.matrixWorld, f = (x: number, y: number) => this.ecran(new Vector3(e.x + x * c, e.y + y, e.z).applyMatrix4(m)); const g = f(-largeur / 2, -demi), d = f(largeur / 2, -demi), h = f(0, demi);
-      return { x: (g.x + d.x) / 2, y: (g.y + d.y) / 2, l: Math.abs(d.x - g.x), h: Math.abs(g.y - h.y), lum: e.lum * (e.anneaux ? 0.5 : 1), vu: this.objets[i].visible }; }).filter((q) => q.vu);
+      return { x: (g.x + d.x) / 2, y: (g.y + d.y) / 2, l: Math.abs(d.x - g.x), h: Math.abs(g.y - h.y), lum: e.lum * (e.anneaux ? 0.5 : 1), vu: this.objets[i].visible && g.devant && h.devant }; }).filter((q) => q.vu);
   }
   private cleArc = '';
   rendre(r: WebGLRenderer, dt: number, souffle: number) {

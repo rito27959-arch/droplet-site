@@ -33,6 +33,8 @@ function oeil(o: [number, number, number], c: [number, number, number], champ: n
 }
 // Les trois téléphones, à trois profondeurs : on vole de l'un à l'autre.
 const LIEUX: Partial<Tel>[] = [{ x: -0.27, y: 0, z: 0, ry: 16, rz: 3 }, { x: 0.02, y: 0.055, z: -0.36, ry: -12, rz: -3 }, { x: 0.33, y: -0.02, z: -0.74, ry: 10, rz: 2 }];
+// Écran vertical : plus serrés, pour qu'il y en ait toujours un dans le cadre.
+const LIEUX_V: Partial<Tel>[] = [{ x: -0.075, y: 0, z: 0, ry: 14, rz: 3 }, { x: 0.075, y: 0.05, z: -0.36, ry: -10, rz: -3 }, { x: -0.03, y: -0.01, z: -0.74, ry: 10, rz: 2 }];
 let frappe = false;
 
 /** La trajectoire commune des appareils de projet : du fond de la salle jusqu'à nous dépasser. */
@@ -81,7 +83,7 @@ function accueil(s: Scene3D, besoin: Besoin) {
   if (te) {
     if (v < 4.82 || v > T.trame[0]) te.cible = null;
     else if (!enProjets) {
-      const [A, B, C] = LIEUX as Tel[];
+      const [A, B, C] = (p ? LIEUX_V : LIEUX) as Tel[];
       const pres = (q: Tel, d: number, az: number, x: number, y: number, el = 3) => vue({ x: L * x, y: H * y, d, s: H / (0.86 * d), az, el, tx: q.x, ty: q.y, tz: q.z });
       const loinV = vue({ x: L * 0.5, y: H * (p ? 0.56 : 0.6), d: p ? 1.2 : 0.7, s: H / (0.86 * (p ? 1.2 : 0.7)), az: p ? 34 : 21, el: 8, tx: -0.01, ty: 0.02, tz: -0.26 });
       const face = (d: number, dy: number): Vue => ({ ...pres(C, d, C.ry, 0.5, 0.5, 0), roul: 2, ty: C.y + dy });
@@ -89,7 +91,7 @@ function accueil(s: Scene3D, besoin: Besoin) {
         // La lumière du tunnel se contracte : c'était l'écran du premier téléphone.
         [4.82, { ...pres(A, 0.035, A.ry, 0.5, 0.5, 0), roul: 3, ty: A.y + 0.012 }], [4.93, { ...pres(A, 0.11, A.ry, p ? 0.5 : 0.54, 0.52, 0), roul: 2, ty: A.y + 0.008 }], [5.28, pres(A, p ? 0.44 : 0.33, 13, p ? 0.5 : 0.7, p ? 0.6 : 0.54)], [T.chute[1] - 0.1, pres(A, p ? 0.42 : 0.315, 20, p ? 0.5 : 0.71, p ? 0.6 : 0.54)],
         // En hauteur, le cadre est étroit : la caméra suit le message au lieu de tout montrer.
-        ...(p ? [[6.0, pres(A, 0.46, 10, 0.52, 0.58)], [6.27, pres(B, 0.6, 8, 0.5, 0.57)], [6.7, pres(B, 0.52, 4, 0.5, 0.56)], [7.25, pres(B, 0.47, -12, 0.5, 0.56)]] : [[6.75, loinV], [T.relais[1] - 0.35, { ...loinV, az: loinV.az - 9, d: loinV.d * 0.96, s: loinV.s / 0.96 }]]) as [number, Vue][],
+        ...(p ? [[6.55, pres(B, 0.55, 6, 0.5, 0.57)], [7.25, pres(B, 0.5, -10, 0.5, 0.57)]] : [[6.75, loinV], [T.relais[1] - 0.35, { ...loinV, az: loinV.az - 9, d: loinV.d * 0.96, s: loinV.s / 0.96 }]]) as [number, Vue][],
         [T.zoom[0], pres(C, 0.30, C.ry - 6, 0.5, 0.52)], [8.42, face(0.21, -0.006)], [8.62, face(0.19, -0.006)], [T.zoom[1], face(0.034, -0.036)],
       ]);
       te.vif = true;
