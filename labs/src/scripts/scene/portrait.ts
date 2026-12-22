@@ -14,7 +14,7 @@ vec3 bleu(float l){return mix(vec3(.02,.20,.70),mix(vec3(.12,.47,1.),vec3(.88,.9
 
 export class Portrait extends Acteur {
   private photo: ShaderMaterial; private pts: ShaderMaterial[] = []; private mp: Mesh; private pp: Points[] = []; private om: Mesh;
-  forme = 0; revele = 0; depart = 0; tour = 0; sim: Texture | null = null; dpr = 1;
+  forme = 0; revele = 0; depart = 0; ombre = 1; sim: Texture | null = null; dpr = 1;
   /** L'onde qui l'éclaire : angle d'où elle vient, et force (bat avec les frappes). */
   private lum = { value: new Vector2(1, 0.2) }; private force = { value: 1 }; private t = 0; pulse = 0;
 
@@ -30,15 +30,16 @@ export class Portrait extends Acteur {
       void main(){vec2 dir=normalize(uLum);float pres=lire(vUv+dir*vec2(.022,.018)).r;float loin=lire(vUv+dir*vec2(.105,.055)).g;gl_FragColor=vec4(.055,.045,.04,max(pres*.72,loin*.86)*uA);}` }));
     this.om.position.z = -0.12; this.om.renderOrder = -2;
     this.photo = new ShaderMaterial({ transparent: true, depthWrite: false,
-      uniforms: { ...communs, uPhoto: { value: photo }, uSim: { value: null }, uEcran: { value: new Vector2() }, uRevele: { value: 0 }, uFond: { value: 0 }, uDepart: { value: 0 } },
+      uniforms: { ...communs, uPhoto: { value: photo }, uO: { value: ombre }, uSim: { value: null }, uEcran: { value: new Vector2() }, uRevele: { value: 0 }, uFond: { value: 0 }, uDepart: { value: 0 } },
       vertexShader: `varying vec2 vUv;uniform sampler2D uCarte;void main(){vUv=uv;vec3 p=position;p.z+=(texture2D(uCarte,uv).r-.4)*${RELIEF};gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-      fragmentShader: `varying vec2 vUv;uniform sampler2D uPhoto,uCarte,uSim;uniform vec2 uEcran,uLum;uniform float uRevele,uDepart,uFond,uForce;${TRAME}
+      fragmentShader: `varying vec2 vUv;uniform sampler2D uPhoto,uCarte,uSim,uO;uniform vec2 uEcran,uLum;uniform float uRevele,uDepart,uFond,uForce;${TRAME}
       void main(){
         vec4 ph=texture2D(uPhoto,vUv);vec3 k=texture2D(uCarte,vUv).rgb;
         // Lumière de contour : la pente du volume, face à l'onde, sur une bande étroite du bord.
         vec2 e=vec2(.007);vec2 n=-vec2(texture2D(uCarte,vUv+vec2(e.x,0.)).r-texture2D(uCarte,vUv-vec2(e.x,0.)).r,texture2D(uCarte,vUv+vec2(0.,e.y)).r-texture2D(uCarte,vUv-vec2(0.,e.y)).r);
-        vec2 na=-vec2(texture2D(uPhoto,vUv+vec2(e.x,0.)).a-texture2D(uPhoto,vUv-vec2(e.x,0.)).a,texture2D(uPhoto,vUv+vec2(0.,e.y)).a-texture2D(uPhoto,vUv-vec2(0.,e.y)).a);
-        vec2 l=normalize(uLum);float face=max(0.,dot(normalize(na+n*3.+1e-5),l));float bas=smoothstep(.0,.3,vUv.y);
+        // Direction lue sur la silhouette floue : continue, sans cassure le long du tissu.
+        vec2 h=vec2(.012);vec2 na=-vec2(texture2D(uO,vUv+vec2(h.x,0.)).g-texture2D(uO,vUv-vec2(h.x,0.)).g,texture2D(uO,vUv+vec2(0.,h.y)).g-texture2D(uO,vUv-vec2(0.,h.y)).g);
+        vec2 l=normalize(uLum);float face=max(0.,dot(normalize(na*4.+n*.5+1e-5),l));float bas=smoothstep(.0,.3,vUv.y);
         float liser=pow(k.b,.85)*pow(face,1.3)*1.05+pow(k.b,.3)*pow(face,2.4)*.16;
         vec3 lumi=vec3(.10,.46,1.)*liser*uForce*bas;
         vec3 vrai=ph.rgb+lumi*(1.-ph.rgb*.55);
@@ -109,7 +110,7 @@ export class Portrait extends Acteur {
     this.lum.value.set(1, 0.25 + Math.sin(this.t * 0.55) * 0.75 - page.py * 0.5); this.force.value = 0.72 + 0.22 * Math.sin(this.t * 1.1) + this.pulse * 1.1;
     a.uSim.value = this.sim; a.uEcran.value.set(page.L * this.dpr, page.H * this.dpr); a.uRevele.value = this.revele; a.uDepart.value = Math.min(1, this.depart * 5);
     a.uFond.value = Math.min(1, Math.max(0, (this.forme - 0.5) / 0.15));
-    (this.om.material as ShaderMaterial).uniforms.uA.value = a.uFond.value * (1 - a.uDepart.value);
+    (this.om.material as ShaderMaterial).uniforms.uA.value = a.uFond.value * (1 - a.uDepart.value) * this.ombre;
     for (const m of this.pts) {
       const b = m.uniforms; b.uForme.value = this.forme; b.uDepart.value = this.depart; b.uRevele.value = this.revele; b.uT.value = this.t; b.uVue.value.set(page.L / v.s, page.H / v.s);
       b.uPx.value = (v.s * this.dpr * v.d) / RANGS;

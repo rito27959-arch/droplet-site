@@ -73,7 +73,8 @@ function accueil(s: Scene3D, besoin: Besoin) {
         [T.nuit - 0.1, pres(A, 1.5, 4, 0.5, 0.5, 0)], [T.chute[0] + 0.35, pres(A, p ? 0.44 : 0.33, 13, p ? 0.5 : 0.7, p ? 0.6 : 0.54)], [T.chute[1] - 0.1, pres(A, p ? 0.42 : 0.315, 20, p ? 0.5 : 0.71, p ? 0.6 : 0.54)],
         // En hauteur, le cadre est étroit : la caméra suit le message au lieu de tout montrer.
         ...(p ? [[6.6, pres(B, 0.52, 4, 0.5, 0.56)], [7.25, pres(B, 0.47, -12, 0.5, 0.56)]] : [[6.75, loinV], [T.relais[1] - 0.35, { ...loinV, az: loinV.az - 9, d: loinV.d * 0.96, s: loinV.s / 0.96 }]]) as [number, Vue][],
-        [T.zoom[0], pres(C, p ? 0.36 : 0.3, C.ry - 9, 0.5, 0.52)], [T.zoom[0] + 0.42, { ...pres(C, 0.135, C.ry, 0.5, 0.5, 0), roul: 2 }], [T.zoom[1], { ...pres(C, 0.034, C.ry, 0.5, 0.5, 0), roul: 2 }],
+        [T.zoom[0], pres(C, p ? 0.36 : 0.3, C.ry - 9, 0.5, 0.52)], // On vise le bas de l'écran, là où sont les messages : le cadre reste plein.
+        [T.zoom[0] + 0.3, { ...pres(C, p ? 0.15 : 0.125, C.ry, 0.5, 0.5, 0), roul: 2, ty: C.y - 0.030 }], [T.zoom[1], { ...pres(C, 0.034, C.ry, 0.5, 0.5, 0), roul: 2, ty: C.y - 0.031, tx: C.x + 0.004 }],
       ]);
       te.vif = true;
       const a1 = doux(t(v, ...(T.a1 as [number, number]))), a2 = doux(t(v, ...(T.a2 as [number, number])));
@@ -103,14 +104,14 @@ function accueil(s: Scene3D, besoin: Besoin) {
 /** Effi, à l'accueil comme sur sa page : la même mécanique, deux minutages. */
 type Minutage = { visage: number[]; photo: number[]; recul: number[]; liens?: number[]; cote?: number; tete?: number };
 function effi(s: Scene3D, v: number, m: Minutage, p: boolean, z?: Zone) {
-  const e = s.effi; if (!e) return;
+  const e = s.effi; if (!e) return; e.ombre = 1;
   if (v < m.visage[0] - 0.05 || v > m.recul[1]) { e.cible = null; return; }
   const L = page.L, H = page.H, lent = entre(v, m.visage[1], m.recul[0]);
   const ech = (p ? Math.min(L * 1.86, H * 0.92) : H * 1.03) * mix(1, 1.045, lent), tete = H * (m.tete ?? (p ? 0.25 : 0.125));
   const r = doux(entre(v, ...(m.recul as [number, number])));
   // Sur téléphone, il remonte pour laisser la place aux projets, sous le portrait.
   const monte = p && m.liens ? doux(entre(v, m.liens[0] - 0.35, m.liens[0] + 0.1)) : 0, cote = m.cote ?? 0;
-  e.cible = vue({ x: L * (0.5 + cote * (p ? 0 : 0.265)) + (p ? L * 0.02 : 0) + page.px * 9, y: -H * 0.085 * Math.max(monte, p ? cote : 0) + tete + ech * (0.5 - 0.074) + (z ? haut(z) : 0), s: ech * mix(1, 0.45, r) * (1 - 0.06 * monte), d: 2.8 });
+  e.cible = vue({ x: L * (0.5 + cote * (p ? 0 : 0.285)) + (p ? L * 0.02 : 0) + page.px * 9, y: -H * 0.085 * Math.max(monte, p ? cote : 0) + tete + ech * (0.5 - 0.074) + (z ? haut(z) : 0), s: ech * mix(1, 0.45, r) * (1 - 0.06 * monte), d: 2.8 });
   e.forme = entre(v, ...(m.visage as [number, number])); e.revele = entre(v, ...(m.photo as [number, number])); e.depart = entre(v, m.recul[0], m.recul[0] + 0.7);
   // Il se tourne vers nous pendant que les points se posent.
   e.cible.ry = mix(-46, 0, doux(entre(e.forme, 0.25, 0.97)));
@@ -121,8 +122,8 @@ function fondateur(s: Scene3D, besoin: Besoin) {
   if (!s.effi) return;
   const cote = p ? doux(entre(v, 0.35, 0.95)) : 1;
   effi(s, v, { visage: [-9, -8], photo: [-9, -8], recul: F.recul, cote, tete: p ? 0.285 : undefined }, p);
-  if (s.effi.cible) { s.effi.forme = entre(t, 0.1, 3.2); s.effi.revele = entre(t, 3.2, 4.6); s.effi.cible.ry = mix(-46, 0, doux(entre(s.effi.forme, 0.25, 0.97))); }
-  s.papier.titreActif = v < 1.2 ? 'nom' : ''; s.papier.monte = 1 - doux(entre(t, 2.2, 3.3)); s.papier.alpha = 1 - doux(entre(v, 0.35, 0.9)); s.papier.lettres = 0.5; s.papier.nuit = 1; s.papier.decalage = -page.px * 20;
+  if (s.effi.cible) { s.effi.forme = entre(t, 0.1, 3.2); s.effi.revele = entre(t, 3.2, 4.6); s.effi.ombre = 0.6; s.effi.cible.ry = mix(-46, 0, doux(entre(s.effi.forme, 0.25, 0.97))); }
+  s.papier.titreActif = v < 1.2 ? 'nom' : ''; s.papier.monte = 1 - doux(entre(t, 2.2, 3.3)); s.papier.alpha = 1 - doux(entre(v, 0.35, 0.9)); s.papier.lettres = 0.5; s.papier.nuit = v < F.total + 0.6 ? 1 : 0.34; s.papier.decalage = -page.px * 20;
   const tt = performance.now() / 1000; s.papier.lampe = { x: 0.7 + 0.3 * Math.sin(tt * 0.42), y: 0.38 };
   s.papier.epais = 16; s.papier.flaque = 1;
 }
@@ -152,7 +153,7 @@ function projet(s: Scene3D, besoin: Besoin) {
 const dernier: { a: unknown; k: string } = { a: null, k: '' }; let pret = false, ouvert = 0;
 
 export function mettreEnScene(s: Scene3D, besoin: Besoin, _dt: number) {
-  Object.assign(s.papier, { epais: 13, flaque: 0, titreActif: '', zoom: 1, monte: 0, alpha: 1, calmer: true, nuit: page.nom === 'projet' ? 0.5 : 0.8, lettres: 0, ombre: 0, decalage: 0, lampe: { x: 0.78 + 0.1 * Math.sin(performance.now() / 2600), y: 0.4 } });
+  Object.assign(s.papier, { epais: 13, flaque: 0, titreActif: '', zoom: 1, monte: 0, alpha: 1, calmer: true, nuit: page.nom === 'perdu' ? 1 : 0.34, lettres: 0, ombre: 0, decalage: 0, lampe: { x: 0.78 + 0.1 * Math.sin(performance.now() / 2600), y: 0.4 } });
   s.air.avance = page.y / page.H; s.air.force = page.ton === 'nuit' ? 0.7 : 0;
   const garder = new Set<unknown>();
   if (page.nom === 'accueil') { accueil(s, besoin); garder.add(s.nkul).add(s.tels).add(s.effi); }

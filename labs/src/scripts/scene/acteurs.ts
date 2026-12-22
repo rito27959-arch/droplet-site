@@ -240,14 +240,14 @@ export class Appareils extends Acteur {
   /** q de 0 (dans l'écran) à 1 (la dernière bulle remplit la vue). */
   envoler(q: number, etroit = false) {
     const t = performance.now() / 1000, va = etroit
-      ? [[0.004, 0.026, 0.112, -8], [-0.006, 0.010, 0.082, 8], [0.002, -0.022, 0.052, -6], [0, 0, 0.018, 0]]
-      : [[-0.021, 0.022, 0.118, -16], [0.024, 0.006, 0.090, 14], [-0.023, -0.013, 0.058, -12], [0, 0, 0.018, 0]];
+      ? [[0.001, -0.004, 0.080, -8], [0, -0.019, 0.058, 8], [0, -0.046, 0.036, -6], [0, -0.030, 0.016, 0]]
+      : [[-0.013, -0.011, 0.074, -13], [0.020, -0.017, 0.058, 12], [-0.019, -0.047, 0.036, -10], [0.004, -0.031, 0.016, 0]];
     this.bulles.forEach((b, i) => {
       const [dx, dy, dz, rot] = va[i], a = Math.min(1, Math.max(0, q * 1.75 - i * 0.15)), e = a * a * (3 - 2 * a), fin = i === 3 ? Math.max(0, (q - 0.5) / 0.5) ** 3 : 0;
       b.g.visible = q > 0; b.m.uniforms.uA.value = Math.min(1, q * 60);
-      const x = i === 3 ? b.x * (1 - e) : b.x + dx * e, y = i === 3 ? b.y * (1 - e) : b.y + (dy - b.y * 0.72) * e;
-      b.g.position.set(x, y + Math.sin(t * 1.1 + i * 2) * 0.0009 * e, 0.0052 + dz * e); b.g.rotation.set(Math.sin(t * 0.8 + i) * 0.05 * e, (rot * e * Math.PI) / 180, Math.sin(t * 0.7 + i * 2) * 0.03 * e); b.g.scale.setScalar(1 + fin * 9);
-      const o = b.g.userData.o as Mesh; o.visible = q > 0 && q < 0.9; o.position.set(x * 0.96, y - 0.002 - dz * e * 0.05, 0.0048); b.m.uniforms.uO.value = 0.22 * e * (1 - e * 0.55);
+      const x = i === 3 ? b.x * (1 - e) : b.x + dx * e, y = i === 3 ? b.y + (dy - b.y) * e : b.y + (dy - b.y) * e;
+      b.g.position.set(x, y + Math.sin(t * 1.1 + i * 2) * 0.0009 * e, 0.0052 + dz * e); b.g.rotation.set(Math.sin(t * 0.8 + i) * 0.05 * e, (rot * e * Math.PI) / 180, Math.sin(t * 0.7 + i * 2) * 0.03 * e); b.g.scale.setScalar(1 + e * 0.42 + fin * 9);
+      const o = b.g.userData.o as Mesh; o.visible = q > 0 && q < 0.9; o.position.set(x * 0.96, y - 0.002 - dz * e * 0.05, 0.0048); b.m.uniforms.uO.value = 0.5 * e * Math.max(0, 1 - e * 1.7);
     });
   }
   async montrer(i: number, a: string, b = a) { const u = this.ecr[i].uniforms; u.uA.value = await ecran(a); u.uB.value = await ecran(b); }

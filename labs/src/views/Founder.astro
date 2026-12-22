@@ -33,11 +33,10 @@ const noms = (founder.name ?? 'Effi').split(' ');
   <div class="voyage" style={`--total:${F.total}`} data-ton="nuit">
     <div class="monde">
       <section class="lui" data-ton="nuit">
-        <p class="lui__nom" data-titre-onde="nom" aria-hidden="true">{noms.map((l, i) => <span class={`t lui__l${i}`} data-mot>{l.toUpperCase()}</span>)}</p>
+        <h1 class="lui__nom" data-titre-onde="nom">{noms.map((l, i) => <><span class={`t lui__l${i}`} data-mot>{l.toUpperCase()}</span>{' '}</>)}</h1>
         <img class="lui__fixe" src="/portrait/effi.webp" alt={`${fr ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`} width="1253" height="1280" fetchpriority="high" />
         <div class="lui__tete arret arret--fixe" data-de="-1" data-ent="0" data-a="0.7" data-sor="0.35">
-          <h1 class="petit">{founder.name ?? d.TheFounder}</h1>
-          <p class="mt-1">{d.roleTitle}. {site.city}, {fr ? 'Cameroun' : site.country}</p>
+          <p>{d.roleTitle}. {site.city}, {fr ? 'Cameroun' : site.country}</p>
         </div>
         <h2 class="lui__bio mono arret arret--fixe" data-de={F.bio[0][0]} data-a={F.recul[0] + 0.1}>{f.bioTitle}</h2>
         {f.bio.map((p, i) => <p class="lui__p arret" data-de={F.bio[i][0]} data-a={F.bio[i][1]} data-ent="0.36" data-sor="0.28">{p}</p>)}
@@ -78,10 +77,10 @@ const noms = (founder.name ?? 'Effi').split(' ');
 <style is:global>
   .lui { position: relative; min-height: 100svh; overflow: clip; color: var(--ivoire); }
   .lui__nom { position: absolute; inset: 0; }
-  .lui__nom span { position: absolute; left: calc(var(--marge) * 0.8); white-space: nowrap; --wd: 75; font-size: min(17.5vw, 28.5svh); line-height: 0.78; letter-spacing: -0.045em; }
-  .lui__l0 { top: 82px; } .lui__l1 { top: calc(82px + min(13.4vw, 21.8svh)); } .lui__l2 { top: calc(82px + min(26.8vw, 43.6svh)); } .lui__l3 { top: calc(82px + min(40.2vw, 65.4svh)); }
+  .lui__nom span { position: absolute; left: calc(var(--marge) * 0.8); white-space: nowrap; --wd: 75; font-size: min(16vw, 27svh); line-height: 0.78; letter-spacing: -0.045em; }
+  .lui__l0 { top: 82px; } .lui__l1 { top: calc(82px + min(12.3vw, 20.8svh)); } .lui__l2 { top: calc(82px + min(24.6vw, 41.6svh)); } .lui__l3 { top: calc(82px + min(36.9vw, 62.4svh)); }
   .lui__fixe { position: absolute; left: 73%; top: 5svh; height: 103svh; width: auto; max-width: none; transform: translateX(-50%); }
-  .lui__tete { position: absolute; right: var(--marge); top: 100px; width: 11em; text-align: right; text-shadow: 0 0 20px var(--ebene); }
+  .lui__tete { position: absolute; right: var(--marge); top: 100px; width: 10em; text-align: right; text-shadow: 0 0 20px var(--ebene); }
   .lui__suite { padding: 0 var(--marge); max-width: 11ch; }
   .lui__p { font-size: clamp(1.25rem, 2.15vw, 2.2rem); line-height: 1.32; font-weight: 520; }
   .cite { min-height: 100svh; display: grid; align-items: center; padding: 14vw var(--marge); }
@@ -101,7 +100,7 @@ const noms = (founder.name ?? 'Effi').split(' ');
   @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) {
     .lui__nom span { font-size: 15.4vw; } .lui__l0 { top: 78px; } .lui__l1 { top: 78px; margin-left: 26.5vw; } .lui__l2, .lui__l3 { top: calc(78px + 13.6vw); } .lui__l3 { margin-left: 45vw; }
     .lui__fixe { height: auto; width: 124vw; left: 50%; top: calc(28.5svh - 14vw); }
-    .lui__tete { left: var(--marge); right: auto; top: auto; bottom: 26px; width: auto; text-align: left; }
+    .lui__tete { left: var(--marge); right: auto; top: calc(78px + 28vw); width: auto; font-size: 0.95rem; text-align: left; }
     .ses a { flex-direction: column; gap: 6px; font-size: 12vw; }
     .js:not([data-niveau='0']) {
       .lui__bio { display: none; }

@@ -24,7 +24,7 @@ const films = ({ 'droplet-messenger': [[h.story[0], '16/9'], [h.story[1], '1280/
     <Mots as="h1" texte={p.name} class="fiche__nom derriere" />
     {appareil ? (
       <div class="fiche__app" data-zone="appareil-1" data-appareil={appareil.genre} data-captures={appareil.captures} role="img" aria-label={appareil.alt}><img class="fixe0" src={`/fixe/${appareil.fixe}.webp`} alt="" /></div>
-    ) : <div class="fiche__app devant"><Kabi lang={lang} eager /></div>}
+    ) : <div class="fiche__app fiche__app--kabi devant"><Kabi lang={lang} eager /></div>}
     <div class="fiche__txt devant">
       <p class="mono">{p.stage[lang]}</p>
       <p class="petit t mt-4">{p.line[lang]}</p>
@@ -78,7 +78,7 @@ const films = ({ 'droplet-messenger': [[h.story[0], '16/9'], [h.story[1], '1280/
   .fiche__nom { position: absolute; left: calc(var(--marge) * 0.8); top: 84px; --wd: 75; font-size: min(calc(248vw / var(--long)), 58svh); line-height: 0.88; letter-spacing: -0.05em; white-space: nowrap; }
   .fiche__app { position: absolute; right: 9vw; top: 15svh; width: 40vw; height: 82svh; }
   .fiche--large .fiche__app { right: 1vw; width: 62vw; top: 24svh; height: 74svh; }
-  .fiche .kabi { height: 100%; margin-inline: auto; }
+  .fiche__app--kabi { width: 34vw; right: 4vw; top: auto; bottom: 3svh; height: auto; } .fiche:has(.kabi) .fiche__nom { font-size: 40svh; }
   .fiche__txt { position: absolute; left: var(--marge); bottom: 40px; width: min(31vw, 25em); }
   .fiche .bouton { background: var(--ebene); color: #fff; }
   .dit { display: grid; grid-template-columns: 5fr 7fr; gap: 5vw; padding: 16vw var(--marge) 12vw; }
@@ -95,7 +95,7 @@ const films = ({ 'droplet-messenger': [[h.story[0], '16/9'], [h.story[1], '1280/
     .fiche__nom { top: 82px; font-size: min(calc(245vw / var(--long)), 32vw); }
     .fiche__app, .fiche--large .fiche__app { position: relative; inset: auto; width: 100%; height: 56svh; margin-top: 128px; }
     .fiche--large .fiche__app { height: 40svh; margin-top: 200px; }
-    .fiche .kabi { max-width: 100%; }
+    .fiche .fiche__app--kabi { width: 82vw; height: auto; margin-inline: auto; } .fiche:has(.kabi) .fiche__nom { font-size: 32vw; }
     .fiche__txt { position: relative; inset: auto; width: auto; margin-top: 18px; }
     .dit { grid-template-columns: 1fr; padding-block: 90px; gap: 50px; } .dit__app { height: 66svh; position: relative; top: 0; }
     .films { padding-block: 90px; gap: 80px; } .films__un, .films__un--d { grid-template-columns: 1fr; gap: 22px; } .films__un--d .films__cadre { order: 0; }

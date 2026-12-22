@@ -119,7 +119,7 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
     const b = svg.getBoundingClientRect(), haut = b.width < b.height * 0.85, x0 = b.width / 2, y0 = b.height * (haut ? 0.5 : 0.8);
     const li = document.querySelectorAll('.effi__projets a');
     svg.querySelectorAll('path').forEach((p, i) => {
-      const r = li[i].getBoundingClientRect(), dr = !haut && r.left > x0, x = haut ? r.left + 4 : dr ? r.left - 10 : r.right + 10, y = r.top - b.top + (haut ? r.height * 0.28 : r.height / 2);
+      const r = li[i].getBoundingClientRect(), dr = !haut && r.left > x0, x = haut ? r.left + r.width / 2 : dr ? r.left - 10 : r.right + 10, y = r.top - b.top + (haut ? 4 : r.height / 2);
       p.setAttribute('d', haut ? `M${x0} ${y0}Q${x} ${y0} ${x} ${y}` : `M${x0} ${y0}Q${x + (x0 - x) * 0.55} ${y} ${x} ${y}`);
     });
     svg.querySelectorAll('circle').forEach((c) => { c.setAttribute('cx', String(x0)); c.setAttribute('cy', String(y0)); });
@@ -233,9 +233,9 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
     .lieu .lieu__media img { max-height: 100%; object-fit: contain; }
     .lieu .kabi { width: 78vw; } .lieu.lieu--nexfleet .lieu__media { left: 0; right: 0; }
     .effi__nom { top: 78px; font-size: 47vw; } .effi__fixe { height: auto; width: 124vw; top: calc(21.5svh - 14vw); }
-    .effi__projets { position: absolute; left: var(--marge); right: var(--marge); bottom: 232px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
-    .effi__projets li, .effi__projets li.dr { position: static; } .effi__projets a { font-size: 1.42rem; } .effi__projets .dr a { flex-direction: row; }
-    .effi__projets a::before { box-shadow: none; }
+    .effi__projets { position: absolute; left: var(--marge); right: var(--marge); bottom: 232px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .effi__projets li, .effi__projets li.dr { position: static; } .effi__projets .dr a { flex-direction: row; }
+    .effi__projets a { padding: 0 14px 0 8px; min-height: 40px; border-radius: 99px; background: var(--ebene); box-shadow: inset 0 0 0 1.5px var(--c); font-size: 1.15rem; } .effi__projets a::before { box-shadow: none; }
     .effi__plan::before { content: ''; position: absolute; inset: 48% 0 0; background: linear-gradient(transparent, var(--ebene) 24%); opacity: calc(var(--e, 1) - var(--s, 0)); }
     .effi__txt { width: auto; right: var(--marge); bottom: 20px; font-size: 0.92rem; line-height: 1.4; } .effi__txt .moyen { font-size: 1.7rem; } .effi__txt p { margin-top: 8px; } .effi__txt .bouton { margin-top: 12px; }
     .finale__t { font-size: 21vw; top: 92px; } .finale__cadre { width: 104vw; top: 45%; }

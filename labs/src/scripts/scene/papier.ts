@@ -99,7 +99,7 @@ void main(){
     vec2 q=(p-uLampe)/uRes.y;float d=length(q*vec2(1.,.8));float pas=abs(q.x+q.y*.25);
     float cote=smoothstep(-.1,1.,p.x/uRes.x);
     float raie=exp(-pas*pas*55.)+.45*exp(-pow(pas-.16,2.)*600.)+.25*exp(-pow(pas-.24,2.)*900.);
-    enc=uEncre*(.30+.66*cote)*mix(vec3(1.),vec3(.80,.89,1.),1.-cote);
+    enc=uEncre*(.50+.50*cote)*mix(vec3(1.,.95,.87),vec3(1.),cote);
     enc=mix(enc,vec3(.07,.44,1.),clamp(raie*.92,0.,.95));enc+=vec3(.35,.45,.5)*pow(raie,4.)*.35;
     enc*=.80+.20*smoothstep(uRes.y,uRes.y*.25,p.y);
     enc=mix(uEncre,enc,uLettres);

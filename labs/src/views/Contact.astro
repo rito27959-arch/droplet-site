@@ -30,6 +30,7 @@ const [avant, apres] = (contact.general ?? '@').split('@');
 </Base>
 <style is:global>
   .adresse { text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.14em; overflow-wrap: anywhere; }
+  .ecrire .cadre-nkul { bottom: 16svh; } @media (max-width: 61.99rem) { .ecrire .cadre-nkul { bottom: 30svh; } }
   .ecrire .bouton { background: #fff; color: var(--bleu); }
   .sujet { display: grid; gap: 18px 40px; align-items: center; } @media (min-width: 62rem) { .sujet { grid-template-columns: 5fr 5fr auto; } }
 </style>

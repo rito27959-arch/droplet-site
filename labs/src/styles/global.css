@@ -21,7 +21,7 @@
   --titres: 'Bricolage Grotesque Variable', 'Arial Narrow', ui-sans-serif, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
 }
-:is(html, .tete, [data-plein])[data-ton='nuit'] { --fond: var(--ebene); --encre: var(--ivoire); --gris: #a39b91; --lien: var(--bleu-clair); --signal: var(--bleu-clair); }
+:is(html, .tete, [data-plein])[data-ton='nuit'] { --fond: var(--ebene); --encre: var(--ivoire); --gris: #c2bab0; --lien: var(--bleu-clair); --signal: var(--bleu-clair); }
 .tete[data-ton='encre'] { --encre: var(--ebene); --signal: var(--ebene); }
 :is(html, .tete, [data-plein])[data-ton='bleu'] { --fond: var(--bleu); --encre: #fff; --gris: #fff; --lien: #fff; --signal: #fff; }
 :is(html, .tete, [data-plein])[data-ton='accent'] { --fond: var(--accent, var(--accent-page)); --encre: var(--ebene); --gris: var(--ebene); --lien: var(--ebene); --signal: var(--ebene); }
@@ -159,7 +159,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-event
 /* ── Le voyage : .monde reste à l'écran, chaque arrêt traverse la profondeur.
    --e 0→1 : il arrive du fond ; --s 0→1 : il passe derrière nous.        */
   .repere { position: absolute; top: 0; }
-  .effi__nom { position: absolute; inset: 0; font-family: var(--titres); font-weight: 800; --wd: 75; font-stretch: 75%; font-size: 81vw; letter-spacing: -0.03em; }
+  .effi__nom { position: absolute; inset: 0; font-family: var(--titres); font-weight: 800; --wd: 75; font-stretch: 75%; font-size: 69vw; letter-spacing: -0.03em; }
   .effi__nom span { position: absolute; left: 50%; top: 66px; display: block; line-height: 0.72; transform: translateX(-50%) scaleY(var(--ky, 1)); transform-origin: 50% 0; }
   .effi__fixe { position: absolute; left: 50%; top: calc(12.5svh - 7.6svh); height: 103svh; width: auto; max-width: none; transform: translateX(-50%); }
 .fil { display: none; }
@@ -177,5 +177,5 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-event
     .effi__nom { opacity: 0; }
 }
 @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) {
-  .effi__nom span { top: 74px; } .effi__fixe { height: auto; width: 182vw; top: calc(21.5svh - 14vw); }
+  .effi__nom { --wd: 100; font-stretch: 100%; font-size: 46vw; } .effi__nom span { top: 70px; transform: translateX(-50%); } .effi__fixe { height: auto; width: 182vw; top: calc(21.5svh - 14vw); }
 }
