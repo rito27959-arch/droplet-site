@@ -14,7 +14,7 @@ vec3 bleu(float l){return mix(vec3(.02,.20,.70),mix(vec3(.12,.47,1.),vec3(.88,.9
 
 export class Portrait extends Acteur {
   private photo: ShaderMaterial; private pts: ShaderMaterial[] = []; private mp: Mesh; private pp: Points[] = []; private om: Mesh;
-  forme = 0; revele = 0; depart = 0; ombre = 1; sim: Texture | null = null; dpr = 1;
+  forme = 0; revele = 0; depart = 0; ombre = 1; /** D'où vient l'onde : 1 = droite, -1 = gauche. */ cote = 1; private cd = 1; sim: Texture | null = null; dpr = 1;
   /** L'onde qui l'éclaire : angle d'où elle vient, et force (bat avec les frappes). */
   private lum = { value: new Vector2(1, 0.2) }; private force = { value: 1 }; private t = 0; pulse = 0;
 
@@ -109,7 +109,7 @@ export class Portrait extends Acteur {
     const a = this.photo.uniforms, v = this.cible; this.t += dt;
     // La lumière tourne lentement autour de lui, toujours du même côté, et suit un peu le pointeur.
     this.pulse *= Math.exp(-dt * 1.6);
-    this.lum.value.set(1, 0.25 + Math.sin(this.t * 0.55) * 0.75 - page.py * 0.5); this.force.value = 0.72 + 0.22 * Math.sin(this.t * 1.1) + this.pulse * 1.1;
+    this.cd += (this.cote - this.cd) * (1 - Math.exp(-dt * 2.5)); this.lum.value.set(this.cd, 0.25 + Math.sin(this.t * 0.55) * 0.75 - page.py * 0.5); this.force.value = 0.72 + 0.22 * Math.sin(this.t * 1.1) + this.pulse * 1.1;
     a.uSim.value = this.sim; a.uEcran.value.set(page.L * this.dpr, page.H * this.dpr); a.uRevele.value = this.revele; a.uDepart.value = Math.min(1, this.depart * 5);
     a.uFond.value = Math.min(1, Math.max(0, (this.forme - 0.82) / 0.15));
     (this.om.material as ShaderMaterial).uniforms.uA.value = a.uFond.value * (1 - a.uDepart.value) * this.ombre;

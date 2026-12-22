@@ -93,7 +93,7 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
 
       <!-- 6 ── La caméra recule : le tambour, de loin, et le mot à passer -->
       <section class="finale">
-        <h2 class="finale__t t" data-titre-onde="fin"><span data-mot>{m.finTitre.toUpperCase()}</span></h2>
+        <h2 class="finale__t t" data-titre-onde="fin">{m.lignes.map((l) => <><span data-mot>{l.toUpperCase()}</span>{' '}</>)}</h2>
         <div class="finale__cadre" data-zone="finale-cadre"><img class="fixe0" src="/fixe/dessus.webp" alt="" loading="lazy" width="1200" height="1000" /></div>
         <div class="finale__bas arret arret--fixe" data-de={T.recul[0] + 0.7} data-a="99">
           <p class="petit t max-w-[20ch]">{m.finTexte}</p>
@@ -164,7 +164,7 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
   .effi .bouton { background: var(--ivoire); color: var(--ebene); }
   .finale { position: relative; height: 100svh; min-height: 640px; background: var(--bleu); color: #fff; }
   .finale__t { position: absolute; inset: 0 0 auto; height: 60svh; --wd: 75; font-size: min(17.6vw, 40svh); line-height: 0.8; letter-spacing: -0.05em; white-space: nowrap; }
-  .finale__t span { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); }
+  .finale__t { display: flex; justify-content: center; align-items: flex-start; gap: 0.2em; padding-top: 96px; } .finale__t span { display: block; }
   .finale__cadre { position: absolute; left: 50%; top: 59%; width: min(66vw, 88svh); aspect-ratio: 6 / 5; transform: translate(-50%, -50%); }
   .finale__bas { position: absolute; inset: auto var(--marge) 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; }
   .finale .bouton { background: #fff; color: var(--bleu); --signal-b: var(--ebene); } .finale .contour { background: none; color: #fff; }
@@ -228,7 +228,7 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
     .effi__projets a { padding: 0 14px 0 8px; min-height: 40px; border-radius: 99px; background: var(--ebene); box-shadow: inset 0 0 0 1.5px var(--c); font-size: 1.15rem; } .effi__projets a::before { box-shadow: none; }
     .effi__plan::before { content: ''; position: absolute; inset: 48% 0 0; background: linear-gradient(transparent, var(--ebene) 24%); opacity: calc(var(--e, 1) - var(--s, 0)); }
     .effi__txt { width: auto; right: var(--marge); bottom: 20px; font-size: 0.92rem; line-height: 1.4; } .effi__txt .moyen { font-size: 1.7rem; } .effi__txt p { margin-top: 8px; } .effi__txt .bouton { margin-top: 12px; }
-    .finale__t { font-size: 18.4vw; } .finale__cadre { width: 104vw; top: 45%; }
+    .finale__t { font-size: 27vw; flex-direction: column; justify-content: flex-start; align-items: center; gap: 0; padding-top: 84px; } .finale__cadre { width: 104vw; top: 51%; }
     .finale__bas { flex-direction: column; align-items: flex-start; bottom: 28px; }
     .js:not([data-niveau='0']) {
       .avant__p { bottom: 74px; max-width: 15ch; font-size: 2.15rem; }

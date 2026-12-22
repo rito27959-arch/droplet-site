@@ -88,7 +88,7 @@ function accueil(s: Scene3D, besoin: Besoin) {
         // La lumière du tunnel se contracte : c'était l'écran du premier téléphone.
         [4.82, { ...pres(A, 0.035, A.ry, 0.5, 0.5, 0), roul: 3, ty: A.y + 0.012 }], [4.93, { ...pres(A, 0.11, A.ry, p ? 0.5 : 0.54, 0.52, 0), roul: 2, ty: A.y + 0.008 }], [5.28, pres(A, p ? 0.44 : 0.33, 13, p ? 0.5 : 0.7, p ? 0.6 : 0.54)], [T.chute[1] - 0.1, pres(A, p ? 0.42 : 0.315, 20, p ? 0.5 : 0.71, p ? 0.6 : 0.54)],
         // En hauteur, le cadre est étroit : la caméra suit le message au lieu de tout montrer.
-        ...(p ? [[6.2, vue({ x: L * 0.5, y: H * 0.56, d: 0.86, s: H / (0.86 * 0.86), az: 14, el: 5, tx: -0.13, ty: 0.03, tz: -0.17 })], [6.62, pres(B, 0.52, 4, 0.5, 0.56)], [7.25, pres(B, 0.47, -12, 0.5, 0.56)]] : [[6.75, loinV], [T.relais[1] - 0.35, { ...loinV, az: loinV.az - 9, d: loinV.d * 0.96, s: loinV.s / 0.96 }]]) as [number, Vue][],
+        ...(p ? [[6.2, vue({ x: L * 0.5, y: H * 0.56, d: 1.08, s: H / (0.86 * 1.08), az: 14, el: 5, tx: -0.13, ty: 0.03, tz: -0.17 })], [6.62, pres(B, 0.52, 4, 0.5, 0.56)], [7.25, pres(B, 0.47, -12, 0.5, 0.56)]] : [[6.75, loinV], [T.relais[1] - 0.35, { ...loinV, az: loinV.az - 9, d: loinV.d * 0.96, s: loinV.s / 0.96 }]]) as [number, Vue][],
         [T.zoom[0], pres(C, 0.30, C.ry - 6, 0.5, 0.52)], [8.42, face(0.21, -0.006)], [8.62, face(0.19, -0.006)], [T.zoom[1], face(0.034, -0.036)],
       ]);
       te.vif = true;
@@ -129,10 +129,10 @@ function accueil(s: Scene3D, besoin: Besoin) {
   // Le réseau tombe : la salle s'éteint en clignotant ; l'onde du relais la rallume.
   const c0 = 5.05, noir = v < c0 ? 1 : v < c0 + 0.03 ? 0.25 : v < c0 + 0.055 ? 0.6 : v < c0 + 0.08 ? 0.15 : v < c0 + 0.1 ? 0.3 : 0.1;
   s.papier.nuitVif = v > c0 - 0.1 && v < T.a1[1] + 0.2; s.papier.nuit = v < 4.8 ? 0 : v < T.a1[0] ? noir : mix(0.1, 1, doux(t(v, T.a1[0], T.a1[1])));
-  s.papier.lettres = v > T.trame[1] ? 1 : 0;
+  s.papier.lettres = v > T.trame[1] && v < T.recul[0] + 0.42 ? 1 : 0;
   // Les salles des projets.
   const i = Math.min(4, Math.max(0, Math.floor((v + 0.3 - T.projets) / (debutProjet(1) - T.projets)))), dI = debutProjet(i), sort = i ? [pose(i - 1, v, 1, p)][0] : null;
-  const sa = s.papier.salle; sa.apres = v > T.zoom[1] - 0.03 && v < T.trame[1] ? products[i].accent : null; sa.avant = sa.apres && i ? products[i - 1].accent : null; sa.front = i ? doux(t(v, dI - 0.3, dI + 0.1)) : 1; sa.defaire = t(v, T.trame[0], T.trame[1]);
+  const sa = s.papier.salle; sa.apres = v > T.zoom[1] - 0.03 && v < T.trame[1] ? products[i].accent : null; sa.avant = sa.apres && i ? products[i - 1].accent : null; sa.front = i ? doux(t(v, dI - 0.3, dI + 0.1)) : 1; sa.defaire = sa.apres ? t(v, T.trame[0], T.trame[1]) : 0;
   if (sort && v < dI + 0.1) { sa.x = Math.min(L * 0.9, sort.x); sa.y = Math.max(H * 0.2, sort.y); }
   s.papier.lampe = sa.apres ? { x: (entrant?.x ?? L * (p ? 0.5 : 0.7)) / L, y: (entrant?.y ?? H * 0.5) / H } : v < T.a1[0] ? { x: p ? 0.5 : 0.7, y: 0.6 } : v < T.projets ? { x: mix(0.15, 0.95, t(v, T.a1[0], T.zoom[0])) + Math.sin(tt * 0.4) * 0.05, y: 0.46 } : { x: 0.8 + 0.3 * Math.sin(tt * 0.42), y: 0.36 + 0.12 * Math.sin(tt * 0.31) };
   s.papier.sols = te?.visible && (v < T.zoom[0] + 0.3 || enProjets) ? te.sols(0.075, 0.0815).filter((q) => q.x > -L && q.x < 2 * L) : [];
@@ -159,13 +159,20 @@ function effi(s: Scene3D, v: number, m: Minutage, p: boolean, z?: Zone) {
 }
 
 function fondateur(s: Scene3D, besoin: Besoin) {
-  void besoin('effi'); const v = page.v, p = portrait(), t = page.temps;
+  void besoin('effi'); const v = page.v, p = portrait(), t = page.temps, tt = performance.now() / 1000;
   if (!s.effi) return;
-  const cote = p ? doux(entre(v, 0.35, 0.95)) : 1;
-  effi(s, v, { visage: [-9, -8], photo: [-9, -8], recul: F.recul, cote, tete: p ? 0.285 : undefined }, p);
-  if (s.effi.cible) { s.effi.forme = entre(t, 0.1, 3.2); s.effi.revele = entre(t, 3.2, 4.6); s.effi.ombre = 0.6; s.effi.cible.ry = mix(-46, 0, doux(entre(s.effi.forme, 0.25, 0.97))); }
-  s.papier.titreActif = v < 1.2 ? 'nom' : ''; s.papier.monte = 1 - doux(entre(t, 2.2, 3.3)); s.papier.alpha = 1 - doux(entre(v, 0.35, 0.9)); s.papier.lettres = 0.5; s.papier.nuit = v < F.total + 0.6 ? 1 : 0.34; s.papier.decalage = -page.px * 20;
-  const tt = performance.now() / 1000; s.papier.lampe = { x: 0.7 + 0.3 * Math.sin(tt * 0.42), y: 0.38 };
+  // Quatre cadrages d'une même photo : le côté, la taille et la lumière changent, jamais son visage.
+  const cl = (x: number, k: number, b: number) => vue({ x, s: k, y: b });
+  const c = cles(v, [[0.2, cl(1, 1, 1)], [1.4, cl(1, 1, 1)], [1.75, cl(1, p ? 1.12 : 1.22, 0.55)], [2.35, cl(1, p ? 1.12 : 1.22, 0.55)], [2.7, cl(1, 1.08, 0.9)], [3.3, cl(1, 1.08, 0.9)], [3.65, cl(-1, 1, 1)], [6.15, cl(-1, 1.05, 1)], [6.5, cl(0, p ? 1.18 : 1.25, 0.8)], [7.5, cl(0, p ? 1.2 : 1.28, 0.8)]]);
+  effi(s, v, { visage: [-9, -8], photo: [-9, -8], recul: F.recul, cote: c.x, tete: p ? mix(0.325, 0.2, entre(v, 0.2, 0.7)) : undefined }, p);
+  const e = s.effi;
+  if (e.cible) {
+    const b = e.cible; b.y += b.s * (c.s - 1) * 0.30; b.s *= c.s; e.forme = entre(t, 0.1, 1.7); e.revele = entre(t, 1.5, 2.6); e.ombre = 0.6; e.cote = c.x < -0.3 ? -1 : 1;
+    b.ry = mix(-46, 0, doux(entre(e.forme, 0.2, 0.86)));
+  }
+  s.papier.titreActif = v < 1 ? 'nom' : ''; s.papier.monte = 1 - doux(entre(t, 1.2, 2)); s.papier.alpha = 1 - doux(entre(v, 0.25, 0.62)); s.papier.zoom = 1 + entre(v, 0, 1) * 0.4;
+  s.papier.lettres = 0.5; s.papier.nuit = v < F.total + 0.6 ? c.y : 0.34; s.papier.decalage = -page.px * 20;
+  s.papier.lampe = { x: (c.x < -0.3 ? 0.42 : c.x < 0.3 ? 0.62 : 0.7) + 0.22 * Math.sin(tt * 0.42), y: 0.38 };
   s.papier.epais = 16; s.papier.flaque = 1;
 }
 

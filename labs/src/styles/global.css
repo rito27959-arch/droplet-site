@@ -162,6 +162,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-event
   .effi__nom { position: absolute; inset: 0; font-family: var(--titres); font-weight: 800; --wd: 75; font-stretch: 75%; font-size: 69vw; letter-spacing: -0.03em; }
   .effi__nom span { position: absolute; left: 50%; top: 66px; display: block; line-height: 0.72; transform: translateX(-50%) scaleY(var(--ky, 1)); transform-origin: 50% 0; }
   .effi__fixe { position: absolute; left: 50%; top: calc(12.5svh - 7.6svh); height: 103svh; width: auto; max-width: none; transform: translateX(-50%); }
+/* Mode fixe : EFFI s'efface derrière les noms des projets. */
+:is([data-niveau='0'], html:not(.js)) .effi__nom { opacity: 0.13; }
 .fil { display: none; }
 .js:not([data-niveau='0']) {
     .voyage { height: calc((var(--total) + 1) * 100svh); }

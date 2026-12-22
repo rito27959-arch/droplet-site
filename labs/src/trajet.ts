@@ -12,4 +12,7 @@ export const debutProjet = (i: number) => T.projets + i * PROJ;
 export const tonVoyage = (v: number) => (v < 1.05 ? 'jour' : v >= T.projets - 0.02 && v < T.trame[0] + 0.25 ? 'accent' : v < T.recul[0] + 0.45 ? 'nuit' : 'bleu');
 
 /** La page du fondateur : la formation se joue seule, puis on avance avec lui. */
-export const F = { bio: [[0.75, 1.75], [1.85, 2.85], [2.95, 3.95]], recul: [4.0, 4.9], total: 4.7 };
+export const F = {
+  bio: [[0.6, 1.45], [1.55, 2.4], [2.5, 3.35]], dates: [[3.45, 4.15], [4.15, 4.85], [4.85, 5.55], [5.55, 6.25]], mot: [6.35, 7.35],
+  recul: [7.5, 8.3], total: 8.1,
+};

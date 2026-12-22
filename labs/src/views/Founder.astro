@@ -35,29 +35,21 @@ const noms = (founder.name ?? 'Effi').split(' ');
       <section class="lui" data-ton="nuit">
         <h1 class="lui__nom" data-titre-onde="nom">{noms.map((l, i) => <><span class={`t lui__l${i}`} data-mot>{l.toUpperCase()}</span>{' '}</>)}</h1>
         <img class="lui__fixe" src="/portrait/effi.webp" alt={`${fr ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`} width="1253" height="1280" fetchpriority="high" />
-        <div class="lui__tete arret arret--fixe" data-de="-1" data-ent="0" data-a="0.7" data-sor="0.35">
+        <div class="lui__tete arret arret--fixe" data-de="-1" data-ent="0" data-a="0.55" data-sor="0.35">
           <p>{d.roleTitle}. {site.city}, {fr ? 'Cameroun' : site.country}</p>
         </div>
-        <h2 class="lui__bio mono arret arret--fixe" data-de={F.bio[0][0]} data-a={F.recul[0] + 0.1}>{f.bioTitle}</h2>
+        <h2 class="lui__bio mono arret arret--fixe" data-de={F.bio[0][0]} data-a={F.bio[2][1]}>{f.bioTitle}</h2>
         {f.bio.map((p, i) => <p class="lui__p arret" data-de={F.bio[i][0]} data-a={F.bio[i][1]} data-ent="0.36" data-sor="0.28">{p}</p>)}
-        <h2 class="lui__suite geant arret" data-de={F.recul[0] + 0.05} data-a="99" data-ent="0.45">{f.pathTitle}</h2>
+        <h2 class="lui__suite moyen arret arret--fixe" data-de={F.dates[0][0] - 0.05} data-a={F.dates[3][1] + 0.05}>{f.pathTitle}</h2>
+        <ol>{f.path.map((e, i) => <li class="lui__date arret" data-de={F.dates[i][0]} data-a={F.dates[i][1]} data-ent="0.26" data-sor="0.2"><p class="lui__quand t">{e.when}</p><p class="petit t mt-4">{e.what}</p></li>)}</ol>
+        <figure class="lui__mot arret arret--fixe" data-de={F.mot[0]} data-a={F.mot[1]} data-ent="0.35"><blockquote class="moyen t">{fr ? `« ${f.quote} »` : `“${f.quote}”`}</blockquote><figcaption class="mt-5">{f.quoteBy}</figcaption></figure>
+        <h2 class="lui__fin geant arret" data-de={F.recul[0] - 0.05} data-a="99" data-ent="0.4">{f.philosophyTitle}</h2>
       </section>
     </div>
   </div>
 
-  <section class="section" data-ton="nuit">
-    <ol class="frise devant md:ml-[38vw]" data-p="passe">{f.path.map((e) => <li><p class="mono" style="color:var(--signal)">{e.when}</p><p class="petit t mt-3 max-w-[26ch]">{e.what}</p></li>)}</ol>
-  </section>
-
-  <section class="cite" data-ton="bleu" data-p="passe">
-    <figure class="devant">
-      <blockquote><Mots as="p" texte={fr ? `« ${f.quote} »` : `“${f.quote}”`} class="grand" /></blockquote>
-      <figcaption class="mt-10 mono">{f.quoteBy}</figcaption>
-    </figure>
-  </section>
-
   <section class="section duo" data-ton="jour">
-    <Mots texte={f.philosophyTitle} class="grand devant" />
+    <p class="mono devant" aria-hidden="true">{f.philosophyTitle}</p>
     <ol class="lignes devant">{f.philosophy.map((p) => <li class="moyen t monte" data-vu>{p}</li>)}</ol>
   </section>
 
@@ -81,20 +73,23 @@ const noms = (founder.name ?? 'Effi').split(' ');
   .lui__l0 { top: 82px; } .lui__l1 { top: calc(82px + min(12.3vw, 20.8svh)); } .lui__l2 { top: calc(82px + min(24.6vw, 41.6svh)); } .lui__l3 { top: calc(82px + min(36.9vw, 62.4svh)); }
   .lui__fixe { position: absolute; left: 73%; top: 5svh; height: 103svh; width: auto; max-width: none; transform: translateX(-50%); }
   .lui__tete { position: absolute; right: var(--marge); top: 100px; width: 10em; text-align: right; text-shadow: 0 0 20px var(--ebene); }
-  .lui__suite { padding: 0 var(--marge); max-width: 11ch; }
+  .lui__quand { --wd: 75; font-size: clamp(3.4rem, 7.4vw, 7.4rem); line-height: 0.9; letter-spacing: -0.04em; }
   .lui__p { font-size: clamp(1.25rem, 2.15vw, 2.2rem); line-height: 1.32; font-weight: 520; }
   .cite { min-height: 100svh; display: grid; align-items: center; padding: 14vw var(--marge); }
   .cite p.grand { max-width: 19ch; }
   .ses a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; --wd: 78; font-size: clamp(2.3rem, 7vw, 6.6rem); line-height: 1; letter-spacing: -0.04em; padding: 0.12em 0; border-top: 1.5px solid rgb(243 238 230 / 0.22); transition: padding 0.5s var(--sortie); }
   .ses a:hover { padding-left: 0.3em; } .ses .mono { color: var(--ivoire); letter-spacing: 0; }
   :is([data-niveau='0'], html:not(.js)) .lui { min-height: 0; background: var(--ebene); }
-  :is([data-niveau='0'], html:not(.js)) :is(.lui__tete, .lui__bio, .lui__p) { position: relative; left: auto; bottom: auto; margin: 0 var(--marge) 26px; max-width: 46rem; }
-  :is([data-niveau='0'], html:not(.js)) .lui__tete { margin-top: calc(100svh - 110px); }
+  :is([data-niveau='0'], html:not(.js)) :is(.lui__bio, .lui__p, .lui__suite, .lui__date, .lui__mot, .lui__fin) { position: relative; left: auto; bottom: auto; margin: 0 var(--marge) 26px; max-width: 46rem; }
+  :is([data-niveau='0'], html:not(.js)) .lui { padding-top: calc(100svh + 40px); } :is([data-niveau='0'], html:not(.js)) .lui__date { margin-bottom: 60px; } :is([data-niveau='0'], html:not(.js)) .lui { padding-bottom: 60px; }
   .js:not([data-niveau='0']) {
     .lui__fixe { display: none; }
     &.toile.titre-onde .lui__nom { opacity: 0; }
     .lui__bio { left: var(--marge); top: 92px; }
-    .lui__suite { left: 0; bottom: 60px; }
+    .lui__suite { right: var(--marge); top: 96px; width: min(44vw, 30em); }
+    .lui__date { right: var(--marge); top: 42svh; width: min(44vw, 36em); }
+    .lui__fin { left: var(--marge); bottom: 60px; max-width: 10ch; }
+    .lui__mot { left: 0; right: 0; bottom: 0; padding: 26vh var(--marge) 44px; background: linear-gradient(transparent, rgb(21 17 14 / 0.82) 55%); } .lui__mot blockquote { max-width: 30ch; }
     .lui__p { left: var(--marge); top: 50%; translate: 0 -50%; width: min(47vw, 33em); }
   }
   @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) {
@@ -104,6 +99,10 @@ const noms = (founder.name ?? 'Effi').split(' ');
     .ses a { flex-direction: column; gap: 6px; font-size: 12vw; }
     .js:not([data-niveau='0']) {
       .lui__bio { display: none; }
+      .lui__suite { top: auto; bottom: 34svh; left: var(--marge); width: auto; font-size: 1.15rem; }
+      .lui__date { top: auto; bottom: 26px; left: var(--marge); right: var(--marge); width: auto; } .lui__quand { font-size: 3rem; } .lui__date .petit { font-size: 1.15rem; }
+      .lui__mot blockquote { font-size: 1.6rem; }
+      .lui::after { content: ''; position: absolute; z-index: -1; inset: 56% 0 0; background: linear-gradient(transparent, var(--ebene) 60%); }
       .lui__p { top: auto; translate: none; bottom: 0; left: 0; width: 100%; padding: 90px var(--marge) 26px; font-size: 1.02rem; line-height: 1.42; background: linear-gradient(transparent, var(--ebene) 90px); }
     }
   }
