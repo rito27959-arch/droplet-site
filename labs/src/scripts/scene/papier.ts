@@ -5,7 +5,7 @@ import {
   BufferAttribute, BufferGeometry, CanvasTexture, Color, HalfFloatType, LinearFilter, Mesh, NoBlending, OrthographicCamera,
   RGBAFormat, Scene, ShaderMaterial, Vector2, Vector4, WebGLRenderTarget, type WebGLRenderer,
 } from 'three';
-import { page } from '../bus';
+import { page, zones } from '../bus';
 
 const N = 5;
 const PLEIN = 'void main(){gl_Position=vec4(position.xy,0.,1.);}';
@@ -34,8 +34,14 @@ void main(){
 const FEUILLE = /* glsl */ `
 precision highp float;
 uniform sampler2D uSim,uTexte; uniform vec2 uRes,uPas; uniform float uDpr,uTexteOn,uBat,uEpais,uFlaque,uTrame,uOpac;
-uniform vec4 uCadre; uniform vec4 uFrappes[${N}];
+uniform vec4 uCadre; uniform vec4 uCalme[2]; uniform vec4 uFrappes[${N}];
 uniform vec3 uEncre,uFond2,uEncre2;
+// Près des petits textes, l'onde s'affine jusqu'à n'être plus qu'un filet.
+float calme(vec2 p){
+  float k=1.;
+  for(int i=0;i<2;i++){ vec4 z=uCalme[i]; if(z.z<=0.) continue; vec2 q=abs(p-z.xy-z.zw*.5)-z.zw*.5; k=min(k,smoothstep(0.,110.,length(max(q,0.)))); }
+  return k;
+}
 float encre(vec2 p){
   vec2 q=(p-uCadre.xy)/uCadre.zw; q.x=(q.x-.5)/(1.-.10*uBat)+.5;
   if(uTexteOn<.01||q.x<0.||q.y<0.||q.x>1.||q.y>1.) return 0.;
@@ -47,11 +53,11 @@ void main(){
   vec4 s=texture2D(uSim,uv);
   vec2 g=vec2(texture2D(uSim,uv+vec2(uPas.x*1.5,0.)).r-texture2D(uSim,uv-vec2(uPas.x*1.5,0.)).r,-(texture2D(uSim,uv+vec2(0.,uPas.y*1.5)).r-texture2D(uSim,uv-vec2(0.,uPas.y*1.5)).r));
   vec2 dep=g*70.; float M=0.;float R=length(uRes)*.82;
-  float aa=.75/uDpr+.25;
+  float aa=.75/uDpr+.25; float cal=calme(p);
   for(int i=0;i<${N};i++){
     vec4 f=uFrappes[i]; if(f.w<=0.||f.z>=1.) continue;
     vec2 v=p-f.xy; float d=length(v); float r=R*(1.-pow(1.-f.z,1.9));
-    float t=uEpais*f.w*pow(1.-f.z,1.25); float x=r-d;
+    float t=max(uEpais*f.w*pow(1.-f.z,1.25)*cal,1.1*step(f.z,.85)); float x=r-d;
     float b=0.;
     b=max(b,smoothstep(-aa,aa,x)*smoothstep(-aa,aa,t-x));
     b=max(b,smoothstep(-aa,aa,x-t*1.4)*smoothstep(-aa,aa,t*1.95-x));
@@ -59,7 +65,7 @@ void main(){
     M=max(M,b*step(.4,t));
     dep+=normalize(v+.001)*sin(clamp(x/90.,-3.14,3.14))*exp(-x*x/9000.)*26.*f.w*(1.-f.z);
   }
-  float seuil=s.b+s.r*.5;
+  float seuil=(s.b+s.r*.5)*cal;
   float w=fwidth(seuil)+.004;
   M=max(M,smoothstep(.34-w,.34+w,seuil)*uFlaque);
   // Un liseré : l'anneau fin qui précède la flaque.
@@ -107,7 +113,7 @@ export class Papier {
       uniforms: {
         uSim: { value: null }, uTexte: { value: this.texte }, uRes: { value: new Vector2() }, uPas: { value: new Vector2() }, uDpr: { value: 1 },
         uTexteOn: { value: 0 }, uBat: { value: 0 }, uEpais: { value: 60 }, uFlaque: { value: 1 }, uTrame: { value: 1 }, uOpac: { value: 1 },
-        uCadre: { value: new Vector4(0, 0, 1, 1) }, uFrappes: { value: this.frappes },
+        uCadre: { value: new Vector4(0, 0, 1, 1) }, uCalme: { value: [new Vector4(), new Vector4()] }, uFrappes: { value: this.frappes },
         uEncre: { value: brut(TONS.jour.encre).clone() }, uFond2: { value: brut(TONS.jour.fond2).clone() }, uEncre2: { value: brut(TONS.jour.encre2).clone() },
       } });
     const a = new Mesh(plein(), this.onde), b = new Mesh(plein(), this.feuille);
@@ -171,6 +177,8 @@ export class Papier {
     u.uFond2.value.lerp(brut(page.ton === 'nuit' && page.accent ? page.accent : ton.fond2), k);
     this.bat *= Math.exp(-dt * 7);
     u.uSim.value = this.sim[0].texture; u.uBat.value = this.bat; u.uEpais.value = this.epais; u.uFlaque.value = this.flaque; u.uTrame.value = 1;
+    const tete = u.uCalme.value[0] as Vector4, bloc = u.uCalme.value[1] as Vector4, z = [...zones.values()].find((q) => 'calme' in q.el.dataset && q.haut - page.y < page.H && q.haut + q.hauteur > page.y);
+    tete.set(0, -60, page.L, page.y < 300 || page.ton !== 'bleu' ? 118 : 0); if (z) bloc.set(z.gauche - 8, z.haut - page.y - 8, z.largeur + 16, z.hauteur + 16); else bloc.set(0, 0, 0, 0);
     if (this.cadre) { u.uCadre.value.y = this.cadre.haut - page.y; }
     this.presence += ((this.cadre ? 1 : 0) - this.presence) * (1 - Math.exp(-dt * 12)); u.uTexteOn.value = this.cadre ? 1 : 0;
     r.render(this.scene, this.cam);

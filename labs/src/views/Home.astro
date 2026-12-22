@@ -23,7 +23,7 @@ const phrases = (s: string) => s.split(/(?<=\.)\s/);
       <picture class="heros__fixe"><source media="(max-aspect-ratio: 85/100)" srcset="/fixe/heros-mobile.webp" /><img src="/fixe/heros.webp" alt="" width="1500" height="1000" fetchpriority="high" /></picture>
     </div>
     <button type="button" class="heros__frapper devant" data-action="frapper" aria-label={m.frapper}></button>
-    <div class="heros__sous devant">
+    <div class="heros__sous devant" data-zone="heros-texte" data-calme>
       <p class="chapo">{m.sous}</p>
       <p class="mt-4 flex items-center gap-4"><span class="puce"></span><strong class="font-[650]">{m.statut}</strong></p>
     </div>
@@ -91,21 +91,19 @@ const phrases = (s: string) => s.split(/(?<=\.)\s/);
   </section>
 
   <!-- 6 ── Finale : à vous de passer le mot -->
-  <section class="finale" data-ton="bleu" data-zone="finale" data-rythme>
+  <section class="finale devant-fond" data-ton="bleu" data-zone="finale" data-rythme>
     <Mots texte={m.finTitre} class="finale__t geant devant" data-bat />
     <div class="finale__cadre" data-zone="finale-cadre"><img class="fixe0" src="/fixe/dessus.webp" alt="" loading="lazy" width="1200" height="1000" /></div>
     <div class="finale__bas devant">
       <p class="petit t max-w-[20ch]">{m.finTexte}</p>
       <div class="flex flex-wrap gap-3">
-        <button type="button" class="bouton" style="background:#fff" data-action="passer" data-url={href(lang, '/')} data-fait={m.copie}><span data-dit>{m.passer}</span></button>
-        <a class="bouton contour" style="color:#fff" href={href(lang, '/contact')} data-nom={d.nav.contact}>{d.nav.contact}</a>
+        <button type="button" class="bouton" data-action="passer" data-url={href(lang, '/')} data-fait={m.copie}><span data-dit>{m.passer}</span></button>
+        <a class="bouton contour" href={href(lang, '/contact')} data-nom={d.nav.contact}>{d.nav.contact}</a>
       </div>
     </div>
   </section>
 </Base>
 <style is:global>
-  .fixe0 { display: none; }
-  [data-niveau='0'] .fixe0, html:not(.js) .fixe0 { display: block; width: 100%; height: 100%; object-fit: contain; }
 
   /* 1 */
   .heros { height: 100svh; min-height: 560px; overflow: clip; }
@@ -182,6 +180,9 @@ const phrases = (s: string) => s.split(/(?<=\.)\s/);
 
   /* 6 */
   .finale { height: 100svh; min-height: 640px; overflow: clip; }
+  /* Ses propres couleurs : la page peut changer de ton, le bloc reste lisible. */
+  .finale .bouton { color: var(--fond); }
+  .finale .bouton.contour { color: var(--encre); }
   .finale__t { position: absolute; left: 0; right: 0; top: 84px; text-align: center; white-space: nowrap; font-size: min(17vw, 34svh); }
   .finale__cadre { position: absolute; left: 50%; top: 57%; width: min(70vw, 88svh); aspect-ratio: 6 / 5; transform: translate(-50%, -50%); }
   .finale__bas { position: absolute; inset: auto var(--marge) 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; }
@@ -198,6 +199,7 @@ const phrases = (s: string) => s.split(/(?<=\.)\s/);
     .panneau__fond { position: static; display: flex; flex-direction: column; gap: 18px; }
     .panneau__haut, .panneau__nom, .panneau__texte, .panneau .panneau__media { position: static; width: auto; }
     .panneau__nom { font-size: min(calc(245vw / var(--long)), 30vw); margin-left: -4px; }
+    .panneau__nom { transform: translateX(calc(max(0, 1 - var(--p, 1) * 2.2) * 22vw)); }
     .panneau__media { order: 3; } .panneau__texte { order: 4; }
     .panneau--droplet-messenger .panneau__media, .panneau--droplet-drop .panneau__media { transform: none; }
     .panneau--kunfox .panneau__media { width: 76vw; margin-inline: auto; }

@@ -1,5 +1,87 @@
 ---
 import Base from '../layouts/Base.astro';
+import Mots from '../components/Mots.astro';
+import { products } from '../products';
+import { t, href, type Lang } from '../i18n';
+interface Props { lang: Lang }
 const { lang } = Astro.props;
+const p = t[lang].products;
+const vue: Record<string, { img?: string; film?: string }> = {
+  'droplet-messenger': { img: '/media/messenger.jpg', film: '/media/messenger.mp4' }, 'droplet-drop': { img: '/media/drop-group.jpg', film: '/media/drop-group.mp4' },
+  kunfox: { img: '/fixe/kabi.webp' }, parole: { img: '/fixe/parole.webp' }, nexfleet: { img: '/fixe/nexfleet.webp' },
+};
 ---
-<Base lang={lang} title="Products" description="" page="texte"><section style="height:100vh"><h1 class="geant">Products</h1></section></Base>
+<Base lang={lang} title={p.title} description={p.description} page="projets">
+  <section class="index-tete" data-ton="jour">
+    <Mots as="h1" texte={t[lang].mot.projets} class="geant devant" data-bat />
+    <div class="index-tete__nkul" data-zone="nkul" data-pose="troisquarts" data-epais="30" data-rythme="court"><img class="fixe0" src="/fixe/heros.webp" alt="" /></div>
+    <p class="chapo devant monte" data-vu>{p.lead}</p>
+  </section>
+  <section class="index devant" data-ton="jour">
+    <ul>
+      {products.map((x, i) => (
+        <li class="index__li" style={`--accent:${x.accent}`} data-p="passe">
+          <a href={href(lang, `/products/${x.slug}`)} class="index__a" data-accent={x.accent} data-nom={x.name} data-apercu={i}>
+            <span class="index__nom t">{x.name}</span>
+            <span class="index__infos"><span class="mono">{x.stage[lang]}</span><span class="index__ligne">{x.line[lang]}</span></span>
+            <span class="index__vignette"><img src={vue[x.slug].img} alt="" loading="lazy" /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="mono gris mt-10">{p.checked}</p>
+  </section>
+  <div class="loupe" id="loupe" aria-hidden="true">
+    {products.map((x) => <div style={`--accent:${x.accent}`}>{vue[x.slug].film ? <video muted loop playsinline preload="none" poster={vue[x.slug].img} src={vue[x.slug].film}></video> : <img src={vue[x.slug].img} alt="" loading="lazy" />}</div>)}
+  </div>
+</Base>
+<style is:global>
+  .index-tete { min-height: 92svh; padding: 100px var(--marge) 40px; display: flex; flex-direction: column; justify-content: space-between; overflow: clip; }
+  .index-tete .geant { font-size: min(17.5vw, 40svh); white-space: nowrap; }
+  .index-tete__nkul { position: absolute; right: 3vw; bottom: 0; width: min(64vw, 100svh); height: 72svh; }
+  .index-tete .chapo { max-width: 27em; }
+  .index { padding: 40px var(--marge) 160px; }
+  .index__li { border-top: 2px solid currentColor; } .index__li:last-child { border-bottom: 2px solid currentColor; }
+  .index__a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 1.1vw 0; overflow: clip; transition: padding 0.6s var(--sortie), color 0.3s; }
+  .index__a::before { content: ''; position: absolute; inset: 0 calc(var(--marge) * -1); background: var(--accent); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.55s var(--sortie); }
+  .index__a > * { position: relative; }
+  .index__nom { font-size: min(10.4vw, 11rem); line-height: 1; letter-spacing: -0.05em; --wd: 75; white-space: nowrap; padding-bottom: 0.08em; }
+  .index__infos { width: 21em; flex: none; display: grid; gap: 6px; }
+  .index__ligne { opacity: 0; transform: translateY(10px); transition: opacity 0.3s, transform 0.5s var(--sortie); }
+  .index__vignette { display: none; }
+  .loupe { position: fixed; left: 0; top: 0; z-index: 3; width: 25vw; height: 25vw; margin: -12.5vw; border-radius: 50%; overflow: clip; pointer-events: none; opacity: 0; scale: 0.2; transition: scale 0.5s var(--sortie), opacity 0.2s; will-change: transform; border: 6px solid var(--ebene); }
+  .loupe[data-on='true'] { opacity: 1; scale: 1; }
+  .loupe > div { position: absolute; inset: 0; background: var(--ivoire); clip-path: circle(0); transition: clip-path 0.6s var(--sortie); }
+  .loupe > .la { clip-path: circle(72%); z-index: 1; }
+  .loupe img, .loupe video { width: 100%; height: 100%; object-fit: cover; } .loupe img { object-fit: contain; padding: 9%; }
+  @media (hover: hover) and (min-width: 62rem) {
+    .index__a:hover, .index__a:focus-visible { padding-block: 2.2vw; color: var(--ebene); }
+    .index__a:hover::before, .index__a:focus-visible::before { transform: none; }
+    .index__a:hover .index__ligne, .index__a:focus-visible .index__ligne { opacity: 1; transform: none; }
+  }
+  @media (max-width: 61.99rem) {
+    .index-tete__nkul { width: 112vw; right: -6vw; height: 60svh; bottom: 14svh; }
+    .index-tete .geant { font-size: 20vw; }
+    .index__a { flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px 0 22px; }
+    .index__nom { font-size: min(13.2vw, 7rem); } .index__infos { width: auto; } .index__ligne { opacity: 1; transform: none; }
+    .index__vignette { display: block; width: 100%; aspect-ratio: 16/9; border-radius: 18px; overflow: clip; background: var(--accent); clip-path: circle(calc(clamp(0, (var(--p, 1) - 0.14) * 4.5, 1) * 75%)); }
+    .index__vignette img { width: 100%; height: 100%; object-fit: contain; } .loupe { display: none; }
+  }
+</style>
+<script>
+  import gsap from 'gsap';
+  import { frapper } from '../scripts/bus';
+  // La fenêtre ronde suit le pointeur et change de projet avec la ligne.
+  document.addEventListener('labs:page', (ev) => {
+    const l = document.getElementById('loupe'); if (!l || (ev as CustomEvent).detail.niveau === 0 || !matchMedia('(hover: hover)').matches) return;
+    const x = gsap.quickTo(l, 'x', { duration: 0.5, ease: 'power3' }), y = gsap.quickTo(l, 'y', { duration: 0.5, ease: 'power3' });
+    document.querySelectorAll<HTMLElement>('[data-apercu]').forEach((a) => {
+      a.addEventListener('pointerenter', () => {
+        [...l.children].forEach((c, i) => { const la = i === Number(a.dataset.apercu); c.classList.toggle('la', la); const v = c.querySelector('video'); if (v) { if (la) v.play().catch(() => {}); else v.pause(); } });
+        l.dataset.on = 'true'; frapper({ voix: Number(a.dataset.apercu) % 2 ? 'aigu' : 'grave', force: 0.5 });
+      });
+      a.addEventListener('pointermove', (e) => { x(Math.min(innerWidth - innerWidth * 0.14, Math.max(innerWidth * 0.62, e.clientX))); y(e.clientY); });
+      a.addEventListener('pointerleave', () => { l.dataset.on = 'false'; });
+    });
+  });
+</script>

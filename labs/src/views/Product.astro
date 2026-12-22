@@ -1,5 +1,104 @@
 ---
 import Base from '../layouts/Base.astro';
-const { lang } = Astro.props;
+import Mots from '../components/Mots.astro';
+import Film from '../components/Film.astro';
+import Kabi from '../components/Kabi.astro';
+import Suivant from '../components/Suivant.astro';
+import { products, type Product } from '../products';
+import { t, href, type Lang } from '../i18n';
+interface Props { lang: Lang; product: Product }
+const { lang, product: p } = Astro.props;
+const d = t[lang].products, h = t[lang].home, fr = lang === 'fr';
+const i = products.findIndex((x) => x.slug === p.slug), next = products[(i + 1) % products.length];
+const jsonLd = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: p.name, description: p.description[lang], ...(p.website ? { url: p.website } : {}) };
+const appareil = ({
+  'droplet-messenger': { genre: 'tel', captures: 'messenger', fixe: 'tel-messenger', alt: fr ? 'Droplet Messenger : une conversation à portée par Bluetooth' : 'Droplet Messenger: a chat in range over Bluetooth' },
+  'droplet-drop': { genre: 'tel', captures: 'drop', fixe: 'tel-drop', alt: fr ? 'Droplet Drop : quatre fichiers reçus et vérifiés' : 'Droplet Drop: four files received and verified' },
+  parole: { genre: 'tel', captures: 'parole-1,parole-2', fixe: 'tel-parole', alt: fr ? 'Parole : l’accueil, puis une question du jury tirée du rapport' : 'Parole: the home screen, then a jury question taken from the report' },
+  nexfleet: { genre: 'portable', captures: 'nexfleet', fixe: 'nexfleet', alt: fr ? 'NexFleet : une mission et son tracé GPS (données de démonstration)' : 'NexFleet: a mission and its GPS track (demo data)' },
+} as Record<string, { genre: string; captures: string; fixe: string; alt: string }>)[p.slug];
+const films = ({ 'droplet-messenger': [[h.story[0], '16/9'], [h.story[1], '1280/534']], 'droplet-drop': [[h.story[2], '1280/466'], [h.story[3], '1280/466']] } as Record<string, [(typeof h.story)[0], string][]>)[p.slug] ?? [];
 ---
-<Base lang={lang} title="Product" description="" page="texte"><section style="height:100vh"><h1 class="geant">Product</h1></section></Base>
+<Base lang={lang} title={p.name} description={p.line[lang]} jsonLd={jsonLd} page="projet" ton="accent" accent={p.accent}>
+  <section class:list={['fiche', appareil?.genre === 'portable' && 'fiche--large']} data-ton="accent" data-accent={p.accent} style={`--long:${p.name.length}`}>
+    <Mots as="h1" texte={p.name} class="fiche__nom derriere" />
+    {appareil ? (
+      <div class="fiche__app" data-zone="appareil-1" data-appareil={appareil.genre} data-captures={appareil.captures} role="img" aria-label={appareil.alt}><img class="fixe0" src={`/fixe/${appareil.fixe}.webp`} alt="" /></div>
+    ) : <div class="fiche__app devant"><Kabi lang={lang} eager /></div>}
+    <div class="fiche__txt devant">
+      <p class="mono">{p.stage[lang]}</p>
+      <p class="petit t mt-4">{p.line[lang]}</p>
+      {p.website && <a class="bouton mt-7" href={p.website} rel="noopener">{d.visit} {new URL(p.website).host}</a>}
+    </div>
+  </section>
+
+  <section class="dit" data-ton="jour">
+    {appareil && <div class="dit__app" data-zone="appareil-2"></div>}
+    <div class:list={['dit__txt devant', !appareil && 'dit__txt--seul']}>
+      <Mots as="p" texte={p.description[lang].split(/(?<=\.)\s/)[0]} class="moyen" />
+      <p class="chapo mt-8 monte" data-vu>{p.description[lang].split(/(?<=\.)\s/).slice(1).join(' ')}</p>
+      <h2 class="mono mt-16 monte" data-vu>{d.objectivesTitle}</h2>
+      <ul class="lignes mt-5">{p.objectives[lang].map((o, k) => <li class="petit t monte" data-vu style={`--r:${k * 80}ms`}>{o}</li>)}</ul>
+    </div>
+  </section>
+
+  {films.length > 0 && (
+    <section class="films" data-ton="nuit">
+      {films.map(([f, r], k) => (
+        <article class:list={['films__un devant', k % 2 && 'films__un--d']} data-p="entre">
+          <div class="films__cadre"><Film nom={f.media} ratio={r} label={f.title} /></div>
+          <div><Mots texte={f.title} class="moyen" /><p class="chapo mt-5 gris monte" data-vu>{f.text}</p></div>
+        </article>
+      ))}
+      <p class="mono gris devant">{h.storyNote}</p>
+    </section>
+  )}
+
+  <section class="section duo" data-ton="jour">
+    <div class="devant">
+      <Mots texte={d.statusTitle} class="grand" />
+      <p class="chapo mt-8 monte" data-vu>{p.status[lang]}</p>
+      <p class="mono gris mt-6">{fr ? 'Commencé en' : 'Started in'} {p.started[lang].toLowerCase()}. {d.checked}</p>
+      {!p.website && <p class="mt-3 gris">{d.noWebsite}</p>}
+    </div>
+    <div class="devant">
+      <h2 class="mono">{d.technologiesTitle}</h2>
+      <ul class="tech mt-4">{p.technologies.map((x, k) => <li class="monte" data-vu style={`--r:${k * 45}ms`}>{x}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section duo" data-ton="nuit">
+    <Mots texte={d.roadmapTitle} class="grand devant" />
+    <ol class="frise devant" data-p="passe">{p.roadmap[lang].map((r) => <li><p class="moyen t">{r}</p><p class="mono gris mt-3">{t[lang].vision.planned}</p></li>)}</ol>
+  </section>
+  <Suivant href={href(lang, `/products/${next.slug}`)} sur={d.next} nom={next.name} accent={next.accent} />
+</Base>
+<style is:global>
+  .fiche { height: 100svh; min-height: 640px; }
+  .fiche__nom { position: absolute; left: calc(var(--marge) * 0.8); top: 84px; --wd: 75; font-size: min(calc(248vw / var(--long)), 58svh); line-height: 0.88; letter-spacing: -0.05em; white-space: nowrap; }
+  .fiche__app { position: absolute; right: 9vw; top: 15svh; width: 40vw; height: 82svh; }
+  .fiche--large .fiche__app { right: 1vw; width: 62vw; top: 24svh; height: 74svh; }
+  .fiche .kabi { height: 100%; margin-inline: auto; }
+  .fiche__txt { position: absolute; left: var(--marge); bottom: 40px; width: min(31vw, 25em); }
+  .fiche .bouton { background: var(--ebene); color: #fff; }
+  .dit { display: grid; grid-template-columns: 5fr 7fr; gap: 5vw; padding: 16vw var(--marge) 12vw; }
+  .dit__app { height: 84svh; position: sticky; top: 8svh; }
+  .dit__txt--seul { grid-column: 1 / -1; max-width: 62rem; }
+  .films { padding: 12vw var(--marge); display: grid; gap: 13vw; }
+  .films__un { display: grid; grid-template-columns: 8fr 4fr; gap: 3.4vw; align-items: end; }
+  .films__un--d { grid-template-columns: 4fr 8fr; } .films__un--d .films__cadre { order: 2; }
+  .films__cadre { transform: scale(calc(0.86 + min(var(--p, 1) * 1.4, 1) * 0.14)); transform-origin: 0 100%; } .films__un--d .films__cadre { transform-origin: 100% 100%; }
+  .tech { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  .tech li { font-family: var(--titres); font-weight: 700; font-stretch: 85%; font-size: clamp(1.4rem, 2.1vw, 2rem); letter-spacing: -0.02em; line-height: 1; padding: 20px 14px 20px 0; border-top: 1.5px solid color-mix(in srgb, var(--encre) 22%, transparent); }
+  @media (max-width: 47.99rem) {
+    .fiche, .fiche--large { height: auto; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--marge) 30px; }
+    .fiche__nom { top: 82px; font-size: min(calc(245vw / var(--long)), 32vw); }
+    .fiche__app, .fiche--large .fiche__app { position: relative; inset: auto; width: 100%; height: 56svh; margin-top: 128px; }
+    .fiche--large .fiche__app { height: 40svh; margin-top: 200px; }
+    .fiche .kabi { max-width: 100%; }
+    .fiche__txt { position: relative; inset: auto; width: auto; margin-top: 18px; }
+    .dit { grid-template-columns: 1fr; padding-block: 90px; gap: 50px; } .dit__app { height: 66svh; position: relative; top: 0; }
+    .films { padding-block: 90px; gap: 80px; } .films__un, .films__un--d { grid-template-columns: 1fr; gap: 22px; } .films__un--d .films__cadre { order: 0; }
+  }
+  :is([data-niveau='0'], html:not(.js)) .dit__app { display: none; } :is([data-niveau='0'], html:not(.js)) .dit { display: block; }
+</style>

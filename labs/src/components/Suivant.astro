@@ -1,0 +1,14 @@
+---
+// Le grand lien vers la page suivante, dans la couleur où il mène.
+interface Props { href: string; sur: string; nom: string; accent: string }
+const { href, sur, nom, accent } = Astro.props;
+---
+<a class="suivant devant" href={href} style={`--accent:${accent};--long:${nom.length}`} data-accent={accent} data-nom={nom} data-ton="accent" data-plein data-p="entre">
+  <span class="mono">{sur}</span><span class="t suivant__nom">{nom}</span>
+</a>
+<style>
+  .suivant { display: flex; flex-direction: column; justify-content: space-between; min-height: 72svh; padding: 34px var(--marge) 26px; background: var(--accent); color: var(--ebene); overflow: clip; }
+  .suivant__nom { --wd: 75; white-space: nowrap; font-size: min(calc(245vw / var(--long)), 46svh); line-height: 0.95; letter-spacing: -0.05em; transform: translateX(calc(max(0, 1 - var(--p, 1) * 1.45) * 30vw)); }
+  .suivant::before { content: ''; position: absolute; right: -6vw; top: -10vw; width: 34vw; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ebene); box-shadow: 0 0 0 3vw var(--accent), 0 0 0 calc(3vw + 2px) var(--ebene), 0 0 0 7vw var(--accent), 0 0 0 calc(7vw + 1px) var(--ebene); transform: scale(0.72); transition: transform 1s var(--sortie); }
+  .suivant:hover::before { transform: scale(1.12); }
+</style>

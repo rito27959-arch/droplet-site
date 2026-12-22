@@ -157,7 +157,6 @@ document.addEventListener('astro:before-preparation', (ev) => {
     await Promise.all([charger(), attendre(o, { p: 1, duration: 0.72, ease: 'power3.inOut', onUpdate: () => masque(v, o.p, false) })]);
   };
 });
-document.addEventListener('astro:before-swap', (ev) => { ev.viewTransition?.skipTransition?.(); });
 function reveler() {
   if (!couvre) return; const v = voile(), o = { p: 0 }; clic.x = innerWidth / 2; clic.y = innerHeight * 0.5;
   gsap.to(v.querySelector('b'), { yPercent: -115, duration: 0.45, delay: 0.12, ease: 'expo.in' });

@@ -21,9 +21,9 @@
   --titres: 'Bricolage Grotesque Variable', 'Arial Narrow', ui-sans-serif, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
 }
-[data-ton='nuit'] { --fond: var(--ebene); --encre: var(--ivoire); --gris: #a39b91; --lien: var(--bleu-clair); --signal: var(--bleu-clair); }
-[data-ton='bleu'] { --fond: var(--bleu); --encre: #fff; --gris: #fff; --lien: #fff; --signal: #fff; }
-[data-ton='accent'] { --fond: var(--accent, var(--accent-page)); --encre: var(--ebene); --gris: var(--ebene); --lien: var(--ebene); --signal: var(--ebene); }
+:is(html, .tete, [data-plein])[data-ton='nuit'] { --fond: var(--ebene); --encre: var(--ivoire); --gris: #a39b91; --lien: var(--bleu-clair); --signal: var(--bleu-clair); }
+:is(html, .tete, [data-plein])[data-ton='bleu'] { --fond: var(--bleu); --encre: #fff; --gris: #fff; --lien: #fff; --signal: #fff; }
+:is(html, .tete, [data-plein])[data-ton='accent'] { --fond: var(--accent, var(--accent-page)); --encre: var(--ebene); --gris: var(--ebene); --lien: var(--ebene); --signal: var(--ebene); }
 
 @layer base {
   html { background: var(--fond); color: var(--encre); transition: --fond 0.6s, --encre 0.45s, --gris 0.45s; font-family: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif; font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
@@ -65,8 +65,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-event
   .bouton::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 110%; aspect-ratio: 1; border-radius: 50%; background: var(--signal-b, var(--bleu)); transform: translate(-50%, -50%) scale(0); transition: transform 0.6s var(--sortie); }
   .bouton:hover::before { transform: translate(-50%, -50%) scale(1); }
   .bouton:hover { color: var(--texte-b, #fff); }
-  [data-ton='bleu'] .bouton { --signal-b: var(--ebene); --texte-b: #fff; color: var(--bleu-fin); }
-  [data-ton='bleu'] .bouton:hover { color: #fff; }
+  [data-ton='bleu'] .bouton { --signal-b: var(--ebene); --texte-b: #fff; }
+  .bouton.bouton:hover { color: var(--texte-b, #fff); }
   .contour { background: none; color: var(--encre); box-shadow: inset 0 0 0 1.5px currentColor; }
 }
 
@@ -116,6 +116,24 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-event
 #voile b { display: block; font-size: min(17vw, 15rem); white-space: nowrap; }
 ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 .part main { opacity: 0; transition: opacity 0.15s; }
+
+/* ── Morceaux partagés par les pages ─────────────────────────────────── */
+.ouverture { min-height: 100svh; padding: 118px var(--marge) 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; overflow: clip; }
+.ouverture h1 { max-width: 11ch; }
+.section { padding: clamp(84px, 13vw, 190px) var(--marge); }
+.duo { display: grid; gap: 40px clamp(24px, 5vw, 90px); }
+@media (min-width: 62rem) { .duo { grid-template-columns: 5fr 7fr; } .duo--inv { grid-template-columns: 7fr 5fr; } }
+.lignes > li { border-top: 1.5px solid color-mix(in srgb, var(--encre) 22%, transparent); padding: 26px 0; }
+.lignes > li:last-child { border-bottom: 1.5px solid color-mix(in srgb, var(--encre) 22%, transparent); }
+.frise { position: relative; padding-left: clamp(40px, 5vw, 76px); }
+.frise::before, .frise::after { content: ''; position: absolute; left: 9px; top: 12px; bottom: 12px; width: 3px; background: color-mix(in srgb, var(--encre) 18%, transparent); }
+.frise::after { background: var(--signal); transform-origin: 0 0; transform: scaleY(clamp(0, calc(var(--p, 1) * 1.9 - 0.45), 1)); }
+[data-niveau='0'] .frise::after { transform: none; }
+.frise > li { position: relative; padding-bottom: clamp(36px, 4.4vw, 68px); }
+.frise > li:last-child { padding-bottom: 0; }
+.frise > li::before { content: ''; position: absolute; z-index: 1; left: calc(clamp(40px, 5vw, 76px) * -1); top: 0.35em; width: 21px; height: 21px; border-radius: 50%; background: var(--fond); border: 3px solid var(--signal); }
+.fixe0 { display: none; }
+:is([data-niveau='0'], html:not(.js)) .fixe0 { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 /* ── Pied de page ────────────────────────────────────────────────────── */
 .pied { position: relative; z-index: 2; background: var(--ebene); color: var(--ivoire); --encre: var(--ivoire); --fond: var(--ebene); --gris: #a39b91; --lien: var(--bleu-clair); --signal: var(--bleu-clair); overflow: clip; }
