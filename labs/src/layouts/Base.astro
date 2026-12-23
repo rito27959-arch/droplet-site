@@ -1,4 +1,5 @@
 ---
+import Parcours from '../components/Parcours.astro';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
@@ -86,5 +87,6 @@ const website = {
     <div id="curseur" aria-hidden="true" transition:persist><i></i></div>
     <div id="voile" aria-hidden="true" hidden transition:persist><span><b class="t"></b></span></div>
     <script>import '../scripts/mouvement';</script>
+    <Parcours />
   </body>
 </html>

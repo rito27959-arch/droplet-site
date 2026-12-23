@@ -1,4 +1,5 @@
 ---
+import Parcours from '../components/Parcours.astro';
 // Essai de la scène de la porte : hors menu, non indexée. Image fixe seulement, le mouvement attend l'accord sur l'image de contrôle.
 // Tant que le décor n'est pas dans public/porte, la page n'affiche que le texte : jamais la photo sans le tambour devant.
 import '../styles/global.css';
@@ -16,6 +17,7 @@ const d = t[lang], m = d.mot, autre = lang === 'fr' ? 'en' : 'fr';
     <meta name="theme-color" content="#15110e" /><link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
+    <picture class="porte__fixe"><source media="(max-aspect-ratio: 85/100)" srcset="/essai/porte-telephone.jpg" /><img src="/essai/porte-ordinateur.jpg" alt="" /></picture>
     <canvas id="toile" role="img" aria-label={`${lang === 'fr' ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`}></canvas>
     <main class="porte__txt">
       <h1 class="moyen">{m.fondateur}</h1>
@@ -38,11 +40,13 @@ const d = t[lang], m = d.mot, autre = lang === 'fr' ? 'en' : 'fr';
         }
       } catch (e) { console.info(String(e)); toile.remove(); }
     </script>
+    <Parcours />
   </body>
 </html>
 <style is:global>
   .porte body { background: #15110e; color: var(--ivoire); overflow: hidden; height: 100svh; } .porte #toile { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
   .porte__txt { position: fixed; right: var(--marge); top: 30svh; width: min(22vw, 24em); display: grid; gap: 14px; justify-items: start; text-shadow: 0 0 16px rgb(21 17 14 / 0.7); } .porte__txt .bouton { background: var(--ivoire); color: var(--ebene); text-shadow: none; } .porte__statut { font-weight: 650; font-size: 0.95rem; }
+  .porte__fixe img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; } .porte__txt { z-index: 2; }
   .porte__langue { position: fixed; right: var(--marge); top: 14px; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
   @media (max-aspect-ratio: 85/100) { .porte__txt { top: auto; bottom: 18px; width: min(52vw, 15em); gap: 10px; } }
 </style>
