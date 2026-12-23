@@ -10,13 +10,14 @@ export function reglerSon(oui: boolean) {
   try { localStorage.setItem('son', oui ? 'oui' : 'non'); } catch {}
   if (oui) { ctx ??= new AudioContext(); void ctx.resume(); jouer('grave', 0.8); }
 }
-export function jouer(voix: Voix, force = 1) {
+/** loin : fréquence de coupure (Hz) d'une réponse entendue de loin ; 0 = tout près. */
+export function jouer(voix: Voix, force = 1, loin = 0) {
   if (!actif || document.hidden) return;
   // Avant tout geste, le navigateur refuse le son : on n'essaie pas.
   if (!ctx) { if (!navigator.userActivation?.hasBeenActive) return; ctx = new AudioContext(); }
   if (ctx.state !== 'running') { void ctx.resume(); return; }
   const c = ctx, t = c.currentTime, f = voix === 'grave' ? 178 : 262;
-  const sortie = c.createGain(); sortie.gain.value = 0.32 * force; sortie.connect(c.destination);
+  const sortie = c.createGain(); sortie.gain.value = 0.32 * force; if (loin) { const pb = c.createBiquadFilter(); pb.type = 'lowpass'; pb.frequency.value = loin; const ec = c.createDelay(0.5), eg = c.createGain(); ec.delayTime.value = 0.17; eg.gain.value = 0.35; sortie.connect(pb).connect(c.destination); pb.connect(ec).connect(eg).connect(c.destination); } else sortie.connect(c.destination);
   for (const [rapport, gain, duree] of [[1, 1, 0.62], [2.42, 0.32, 0.26], [4.1, 0.12, 0.12]]) {
     const o = c.createOscillator(), g = c.createGain();
     o.frequency.setValueAtTime(f * rapport * 1.05, t); o.frequency.exponentialRampToValueAtTime(f * rapport, t + 0.05);

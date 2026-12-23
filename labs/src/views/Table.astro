@@ -10,7 +10,6 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t[lang], m = d.mot, x = m.table, autre = lang === 'fr' ? 'en' : 'fr';
 const liens = [['/products', d.nav.products], ['/founder', d.nav.founder], ['/contact', d.nav.contact]];
-let n = 0;
 ---
 <!doctype html>
 <html lang={lang} data-ton="nuit" class="table">
@@ -24,26 +23,23 @@ let n = 0;
   <body>
     <canvas id="toile" aria-hidden="true"></canvas>
     <!-- Le bois éclairé, dévoilé triangle par triangle. Sous la même caméra que la 3D. -->
-    <div id="charge" aria-hidden="true"><div class="grav grav--k">{Array.from({ length: 12 }, () => <i></i>)}</div><div class="grav grav--m">{Array.from({ length: 8 }, () => <i></i>)}</div><b class="lueur"></b><b class="feu"></b></div>
+    <div id="charge" aria-hidden="true"><div class="grav grav--k"><u class="tris"></u></div><div class="grav grav--m"><u class="tris"></u></div><b class="lueur"></b><b class="feu"></b></div>
     <p id="attente" role="status"></p>
 
     <header class="t-tete quand">
       <a href={href(lang, '/')} class="flex min-h-11 items-center gap-2" aria-label={d.nav.home}><Logo class="size-7" /><span class="t text-[1.3rem]" style="--wd:80;font-weight:750">Droplet Labs</span></a>
       <nav aria-label={lang === 'fr' ? 'Navigation principale' : 'Main'}>{liens.map(([to, l]) => <a href={href(lang, to)}>{l}</a>)}</nav>
-      <div class="flex items-center"><button type="button" class="rond" id="son" aria-pressed="false" aria-label={m.son} data-action="son"><span class="ondeson" aria-hidden="true">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}></i>)}</span></button><a class="rond mono" href={href(autre, '/essai-table')} hreflang={autre} lang={autre} aria-label={d.otherLang}>{autre.toUpperCase()}</a></div>
+      <div class="t-regl"><button type="button" id="courant" role="switch" aria-checked="true" aria-label={x.courant}><i aria-hidden="true"></i><span aria-hidden="true">{x.courant}<b data-oui={m.oui} data-non={m.non}>{m.oui}</b></span></button><button type="button" class="rond" id="son" aria-pressed="false" aria-label={m.son} data-action="son"><span class="ondeson" aria-hidden="true">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}></i>)}</span></button><a class="rond mono" href={href(autre, '/essai-table')} hreflang={autre} lang={autre} aria-label={d.otherLang}>{autre.toUpperCase()}</a></div>
     </header>
 
     <main>
-      <h1 class="t t-titre" data-titre-table aria-label={m.lignes.join(' ')}>{m.lignes.map((l) => <span aria-hidden="true">{[...l.toUpperCase()].map((c) => (c === ' ' ? <em>&nbsp;</em> : <i data-n={n++}>{c}</i>))}</span>)}</h1>
+      <h1><span class="sr-only">{m.lignes.join(' ')}</span><span class="t t-titre" data-titre-table aria-hidden="true">{m.lignes.map((l) => <span>{[...l.toUpperCase()].map((c) => (c === ' ' ? <em>&nbsp;</em> : <i>{c}</i>))}</span>)}</span></h1>
       <picture><source media="(max-aspect-ratio: 85/100)" srcset="/table/fixe-m.avif" /><img class="t-fixe" src="/table/fixe-k.avif" alt={x.alt} width="1600" height="900" loading="lazy" /></picture>
       <div class="t-bas quand">
         <p class="t-sous">{m.sous}</p>
         <p class="t-statut">{m.statut}</p>
       </div>
-      <div class="t-jeu quand">
-        <button type="button" id="courant" role="switch" aria-checked="true"><i aria-hidden="true"></i><span>{x.courant} : <b data-oui={m.oui} data-non={m.non}>{m.oui}</b></span></button>
-        <p id="consigne" role="status" data-avec={m.touchez} data-sans={x.sans} data-rep={x.reponse}>{m.touchez}</p>
-      </div>
+      <p id="consigne" class="quand" role="status" data-avec={m.touchez} data-sans={x.sans} data-rep={x.reponse} data-suite={x.suite} data-plein={x.plein}>{m.touchez}</p>
       <!-- Le tambour, au clavier et au doigt : gauche grave, droite aigu. -->
       <div class="t-tambour"><button type="button" data-voix="grave" aria-label={`${m.frapper}, ${x.grave}`}></button><button type="button" data-voix="aigu" aria-label={`${m.frapper}, ${x.aigu}`}></button></div>
     </main>
@@ -58,32 +54,44 @@ let n = 0;
 <style is:global>
   html.table { background: #0d0a08; color: var(--ivoire); height: 100%; } .table body { height: 100%; overflow: hidden; background: #0d0a08; } .table body::after { display: none; }
   #toile { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0; } .vivante #toile { opacity: 1; }
-  /* Le chargement */
+  /* Le chargement : la flamme éclaire à peine le bois ; les triangles gravés s'allument un par un, dans l'ordre. */
   #charge { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #0d0a08; } .vivante #charge { display: none; }
-  .grav { position: absolute; inset: 0; } .grav--m { display: none; }
-  .grav i { position: absolute; inset: 0; background: url(/table/charge-k.avif) center / cover no-repeat; opacity: 0; transition: opacity 0.5s; mask: radial-gradient(ellipse var(--rx, 15vh) var(--ry, 12vh) at var(--x) var(--y), #000 34%, rgb(0 0 0 / 0.45) 64%, transparent); } .grav--m i { background-image: url(/table/charge-m.avif); }
-  .grav i.la { opacity: 1; } .grav::before { content: ''; position: absolute; inset: 0; background: url(/table/charge-k.avif) center / cover no-repeat; mask: radial-gradient(circle at var(--fx, 20%) var(--fy, 70%), #000 calc(6vh + 22vh * var(--p, 0)), rgb(0 0 0 / 0.45) calc(16vh + 46vh * var(--p, 0)), transparent calc(26vh + 92vh * var(--p, 0))); opacity: calc(var(--p, 0) * 0.85); transition: opacity 0.35s; } .grav--m::before { background-image: url(/table/charge-m.avif); }
-  .tout .grav::before { mask-image: none; opacity: 1; } .tout .feu, .tout .lueur { animation: eteindre 0.3s forwards; } @keyframes eteindre { from { opacity: 1; transform: none; } to { opacity: 0; transform: none; } }
-  .lueur { position: absolute; inset: 0; mix-blend-mode: screen; background: radial-gradient(circle at var(--fx, 20%) var(--fy, 70%), rgb(255 138 46 / calc(0.10 + 0.34 * var(--p, 0))), rgb(255 110 30 / calc(0.12 * var(--p, 0))) calc(14vh + 26vh * var(--p, 0)), transparent calc(24vh + 60vh * var(--p, 0))); opacity: 0; animation: prendre 0.4s 0.15s forwards; }
+  .grav { position: absolute; inset: 0; } .grav--m { display: none; } .tris { position: absolute; inset: 0; filter: drop-shadow(0 0 0.9vh rgb(255 140 50 / 0.55)); }
+  .grav::before, .tris i { content: ''; position: absolute; inset: 0; background: url(/table/charge-k.avif) center / cover no-repeat; } .grav--m::before, .grav--m .tris i { background-image: url(/table/charge-m.avif); }
+  .grav::before { mask: radial-gradient(circle at var(--fx, 20%) var(--fy, 70%), #000 calc(8vh + 10vh * var(--p, 0)), rgb(0 0 0 / 0.42) calc(24vh + 30vh * var(--p, 0)), rgb(0 0 0 / 0.16) calc(60vh + 50vh * var(--p, 0)), transparent 150vh); opacity: 0; animation: prendre 0.9s 0.25s forwards; transition: mask 0.35s; }
+  .tris i { opacity: 0; filter: brightness(2.1) saturate(1.25) sepia(0.15); } .tris i.la { opacity: 1; animation: braise 0.5s ease-out; } @keyframes braise { from { opacity: 0; filter: brightness(4.5) saturate(1.1); } }
+  .tout .grav::before { mask-image: none; } .tout .tris { opacity: 0; transition: opacity 0.35s; }
+  .lueur { position: absolute; inset: 0; mix-blend-mode: screen; background: radial-gradient(circle at var(--fx, 20%) var(--fy, 70%), rgb(255 138 46 / calc(0.10 + 0.16 * var(--p, 0))), rgb(255 110 30 / 0.05) calc(16vh + 14vh * var(--p, 0)), transparent calc(26vh + 40vh * var(--p, 0))); opacity: 0; animation: prendre 0.4s 0.15s forwards; }
   .feu { position: absolute; left: var(--fx, 20%); top: var(--fy, 70%); width: 2.6vh; height: 7vh; margin: -6vh 0 0 -1.3vh; border-radius: 50% 50% 46% 46% / 78% 78% 26% 26%; background: radial-gradient(ellipse at 50% 74%, #fff3d2 12%, #ffb350 42%, rgb(255 110 25 / 0.75) 66%, transparent 74%); transform-origin: 50% 92%; transform: scale(0); filter: blur(0.25vh); animation: naitre 0.5s 0.15s cubic-bezier(0.2, 1.6, 0.4, 1) forwards, vaciller 1.7s 0.7s ease-in-out infinite; }
-  @keyframes prendre { to { opacity: 1; } } @keyframes naitre { 30% { transform: scale(0.16); } to { transform: scale(calc(0.5 + 0.5 * var(--p, 0))); } } @keyframes vaciller { 0%, 100% { rotate: -2deg; scale: 1 1; } 35% { rotate: 2.4deg; scale: 0.94 1.06; } 70% { rotate: -1deg; scale: 1.04 0.95; } }
+  .tout .feu, .tout .lueur { animation: eteindre 0.3s forwards; }
+  @keyframes eteindre { from { opacity: 1; transform: none; } to { opacity: 0; transform: none; } } @keyframes prendre { to { opacity: 1; } } @keyframes naitre { 30% { transform: scale(0.16); } to { transform: scale(calc(0.5 + 0.5 * var(--p, 0))); } } @keyframes vaciller { 0%, 100% { rotate: -2deg; scale: 1 1; } 35% { rotate: 2.4deg; scale: 0.94 1.06; } 70% { rotate: -1deg; scale: 1.04 0.95; } }
   #attente { position: fixed; z-index: 3; left: 0; right: 0; bottom: 34px; text-align: center; } .vivante #attente { display: none; }
-  /* Les textes */
+
+  /* Les textes : à leur place entre les objets, jamais dessus. */
   .quand { opacity: 0; transition: opacity 0.4s; visibility: hidden; } .posee .quand { opacity: 1; visibility: visible; }
-  .t-tete { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 14px var(--marge); text-shadow: 0 0 14px rgb(13 10 8 / 0.7); } .t-tete nav { display: flex; } .t-tete nav a { padding: 0.55rem 0.8rem; font-weight: 560; font-size: 0.95rem; } .t-tete nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
-  .t-titre { position: fixed; z-index: 2; left: 0; right: 0; top: 15.6svh; display: flex; justify-content: center; gap: 0.2em; --wd: 75; font-size: min(17.5vw, 31svh); line-height: 0.74; letter-spacing: -0.04em; color: var(--ivoire); pointer-events: none; opacity: 0; white-space: nowrap; } .t-titre i, .t-titre em { font-style: normal; display: inline-block; } .t-titre span { display: flex; }
-  .t-bas { position: fixed; z-index: 3; left: 0; bottom: 0; padding: 110px 90px 30px var(--marge); max-width: min(40rem, 47vw); background: linear-gradient(to top right, rgb(13 10 8 / 0.78), rgb(13 10 8 / 0.5) 38%, transparent 70%); pointer-events: none; } .t-sous { font-size: clamp(1.05rem, 1.35vw, 1.3rem); line-height: 1.4; max-width: 25em; } .t-statut { font-weight: 650; margin-top: 10px; }
-  .t-jeu { position: fixed; z-index: 4; right: var(--marge); bottom: 26px; display: grid; justify-items: end; gap: 6px; text-align: right; } #consigne { font-weight: 600; text-shadow: 0 0 10px #0d0a08, 0 0 3px #0d0a08; }
-  #courant { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 18px 0 12px; border-radius: 99px; background: rgb(13 10 8 / 0.72); font-weight: 650; } #courant i { width: 46px; height: 26px; border-radius: 99px; border: 2px solid currentColor; position: relative; } #courant i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: currentColor; transition: transform 0.25s var(--sortie), background-color 0.2s; } #courant[aria-checked='true'] i::after { transform: translateX(20px); background: #ffb26b; } #courant:hover { background: rgb(13 10 8 / 0.9); }
+  .t-tete { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 14px var(--marge); text-shadow: 0 0 14px rgb(13 10 8 / 0.8), 0 0 4px rgb(13 10 8 / 0.5); } .t-tete nav { display: flex; } .t-tete nav a { padding: 0.55rem 0.8rem; font-weight: 560; font-size: 0.95rem; } .t-tete nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
+  .t-regl { display: flex; align-items: center; gap: 4px; }
+  #courant { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 10px; border-radius: 99px; background: rgb(13 10 8 / 0.55); font-weight: 650; font-size: 0.95rem; text-shadow: none; } #courant b { display: inline-block; min-width: 2.1em; margin-left: 0.4em; opacity: 0.85; text-align: left; } #courant i { flex: none; width: 42px; height: 24px; border-radius: 99px; border: 2px solid currentColor; position: relative; } #courant i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: currentColor; transition: transform 0.25s var(--sortie), background-color 0.2s; } #courant[aria-checked='true'] i::after { transform: translateX(18px); background: #ffb26b; } #courant:hover { background: rgb(13 10 8 / 0.85); }
+  .t-titre { position: fixed; z-index: 2; left: 0; right: 0; top: 16.4svh; display: flex; justify-content: center; gap: 0.2em; --wd: 75; font-size: min(17.5vw, 31svh); line-height: 0.74; letter-spacing: -0.04em; color: var(--ivoire); pointer-events: none; opacity: 0; white-space: nowrap; } .t-titre i, .t-titre em { font-style: normal; display: inline-block; } .t-titre span { display: flex; }
+  .t-bas { position: fixed; z-index: 3; left: 0; bottom: 0; box-sizing: border-box; width: calc(21vw + var(--marge)); padding: 0 0 max(14px, 2.2svh) var(--marge); font-size: 15px; line-height: 1.33; text-shadow: 0 0 12px #0d0a08, 0 0 5px #0d0a08, 0 1px 2px #0d0a08; pointer-events: none; } .t-statut { font-weight: 650; margin-top: 5px; }
+  /* L'ombre sous le texte n'a pas de bord : elle s'éteint avant la fin de sa boîte. */
+  .t-bas::before { content: ''; position: absolute; z-index: -1; left: -14vw; bottom: -20svh; width: 52vw; height: 58svh; background: radial-gradient(closest-side, rgb(13 10 8 / 0.8), rgb(13 10 8 / 0.62) 45%, rgb(13 10 8 / 0.2) 76%, transparent); }
+  #consigne { position: fixed; z-index: 3; left: 50%; top: calc((var(--haut-titre, 16svh) + 58px) / 2); translate: -50% -50%; width: max-content; max-width: 25em; font-weight: 620; font-size: 1.02rem; line-height: 1.25; text-align: center; text-wrap: balance; text-shadow: 0 0 14px #0d0a08, 0 0 6px #0d0a08, 0 1px 2px #0d0a08; pointer-events: none; }
+  #consigne::before { content: ''; position: absolute; z-index: -1; inset: -26px -90px; background: radial-gradient(closest-side, rgb(13 14 24 / 0.55), rgb(13 14 24 / 0.3) 55%, transparent); }
   .t-tambour { position: fixed; z-index: 2; inset: 38% 6% 33% 23%; display: flex; pointer-events: none; } .t-tambour button { flex: 1; border-radius: 30px; } .t-fixe { display: none; }
   .t-mail { position: fixed; z-index: 3; right: var(--marge); top: 20px; font-size: 0.9rem; opacity: 0; } .posee .t-mail, .vivante .t-mail { display: none; } #attente:not(:empty) ~ .t-mail { opacity: 0.8; }
+  @media (max-width: 70rem) and (min-aspect-ratio: 85/100) { .t-tete nav { display: none; } }
   @media (max-aspect-ratio: 85/100) {
     .grav--k { display: none; } .grav--m { display: block; }
-    .t-tete nav { display: none; } .t-titre { top: 11svh; flex-direction: column; align-items: flex-start; gap: 0.17em; padding-left: 14px; font-size: 27vw; } .t-titre span:last-child { align-self: flex-end; padding-right: 12px; }
-    .t-bas { left: auto; right: 0; bottom: 0; width: 66vw; max-width: none; padding: 70px 14px 108px 21vw; box-sizing: border-box; background: radial-gradient(120% 90% at 100% 100%, rgb(13 10 8 / 0.9) 35%, rgb(13 10 8 / 0.7) 58%, transparent 86%); } .t-sous { font-size: 0.95rem; line-height: 1.32; } .t-statut { font-size: 0.92rem; line-height: 1.25; margin-top: 6px; }
-    .t-jeu { right: 14px; bottom: 14px; width: 45vw; justify-items: start; text-align: left; gap: 4px; } #consigne { font-size: 0.92rem; line-height: 1.2; min-height: 2.4em; } #courant { white-space: nowrap; min-height: 46px; padding: 0 14px 0 10px; margin-left: -8px; }
+    .t-tete { padding: 10px 12px 10px 14px; gap: 6px; } .t-tete nav { display: none; } .t-tete .t { font-size: 1.12rem; } .t-regl { gap: 0; } #courant { padding: 0 10px 0 8px; gap: 8px; font-size: 0.88rem; } #courant b { display: none; }
+    .t-titre { top: 11svh; flex-direction: column; align-items: flex-start; gap: 0.17em; padding-left: 14px; font-size: 27vw; } .t-titre > span:last-child { align-self: flex-end; padding-right: 12px; }
+    /* Le statut et la consigne restent ; la phrase vient au premier défilement. */
+    .t-bas { width: 100%; padding: 0 16px max(12px, 1.6svh); text-align: center; font-size: 0.9rem; } .t-bas::before { left: -20vw; right: -20vw; width: auto; bottom: -13svh; height: 34svh; }
+    .t-sous { position: absolute; left: 16px; right: 16px; bottom: 100%; padding-bottom: 5px; font-size: 1rem; opacity: 0; transition: opacity 0.4s; } .t-statut { margin: 0; }
+    #consigne { top: auto; translate: -50% 0; bottom: calc(max(12px, 1.6svh) + 1.75rem); max-width: calc(100vw - 32px); font-size: 1rem; transition: opacity 0.4s; } #consigne::before { display: none; }
+    .defile .t-sous { opacity: 1; } .defile #consigne { bottom: calc(max(12px, 1.6svh) + 5rem); }
     .t-tambour { inset: 38% 8% 24% 14%; }
   }
   /* Sans 3D ou sans mouvement : l'image fixe, le texte, et c'est tout. */
-  .fixe #toile, .fixe #charge, .fixe .t-jeu, .fixe .t-tambour, .fixe #attente { display: none; } .fixe .t-fixe { display: block; position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; } .fixe .quand { opacity: 1; visibility: visible; } .fixe .t-titre { opacity: 1; }
+  .fixe #toile, .fixe #charge, .fixe #courant, .fixe #consigne, .fixe .t-tambour, .fixe #attente { display: none; } .fixe .t-fixe { display: block; position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; } .fixe .quand { opacity: 1; visibility: visible; } .fixe .t-titre, .fixe .t-sous { opacity: 1; }
 </style>
