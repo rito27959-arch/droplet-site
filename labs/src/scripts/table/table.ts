@@ -12,6 +12,7 @@ const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 100
 function sans3D() { clearTimeout(attente.__lent); html.classList.add('fixe'); }
 
 async function lancer() {
+  if (q.has('mesure')) void import('./mesure').then((m) => m.mesurer());
   if (calme()) { sans3D(); return; }
   const debut = performance.now(), min = revu ? R.minimumRetour : R.minimum, tris = charge.querySelector<HTMLElement>(portrait ? '.grav--m .tris' : '.grav--k .tris')!;
   // Où sont la mèche et les triangles dans l'image : mesuré au moment où elle est produite.
@@ -34,7 +35,7 @@ async function lancer() {
 
   // ── La toile prend la place de l'image, sous la même caméra ──
   // Tout se règle sur une seule horloge, celle des images : le jeu ne se décale jamais.
-  let agenda: { t: number; f: () => void }[] = []; const plus = (t: number, f: () => void) => { const a = { t, f }; agenda.push(a); return a; }, oublier = (a: { t: number; f: () => void } | null) => { agenda = agenda.filter((x) => x !== a); };
+  let agenda: { t: number; f: () => void; garde?: boolean }[] = []; const plus = (t: number, f: () => void, garde = false) => { const a = { t, f, garde }; agenda.push(a); return a; }, oublier = (a: { t: number; f: () => void } | null) => { agenda = agenda.filter((x) => x !== a); };
   let avant = performance.now(), gele = false, temps = 0; const pas = (dt: number) => { temps += dt; chrono(dt); const p = agenda.filter((a) => (a.t -= dt) <= 0); if (p.length) { agenda = agenda.filter((a) => a.t > 0); p.forEach((a) => a.f()); } table.image(dt); };
   const tour = (t: number) => { const dt = Math.min(0.1, Math.max(0, (t - avant) / 1000)); avant = t; if (!gele && !document.hidden) pas(dt); if (!(window as unknown as { __film?: boolean }).__film) requestAnimationFrame(tour); };
   html.classList.add('vivante'); requestAnimationFrame((t) => { avant = t; tour(t); });
@@ -50,19 +51,22 @@ async function lancer() {
   const courant = $<HTMLButtonElement>('#courant'), dit = $('#consigne'), mot = courant.querySelector('b')!; let on = true;
   const dire = (s: string) => { if (dit.textContent !== s) dit.textContent = s; };
   const couper = (x: boolean) => {
-    on = x; e.courant = on ? 1 : 0; agenda = []; coups = []; clos = null; if (!on) { e.niveau = 0; e.ral = 0; e.ecran = 0; } fait = 0; repond = false;
+    on = x; e.courant = on ? 1 : 0; agenda = agenda.filter((a) => a.garde); coups = []; clos = null; if (!on) { e.niveau = 0; e.ral = 0; e.ecran = 0; } fait = 0; repond = false;
     courant.setAttribute('aria-checked', String(on)); mot.textContent = on ? mot.dataset.oui! : mot.dataset.non!; dire(on ? dit.dataset.avec! : dit.dataset.sans!);
   };
   courant.addEventListener('click', () => couper(!on));
 
   // ── Le jeu : on bat un rythme, la colline le répète, un cinquième de la ville se rallume ──
   let coups: { i: number; t: number }[] = [], clos: ReturnType<typeof plus> | null = null, fait = 0, repond = false;
+  // Quand l'écran du téléphone sort du cadre, « Bien reçu » entre par le bord droit. Une fois par rythme.
+  const bulle = $('#bulle'), bulleDit = $('#bulle-dit'); let finBulle: ReturnType<typeof plus> | null = null;
+  const recu = () => { if (table.telVu() >= R.telVu) return; oublier(finBulle); bulle.classList.add('la'); if (!bulleDit.textContent) bulleDit.textContent = bulle.textContent!.trim(); finBulle = plus(0.35 + R.bulle, () => { bulle.classList.remove('la'); finBulle = null; }, true); };
   const repondre = () => {
     const l = coups; coups = []; clos = null; if (!l.length) return; repond = true;
     const seul = on, base = seul ? 0 : fait / R.rythmes, part = 1 / R.rythmes, n = l.length, loin = [2400, 1700, 1200, 850, 600][Math.min(fait, 4)], force = 0.45 * 0.85 ** fait;
     // Mêmes intervalles, mêmes tons. Chaque coup allume sa part du quartier et le fait briller un instant.
     l.forEach((c, k) => plus(c.t - l[0].t + 0.001, () => {
-      const a = base + (part * k) / n, b = base + (part * (k + 1)) / n; jouer(c.i ? 'aigu' : 'grave', force, loin); e.g0 = seul ? 0 : a; e.g1 = seul ? part : b; e.eclat = 1; if (!seul) e.niveau = b; e.ecran = 1;
+      const a = base + (part * k) / n, b = base + (part * (k + 1)) / n; jouer(c.i ? 'aigu' : 'grave', force, loin); e.g0 = seul ? 0 : a; e.g1 = seul ? part : b; e.eclat = 1; if (!seul) e.niveau = b; e.ecran = 1; if (k === 0) recu();
       if (k === 0) plus(R.texteReponse, () => { if (on !== seul) return; if (!seul) dire(fait >= R.rythmes ? dit.dataset.plein! : fait > 1 ? dit.dataset.suite! : dit.dataset.rep!); });
       if (k === n - 1) { repond = false; if (!seul) { fait++; e.ral = fait >= R.rythmes ? nbLettres : fait * 2; if (fait >= R.rythmes) plus(1.4, () => { couper(true); dire(dit.dataset.plein!); plus(5, () => dire(dit.dataset.avec!)); }); else if (fait === 1) plus(3.2, () => { if (!on) dire(dit.dataset.suite!); }); } plus(2.5, () => { if (on) e.ecran = 0; }); }
     }));

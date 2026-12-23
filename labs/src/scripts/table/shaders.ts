@@ -41,7 +41,7 @@ void main(){
   if(uMsg.y>0.){float d=length(vM-uFrappe),x=uMsg.x-d,f=uMsg.z;float o=exp(-x*x*f)+.5*exp(-pow(x-uMsg.w,2.)*f)+.25*exp(-pow(x-2.*uMsg.w,2.)*f)+
       .035*exp(-max(x,0.)*7.)*step(0.,x);
     float rel=lu(l0)/max(lu(hdr(texture2D(uLampe,uv,3.5).rgb,uA.z)),.002);rel=clamp(rel*rel,.06,1.9);
-    float on=clamp(o*uMsg.y,0.,1.);c*=1.-.20*on;c+=vec3(.0,.17,1.)*(dot(alb,vec3(.5,.35,.15))*.55+.012)*rel*o*uMsg.y*al;}
+    float on=clamp(o*uMsg.y,0.,1.);c*=mix(vec3(1.),vec3(.30,.55,1.),on);c+=vec3(.0,.34,1.)*(dot(alb,vec3(.5,.35,.15))*.74+.016)*rel*o*uMsg.y*al;}
   gl_FragColor=vec4(c*mix(1.,al,uOpaque*0.),al);
 }`;
 

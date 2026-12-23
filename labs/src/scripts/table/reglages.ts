@@ -8,6 +8,11 @@ export const R = {
   coupure: 0.85, retour: 1.1,
   /** Le jeu : silence qui clôt un rythme, trajet de l'onde jusqu'à la colline, éclat d'un coup, rythmes pour tout rallumer. */
   silence: 0.9, coupsMax: 6, trajet: 0.9, eclat: 0.18, rythmes: 5, texteReponse: 0.6,
+  /** Les mailloches pendant un rythme : hauteur au-dessus de la lèvre (m), attente après le dernier coup, durée et arc du seul retour.
+   *  Vue du téléphone, la mailloche grave repose derrière le flanc du tambour : avec 5 cm elle traverserait le bois. */
+  tenue: 0.06, attente: 0.9, retourM: 0.4, arcM: 0.05, arcGraveM: 0.13,
+  /** « Bien reçu » en bulle : part visible de l'écran du téléphone sous laquelle elle remplace l'écran, et durée. */
+  telVu: 0.7, bulle: 2.5,
   /** Remplissage du titre éteint, loin de la lampe. Son contour, lui, reste net. */
   titreEteint: 0.17,
   frappe: { grave: [-0.32, 0.137, 0.052], aigu: [0.32, 0.137, 0.052] },

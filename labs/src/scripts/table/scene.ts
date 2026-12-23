@@ -10,7 +10,7 @@ import * as S from './shaders';
 
 type Passes = { A: Record<string, number>; passes: Record<string, number[]>; zones?: Record<string, number[]> };
 type Pose = { p: Vector3; q: Quaternion };
-type Seg = { a: Pose | null; b: Pose; d: number; ease: (k: number) => number; arc: number; repos?: boolean; fin?: () => void };
+type Seg = { a: Pose | null; b: Pose; d: number; ease: (k: number) => number; arc: number; repos?: boolean; tenir?: boolean; fin?: () => void };
 export type Avance = (p: number) => void;
 const V3 = (a: number[]) => new Vector3(a[0], a[1], a[2]);
 const borne = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -141,7 +141,7 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance) {
     if (vue !== 'K') return; const q = new PerspectiveCamera(champRepos() * 57.29578, L / H, 0.05, 50); q.position.copy(oeil); q.lookAt(cible); q.updateMatrixWorld();
     const ys = [-0.35, -0.15, 0.05, 0.25].map((x) => { let y = Infinity; for (let k = 0; k < 40; k++) { const t = (k / 40) * 6.2832; y = Math.min(y, (0.5 - new Vector3(x, 0.14 * Math.sin(t), -0.185 * Math.cos(t)).applyMatrix4(matN).project(q).y * 0.5) * H); } return y; }), bord = Math.min(...ys);
     const i = h.querySelector('i')!, st = getComputedStyle(i), c = document.createElement('canvas').getContext('2d')!; c.font = `800 condensed ${st.fontSize} "Bricolage Grotesque Variable"`; const m = c.measureText('P'), r = i.getBoundingClientRect(), base = r.top + (r.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
-    const top = h.getBoundingClientRect().top + bord + 0.09 * m.actualBoundingBoxAscent - base; h.style.top = `${top.toFixed(1)}px`; document.documentElement.style.setProperty('--haut-titre', `${(bord - 0.91 * m.actualBoundingBoxAscent).toFixed(1)}px`);
+    const top = h.getBoundingClientRect().top + bord + 0.09 * m.actualBoundingBoxAscent - base; h.style.top = `${top.toFixed(1)}px`;
   }
   function dessinerTitre() {
     const h = document.querySelector<HTMLElement>('[data-titre-table]'); if (!h) return; caler(h); const b = h.getBoundingClientRect(), k = Math.min(dpr, 1.5); titre.width = Math.max(2, Math.round(b.width * k)); titre.height = Math.max(2, Math.round(b.height * k)); const c = titre.getContext('2d', { willReadFrequently: true })!; c.scale(k, k); let n = 0;
@@ -162,20 +162,23 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance) {
   mail.forEach((m, i) => { const w = m.repos; [com.uR0a, com.uR1a][i].value.set(tete[i].bout, 0, 0).applyMatrix4(w); [com.uR0b, com.uR1b][i].value.set(tete[i].manche, 0, 0).applyMatrix4(w); });
   const main = mail.map((m) => ({ pose: { p: m.p.clone(), q: m.q.clone() } as Pose, file: [] as Seg[], t: 0, leve: 0 }));
   const droit = (k: number) => k, versMoi0 = new Vector3(oeil.x - but0.x, 0, oeil.z - but0.z).normalize();
+  let depuis = 9; // secondes depuis le dernier coup, toutes mailloches confondues
   function frapper(i: number, fin?: () => void, lent = false) {
-    const h = main[i], pt = i ? ptF.aigu : ptF.grave, B = poseFrappe(i, lent ? 1 : 0.62, pt), Z = poseFrappe(i, 0, pt), N = poseFrappe(i, 0.36, pt), M: Pose = { p: mail[i].p, q: mail[i].q };
+    const h = main[i], pt = i ? ptF.aigu : ptF.grave, B = poseFrappe(i, lent ? 1 : 0.62, pt), Z = poseFrappe(i, 0, pt), N = poseFrappe(i, R.tenue / 0.13, pt), M: Pose = { p: mail[i].p, q: mail[i].q };
     if (h.file.filter((g) => g.fin).length > 2) return false;
     // On garde les coups déjà partis, on oublie le retour.
     const reste = h.file.slice(0, h.file.reduce((a, g, k) => (g.fin ? k + 1 : a), 0)), enAir = h.leve > 0.5 || reste.length > 0; if (!reste.length) h.t = 0; else if (!reste.includes(h.file[0])) h.t = 0;
-    const coup = () => { com.uFrappe.value.copy(pt); e.msg = 0; e.msgF = 1; e.choc = 1; fin?.(); };
-    h.file = [...reste, { a: null, b: enAir ? N : B, d: enAir ? 0.05 : lent ? 0.42 : 0.15, ease: doux, arc: enAir ? 0 : 0.09 }, { a: null, b: Z, d: enAir ? 0.06 : lent ? 0.13 : 0.07, ease: (k) => k ** 2.2, arc: 0, fin: coup }, { a: null, b: N, d: 0.13, ease: (k) => Math.sin(k * 1.5708), arc: 0 }, { a: null, b: N, d: lent ? 0.02 : 0.42, ease: droit, arc: 0 }, { a: null, b: M, d: 0.52, ease: doux, arc: 0.17, repos: true }];
+    const coup = () => { com.uFrappe.value.copy(pt); e.msg = 0; e.msgF = 1; e.choc = 1; depuis = 0; fin?.(); };
+    h.file = [...reste, { a: null, b: enAir ? N : B, d: enAir ? 0.05 : lent ? 0.42 : 0.15, ease: doux, arc: enAir ? 0 : vue === 'M' && !i ? R.arcGraveM : 0.09 }, { a: null, b: Z, d: enAir ? 0.06 : lent ? 0.13 : 0.07, ease: (k) => k ** 2.2, arc: 0, fin: coup }, { a: null, b: N, d: 0.13, ease: (k) => Math.sin(k * 1.5708), arc: 0 }, { a: null, b: N, d: 0, ease: droit, arc: 0, tenir: !lent }, { a: null, b: M, d: R.retourM, ease: doux, arc: vue === 'M' && !i ? R.arcGraveM : R.arcM, repos: true }];
     return true;
   }
   function gestes(dt: number) {
-    com.uCapO.value = 0;
+    com.uCapO.value = 0; depuis += dt;
+    // Pendant un rythme, elles restent au-dessus de leur lèvre ; elles se reposent ensemble, une seule fois.
+    const fini = depuis >= R.attente && !main.some((h) => h.file.some((g) => g.fin));
     main.forEach((h, i) => {
       const m = mail[i]; let r0 = dt;
-      while (h.file.length) { const g = h.file[0]; g.a ??= { p: h.pose.p.clone(), q: h.pose.q.clone() }; h.t += r0; const k = borne(h.t / g.d), s = g.ease(k); h.pose.p.copy(g.a.p).lerp(g.b.p, s); h.pose.q.copy(g.a.q).slerp(g.b.q, s);
+      while (h.file.length) { const g = h.file[0]; if (g.tenir) { h.pose.p.copy(g.b.p); h.pose.q.copy(g.b.q); h.leve = 1; if (!fini) break; h.t = 0; h.file.shift(); continue; } g.a ??= { p: h.pose.p.clone(), q: h.pose.q.clone() }; h.t += r0; const k = borne(h.t / g.d), s = g.ease(k); h.pose.p.copy(g.a.p).lerp(g.b.p, s); h.pose.q.copy(g.a.q).slerp(g.b.q, s);
         // Le tambour est rond : on le contourne, vers le visiteur et par-dessus, jamais à travers.
         if (g.arc) { const v = Math.sin(s * Math.PI) * g.arc; h.pose.p.addScaledVector(versMoi0, v); h.pose.p.y += v * 0.75; }
         const but = g.repos ? 1 - doux((k - 0.72) / 0.28) : 1; h.leve = g.repos ? Math.min(h.leve, but) : Math.min(1, h.leve + dt * 9);
@@ -189,7 +192,7 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance) {
   const rc = new Raycaster(); const viser = (x: number, y: number) => { rc.setFromCamera(new Vector2((x / L) * 2 - 1, 1 - (y / H) * 2), cam); const q = new Mesh(nkul.geometry, undefined); q.matrixWorld.copy(nkul.matrix); const s = rc.intersectObject(q, false)[0]; return s ? (s.point.clone().applyMatrix4(matN.clone().invert()).x > 0 ? 1 : 0) : -1; };
 
   const n1 = (x: number) => { const i = Math.floor(x), f = x - i, h = (k: number) => { const s = Math.sin(k * 127.1) * 43758.5; return s - Math.floor(s); }; return mix(h(i), h(i + 1), f * f * (3 - 2 * f)) * 2 - 1; };
-  let vite = 0, moy = 16, chrono = 0, fige = false;
+  let derniere = 0, vite = 0, moy = 16, chrono = 0, fige = false;
   function image(dt: number) {
     const t = (uT.value += dt); chrono += dt;
     // Le courant : la ville tombe par quartiers, puis l'œil s'habitue à la lampe seule.
@@ -220,7 +223,7 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance) {
     mFin.uniforms.uLettres.value = e.lettres; mFin.uniforms.uBan.value = doux(e.lettres / 8); mFin.uniforms.uChaud.value = 1 - k; mCiel.uniforms.uBande.value = 1;
     r.setRenderTarget(cible2); r.clear(); r.render(sc, cam); r.setRenderTarget(null); r.render(sFin, cFin);
     // La définition suit la vitesse réelle ; si la baisser ne fait rien gagner (écran bridé à 30 images), on la rend et on n'y touche plus.
-    if (libre && chrono > 1.2 && !fige && !(window as { __film?: boolean }).__film) { moy += (dt * 1000 - moy) * 0.06; if (++vite > 40) { vite = 0; const av = dpr; if (essai && moy > essai * 0.93) { dpr = Math.min(plafond(), dpr / 0.86); libre = false; } else if (libre && moy > 22 && dpr > 0.65) { essai = moy; dpr = Math.max(0.65, dpr * 0.86); } if (dpr !== av) taille(); } }
+    if (libre && chrono > 1.2 && !fige && !(window as { __film?: boolean }).__film) { const la = performance.now(); moy += ((derniere ? Math.min(1000, la - derniere) : 16) - moy) * 0.06; derniere = la; if (++vite > 40) { vite = 0; const av = dpr; if (essai && moy > essai * 0.93) { dpr = Math.min(plafond(), dpr / 0.86); libre = false; } else if (libre && moy > 22 && dpr > 0.65) { essai = moy; dpr = Math.max(0.65, dpr * 0.86); } if (dpr !== av) taille(); } }
   }
   addEventListener('resize', () => { if (portrait() !== (vue === 'M')) { location.reload(); return; } taille(); });
   dpr = plafond(); taille(); await r.compileAsync(sc, cam); await r.compileAsync(sFin, cFin); e.flamme = 1; image(0.0001); avance(1);
@@ -230,7 +233,9 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance) {
     const l = tri.map((t) => ({ a: ang(t), p: t.map((q) => ec(V3(q).applyMatrix4(matN))) })).filter((t) => t.p.every((q) => q[0] > 0 && q[0] < 1 && q[1] > -0.02 && q[1] < 1)).sort((x, y) => x.a - y.a); const moy = (q: { p: number[][] }) => q.p.reduce((a, b) => a + b[1] / 3, 0); if (l.length && moy(l[0]) < moy(l[l.length - 1])) l.reverse();
     return { feu: ec(flamme.clone().add(new Vector3(0, 0.012, 0))), tri: l.map((q) => q.p), ratio: L / H, visibles: l.length };
   };
-  return { image, e, frise, frapper, viser, vue, titre: dessinerTitre, reglerDpr: (x: number) => { dpr = x; taille(); }, figer: (x: boolean) => { fige = x; }, poids: () => [...recu.values()].reduce((a, b) => a + b.size, 0), info: r.info };
+  /** Part de l'écran du téléphone qui tient dans le cadre, caméra au repos. */
+  const telVu = () => { if (!J.ecran) return 0; const [a, b, c] = J.ecran.map(V3), n = 12; let k = 0; for (let i = 0; i < n * n; i++) { const p = a.clone().addScaledVector(b.clone().sub(a), ((i % n) + 0.5) / n).addScaledVector(c.clone().sub(a), (Math.floor(i / n) + 0.5) / n).project(cam); if (Math.abs(p.x) < 1 && Math.abs(p.y) < 1) k++; } return k / (n * n); };
+  return { image, e, telVu, definition: () => ({ dpr, l: Math.round(L * dpr), h: Math.round(H * dpr) }), frise, frapper, viser, vue, titre: dessinerTitre, reglerDpr: (x: number) => { dpr = x; taille(); }, figer: (x: boolean) => { fige = x; }, poids: () => [...recu.values()].reduce((a, b) => a + b.size, 0), info: r.info };
 }
 function V4(a: number[]) { return new Vector4(a[0], a[1], a[2], a[3]); }
 void Color;

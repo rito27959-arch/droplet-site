@@ -40,6 +40,7 @@ const liens = [['/products', d.nav.products], ['/founder', d.nav.founder], ['/co
         <p class="t-statut">{m.statut}</p>
       </div>
       <p id="consigne" class="quand" role="status" data-avec={m.touchez} data-sans={x.sans} data-rep={x.reponse} data-suite={x.suite} data-plein={x.plein}>{m.touchez}</p>
+      <p id="bulle" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" /><path d="M7.8 12.3l2.9 3.1 5.5-6.4" /></svg>{x.recu}</p><p id="bulle-dit" class="sr-only" role="status"></p>
       <!-- Le tambour, au clavier et au doigt : gauche grave, droite aigu. -->
       <div class="t-tambour"><button type="button" data-voix="grave" aria-label={`${m.frapper}, ${x.grave}`}></button><button type="button" data-voix="aigu" aria-label={`${m.frapper}, ${x.aigu}`}></button></div>
     </main>
@@ -79,8 +80,11 @@ const liens = [['/products', d.nav.products], ['/founder', d.nav.founder], ['/co
   .t-bas { position: fixed; z-index: 3; left: 0; bottom: 0; box-sizing: border-box; width: calc(21vw + var(--marge)); padding: 0 0 max(14px, 2.2svh) var(--marge); font-size: 15px; line-height: 1.33; text-shadow: 0 0 12px #0d0a08, 0 0 5px #0d0a08, 0 1px 2px #0d0a08; pointer-events: none; } .t-statut { font-weight: 650; margin-top: 5px; }
   /* L'ombre sous le texte n'a pas de bord : elle s'éteint avant la fin de sa boîte. */
   .t-bas::before { content: ''; position: absolute; z-index: -1; left: -13vw; bottom: -17svh; width: 46vw; height: 35svh; background: radial-gradient(closest-side, rgb(13 10 8 / 0.82), rgb(13 10 8 / 0.66) 55%, rgb(13 10 8 / 0.24) 82%, transparent); }
-  #consigne { position: fixed; z-index: 3; left: 50%; top: calc((var(--haut-titre, 16svh) + 58px) / 2); translate: -50% -50%; width: max-content; max-width: 25em; font-weight: 620; font-size: 1.02rem; line-height: 1.25; text-align: center; text-wrap: balance; text-shadow: 0 0 14px #0d0a08, 0 0 6px #0d0a08, 0 1px 2px #0d0a08; pointer-events: none; }
-  #consigne::before { content: ''; position: absolute; z-index: -1; inset: -26px -90px; background: radial-gradient(closest-side, rgb(13 14 24 / 0.55), rgb(13 14 24 / 0.3) 55%, transparent); }
+  #consigne { position: fixed; z-index: 3; left: 53%; top: 95.5svh; translate: -50% -50%; width: max-content; max-width: 25em; font-weight: 620; font-size: 1.02rem; line-height: 1.25; text-align: center; text-wrap: balance; text-shadow: 0 0 14px #0d0a08, 0 0 6px #0d0a08, 0 1px 2px #0d0a08; pointer-events: none; }
+  /* La réponse, quand le téléphone est hors du cadre : elle sort de son côté. */
+  #bulle { position: fixed; z-index: 3; right: 14px; top: 62svh; margin: -22px 0 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 17px 0 12px; border-radius: 22px 22px 6px 22px; background: #1c5fe0; color: #fff; font-size: 17px; font-weight: 700; white-space: nowrap; pointer-events: none; box-shadow: 0 0 34px rgb(28 95 224 / 0.45); transform: translateX(calc(100% + 60px)); visibility: hidden; transition: transform 0.25s ease-in, visibility 0s 0.25s; }
+  #bulle.la { transform: none; visibility: visible; transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+  @media (prefers-reduced-motion: reduce) { #bulle { transform: none; opacity: 0; transition: opacity 0.25s, visibility 0s 0.25s; } #bulle.la { opacity: 1; transition: opacity 0.35s; } }
   .t-tambour { position: fixed; z-index: 2; inset: 38% 6% 33% 23%; display: flex; pointer-events: none; } .t-tambour button { flex: 1; border-radius: 30px; } .t-fixe { display: none; }
   .t-mail { position: fixed; z-index: 3; right: var(--marge); top: 20px; font-size: 0.9rem; opacity: 0; } .posee .t-mail, .vivante .t-mail { display: none; } #attente:not(:empty) ~ .t-mail { opacity: 0.8; }
   @media (max-width: 70rem) and (min-aspect-ratio: 85/100) { .t-tete nav { display: none; } }
@@ -91,7 +95,7 @@ const liens = [['/products', d.nav.products], ['/founder', d.nav.founder], ['/co
     /* Le statut et la consigne restent ; la phrase vient au premier défilement. */
     .t-bas { width: 100%; padding: 0 16px max(12px, 1.6svh); text-align: center; font-size: 0.9rem; } .t-bas::before { left: -20vw; right: -20vw; width: auto; bottom: -9svh; height: 21svh; } .defile .t-bas::before, .fixe .t-bas::before { bottom: -13svh; height: 34svh; }
     .t-sous { position: absolute; left: 16px; right: 16px; bottom: 100%; padding-bottom: 5px; font-size: 1rem; opacity: 0; transition: opacity 0.4s; } .t-statut { margin: 0; }
-    #consigne { top: auto; translate: -50% 0; bottom: calc(max(12px, 1.6svh) + 1.75rem); max-width: calc(100vw - 32px); font-size: 1rem; transition: opacity 0.4s; } #consigne::before { display: none; }
+    #consigne { left: 50%; top: auto; translate: -50% 0; bottom: calc(max(12px, 1.6svh) + 1.75rem); max-width: calc(100vw - 32px); font-size: 1rem; transition: opacity 0.4s; }
     .defile .t-sous { opacity: 1; } .defile #consigne { bottom: calc(max(12px, 1.6svh) + 5rem); }
     .t-tambour { inset: 38% 8% 24% 14%; }
   }
