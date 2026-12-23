@@ -6,18 +6,18 @@ import { products } from '../products';
 import { t, href, type Lang } from '../i18n';
 import { founder, site, social } from '../config';
 import { F } from '../trajet';
-import photo from '../assets/founder.jpg';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t[lang], f = d.founder, h = d.home, fr = lang === 'fr';
 // La page « qui est-ce » de Google : une ProfilePage autour d'une Person.
 // Uniquement des faits vérifiables sur ce site. Rien sur l'université ni le quartier.
+const photo = new URL('/portrait/effi-clair.jpg', Astro.site).href;
 const urlPage = new URL(fr ? '/fr/founder' : '/founder', Astro.site).href;
 const jsonLd = founder.name ? {
   '@context': 'https://schema.org', '@type': 'ProfilePage', url: urlPage, inLanguage: lang,
   mainEntity: {
     '@type': 'Person', '@id': 'https://labs.dropletmesh.app/founder#personne', name: founder.name, alternateName: 'Effi', jobTitle: d.roleTitle, url: urlPage,
-    image: new URL(photo.src, Astro.site).href,
+    image: photo,
     address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'CM' },
     worksFor: { '@type': 'Organization', name: site.name, url: new URL('/', Astro.site).href },
     sameAs: social.map((s) => s.url),
@@ -28,13 +28,13 @@ const jsonLd = founder.name ? {
 const titre = founder.name ? (fr ? `${founder.name}, fondateur` : `${founder.name}, founder`) : f.title;
 const noms = (founder.name ?? 'Effi').split(' ');
 ---
-<Base lang={lang} title={titre} description={f.description} jsonLd={jsonLd} page="fondateur" ton="nuit">
-  <!-- Il se forme sous les yeux du visiteur, puis on avance dans sa biographie à côté de lui. -->
+<Base lang={lang} title={titre} description={f.description} jsonLd={jsonLd} image={{ url: photo, l: 960, h: 960 }} page="fondateur" ton="nuit">
+  <!-- Il apparaît, puis on avance dans sa biographie à côté de lui. -->
   <div class="voyage" style={`--total:${F.total}`} data-ton="nuit">
     <div class="monde">
       <section class="lui" data-ton="nuit">
         <h1 class="lui__nom" data-titre-onde="nom">{noms.map((l, i) => <><span class={`t lui__l${i}`} data-mot>{l.toUpperCase()}</span>{' '}</>)}</h1>
-        <img class="lui__fixe" src="/portrait/effi.webp" alt={`${fr ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`} width="1253" height="1280" fetchpriority="high" />
+        <img class="lui__fixe" src="/portrait/effi-buste.webp" alt={`${fr ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`} width="1040" height="945" fetchpriority="high" />
         <div class="lui__tete arret arret--fixe" data-de="-1" data-ent="0" data-a="0.55" data-sor="0.35">
           <p>{d.roleTitle}. {site.city}, {fr ? 'Cameroun' : site.country}</p>
         </div>
@@ -42,7 +42,7 @@ const noms = (founder.name ?? 'Effi').split(' ');
         {f.bio.map((p, i) => <p class="lui__p arret" data-de={F.bio[i][0]} data-a={F.bio[i][1]} data-ent="0.36" data-sor="0.28">{p}</p>)}
         <h2 class="lui__suite moyen arret arret--fixe" data-de={F.dates[0][0] - 0.05} data-a={F.dates[3][1] + 0.05}>{f.pathTitle}</h2>
         <ol>{f.path.map((e, i) => <li class="lui__date arret" data-de={F.dates[i][0]} data-a={F.dates[i][1]} data-ent="0.26" data-sor="0.2"><p class="lui__quand t">{e.when}</p><p class="petit t mt-4">{e.what}</p></li>)}</ol>
-        <figure class="lui__mot arret arret--fixe" data-de={F.mot[0]} data-a={F.mot[1]} data-ent="0.35"><blockquote class="moyen t">{fr ? `« ${f.quote} »` : `“${f.quote}”`}</blockquote><figcaption class="mt-5">{f.quoteBy}</figcaption></figure>
+        <figure class="lui__mot arret arret--fixe" data-de={F.mot[0]} data-a={F.mot[1]} data-ent="0.35"><img src="/portrait/effi-nuit.webp" alt="" width="960" height="1200" loading="lazy" /><div><blockquote class="moyen t">{fr ? `« ${f.quote} »` : `“${f.quote}”`}</blockquote><figcaption class="mt-5">{f.quoteBy}</figcaption></div></figure>
         <h2 class="lui__fin geant arret" data-de={F.recul[0] - 0.05} data-a="99" data-ent="0.4">{f.philosophyTitle}</h2>
       </section>
     </div>
@@ -71,10 +71,11 @@ const noms = (founder.name ?? 'Effi').split(' ');
   .lui__nom { position: absolute; inset: 0; }
   .lui__nom span { position: absolute; left: calc(var(--marge) * 0.8); white-space: nowrap; --wd: 75; font-size: min(16vw, 27svh); line-height: 0.78; letter-spacing: -0.045em; }
   .lui__l0 { top: 82px; } .lui__l1 { top: calc(82px + min(12.3vw, 20.8svh)); } .lui__l2 { top: calc(82px + min(24.6vw, 41.6svh)); } .lui__l3 { top: calc(82px + min(36.9vw, 62.4svh)); }
-  .lui__fixe { position: absolute; left: 73%; top: 5svh; height: 103svh; width: auto; max-width: none; transform: translateX(-50%); }
+  .lui__fixe { position: absolute; left: 73%; top: 5svh; height: 95svh; width: auto; max-width: none; transform: translateX(-50%); }
   .lui__tete { position: absolute; right: var(--marge); top: 100px; width: 10em; text-align: right; text-shadow: 0 0 20px var(--ebene); }
   .lui__quand { --wd: 75; font-size: clamp(3.4rem, 7.4vw, 7.4rem); line-height: 0.9; letter-spacing: -0.04em; }
   .lui__p { font-size: clamp(1.25rem, 2.15vw, 2.2rem); line-height: 1.32; font-weight: 520; }
+  .lui__mot img { width: min(100%, 26rem); height: auto; margin-bottom: 26px; }
   .cite { min-height: 100svh; display: grid; align-items: center; padding: 14vw var(--marge); }
   .cite p.grand { max-width: 19ch; }
   .ses a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; --wd: 78; font-size: clamp(2.3rem, 7vw, 6.6rem); line-height: 1; letter-spacing: -0.04em; padding: 0.12em 0; border-top: 1.5px solid rgb(243 238 230 / 0.22); transition: padding 0.5s var(--sortie); }
@@ -89,19 +90,19 @@ const noms = (founder.name ?? 'Effi').split(' ');
     .lui__suite { right: var(--marge); top: 96px; width: min(44vw, 30em); }
     .lui__date { right: var(--marge); top: 42svh; width: min(44vw, 36em); }
     .lui__fin { left: var(--marge); bottom: 60px; max-width: 10ch; }
-    .lui__mot { left: 0; right: 0; bottom: 0; padding: 26vh var(--marge) 44px; background: linear-gradient(transparent, rgb(21 17 14 / 0.82) 55%); } .lui__mot blockquote { max-width: 30ch; }
+    .lui__mot { inset: 0; display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 5vw; padding: 0 var(--marge); } .lui__mot img { flex: none; height: 86svh; width: auto; margin: 8svh 0 0; } .lui__mot blockquote { max-width: 22ch; }
     .lui__p { left: var(--marge); top: 50%; translate: 0 -50%; width: min(47vw, 33em); }
   }
   @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) {
     .lui__nom span { font-size: 15.4vw; } .lui__l0 { top: 78px; } .lui__l1 { top: 78px; margin-left: 26.5vw; } .lui__l2, .lui__l3 { top: calc(78px + 13.6vw); } .lui__l3 { margin-left: 45vw; }
-    .lui__fixe { height: auto; width: 124vw; left: 50%; top: calc(28.5svh - 14vw); }
+    .lui__fixe { height: auto; width: 124vw; left: calc(50% + 6vw); top: calc(100svh - 112.7vw); }
     .lui__tete { left: var(--marge); right: auto; top: calc(78px + 28vw); width: auto; font-size: 0.95rem; text-align: left; }
     .ses a { flex-direction: column; gap: 6px; font-size: 12vw; }
     .js:not([data-niveau='0']) {
       .lui__bio { display: none; }
       .lui__suite { top: auto; bottom: 34svh; left: var(--marge); width: auto; font-size: 1.15rem; }
       .lui__date { top: auto; bottom: 26px; left: var(--marge); right: var(--marge); width: auto; } .lui__quand { font-size: 3rem; } .lui__date .petit { font-size: 1.15rem; }
-      .lui__mot blockquote { font-size: 1.6rem; }
+      .lui__mot { flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 22px; padding: 0 0 26px; } .lui__mot img { width: 100%; height: 60svh; object-fit: cover; object-position: 50% 60%; margin: 0; } .lui__mot > div { padding: 0 var(--marge); } .lui__mot blockquote { font-size: 1.6rem; }
       .lui::after { content: ''; position: absolute; z-index: -1; inset: 56% 0 0; background: linear-gradient(transparent, var(--ebene) 60%); }
       .lui__p { top: auto; translate: none; bottom: 0; left: 0; width: 100%; padding: 90px var(--marge) 26px; font-size: 1.02rem; line-height: 1.42; background: linear-gradient(transparent, var(--ebene) 90px); }
     }

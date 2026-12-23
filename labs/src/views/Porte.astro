@@ -1,0 +1,48 @@
+---
+// Essai de la scène de la porte : hors menu, non indexée. Image fixe seulement, le mouvement attend l'accord sur l'image de contrôle.
+// Tant que le décor n'est pas dans public/porte, la page n'affiche que le texte : jamais la photo sans le tambour devant.
+import '../styles/global.css';
+import { t, href, type Lang } from '../i18n';
+import { founder } from '../config';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t[lang], m = d.mot, autre = lang === 'fr' ? 'en' : 'fr';
+---
+<!doctype html>
+<html lang={lang} data-ton="nuit" class="porte">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{m.fondateur} | Droplet Labs</title><meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#15110e" /><link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas id="toile" role="img" aria-label={`${lang === 'fr' ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`}></canvas>
+    <main class="porte__txt">
+      <h1 class="moyen">{m.fondateur}</h1>
+      <p>{founder.name && <>{founder.name}<br /></>}{d.roleTitle}</p>
+      <a class="bouton" href={href(lang, '/founder')}>{d.home.founderLink}</a>
+      <p class="porte__statut">{m.statut}</p>
+    </main>
+    <a class="porte__langue mono" href={href(autre, '/essai-porte')} hreflang={autre} lang={autre} aria-label={d.otherLang}>{autre.toUpperCase()}</a>
+    <script>
+      import { calme } from '../scripts/niveau';
+      import { creerPorte } from '../scripts/porte/scene';
+      const toile = document.querySelector<HTMLCanvasElement>('#toile')!;
+      try {
+        const s = await creerPorte(toile, { pres: new URLSearchParams(location.search).has('pres') }); let avant = performance.now();
+        (window as unknown as { __porte: unknown }).__porte = s; toile.style.opacity = '1';
+        if (calme()) { s.image(0); addEventListener('resize', () => s.image(0)); }
+        else {
+          addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { s.e.px = (e.clientX / innerWidth) * 2 - 1; s.e.py = (e.clientY / innerHeight) * 2 - 1; } }, { passive: true });
+          const tour = (t: number) => { s.image(Math.min(0.1, (t - avant) / 1000)); avant = t; requestAnimationFrame(tour); }; requestAnimationFrame(tour);
+        }
+      } catch (e) { console.info(String(e)); toile.remove(); }
+    </script>
+  </body>
+</html>
+<style is:global>
+  .porte body { background: #15110e; color: var(--ivoire); overflow: hidden; height: 100svh; } .porte #toile { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
+  .porte__txt { position: fixed; right: var(--marge); top: 30svh; width: min(22vw, 24em); display: grid; gap: 14px; justify-items: start; text-shadow: 0 0 16px rgb(21 17 14 / 0.7); } .porte__txt .bouton { background: var(--ivoire); color: var(--ebene); text-shadow: none; } .porte__statut { font-weight: 650; font-size: 0.95rem; }
+  .porte__langue { position: fixed; right: var(--marge); top: 14px; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+  @media (max-aspect-ratio: 85/100) { .porte__txt { top: auto; bottom: 18px; width: min(52vw, 15em); gap: 10px; } }
+</style>

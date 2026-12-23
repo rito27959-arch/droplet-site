@@ -36,7 +36,7 @@ export async function creerScene(renoncer: () => void) {
   const encours = new Map<string, Promise<void>>();
   const besoin = (nom: Nom) => {
     if (!encours.has(nom)) encours.set(nom, (async () => {
-      if (nom === 'effi') { scene.effi = await Portrait.charger(await env, COULEURS); return; }
+      if (nom === 'effi') { scene.effi = await Portrait.charger(await env); return; }
       const fichier = { nkul: `nkul@${grand ? 2 : 1}k`, tels: 'phone', tel: 'phone', portable: 'laptop', quatre: 'phone' }[nom];
       const [g, e] = await Promise.all([gltf.loadAsync(`/models/${fichier}.glb`), env]);
       if (nom === 'nkul') scene.nkul = new Nkul(g, e, true);
@@ -58,7 +58,7 @@ export async function creerScene(renoncer: () => void) {
 
   ecouter((f) => {
     const c = f.x !== undefined ? { x: f.x, y: f.y! } : scene.nkul?.visible ? scene.nkul.centre() : { x: page.L / 2, y: page.H / 2 };
-    scene.papier.frappe(c.x, c.y, f.force); scene.papier.bat = Math.max(scene.papier.bat, f.force); if (scene.effi) scene.effi.pulse = Math.max(scene.effi.pulse, f.force);
+    scene.papier.frappe(c.x, c.y, f.force); scene.papier.bat = Math.max(scene.papier.bat, f.force);
     if (scene.nkul?.visible) { scene.nkul.frapper(f.voix); ombres = 1; }
   });
 
@@ -76,7 +76,6 @@ export async function creerScene(renoncer: () => void) {
     // Les ombres du tambour ne sont recalculées que quand les mailloches bougent.
     if (ombres > 0 && scene.nkul?.visible) { ombres -= dt; r.shadowMap.needsUpdate = true; }
     r.clear(); scene.papier.rendre(r, dt); scene.air.avancer(dt, dpr); scene.air.rendre(r, 0); scene.air.rendre(r, 1);
-    if (scene.effi) { scene.effi.sim = scene.papier.textures; scene.effi.dpr = dpr; }
     scene.foule.rendre(r, dt, dpr);
     for (const a of tous) a?.rendre(r, dt, 1);
     scene.blocs.rendre(r, dt, dpr);

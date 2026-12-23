@@ -69,9 +69,9 @@ const apropos: Scene = (s, besoin) => {
   return [s.nkul];
 };
 
-// ── Contact : le mot part du téléphone et la salle s'éclaire sur Effi ──
+// ── Contact : le mot part du téléphone et passe de l'un à l'autre ──
 const contact: Scene = (s, besoin) => {
-  void besoin('tels').then(() => besoin('effi')); const L = page.L, H = page.H, p = portrait(), t = demo.envoi, v = page.v, parti = doux(entre(t, 0.1, 0.9));
+  void besoin('tels'); const L = page.L, H = page.H, p = portrait(), t = demo.envoi, v = page.v, parti = doux(entre(t, 0.1, 0.9));
   const c = s.tels, haut = -v * H;
   if (c && v < 1.1) {
     c.vif = true; c.immobile = true; c.cible = { ...camera(), y: H / 2 + haut }; c.passer(1, 0, false); c.poser(0, 'drop');
@@ -80,10 +80,8 @@ const contact: Scene = (s, besoin) => {
     c.etats[1] = face(L * (p ? 0.22 : 0.49), H * (p ? 0.70 : 0.36), H * 0.17 * Math.max(0.05, parti), -10, { lum: entre(t, 0.8, 0.9), anneaux: 1 }); c.etats[2] = face(L * (p ? 0.42 : 0.62), H * (p ? 0.60 : 0.52), H * 0.13 * Math.max(0.05, parti), -18, { lum: entre(t, 1.4, 1.5), anneaux: 1 });
     c.arc = t < 0 ? [0, 0] : [doux(entre(t, 0.25, 0.85)), doux(entre(t, 0.85, 1.45))]; c.eclat = t < 0 ? [0, 0] : [entre(t, 0.82, 1.7), entre(t, 1.42, 2.4)]; s.papier.sols = c.sols(0.075, 0.0815);
   } else if (c) c.cible = null;
-  const e = s.effi;
-  if (e) { e.cote = 1; e.ombre = 0.7; e.vif = true; e.depart = 0; e.forme = entre(t, 1.2, 2.2); e.revele = entre(t, 1.9, 2.7); const h = H * (p ? 0.5 : 0.98); e.cible = t > 1.15 && v < 1.1 ? vue({ x: L * (p ? 0.74 : 0.8), y: H * (p ? 0.80 : 0.63) + haut, s: h, d: 2.8, ry: mix(-40, 0, doux(entre(e.forme, 0.2, 0.86))) }) : null; }
-  const lu = t < 0 ? 0.55 : mix(0.3, 1, entre(t, 1.2, 2.1)); s.papier.nuit = lu; s.papier.lampe = { x: t < 1 ? 0.5 : 0.8, y: 0.45 }; s.papier.epais = 18;
-  return [c, e];
+  const lu = t < 0 ? 0.55 : mix(0.3, 1, entre(t, 1.2, 2.1)); s.papier.nuit = lu; s.papier.lampe = { x: t < 1 ? 0.5 : 0.66, y: 0.45 }; s.papier.epais = 18;
+  return [c];
 };
 
 export const PAGES: Record<string, Scene> = { vision, innovation, apropos, contact };

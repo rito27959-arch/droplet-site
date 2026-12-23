@@ -76,10 +76,10 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
         ))}
       </section>
 
-      <!-- 5 ── Effi : les cinq couleurs se défont en points et dessinent son visage -->
+      <!-- 5 ── Effi : les cinq couleurs se défont, et le voici -->
       <section class="effi" aria-labelledby="effi-t">
         <p class="effi__nom" data-titre-onde="effi" aria-hidden="true"><span data-mot data-etire="0.86">EFFI</span></p>
-        <img class="effi__fixe" src="/portrait/effi.webp" alt={founder.name ? `${fr ? 'Portrait de' : 'Portrait of'} ${founder.name}` : d.portraitAlt} width="1253" height="1280" loading="lazy" />
+        <img class="effi__fixe" src="/portrait/effi-buste.webp" alt={founder.name ? `${fr ? 'Portrait de' : 'Portrait of'} ${founder.name}` : d.portraitAlt} width="1040" height="945" loading="lazy" />
         <div class="effi__plan" data-de={T.liens[0]} data-a={T.recul[0] + 0.2} data-ent="0.6" data-sor="0.3">
           <svg class="effi__liens" aria-hidden="true">{products.map((p, i) => <path pathLength="1" style={`--c:${p.accent};--i:${i}`} />)}<circle r="7" /><circle r="15" /></svg>
           <ul class="effi__projets">{products.map((p, i) => <li style={`--c:${p.accent};--x:${places[i][0]}%;--y:${places[i][1]}%;--i:${i}`} class={places[i][0] > 50 ? 'dr' : ''}><a class="t" href={href(lang, `/products/${p.slug}`)} data-accent={p.accent} data-nom={p.name}>{p.name}</a></li>)}</ul>
@@ -107,14 +107,14 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
   </div>
 </Base>
 <script>
-  // Les tracés de relais partent de lui et rejoignent chaque nom, où qu'il soit.
+  // Les tracés de relais partent de sa poitrine et rejoignent chaque nom en contournant son visage.
   function tracer() {
     const svg = document.querySelector<SVGSVGElement>('.effi__liens'); if (!svg) return;
-    const b = svg.getBoundingClientRect(), haut = b.width < b.height * 0.85, x0 = b.width * (haut ? 0.5 : 0.566), y0 = b.height * (haut ? 0.5 : 0.8);
+    const b = svg.getBoundingClientRect(), haut = b.width < b.height * 0.85, x0 = b.width * (haut ? 0.5 : 0.566), y0 = b.height * (haut ? 0.545 : 0.93);
     const li = document.querySelectorAll('.effi__projets a');
     svg.querySelectorAll('path').forEach((p, i) => {
       const r = li[i].getBoundingClientRect(), dr = !haut && r.left > x0, x = haut ? r.left + r.width / 2 : dr ? r.left - 10 : r.right + 10, y = r.top - b.top + (haut ? 4 : r.height / 2);
-      p.setAttribute('d', haut ? `M${x0} ${y0}Q${x} ${y0} ${x} ${y}` : `M${x0} ${y0}Q${x + (x0 - x) * 0.55} ${y} ${x} ${y}`);
+      p.setAttribute('d', haut ? `M${x0} ${y0}Q${x} ${y0} ${x} ${y}` : `M${x0} ${y0}C${x0 + (dr ? 1 : -1) * b.width * 0.26} ${y0 - b.height * 0.03} ${x + (x0 - x) * 0.22} ${y} ${x} ${y}`);
     });
     svg.querySelectorAll('circle').forEach((c) => { c.setAttribute('cx', String(x0)); c.setAttribute('cy', String(y0)); });
   }
@@ -242,4 +242,6 @@ const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
       .lieu__kabi { transform: translateY(calc((1 - var(--e)) * -4svh - var(--s) * 90svh)) scale(calc(0.22 + var(--e) * 0.78 + var(--s) * 1.1)); }
     }
   }
+  /* Petit écran bas : le paragraphe attend la page du fondateur, et les projets restent sous son visage. */
+  @media (max-aspect-ratio: 85/100) and (max-height: 740px) { .js:not([data-niveau='0']) { .effi__txt p { display: none; } .effi__projets { bottom: 142px; gap: 6px; } .effi__plan::before { inset: 56% 0 0; } } }
 </style>

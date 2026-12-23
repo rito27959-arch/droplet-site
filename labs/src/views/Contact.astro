@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { t, type Lang } from '../i18n';
-import { contact, social } from '../config';
+import { contact, founder, social } from '../config';
 import { C } from '../trajet';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -11,7 +11,7 @@ const adresse = (k: Key) => contact[k] ?? contact.general ?? '';
 const [avant, apres] = (contact.general ?? '@').split('@');
 ---
 <Base lang={lang} title={c.title} description={c.description} page="contact" ton="nuit">
-  <!-- Le visiteur écrit une ligne sur le téléphone de la scène, et la voit partir vers Effi. -->
+  <!-- Le visiteur écrit une ligne sur le téléphone de la scène, et la voit partir. -->
   <div class="voyage" style="--total:0.12" data-ton="nuit">
     <div class="monde">
       <section class="ecrire" style={`--h:${C.h};--y:${C.y};--hm:${C.hm};--ym:${C.ym}`}>
@@ -26,7 +26,7 @@ const [avant, apres] = (contact.general ?? '@').split('@');
         </form>
         <div class="ecrire__pret" id="pret" role="status" hidden><p class="moyen t">{c.pret}</p><p class="mt-3">{c.suite}</p><a class="bouton mt-5" id="rouvrir" href="#">{c.rouvrir}</a></div>
         <div class="ecrire__bas">
-          <p>{c.lead}</p>
+          <p class="lecteur"><img src="/portrait/effi-rond.webp" alt={founder.name ? `${lang === 'fr' ? 'Portrait de' : 'Portrait of'} ${founder.name}` : t[lang].portraitAlt} width="288" height="288" /><span>{c.lead}</span></p>
           {contact.general && <p class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3"><a class="petit t adresse" href={`mailto:${contact.general}`}>{avant}<wbr />@{apres}</a><button type="button" class="bouton" data-action="copier" data-texte={contact.general} data-fait={m.copieFait}><span data-dit>{m.copier}</span></button></p>}
         </div>
       </section>
@@ -52,6 +52,7 @@ const [avant, apres] = (contact.general ?? '@').split('@');
   .ecran__mot { display: grid; gap: 7px; margin-top: auto; } .ecran__mot input { width: 100%; min-height: 50px; padding: 0 16px; border-radius: 25px; border: 1.5px solid #4a4c55; background: #15161a; color: #fff; font-size: 1rem; } .ecran__mot input::placeholder { color: #a5a7b0; }
   .ecran .bouton { background: #ff3b5c; color: var(--ebene); min-height: 50px; } .ecran__bulle { display: none; }
   .ecrire__bas .bouton { min-height: 44px; }
+  .lecteur { display: flex; align-items: center; gap: 18px; } .lecteur img { flex: none; width: 96px; height: 96px; border-radius: 50%; }
   .js:not([data-niveau='0']) .ecrire {
     pointer-events: auto; --ph: calc(var(--h) * 100svh); --py: calc(var(--y) * 100svh);
     .ecrire__t { position: absolute; left: var(--marge); top: 90px; max-width: 4ch; }
@@ -64,10 +65,11 @@ const [avant, apres] = (contact.general ?? '@').split('@');
   .ecran__bulle { font-weight: 600; } @keyframes partir { to { transform: translateY(-60svh) scale(0.1); opacity: 0; } }
   @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) { .js:not([data-niveau='0']) .ecrire {
     --ph: calc(var(--hm) * 100svh); --py: calc(var(--ym) * 100svh);
-    .ecrire__t { top: 70px; max-width: none; font-size: 14.5vw; } .ecrire__bas { right: var(--marge); width: auto; bottom: 18px; font-size: 0.95rem; }
+    .ecrire__t { top: 70px; max-width: none; font-size: 14.5vw; } .ecrire__bas { right: var(--marge); width: auto; bottom: 18px; font-size: 0.95rem; } .ecrire__bas .adresse { font-size: 1.05rem; } .ecrire__bas p + p { flex-wrap: nowrap; justify-content: space-between; margin-top: 10px; }
     .ecran { width: calc(var(--ph) * 0.408); gap: 8px; padding-top: calc(var(--ph) * 0.07); } .ecran fieldset { gap: 4px; } .ecran fieldset span { min-height: 40px; padding: 0 12px; font-size: 0.86rem; } .ecran legend { margin-bottom: 3px; } .ecran__mot { gap: 3px; } .ecran__mot input { min-height: 44px; font-size: 16px; } .ecran .bouton { min-height: 44px; }
     .ecrire__pret { left: var(--marge); right: 44vw; width: auto; bottom: 150px; }
   } }
+  @media (max-height: 740px) and (max-aspect-ratio: 85/100) { .lecteur { gap: 12px; font-size: 0.86rem; } .lecteur img { width: 56px; height: 56px; } .js:not([data-niveau='0']) .ecrire { .ecrire__bas { bottom: 10px; } .ecrire__bas .adresse { font-size: 0.98rem; white-space: nowrap; } .ecran { gap: 4px; } } }
 </style>
 <script>
   import gsap from 'gsap';
@@ -85,7 +87,7 @@ const [avant, apres] = (contact.general ?? '@').split('@');
       const fini = () => { pret.hidden = false; location.href = lien; };
       if (calme) { fini(); return; }
       f.querySelector('.ecran__bulle')!.textContent = mot; f.classList.add('parti'); frapper({ voix: 'grave', force: 0.8 }); demo.envoi = 0;
-      gsap.to(demo, { envoi: 3, duration: 3, ease: 'none', onComplete: fini }); gsap.delayedCall(1.45, () => frapper({ voix: 'aigu', force: 1 }));
+      gsap.to(demo, { envoi: 2.4, duration: 2.4, ease: 'none', onComplete: fini }); gsap.delayedCall(1.45, () => frapper({ voix: 'aigu', force: 1 }));
     });
   });
 </script>

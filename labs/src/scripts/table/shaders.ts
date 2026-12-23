@@ -1,6 +1,6 @@
 // La lumière vient des rendus de Blender : une image par source (ciel, porte,
 // lampe), projetée depuis la caméra du rendu, puis dosée et étalonnée ici.
-const HDR = 'vec3 hdr(vec3 e,float a){vec3 q=pow(e,vec3(2.2));return a*q/max(vec3(1.)-q,vec3(.004));}';
+export const HDR = 'vec3 hdr(vec3 e,float a){vec3 q=pow(e,vec3(2.2));return a*q/max(vec3(1.)-q,vec3(.004));}';
 
 export const PEINT_V = /* glsl */ `
 uniform mat4 uProj,uRepos;uniform float uEnfle,uVib;uniform vec3 uFrappe;varying vec4 vP;varying vec3 vM,vN;
@@ -83,12 +83,14 @@ void main(){float y=q.y/max(uP,.05);float pli=(n1(uT*3.1+y*1.4)-.5)*.10*y+(n1(uT
 export const POUSSIERE_V = 'attribute vec4 aP;uniform float uT,uK;uniform vec3 uFlamme;varying float vA;void main(){vec3 p=aP.xyz+vec3(sin(uT*.11+aP.w*30.),sin(uT*.07+aP.w*17.)*.7,cos(uT*.09+aP.w*23.))*.09;p.y+=mod(uT*.006+aP.w,1.)*.12;vec3 L=p-uFlamme;vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;vA=.010/(dot(L,L)+.02)*(.4+.6*sin(uT*.8+aP.w*60.));gl_PointSize=(1.6+aP.w*2.6)*uK/-m.z;}';
 export const POUSSIERE_F = 'varying float vA;uniform float uLa;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.62,.28)*smoothstep(.5,.1,d)*max(vA,0.)*uLa,0.);}';
 
-export const FINAL_F = /* glsl */ `
-precision highp float;uniform sampler2D uS,uTitre;uniform vec2 uR;uniform vec4 uEtal,uFl,uTi;uniform vec3 uFlC;uniform float uGrain,uT,uLettres,uChaud,uNoir,uTOn,uBan,uNuitT,uRal,uEteint;uniform vec2 uBa;uniform vec4 uCadre;varying vec2 v;
-vec3 agx(vec3 x){
+/** L'étalonnage AgX de l'artiste. Attend `uniform vec4 uEtal` (exposition, puissance, saturation, vignettage). */
+export const AGX = /* glsl */ `vec3 agx(vec3 x){
   mat3 M=mat3(.842479,.0423283,.0423757,.0784336,.878468,.0784336,.0792237,.0791661,.879142),Mi=mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116);
   x=max(M*x,vec3(1e-10));x=(clamp(log2(x),-12.47393,4.026069)+12.47393)/16.5;vec3 x2=x*x,x4=x2*x2;
-  vec3 y=clamp(15.5*x4*x2-40.14*x4*x+31.96*x4-6.868*x2*x+.4298*x2+.1191*x-.00232,0.,1.);float l=dot(y,vec3(.2126,.7152,.0722));y=pow(y,vec3(uEtal.y));l=pow(l,uEtal.y);y=l+uEtal.z*(y-l);return clamp(Mi*y,0.,1.);}
+  vec3 y=clamp(15.5*x4*x2-40.14*x4*x+31.96*x4-6.868*x2*x+.4298*x2+.1191*x-.00232,0.,1.);float l=dot(y,vec3(.2126,.7152,.0722));y=pow(y,vec3(uEtal.y));l=pow(l,uEtal.y);y=l+uEtal.z*(y-l);return clamp(Mi*y,0.,1.);}`;
+export const FINAL_F = /* glsl */ `
+precision highp float;uniform sampler2D uS,uTitre;uniform vec2 uR;uniform vec4 uEtal,uFl,uTi;uniform vec3 uFlC;uniform float uGrain,uT,uLettres,uChaud,uNoir,uTOn,uBan,uNuitT,uRal,uEteint;uniform vec2 uBa;uniform vec4 uCadre;varying vec2 v;
+${AGX}
 float hz(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){vec4 s=texture2D(uS,v);vec3 c=max(s.rgb,0.)*uEtal.x;
   // Halo de la flamme : les trois flous de l'étalonnage, écrits directement.

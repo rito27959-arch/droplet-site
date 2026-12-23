@@ -21,7 +21,7 @@ npm run preview   # serves dist/
 | What | Where |
 | --- | --- |
 | Founder's name, contact addresses, social links | `src/config.ts` (a `null` value is simply left out) |
-| Founder's portrait | replace `src/assets/founder.jpg` (portrait, at least 900 px wide) |
+| Founder's portrait | `public/portrait/`: `effi-buste` (home, founder page), `effi-nuit` (quote), `effi-rond` (contact), `effi-clair.jpg` (share image and structured data of the founder page), `effi-porte` (door scene). Crops of real photos, never retouched. The logo on the shirt must stay out of every file, and the full photo must never enter the repository. |
 | Projects: description, status, technologies, roadmap, website | `src/products.ts` |
 | All other text, English and French | `src/i18n.ts` |
 | Colours and type scale | `src/styles/global.css` (`@theme`) |
@@ -38,10 +38,10 @@ src/
   products.ts      the five projects (checked against their repositories)
   i18n.ts          every word, English and French
   layouts/Base     <head>: titles, descriptions, canonical, hreflang, Open Graph, Twitter, JSON-LD
-  components/      header, footer, ripple, portrait, project index
+  components/      header, footer, project index
   views/           one file per page, shared by both languages
   pages/           routes: /, /about, /products, /products/<slug>, /innovation, /founder, /vision, /contact, and the same under /fr
-public/            favicon, robots.txt, og.png
+public/            favicon, robots.txt, og.png, portrait/
 ```
 
 ## Deployment (Vercel)

@@ -151,14 +151,13 @@ function effi(s: Scene3D, v: number, m: Minutage, p: boolean, z?: Zone) {
   const e = s.effi; if (!e) return; e.ombre = 1; e.vif = true;
   if (v < m.visage[0] - 0.05 || v > m.recul[1]) { e.cible = null; return; }
   const L = page.L, H = page.H, lent = entre(v, m.visage[1], m.recul[0]);
-  const ech = (p ? Math.min(L * 1.86, H * 0.92) : H * 1.03) * mix(1, 1.045, lent), tete = H * (m.tete ?? (p ? 0.25 : 0.125));
+  const ech = (p ? Math.min(L * (m.cote === undefined ? 1.86 : 1.6), H * 0.92) : H * 1.03) * mix(1, 1.045, lent), tete = H * (m.tete ?? (p ? 0.25 : 0.125));
   const r = doux(entre(v, ...(m.recul as [number, number])));
   // Sur téléphone, il remonte pour laisser la place aux projets, sous le portrait.
   const monte = p && m.liens ? doux(entre(v, m.liens[0] - 0.35, m.liens[0] + 0.1)) : 0, cote = m.cote ?? 0;
-  e.cible = vue({ x: L * ((p || z || m.cote !== undefined ? 0.5 : 0.566) + cote * (p ? 0 : 0.285)) + (p ? L * 0.02 : 0) + page.px * 9, y: -H * Math.max(0.13 * monte, p ? 0.085 * cote : 0) + tete + ech * (0.5 - 0.074) + (z ? haut(z) : 0), s: ech * mix(1, 0.45, r) * (1 - 0.06 * monte), d: 2.8 });
-  e.forme = entre(v, ...(m.visage as [number, number])); e.revele = entre(v, ...(m.photo as [number, number])); e.depart = entre(v, m.recul[0], m.recul[0] + 0.7);
-  // Il se tourne vers nous pendant que les points se posent.
-  e.cible.ry = mix(-46, 0, doux(entre(e.forme, 0.2, 0.86)));
+  e.cible = vue({ x: L * ((p || z || m.cote !== undefined ? 0.5 : 0.566) + cote * (p ? 0 : 0.285)) + (p ? L * 0.02 : 0) + page.px * 9, y: -H * Math.max(0.13 * monte, p ? 0.085 * cote : 0) + tete + ech * (0.5 - 0.074) + (z ? haut(z) : 0), s: ech * mix(1, 0.45, r) * (1 - 0.2 * monte), d: 2.8 });
+  // Un simple fondu : la photo n'est ni teintée, ni tournée, ni déformée.
+  e.alpha = doux(entre(v, m.photo[0] - 0.35, m.photo[1])) * (1 - entre(v, m.recul[0], m.recul[0] + 0.16));
 }
 
 function fondateur(s: Scene3D, besoin: Besoin) {
@@ -170,8 +169,9 @@ function fondateur(s: Scene3D, besoin: Besoin) {
   effi(s, v, { visage: [-9, -8], photo: [-9, -8], recul: F.recul, cote: c.x, tete: p ? mix(0.325, 0.2, entre(v, 0.2, 0.7)) : undefined }, p);
   const e = s.effi;
   if (e.cible) {
-    const b = e.cible; b.y += b.s * (c.s - 1) * 0.30; b.s *= c.s; e.forme = entre(t, 0.1, 1.7); e.revele = entre(t, 1.5, 2.6); e.ombre = 0.6; e.cote = c.x < -0.3 ? -1 : 1;
-    b.ry = mix(-46, 0, doux(entre(e.forme, 0.2, 0.86)));
+    const b = e.cible; b.y += b.s * (c.s - 1) * 0.30; b.s *= c.s; e.ombre = 0.6;
+    // Il s'efface avant la citation, qui a sa propre photo.
+    e.alpha = doux(entre(t, 0.2, 1.4)) * (1 - entre(v, F.mot[0] - 0.3, F.mot[0] - 0.05));
   }
   s.papier.titreActif = v < 1 ? 'nom' : ''; s.papier.monte = 1 - doux(entre(t, 1.2, 2)); s.papier.alpha = 1 - doux(entre(v, 0.25, 0.62)); s.papier.zoom = 1 + entre(v, 0, 1) * 0.4;
   s.papier.lettres = 0.5; s.papier.nuit = v < F.total + 0.6 ? c.y : 0.34; s.papier.decalage = -page.px * 20;
