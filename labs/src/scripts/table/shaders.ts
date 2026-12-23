@@ -115,6 +115,8 @@ void main(){vec4 s=texture2D(uS,v);vec3 c=max(s.rgb,0.)*uEtal.x;
     M=max(M,b*f);Ml=max(Ml,mix(b0,b,uCoupe[i])*f);li=max(li,b*f*smoothstep(t*.16,0.,xt));
     dep+=e/max(d,1.)*sin(clamp(x/(90.*U),-3.14,3.14))*exp(-x*x/(13000.*U*U))*46.*U*min(w.w,1.7)*pow(1.-w.z,.7)*mix(.6,1.,uCoupe[i]);}
   dep/=1.+length(dep)/(150.*U);
+  // Vers le haut, l'élan est court : une lettre ne passe jamais sous les boutons.
+  if(dep.y>0.)dep.y/=1.+dep.y/(9.*U);
   // Un bleu Droplet un peu plus sombre, le vrai sur le bord d'attaque : le passage d'une bande ne fait pas un éclair.
   M*=(1.-s.a)*ciel;Ml*=(1.-s.a)*ciel;bleu=mix(vec3(.027,.322,.816),vec3(.039,.424,1.),li);
   o=mix(o,bleu,M*(.84+.16*li));}
@@ -160,11 +162,11 @@ void main(){vec2 uv=vP.xy/vP.w*.5+.5;uv.x=1.-abs(mod(uv.x,2.)-1.);
   vec3 fo=texture2D(uFond,uv).rgb;float gr=pow(clamp(dot(fo,vec3(.33))/max(dot(texture2D(uFond,uv,5.).rgb,vec3(.33)),.01),.35,1.8),2.6);
   vec3 c=hdr(texture2D(uFond,uv).rgb,uAv.x)*uVilleT+uForce*(r0*l[0]+r1*l[1]+r2*l[2]+r3*l[3]+r4*l[4])*(1.-.4*min(b,1.))+b*(vec3(.001,.026,.24)*(.10+.42*gr+3.2*dot(fo,vec3(.33)))+vec3(.02,.26,1.25)*min(t*1.7,2.2));gl_FragColor=vec4(c,0.);}`;
 
-// Le scintillement : les lampes sont déjà peintes, on n'ajoute que leur variation (en plus ou en moins). aF : colline, rythme, hasard.
+// Le scintillement : les lampes sont déjà peintes, on n'ajoute que leur variation (surtout en plus : en moins, une lampe trop fine deviendrait un point noir). aF : colline, rythme, hasard.
 export const FEUX_V = /* glsl */ `
 attribute vec3 aF;uniform mat4 uVilleInv,uCamVP;uniform sampler2D uR0,uR1,uR2,uR3,uR4;uniform vec3 uCol[5];uniform vec2 uFr[5];uniform float uAr,uForce,uT,uDpr;varying vec3 vC;
 ${HDR}
 void main(){vec2 u=position.xy*.5+.5;float i=aF.y;vec3 k=i<.5?textureLod(uR0,u,0.).rgb:i<1.5?textureLod(uR1,u,0.).rgb:i<2.5?textureLod(uR2,u,0.).rgb:i<3.5?textureLod(uR3,u,0.).rgb:textureLod(uR4,u,0.).rgb;
   int c=int(aF.x+.5);float l=clamp(uCol[c].x-i,0.,1.);if(abs(uCol[c].y-i)<.5)l*=smoothstep(1.1,1.5,uFr[c].x);float s=sin(uT*(1.1+aF.z*2.7)+aF.z*60.)*.6+sin(uT*(3.1+aF.z*4.1)+aF.z*23.)*.4;
-  vC=hdr(k,uAr)*uForce*l*s*.34;vec4 w=uVilleInv*vec4(position.xy,1.,1.);gl_Position=uCamVP*vec4(w.xyz/w.w,0.);gl_Position.z=gl_Position.w*.9999;gl_PointSize=2.*uDpr+1.;if(l<.01)gl_Position=vec4(9.,9.,9.,1.);}`;
+  vC=hdr(k,uAr)*uForce*l*(s>0.?s:s*.22)*.34;vec4 w=uVilleInv*vec4(position.xy,1.,1.);gl_Position=uCamVP*vec4(w.xyz/w.w,0.);gl_Position.z=gl_Position.w*.9999;gl_PointSize=2.*uDpr+1.;if(l<.01)gl_Position=vec4(9.,9.,9.,1.);}`;
 export const FEUX_F = 'precision highp float;varying vec3 vC;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vC*smoothstep(1.,.2,d),0.);}';
