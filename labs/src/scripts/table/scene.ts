@@ -116,7 +116,7 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance) {
   // ── État ──
   const cam = new PerspectiveCamera(30, 1, 0.03, 60), dep = R.depart[vue], matN = new Matrix4().fromArray(J.nkul), but0 = V3(dep.cible).applyMatrix4(matN), ptF = { grave: V3(R.frappe.grave).applyMatrix4(matN), aigu: V3(R.frappe.aigu).applyMatrix4(matN) };
   const e = { courant: 1, courantV: 1, entree: 0, lettres: -1, flamme: 1, px: 0, py: 0, lx: 0, ly: 0, msg: -1, msgF: 0, choc: 0, aube: 0, niveau: 0, ral: 0, ralV: 0, eclat: 0, g0: -1, g1: -1, ecran: 0, ecranV: 0 };
-  let L = 1, H = 1, dpr = 1;
+  let L = 1, H = 1, dpr = 1, essai = 0, libre = true;
   const plafond = () => Math.min(devicePixelRatio || 1, 2);
   function taille() {
     L = innerWidth; H = innerHeight; r.setPixelRatio(dpr); r.setSize(L, H, false); cible2.setSize(Math.round(L * dpr), Math.round(H * dpr)); mFin.uniforms.uR.value.set(L, H); cam.aspect = L / H; dessinerTitre();
@@ -208,8 +208,8 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance) {
     const pf = flamme.clone().add(new Vector3(0, 0.02, 0)).project(cam); mFin.uniforms.uFl.value.set(pf.x * 0.5 + 0.5, pf.y * 0.5 + 0.5, Math.max(ech, 0.1), dose.z / 1); const tr = Math.tan(champDe(C) / 2); mFin.uniforms.uCadre.value.set(0.5, 0.5, (L / H) * tanV / (tr * Math.min(C.ratio, vue === 'M' ? L / H : 9)), tanV / tr).multiply(new Vector4(1, 1, mix(0.0, 1, s) || 0.001, mix(0.0, 1, s) || 0.001));
     mFin.uniforms.uLettres.value = e.lettres; mFin.uniforms.uBan.value = doux(e.lettres / 8); mFin.uniforms.uChaud.value = 1 - k; mCiel.uniforms.uBande.value = 1;
     r.setRenderTarget(cible2); r.clear(); r.render(sc, cam); r.setRenderTarget(null); r.render(sFin, cFin);
-    // La définition suit la vitesse réelle.
-    if (chrono > 1.2 && !fige) { moy += (dt * 1000 - moy) * 0.06; if (++vite > 40) { vite = 0; const av = dpr; if (moy > 22 && dpr > 0.65) dpr = Math.max(0.65, dpr * 0.86); if (dpr !== av) taille(); } }
+    // La définition suit la vitesse réelle ; si la baisser ne fait rien gagner (écran bridé à 30 images), on la rend et on n'y touche plus.
+    if (libre && chrono > 1.2 && !fige && !(window as { __film?: boolean }).__film) { moy += (dt * 1000 - moy) * 0.06; if (++vite > 40) { vite = 0; const av = dpr; if (essai && moy > essai * 0.93) { dpr = Math.min(plafond(), dpr / 0.86); libre = false; } else if (libre && moy > 22 && dpr > 0.65) { essai = moy; dpr = Math.max(0.65, dpr * 0.86); } if (dpr !== av) taille(); } }
   }
   addEventListener('resize', () => { if (portrait() !== (vue === 'M')) { location.reload(); return; } taille(); });
   dpr = plafond(); taille(); await r.compileAsync(sc, cam); await r.compileAsync(sFin, cFin); e.flamme = 1; image(0.0001); avance(1);

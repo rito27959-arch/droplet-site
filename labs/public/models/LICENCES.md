@@ -23,6 +23,7 @@ Ces éléments servent au rendu. Aucun n'est encore dans le site.
 | Lampe-tempête `Lantern_01` | Poly Haven, Rajil Jose Macatangay (polyhaven.com/a/Lantern_01) | CC0 1.0 | Non |
 | Bois de la table `weathered_brown_planks` | Poly Haven, Dimitrios Savva et Rico Cilliers (polyhaven.com/a/weathered_brown_planks) | CC0 1.0 | Non |
 | Nkul, téléphone, verre, cahier, stylo, assiette, arachides | Modélisés par script pour Droplet Labs | Création originale | Non |
+| `table/frise-masque*` | Calculés par script pour Droplet Labs | Création originale | Non |
 | Écran du téléphone | Capture de Droplet Drop (`src/assets/media/screen-drop.png`) | Propriété de Droplet Labs | Non |
 | Collines et lumières de la ville | Calculées par `table_fond.py`. Ce n'est pas une photo, et ce n'est pas Yaoundé | Création originale | Non |
 
