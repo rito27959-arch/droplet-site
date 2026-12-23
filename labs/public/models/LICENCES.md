@@ -27,6 +27,15 @@ Ces éléments servent au rendu. Aucun n'est encore dans le site.
 | Écran du téléphone | Capture de Droplet Drop (`src/assets/media/screen-drop.png`) | Propriété de Droplet Labs | Non |
 | Collines et lumières de la ville | Calculées par `table_fond.py`. Ce n'est pas une photo, et ce n'est pas Yaoundé | Création originale | Non |
 
+## Scènes « La fin » (page d’essai /essai-fin) et « Effi à la porte » (images de contrôle, pas encore dans le site)
+
+| Élément | Source / auteur | Licence | Attribution requise |
+|---|---|---|---|
+| Ville de la fin | Calculée par `fin_ville.py` | Création originale | Non |
+| Crépi du mur | Poly Haven, `clay_plaster` (polyhaven.com/a/clay_plaster), et relief calculé | CC0 1.0 | Non |
+| Lettres « EFFI » | Dessinées à partir de Bricolage Grotesque | SIL OFL 1.1 | Non, pour une image |
+| Portrait | Photo du fondateur, non retouchée | Fournie par le fondateur | À voir avec lui |
+
 ### Photo envisagée pour la ville : pas encore utilisée
 « View of Yaoundé from Montée du Park », par **Bdx**, 21 décembre 2014, 6288 × 2402 px. Page : https://commons.wikimedia.org/wiki/File:View_of_Yaound%C3%A9_from_Mont%C3%A9e_du_Park.JPG
 

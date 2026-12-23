@@ -75,4 +75,6 @@ const d = t[lang], m = d.mot, x = m.fin, autre = lang === 'fr' ? 'en' : 'fr';
     .fin #consigne, .fin.defile #consigne { bottom: calc(max(12px, 1.6svh) + 1.9rem + 58px); } #eteindre { left: 50%; top: auto; bottom: calc(max(12px, 1.6svh) + 1.9rem + 54px); translate: -50% 0; }
     .fin .t-titre { top: 10svh; font-size: min(24vw, 12.2svh); } .fin .t-bas::before { bottom: -9svh; height: 24svh; } #avec-son { right: 10px; top: 58px; }
   }
+  /* Écran plus court : le bord de la lampe entre en bas à gauche, les boutons lui laissent la place. */
+  @media (min-aspect-ratio: 1/2) and (max-aspect-ratio: 85/100) { .f-suite { left: 40px; } .fin .t-bas { padding-left: 40px; } .fin #consigne, #eteindre { left: calc(50% + 13px); } }
 </style>

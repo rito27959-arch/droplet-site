@@ -8,8 +8,8 @@ export const R = {
   coupure: 0.85, retour: 1.1,
   /** Le jeu : silence qui clôt un rythme, trajet de l'onde jusqu'à la colline, éclat d'un coup, rythmes pour tout rallumer. */
   silence: 0.9, coupsMax: 6, trajet: 0.9, eclat: 0.18, rythmes: 5, texteReponse: 0.6,
-  /** true : l'ouverture ne garde que la réponse de la colline la plus proche. À activer quand la fin sera en place. */
-  uneReponse: false,
+  /** L'ouverture ne garde que la réponse de la colline la plus proche : les cinq rythmes sont le jeu de la fin. */
+  uneReponse: true,
   /** Les mailloches pendant un rythme : hauteur au-dessus de la lèvre (m), attente après le dernier coup, durée et arc du seul retour.
    *  Vue du téléphone, la mailloche grave repose derrière le flanc du tambour : avec 5 cm elle traverserait le bois. */
   tenue: 0.06, attente: 0.9, retourM: 0.4, arcM: 0.05, arcGraveM: 0.13,
