@@ -1,6 +1,7 @@
 // Le déroulé : la flamme, la frise, la frappe, le recul, puis la table vit.
 import { calme } from '../niveau';
-import { jouer, reglerSon, sonActif } from '../son';
+import { jouer } from '../son';
+import { brancher } from './gestes';
 import { R } from './reglages';
 
 const html = document.documentElement, $ = <E extends HTMLElement>(s: string) => document.querySelector<E>(s)!;
@@ -61,26 +62,24 @@ async function lancer() {
   // Quand l'écran du téléphone sort du cadre, « Bien reçu » entre par le bord droit. Une fois par rythme.
   const bulle = $('#bulle'), bulleDit = $('#bulle-dit'); let finBulle: ReturnType<typeof plus> | null = null;
   const recu = () => { if (table.telVu() >= R.telVu) return; oublier(finBulle); bulle.classList.add('la'); if (!bulleDit.textContent) bulleDit.textContent = bulle.textContent!.trim(); finBulle = plus(0.35 + R.bulle, () => { bulle.classList.remove('la'); finBulle = null; }, true); };
+  // L'ouverture ne gardera qu'une réponse, celle de la colline la plus proche, quand la fin sera en place (?une pour l'essayer).
+  const une = R.uneReponse || q.has('une');
   const repondre = () => {
     const l = coups; coups = []; clos = null; if (!l.length) return; repond = true;
+    if (une) fait = 0;
     const seul = on, base = seul ? 0 : fait / R.rythmes, part = 1 / R.rythmes, n = l.length, loin = [2400, 1700, 1200, 850, 600][Math.min(fait, 4)], force = 0.45 * 0.85 ** fait;
     // Mêmes intervalles, mêmes tons. Chaque coup allume sa part du quartier et le fait briller un instant.
     l.forEach((c, k) => plus(c.t - l[0].t + 0.001, () => {
       const a = base + (part * k) / n, b = base + (part * (k + 1)) / n; jouer(c.i ? 'aigu' : 'grave', force, loin); e.g0 = seul ? 0 : a; e.g1 = seul ? part : b; e.eclat = 1; if (!seul) e.niveau = b; e.ecran = 1; if (k === 0) recu();
-      if (k === 0) plus(R.texteReponse, () => { if (on !== seul) return; if (!seul) dire(fait >= R.rythmes ? dit.dataset.plein! : fait > 1 ? dit.dataset.suite! : dit.dataset.rep!); });
-      if (k === n - 1) { repond = false; if (!seul) { fait++; e.ral = fait >= R.rythmes ? nbLettres : fait * 2; if (fait >= R.rythmes) plus(1.4, () => { couper(true); dire(dit.dataset.plein!); plus(5, () => dire(dit.dataset.avec!)); }); else if (fait === 1) plus(3.2, () => { if (!on) dire(dit.dataset.suite!); }); } plus(2.5, () => { if (on) e.ecran = 0; }); }
+      if (k === 0) plus(R.texteReponse, () => { if (on !== seul) return; if (!seul) dire(une ? dit.dataset.rep! : fait >= R.rythmes ? dit.dataset.plein! : fait > 1 ? dit.dataset.suite! : dit.dataset.rep!); });
+      if (k === n - 1) { repond = false; if (!seul) { fait++; e.ral = fait >= R.rythmes ? nbLettres : fait * 2; if (fait >= R.rythmes) plus(1.4, () => { couper(true); dire(dit.dataset.plein!); plus(5, () => dire(dit.dataset.avec!)); }); else if (fait === 1 && !une) plus(3.2, () => { if (!on) dire(dit.dataset.suite!); }); } plus(2.5, () => { if (on) e.ecran = 0; }); }
     }));
   };
   const taper = (i: number) => {
     if (T < R.texteA * 0.8) return; const voix = i ? 'aigu' as const : 'grave' as const;
     table.frapper(i, () => { jouer(voix, 1); navigator.vibrate?.(12); if (repond || coups.length >= R.coupsMax) return; coups.push({ i, t: temps }); oublier(clos); clos = plus(coups.length >= R.coupsMax ? R.trajet : Math.max(R.silence, R.trajet), repondre); });
   };
-  document.querySelectorAll<HTMLButtonElement>('[data-voix]').forEach((b) => b.addEventListener('click', () => taper(b.dataset.voix === 'aigu' ? 1 : 0)));
-  addEventListener('pointerdown', (ev) => { if ((ev.target as Element).closest('a,button')) return; const i = table.viser(ev.clientX, ev.clientY); if (i >= 0) taper(i); });
-  addEventListener('pointermove', (ev) => { e.px = (ev.clientX / innerWidth) * 2 - 1; e.py = (ev.clientY / innerHeight) * 2 - 1; if (ev.pointerType === 'mouse') html.style.cursor = !(ev.target as Element).closest('a,button') && table.viser(ev.clientX, ev.clientY) >= 0 ? 'pointer' : ''; }, { passive: true });
-  if (!('requestPermission' in (window.DeviceOrientationEvent ?? {}))) addEventListener('deviceorientation', (ev) => { if (ev.gamma === null || ev.beta === null) return; e.px = Math.max(-1, Math.min(1, ev.gamma / 28)); e.py = Math.max(-1, Math.min(1, (ev.beta - 48) / 34)); }, { passive: true });
-  addEventListener('keydown', (ev) => { if (ev.repeat || (ev.target as Element).closest?.('a,button')) return; if (ev.key === 'f' || ev.key === 'F' || ev.key === ' ') taper(0); if (ev.key === 'j' || ev.key === 'J') taper(1); });
-  const son = $('#son'), etat = () => son.setAttribute('aria-pressed', String(sonActif())); etat(); son.addEventListener('click', () => { reglerSon(!sonActif()); etat(); });
+  brancher(table, taper);
   $('#toile').addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); gele = true; html.classList.remove('vivante', 'posee'); sans3D(); });
   Object.assign(attente, { __pas: pas, __couper: couper, __taper: taper });
   if (q.has('coupe')) couper(false);

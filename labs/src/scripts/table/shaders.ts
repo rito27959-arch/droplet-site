@@ -53,11 +53,13 @@ void main(){vec2 p=vP.xy/vP.w;vec2 uv=p*.5+.5;uv.x=1.-abs(mod(uv.x,2.)-1.);vec3 
   vec3 c=hdr(texture2D(uFond,uv).rgb,uAv.x)*uVilleT+uTeinte*dot(h,uLueurs.xyz);gl_FragColor=vec4(c*uBande,0.);}`;
 
 export const LUM_V = /* glsl */ `
-attribute vec4 aC;attribute vec3 aQ;attribute vec2 aR;uniform mat4 uVilleInv,uCamVP;uniform float uK,uT,uCourant,uNiv,uEcl,uMont,uMontF;uniform vec2 uG;uniform vec4 uLueurs;varying vec3 vC;varying float vR;
+attribute vec4 aC;attribute vec3 aQ;attribute vec2 aR,aF;uniform mat4 uVilleInv,uCamVP;uniform vec4 uCol[5];uniform float uCinq;uniform float uK,uT,uCourant,uNiv,uEcl,uMont,uMontF;uniform vec2 uG;uniform vec4 uLueurs;varying vec3 vC;varying float vR;
 void main(){int h=int(aC.w);float r=aR.x,so=aR.y;float l=h==0?uLueurs.x:h==1?uLueurs.y:h==2?uLueurs.z:uLueurs.w;
   // aQ.x : l'heure à laquelle ce quartier tombe ; aQ.y : hasard ; aQ.z : rang, du plus proche (0) au plus lointain (1).
   float on=smoothstep(aQ.x+.05,aQ.x-.02,1.-uCourant);on*=1.-.5*step(.0,1.-uCourant-aQ.x+.06)*step(1.-uCourant,aQ.x)*step(.5,fract(uT*17.+aQ.y*5.));
   on=max(on,step(aQ.z,uNiv));float g=step(uG.x,aQ.z)*step(aQ.z,uG.y)*uEcl;
+  // La fin : chaque colline a son niveau et son éclat. aF.x : la colline ; aF.y : l'heure de ce feu dans sa colline.
+  if(uCinq>.5){vec4 q=uCol[int(aF.x+.5)];on=smoothstep(0.,.015,q.x-aF.y);g=step(q.y,aF.y)*step(aF.y,q.z)*q.w;}
   float vac=1.+.10*sin(uT*(.6+aQ.y*1.7)+aQ.y*40.)*step(.55,aQ.y);
   // L'onde remonte la vallée : même éteintes, les fenêtres prennent un instant le bleu du message.
   float b=exp(-pow((uMont-aQ.z)*11.,2.))*uMontF;float m=dot(aC.rgb,vec3(.33))/so*l;
@@ -103,3 +105,7 @@ void main(){vec4 s=texture2D(uS,v);vec3 c=max(s.rgb,0.)*uEtal.x;
     float op=mix(1.,mix(mix(.95,max(uEteint,.82*tr),smoothstep(.10,.45,v.x)),1.,ra),uNuitT);o=mix(o,q,e.r*smoothstep(0.,.55,k)*op*(1.-s.a));}}
   float l=(o.r+o.g+o.b)/3.;o+=(hz(v*uR+fract(uT)*61.)+hz(v*uR+fract(uT)*37.+7.)-1.)*2.2*uGrain*(.35+2.6*l*(1.-l));
   gl_FragColor=vec4(o*uNoir,1.);}`;
+
+// Les anneaux de la fin : un par coup entendu dans la vallée, tous dans un seul appel de dessin. aN : place dans le fond, âge (0 à 1), force.
+export const ANNEAU_V = 'attribute vec4 aN;uniform mat4 uVilleInv,uCamVP;uniform float uK;varying float vA,vF,vP;void main(){vA=aN.z;vF=aN.w;vec4 w=uVilleInv*vec4(aN.xy,1.,1.);gl_Position=uCamVP*vec4(w.xyz/w.w,0.);gl_Position.z=gl_Position.w*.9999;gl_PointSize=2.*uK*mix(8.,70.,1.-pow(1.-vA,2.));vP=gl_PointSize;if(vF<=0.)gl_Position=vec4(9.,9.,9.,1.);}';
+export const ANNEAU_F = 'precision highp float;varying float vA,vF,vP;void main(){float d=length(gl_PointCoord-.5)*2.;float l=max(.045,3./vP);float a=exp(-pow((d-.86)/l,2.))+.10*smoothstep(.9,.2,d);gl_FragColor=vec4(vec3(.02,.24,1.)*a*vF*pow(1.-vA,1.6)*smoothstep(1.,.96,d),0.);}';

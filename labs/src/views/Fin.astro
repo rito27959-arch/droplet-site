@@ -1,0 +1,73 @@
+---
+// Essai de la fin du voyage, « Les collines répondent » : hors menu, non indexée.
+// Mêmes images que la table en attendant celles de l'artiste (option `dossier` de creerTable).
+import '../styles/global.css';
+import '../styles/table.css';
+import Logo from '../components/Logo.astro';
+import police from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
+import { t, href, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t[lang], m = d.mot, x = m.fin, autre = lang === 'fr' ? 'en' : 'fr';
+---
+<!doctype html>
+<html lang={lang} data-ton="nuit" class="table fin">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{x.titre} | Droplet Labs</title><meta name="robots" content="noindex, nofollow" /><meta name="description" content={m.sous} />
+    <meta name="theme-color" content="#0d0a08" /><link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={police} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <canvas id="toile" aria-hidden="true"></canvas>
+    <div id="charge" aria-hidden="true"><b class="lueur"></b><b class="feu"></b></div>
+    <p id="attente" role="status"></p>
+
+    <header class="t-tete quand">
+      <a href={href(lang, '/')} class="flex min-h-11 items-center gap-2" aria-label={d.nav.home}><Logo class="size-7" /><span class="t text-[1.3rem]" style="--wd:80;font-weight:750">Droplet Labs</span></a>
+      <div class="t-regl"><button type="button" class="rond" id="son" aria-pressed="false" aria-label={m.son} data-action="son"><span class="ondeson" aria-hidden="true">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}></i>)}</span></button><a class="rond mono" href={href(autre, '/essai-fin')} hreflang={autre} lang={autre} aria-label={d.otherLang}>{autre.toUpperCase()}</a></div>
+    </header>
+    <button type="button" id="avec-son" hidden>{x.son}</button>
+
+    <main>
+      <h1><span class="sr-only">{m.lignes.join(' ')}</span><span class="t t-titre" data-titre-table aria-hidden="true">{m.lignes.map((l) => <span>{[...l.toUpperCase()].map((c) => (c === ' ' ? <em>&nbsp;</em> : <i>{c}</i>))}</span>)}</span></h1>
+      <picture><source media="(max-aspect-ratio: 85/100)" srcset="/table/fixe-m.avif" /><img class="t-fixe" src="/table/fixe-k.avif" alt={m.table.alt} width="1600" height="900" loading="lazy" /></picture>
+      <!-- Le tambour, au clavier et au doigt : gauche grave, droite aigu. -->
+      <div class="t-tambour"><button type="button" data-voix="grave" aria-label={`${m.frapper}, ${m.table.grave}`}></button><button type="button" data-voix="aigu" aria-label={`${m.frapper}, ${m.table.aigu}`}></button></div>
+      <p id="consigne" class="quand" role="status" data-battez={x.battez} data-relais={x.relais} data-encore={x.encore} data-plein={x.plein}>{x.battez}</p>
+      <button type="button" id="eteindre" hidden>{x.eteindre}</button>
+      <div class="t-bas quand">
+        <p class="t-sous">{m.finTexte}</p>
+        <p class="t-statut">{m.statut}</p>
+      </div>
+      <!-- Là depuis le début, dans l'ombre : quand la vallée est rallumée, ils prennent la lumière. -->
+      <div class="f-suite quand">
+        <button type="button" id="passer" data-url={href(lang, '/')} data-fait={m.copie}><span aria-live="polite">{m.passer}</span></button>
+        <a href={href(lang, '/contact')}>{d.nav.contact}</a>
+      </div>
+    </main>
+    <script>import '../scripts/table/fin';</script>
+    <script is:inline define:vars={{ lent: m.table.lent }}>
+      window.__lent = setTimeout(function () { var a = document.getElementById('attente'); if (a) a.textContent = lent; }, 6000);
+    </script>
+  </body>
+</html>
+<style is:global>
+  /* L'attente : une flamme seule. Puis la nuit se lève autour d'elle. */
+  .fin { --fx: 50%; --fy: 62%; } .fin .feu { opacity: 1; } .fin #charge { transition: opacity 0.8s; } .fin.vivante #charge { display: block; opacity: 0; pointer-events: none; }
+  .fin #consigne { z-index: 4; }
+  .f-suite { position: fixed; z-index: 6; top: 14px; right: calc(var(--marge) + 104px); display: flex; gap: 10px; }
+  .f-suite > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 99px; border: 1.5px solid rgb(243 238 230 / 0.38); background: rgb(13 10 8 / 0.5); color: var(--ivoire); font-weight: 650; font-size: 1rem; white-space: nowrap; transition: background-color 0.9s, color 0.9s, border-color 0.9s, box-shadow 0.9s, opacity 0.4s; }
+  .f-suite > :hover { border-color: var(--ivoire); background: rgb(13 10 8 / 0.8); }
+  .allume .f-suite > #passer { background: #ffb26b; border-color: #ffb26b; color: var(--ebene); box-shadow: 0 0 38px rgb(255 150 70 / 0.5); } .allume .f-suite > #passer:hover { background: #ffc893; }
+  .allume .f-suite > a { border-color: var(--ivoire); }
+  #eteindre, #avec-son { position: fixed; z-index: 6; min-height: 44px; padding: 0 18px; border-radius: 99px; font-weight: 650; font-size: 1rem; white-space: nowrap; animation: prendre 0.5s; } :is(#eteindre, #avec-son)[hidden] { display: none; }
+  #eteindre { left: 53%; top: 95.5svh; translate: -50% -50%; background: rgb(13 10 8 / 0.62); color: var(--ivoire); } #eteindre:hover { background: rgb(13 10 8 / 0.9); }
+  #avec-son { right: var(--marge); top: 66px; background: var(--ivoire); color: var(--ebene); border-radius: 22px 6px 22px 22px; }
+  .fixe :is(#eteindre, #avec-son, #son) { display: none; }
+  @media (max-aspect-ratio: 85/100) {
+    .f-suite { top: auto; left: 14px; right: 14px; bottom: calc(max(12px, 1.6svh) + 1.9rem); } .f-suite > * { flex: 1; justify-content: center; padding: 0 10px; background: rgb(13 10 8 / 0.62); }
+    .fin #consigne, .fin.defile #consigne { bottom: calc(max(12px, 1.6svh) + 1.9rem + 58px); } #eteindre { left: 50%; top: auto; bottom: calc(max(12px, 1.6svh) + 1.9rem + 54px); translate: -50% 0; }
+    .fin .t-sous { display: none; } .fin .t-bas::before { bottom: -9svh; height: 24svh; } #avec-son { right: 10px; top: 58px; }
+  }
+</style>

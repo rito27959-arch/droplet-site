@@ -8,6 +8,8 @@ export const R = {
   coupure: 0.85, retour: 1.1,
   /** Le jeu : silence qui clôt un rythme, trajet de l'onde jusqu'à la colline, éclat d'un coup, rythmes pour tout rallumer. */
   silence: 0.9, coupsMax: 6, trajet: 0.9, eclat: 0.18, rythmes: 5, texteReponse: 0.6,
+  /** true : l'ouverture ne garde que la réponse de la colline la plus proche. À activer quand la fin sera en place. */
+  uneReponse: false,
   /** Les mailloches pendant un rythme : hauteur au-dessus de la lèvre (m), attente après le dernier coup, durée et arc du seul retour.
    *  Vue du téléphone, la mailloche grave repose derrière le flanc du tambour : avec 5 cm elle traverserait le bois. */
   tenue: 0.06, attente: 0.9, retourM: 0.4, arcM: 0.05, arcGraveM: 0.13,
@@ -16,6 +18,13 @@ export const R = {
   /** Remplissage du titre éteint, loin de la lampe. Son contour, lui, reste net. */
   titreEteint: 0.17,
   frappe: { grave: [-0.32, 0.137, 0.052], aigu: [0.32, 0.137, 0.052] },
+};
+/** La fin, « Les collines répondent ». Temps en secondes, filtres en hertz, une valeur par colline (la plus proche d'abord). */
+export const F = {
+  silence: 0.9, coupsMax: 6, reponse: 0.5, ecart: 0.55, force: 0.45, affaibli: 0.75, filtre: [2400, 1700, 1200, 850, 600], rythmes: 5,
+  /** Si personne ne joue : le tambour bat la phrase du site. [instant, voix (0 grave, 1 aigu), force] */
+  attente: 4, reprise: 9, phrase: [[0, 0, 1], [0.46, 1, 0.7], [0.72, 1, 0.7], [1.18, 0, 0.9]],
+  eteindre: 1.2,
 };
 export type Cam = { oeil: number[]; cible: number[]; focale: number; ratio: number };
 export type Etat = { ciel: number; porte: number; lampe: number; ville: number[]; lueurs: number[] };
