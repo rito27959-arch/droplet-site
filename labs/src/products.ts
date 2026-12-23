@@ -186,25 +186,25 @@ export const products: Product[] = [
       fr: 'Une gestion de parc qui réunit véhicules, missions et GPS au même endroit.',
     },
     description: {
-      en: 'NexFleet brings a vehicle fleet into one system: the vehicles and their deadlines, fuel and maintenance costs, missions authorised by a manager and started by the driver, and the GPS track of each mission.',
-      fr: 'NexFleet rassemble un parc automobile dans un seul système : les véhicules et leurs échéances, le carburant et l’entretien, les missions autorisées par un gestionnaire et lancées par le conducteur, et le tracé GPS de chaque mission.',
+      en: 'NexFleet brings a vehicle fleet into one system: the vehicles and their deadlines, fuel and maintenance, bookings, incidents, fines and the parts store, missions authorised by a manager and started by the driver, and the GPS track of each mission. A position is collected only during an authorised mission.',
+      fr: 'NexFleet rassemble un parc automobile dans un seul système : les véhicules et leurs échéances, le carburant et l’entretien, les réservations, les sinistres, les contraventions et le magasin de pièces, les missions autorisées par un gestionnaire et lancées par le conducteur, et le tracé GPS de chaque mission. Une position n’est collectée que pendant une mission autorisée.',
     },
     objectives: {
       en: ['Know at any time where vehicles are and what they cost.', 'Replace scattered spreadsheets with one shared history.'],
       fr: ['Savoir à tout moment où sont les véhicules et ce qu’ils coûtent.', 'Remplacer des tableurs dispersés par un historique commun.'],
     },
-    technologies: ['Java 21', 'Spring Boot', 'PostgreSQL', 'PostGIS', 'JavaFX', 'Android', 'Traccar'],
+    technologies: ['Java 21', 'Spring Boot', 'PostgreSQL', 'PostGIS', 'JavaFX', 'Android', 'Jetpack Compose', 'MapLibre', 'Traccar'],
     status: {
-      en: 'Version 0.10.0, in development. The desktop and Android apps are built and tested automatically; field trials are still to come.',
-      fr: 'Version 0.10.0, en développement. Les apps de bureau et Android sont construites et testées automatiquement ; les essais sur le terrain restent à faire.',
+      en: 'Version 0.13.0, in development. The desktop and Android apps are built and tested automatically, and a redesigned interface is being integrated; field trials are still to come.',
+      fr: 'Version 0.13.0, en développement. Les apps de bureau et Android sont construites et testées automatiquement, et une nouvelle interface est en cours d’intégration ; les essais sur le terrain restent à faire.',
     },
-    stage: { en: 'Version 0.10, in development', fr: 'Version 0.10, en développement' },
+    stage: { en: 'Version 0.13, in development', fr: 'Version 0.13, en développement' },
     roadmap: {
       en: ['Field trials with drivers and fleet managers.', 'A first production deployment.'],
       fr: ['Des essais sur le terrain avec des conducteurs et des gestionnaires.', 'Un premier déploiement en production.'],
     },
     website: null,
-    accent: '#12b68a',
+    accent: '#e3ff3b',
     started: { en: 'September 2026', fr: 'Septembre 2026' },
   },
 ];

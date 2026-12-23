@@ -15,7 +15,7 @@ const appareil = ({
   'droplet-messenger': { genre: 'tel', captures: 'messenger', fixe: 'tel-messenger', alt: fr ? 'Droplet Messenger : une conversation à portée par Bluetooth' : 'Droplet Messenger: a chat in range over Bluetooth' },
   'droplet-drop': { genre: 'tel', captures: 'drop', fixe: 'tel-drop', alt: fr ? 'Droplet Drop : quatre fichiers reçus et vérifiés' : 'Droplet Drop: four files received and verified' },
   parole: { genre: 'tel', captures: 'parole-1,parole-2', fixe: 'tel-parole', alt: fr ? 'Parole : l’accueil, puis une question du jury tirée du rapport' : 'Parole: the home screen, then a jury question taken from the report' },
-  nexfleet: { genre: 'portable', captures: 'nexfleet', fixe: 'nexfleet', alt: fr ? 'NexFleet : une mission et son tracé GPS (données de démonstration)' : 'NexFleet: a mission and its GPS track (demo data)' },
+  nexfleet: { genre: 'portable', captures: 'nexfleet', fixe: 'nexfleet', alt: fr ? 'NexFleet : la vue d’ensemble du parc (données de démonstration)' : 'NexFleet: the fleet overview (demo data)' },
 } as Record<string, { genre: string; captures: string; fixe: string; alt: string }>)[p.slug];
 const films = ({ 'droplet-messenger': [[h.story[0], '16/9'], [h.story[1], '1280/534']], 'droplet-drop': [[h.story[2], '1280/466'], [h.story[3], '1280/466']] } as Record<string, [(typeof h.story)[0], string][]>)[p.slug] ?? [];
 ---
