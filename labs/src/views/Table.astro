@@ -86,15 +86,16 @@ const liens = [['/products', d.nav.products], ['/founder', d.nav.founder], ['/co
   @media (max-width: 70rem) and (min-aspect-ratio: 85/100) { .t-tete nav { display: none; } }
   @media (max-aspect-ratio: 85/100) {
     .grav--k { display: none; } .grav--m { display: block; }
-    .t-tete { padding: 10px 12px 10px 14px; gap: 6px; } .t-tete nav { display: none; } .t-tete .t { font-size: 1.12rem; } .t-regl { gap: 0; } #courant { padding: 0 10px 0 8px; gap: 8px; font-size: 0.88rem; } #courant b { display: none; }
+    .t-tete { padding: 10px 12px 10px 14px; gap: 6px; } .t-tete nav { display: none; } .t-tete .t { font-size: clamp(0.98rem, 4.6vw, 1.12rem); white-space: nowrap; } .t-regl { gap: 0; } #courant { padding: 0 10px 0 8px; gap: 8px; font-size: 0.88rem; } #courant b { display: none; }
     .t-titre { top: 11svh; flex-direction: column; align-items: flex-start; gap: 0.17em; padding-left: 14px; font-size: 27vw; } .t-titre > span:last-child { align-self: flex-end; padding-right: 12px; }
     /* Le statut et la consigne restent ; la phrase vient au premier défilement. */
-    .t-bas { width: 100%; padding: 0 16px max(12px, 1.6svh); text-align: center; font-size: 0.9rem; } .t-bas::before { left: -20vw; right: -20vw; width: auto; bottom: -13svh; height: 34svh; }
+    .t-bas { width: 100%; padding: 0 16px max(12px, 1.6svh); text-align: center; font-size: 0.9rem; } .t-bas::before { left: -20vw; right: -20vw; width: auto; bottom: -9svh; height: 21svh; } .defile .t-bas::before, .fixe .t-bas::before { bottom: -13svh; height: 34svh; }
     .t-sous { position: absolute; left: 16px; right: 16px; bottom: 100%; padding-bottom: 5px; font-size: 1rem; opacity: 0; transition: opacity 0.4s; } .t-statut { margin: 0; }
     #consigne { top: auto; translate: -50% 0; bottom: calc(max(12px, 1.6svh) + 1.75rem); max-width: calc(100vw - 32px); font-size: 1rem; transition: opacity 0.4s; } #consigne::before { display: none; }
     .defile .t-sous { opacity: 1; } .defile #consigne { bottom: calc(max(12px, 1.6svh) + 5rem); }
     .t-tambour { inset: 38% 8% 24% 14%; }
   }
+  @media (max-width: 400px) { #courant { font-size: 0.78rem; gap: 5px; padding: 0 8px 0 5px; white-space: nowrap; } .t-tete { padding: 10px 4px 10px 10px; } }
   /* Sans 3D ou sans mouvement : l'image fixe, le texte, et c'est tout. */
   .fixe #toile, .fixe #charge, .fixe #courant, .fixe #consigne, .fixe .t-tambour, .fixe #attente { display: none; } .fixe .t-fixe { display: block; position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; } .fixe .quand { opacity: 1; visibility: visible; } .fixe .t-titre, .fixe .t-sous { opacity: 1; }
 </style>
