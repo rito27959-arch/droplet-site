@@ -25,6 +25,10 @@ export const F = {
   /** Si personne ne joue : le tambour bat la phrase du site. [instant, voix (0 grave, 1 aigu), force] */
   attente: 4, reprise: 9, phrase: [[0, 0, 1], [0.46, 1, 0.7], [0.72, 1, 0.7], [1.18, 0, 0.9]],
   eteindre: 1.2,
+  /** La vague : durée de la traversée, épaisseur de la première bande (px pour 720 de haut), délai minimal entre deux, force à chaque rythme. */
+  vague: 1.9, epais: 82, vagueMin: 0.5, forces: [0.9, 0.95, 1, 1.05, 1.75],
+  /** Le relais : temps d'une colline du pied à la crête, et fin de course du front (feux, puis brume). */
+  front: 0.62, frontFin: 1.6,
   /** Au téléphone : champ élargi dans la marge des passes, et décalage vers la droite (part de la largeur du cadre rendu). */
   largeM: 1.08, decaleM: 0.03,
 };
