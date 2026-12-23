@@ -57,7 +57,7 @@ const d = t[lang], m = d.mot, x = m.fin, autre = lang === 'fr' ? 'en' : 'fr';
   .fin #consigne { z-index: 4; left: 50%; } .fin #eteindre { left: 50%; }
   /* Le titre tient dans le ciel, au-dessus de l'horizon ; le statut dans le coin droit, à côté du tambour. */
   @media (min-aspect-ratio: 85/100) {
-    .fin .t-titre { top: 9.5svh; font-size: min(14.4vw, 25.5svh); } .fin .t-bas { left: auto; right: 0; width: auto; max-width: 11.5vw; min-width: 8.6em; padding: 0 var(--marge) max(14px, 2.2svh) 0; text-align: right; } .fin .t-bas::before { left: -6vw; right: -8vw; width: auto; height: 26svh; bottom: -12svh; }
+    .fin .t-titre { top: 9.5svh; font-size: min(14.4vw, 25.5svh); } .fin .t-bas { left: auto; right: 0; width: auto; max-width: 11.5vw; min-width: 8.6em; padding: 0 var(--marge) max(14px, 2.2svh) 0; text-align: right; } .fin .t-bas::before { left: -1.5vw; right: -7vw; width: auto; height: 24svh; bottom: -11svh; }
     .fin .t-tambour { inset: 74% 13% 0 15%; }
   }
   .f-suite { position: fixed; z-index: 6; top: 14px; right: calc(var(--marge) + 104px); display: flex; gap: 10px; }
