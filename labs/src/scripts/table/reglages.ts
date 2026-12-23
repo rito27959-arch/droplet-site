@@ -25,6 +25,8 @@ export const F = {
   /** Si personne ne joue : le tambour bat la phrase du site. [instant, voix (0 grave, 1 aigu), force] */
   attente: 4, reprise: 9, phrase: [[0, 0, 1], [0.46, 1, 0.7], [0.72, 1, 0.7], [1.18, 0, 0.9]],
   eteindre: 1.2,
+  /** Au téléphone : champ élargi dans la marge des passes, et décalage vers la droite (part de la largeur du cadre rendu). */
+  largeM: 1.08, decaleM: 0.03,
 };
 export type Cam = { oeil: number[]; cible: number[]; focale: number; ratio: number };
 export type Etat = { ciel: number; porte: number; lampe: number; ville: number[]; lueurs: number[] };

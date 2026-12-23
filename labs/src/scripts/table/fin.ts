@@ -21,7 +21,7 @@ async function lancer() {
   if (q.has('mesure')) void import('./mesure').then((m) => m.mesurer());
   const doux = calme(); // « réduire les animations » : des fondus, sans anneau, sans secousse, sans jeu automatique
   let table: Awaited<ReturnType<typeof import('./scene')['creerTable']>>;
-  try { await document.fonts.load('800 condensed 100px "Bricolage Grotesque Variable"', 'PASSE').catch(() => {}); const m = await import('./scene'); table = await m.creerTable($('#toile'), (p) => html.style.setProperty('--p', p.toFixed(3)), { cinq: true }); } catch (err) { console.warn('3D indisponible', err); sans3D(); return; }
+  try { await document.fonts.load('800 condensed 100px "Bricolage Grotesque Variable"', 'PASSE').catch(() => {}); const m = await import('./scene'); table = await m.creerTable($('#toile'), (p) => html.style.setProperty('--p', p.toFixed(3)), { cinq: true, dossier: '/fin' }); } catch (err) { console.warn('3D indisponible', err); sans3D(); return; }
   fenetre.__table = table; clearTimeout(fenetre.__lent); const e = table.e, nbLettres = document.querySelectorAll('[data-titre-table] i').length;
   e.calme = doux; table.figer(doux);
 
@@ -43,7 +43,7 @@ async function lancer() {
     const l = coups; coups = []; clos = null; if (!l.length || lances >= F.rythmes) return; const r = lances++, n = l.length, duree = l[n - 1].t - l[0].t;
     dire(dit.dataset.relais!);
     for (let c = 0; c < 5; c++) l.forEach((x, k) => plus(c * F.ecart + x.t - l[0].t, () => {
-      jouer(x.i ? 'aigu' : 'grave', F.force * F.affaibli ** c, F.filtre[c]); table.allumer(c, (r + k / n) / F.rythmes, (r + (k + 1) / n) / F.rythmes, F.affaibli ** (c * 0.6), !doux);
+      jouer(x.i ? 'aigu' : 'grave', F.force * F.affaibli ** c, F.filtre[c]); table.allumer(c, r, k, n, F.affaibli ** (c * 0.6), !doux);
       if (k === 0 && c < 4 && !doux) onde = { c, t: 0 };
     }));
     plus(4 * F.ecart + duree + 0.05, () => { finis++; e.ral = Math.max(e.ral, finis >= F.rythmes ? nbLettres : finis * 2); if (finis >= F.rythmes) plus(0.7, allume); else if (lances === finis && !coups.length) plus(1.2, () => { if (lances < F.rythmes && lances === finis) dire(dit.dataset.encore!); }); });
@@ -56,7 +56,7 @@ async function lancer() {
   let baisse = -1;
   eteindre.addEventListener('click', () => { if (baisse >= 0) return; agenda = []; coups = []; clos = null; onde = null; baisse = 0; html.classList.remove('allume'); e.porte = 0; e.ral = 0; eteindre.hidden = true; $('[data-voix]').focus({ preventScroll: true }); });
   // De la colline la plus lointaine à la plus proche.
-  const nuit = (dt: number) => { if (baisse < 0) return; baisse += dt / F.eteindre; e.cols.forEach((x, c) => { const v = Math.min(1, Math.max(0, (baisse - (4 - c) * 0.13) / 0.48)); x.niv = Math.min(x.niv, 1 - v); x.g0 = x.g1 = -1; }); if (baisse >= 1) { e.cols.forEach((x) => { x.niv = 0; }); baisse = -1; lances = finis = 0; oisif = 0; premier = true; dire(dit.dataset.battez!); } };
+  const nuit = (dt: number) => { if (baisse < 0) return; baisse += dt / F.eteindre; e.cols.forEach((x, c) => { const v = Math.min(1, Math.max(0, (baisse - (4 - c) * 0.13) / 0.48)); x.niv = Math.min(x.niv, F.rythmes * (1 - v)); x.ecl = 0; }); if (baisse >= 1) { e.cols.forEach((x) => { x.niv = 0; }); baisse = -1; lances = finis = 0; oisif = 0; premier = true; dire(dit.dataset.battez!); } };
 
   // ── Battre ──
   const battre = (i: number, force: number) => {

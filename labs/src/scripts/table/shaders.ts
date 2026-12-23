@@ -53,13 +53,11 @@ void main(){vec2 p=vP.xy/vP.w;vec2 uv=p*.5+.5;uv.x=1.-abs(mod(uv.x,2.)-1.);vec3 
   vec3 c=hdr(texture2D(uFond,uv).rgb,uAv.x)*uVilleT+uTeinte*dot(h,uLueurs.xyz);gl_FragColor=vec4(c*uBande,0.);}`;
 
 export const LUM_V = /* glsl */ `
-attribute vec4 aC;attribute vec3 aQ;attribute vec2 aR,aF;uniform mat4 uVilleInv,uCamVP;uniform vec4 uCol[5];uniform float uCinq;uniform float uK,uT,uCourant,uNiv,uEcl,uMont,uMontF;uniform vec2 uG;uniform vec4 uLueurs;varying vec3 vC;varying float vR;
+attribute vec4 aC;attribute vec3 aQ;attribute vec2 aR;uniform mat4 uVilleInv,uCamVP;uniform float uK,uT,uCourant,uNiv,uEcl,uMont,uMontF;uniform vec2 uG;uniform vec4 uLueurs;varying vec3 vC;varying float vR;
 void main(){int h=int(aC.w);float r=aR.x,so=aR.y;float l=h==0?uLueurs.x:h==1?uLueurs.y:h==2?uLueurs.z:uLueurs.w;
   // aQ.x : l'heure à laquelle ce quartier tombe ; aQ.y : hasard ; aQ.z : rang, du plus proche (0) au plus lointain (1).
   float on=smoothstep(aQ.x+.05,aQ.x-.02,1.-uCourant);on*=1.-.5*step(.0,1.-uCourant-aQ.x+.06)*step(1.-uCourant,aQ.x)*step(.5,fract(uT*17.+aQ.y*5.));
   on=max(on,step(aQ.z,uNiv));float g=step(uG.x,aQ.z)*step(aQ.z,uG.y)*uEcl;
-  // La fin : chaque colline a son niveau et son éclat. aF.x : la colline ; aF.y : l'heure de ce feu dans sa colline.
-  if(uCinq>.5){vec4 q=uCol[int(aF.x+.5)];on=smoothstep(0.,.015,q.x-aF.y);g=step(q.y,aF.y)*step(aF.y,q.z)*q.w;}
   float vac=1.+.10*sin(uT*(.6+aQ.y*1.7)+aQ.y*40.)*step(.55,aQ.y);
   // L'onde remonte la vallée : même éteintes, les fenêtres prennent un instant le bleu du message.
   float b=exp(-pow((uMont-aQ.z)*11.,2.))*uMontF;float m=dot(aC.rgb,vec3(.33))/so*l;
@@ -111,3 +109,27 @@ void main(){vec4 s=texture2D(uS,v);vec3 c=max(s.rgb,0.)*uEtal.x;
 // Les anneaux de la fin : un par coup entendu dans la vallée, tous dans un seul appel de dessin. aN : place dans le fond, âge (0 à 1), force.
 export const ANNEAU_V = 'attribute vec4 aN;uniform mat4 uVilleInv,uCamVP;uniform float uK;varying float vA,vF,vP;void main(){vA=aN.z;vF=aN.w;vec4 w=uVilleInv*vec4(aN.xy,1.,1.);gl_Position=uCamVP*vec4(w.xyz/w.w,0.);gl_Position.z=gl_Position.w*.9999;gl_PointSize=2.*uK*mix(8.,70.,1.-pow(1.-vA,2.));vP=gl_PointSize;if(vF<=0.)gl_Position=vec4(9.,9.,9.,1.);}';
 export const ANNEAU_F = 'precision highp float;varying float vA,vF,vP;void main(){float d=length(gl_PointCoord-.5)*2.;float l=max(.045,3./vP);float a=exp(-pow((d-.86)/l,2.))+.10*smoothstep(.9,.2,d);gl_FragColor=vec4(vec3(.02,.24,1.)*a*vF*pow(1.-vA,1.6)*smoothstep(1.,.96,d),0.);}';
+
+// La ville de la fin, peinte par l'artiste : le lieu sans lampe, plus ce que chaque rythme ajoute (lampes, sol éclairé, brume).
+// Chaque pixel attend le tour de sa colline. uCol : niveau (0 à 5 rythmes), rythme en cours, éclat ; une valeur par colline.
+export const VALLEE_F = /* glsl */ `
+precision highp float;uniform sampler2D uFond,uR0,uR1,uR2,uR3,uR4,uCollines;uniform vec4 uAv;uniform vec3 uVilleT,uCol[5];uniform float uAr,uForce,uMont,uMontF;varying vec4 vP;
+${HDR}
+void main(){vec2 uv=vP.xy/vP.w*.5+.5;uv.x=1.-abs(mod(uv.x,2.)-1.);
+  vec3 a=texture2D(uCollines,vec2(min(uv.x*.5,.4985),uv.y)).rgb;float p[5];p[0]=a.r;p[1]=a.g;p[2]=a.b;p[3]=texture2D(uCollines,vec2(max(.5015,.5+uv.x*.5),uv.y)).r;p[4]=max(0.,1.-p[0]-p[1]-p[2]-p[3]);
+  float l[5];float b=0.;for(int i=0;i<5;i++)l[i]=0.;
+  for(int c=0;c<5;c++){vec3 q=uCol[c];for(int i=0;i<5;i++){float f=float(i);l[i]+=p[c]*clamp(q.x-f,0.,1.)*(1.+1.1*q.z*step(abs(q.y-f),.5));}
+    b+=p[c]*exp(-pow((uMont*5.-float(c)-.5)*1.5,2.));}
+  vec3 r0=hdr(texture2D(uR0,uv).rgb,uAr),r1=hdr(texture2D(uR1,uv).rgb,uAr),r2=hdr(texture2D(uR2,uv).rgb,uAr),r3=hdr(texture2D(uR3,uv).rgb,uAr),r4=hdr(texture2D(uR4,uv).rgb,uAr);
+  // L'onde passe : les fenêtres encore éteintes prennent un instant le bleu du message.
+  float t=dot(r0+r1+r2+r3+r4,vec3(.33));
+  vec3 c=hdr(texture2D(uFond,uv).rgb,uAv.x)*uVilleT+uForce*(r0*l[0]+r1*l[1]+r2*l[2]+r3*l[3]+r4*l[4])*(1.-.5*b*uMontF)+vec3(.03,.24,1.)*t*b*uMontF*1.1;gl_FragColor=vec4(c,0.);}`;
+
+// Le scintillement : les lampes sont déjà peintes, on n'ajoute que leur variation (en plus ou en moins). aF : colline, rythme, hasard.
+export const FEUX_V = /* glsl */ `
+attribute vec3 aF;uniform mat4 uVilleInv,uCamVP;uniform sampler2D uR0,uR1,uR2,uR3,uR4;uniform vec3 uCol[5];uniform float uAr,uForce,uT,uDpr;varying vec3 vC;
+${HDR}
+void main(){vec2 u=position.xy*.5+.5;float i=aF.y;vec3 k=i<.5?textureLod(uR0,u,0.).rgb:i<1.5?textureLod(uR1,u,0.).rgb:i<2.5?textureLod(uR2,u,0.).rgb:i<3.5?textureLod(uR3,u,0.).rgb:textureLod(uR4,u,0.).rgb;
+  float l=clamp(uCol[int(aF.x+.5)].x-i,0.,1.);float s=sin(uT*(1.1+aF.z*2.7)+aF.z*60.)*.6+sin(uT*(3.1+aF.z*4.1)+aF.z*23.)*.4;
+  vC=hdr(k,uAr)*uForce*l*s*.34;vec4 w=uVilleInv*vec4(position.xy,1.,1.);gl_Position=uCamVP*vec4(w.xyz/w.w,0.);gl_Position.z=gl_Position.w*.9999;gl_PointSize=2.*uDpr+1.;if(l<.01)gl_Position=vec4(9.,9.,9.,1.);}`;
+export const FEUX_F = 'precision highp float;varying vec3 vC;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vC*smoothstep(1.,.2,d),0.);}';

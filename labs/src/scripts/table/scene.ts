@@ -5,7 +5,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { R, type SceneJ } from './reglages';
+import { F, R, type SceneJ } from './reglages';
 import * as S from './shaders';
 
 type Passes = { A: Record<string, number>; passes: Record<string, number[]>; zones?: Record<string, number[]> };
@@ -35,19 +35,20 @@ const ANNEAUX = 24;
 
 export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cinq = false, dossier = R.dossier }: Options = {}) {
   const portrait = () => innerWidth < innerHeight * 0.85; const vue: 'K' | 'M' = portrait() ? 'M' : 'K', v = vue.toLowerCase(), D = dossier;
-  const [J, P] = (await Promise.all(['scene', 'passes'].map((f) => fetch(`${D}/${f}.json`).then((r) => r.json())))) as [SceneJ, Passes];
+  const [J, P] = (await Promise.all([cinq && vue === 'M' ? 'scene-m' : 'scene', 'passes'].map((f) => fetch(`${D}/${f}.json`).then((r) => r.json())))) as [SceneJ, Passes];
   const a = (n: string) => `${D}/${v}-${n}.avif`, il = (n: string) => `${vue}-${n}` in P.passes;
+  const ville = cinq ? ['ville', 'r0', 'r1', 'r2', 'r3', 'r4'].map(a) : [], collinesU = `${D}/${v}-collines.webp`, feuxU = `${D}/${v}-feux.json`;
   const noms = ['tout-ciel', 'tout-porte', 'tout-lampe', 'table-ciel', 'table-porte', 'table-lampe'], opt = ['tout-lampeb', 'table-lampeb', 'table0-lampe', 'fin-lampe', 'fintable-lampe', 'ecran-ecran'].filter((n) => il(n) && !(cinq && /^(fin|ecran)/.test(n)));
-  const xm = vue === 'M' ? '-m' : '', urls = [`${D}/scene.glb`, `${D}/lumieres${xm}.json`, ...(xm ? [] : [`${D}/teinte.json`]), `${D}/ville${xm}.avif`, `${D}/halo${xm}.avif`, a('tout-alpha'), a('table-alpha'), ...[...noms, ...opt].map(a)];
+  const xm = vue === 'M' ? '-m' : '', glbU = `${D}/scene${cinq ? xm : ''}.glb`, urls = [glbU, ...(cinq ? [...ville, collinesU, feuxU] : [`${D}/lumieres${xm}.json`, ...(xm ? [] : [`${D}/teinte.json`]), `${D}/ville${xm}.avif`, `${D}/halo${xm}.avif`]), a('tout-alpha'), a('table-alpha'), ...[...noms, ...opt].map(a)];
   const recu = await telecharger(urls, (p) => avance(p * 0.9));
   const r = new WebGLRenderer({ canvas: toile, antialias: false, alpha: false, powerPreference: 'high-performance' }); r.autoClear = false; r.setClearColor(0, 0);
   const bl = new ImageBitmapLoader(); void bl;
   const tex = async (u: string) => { const b = await createImageBitmap(recu.get(u)!, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); const t = new Texture(b as unknown as HTMLImageElement); t.flipY = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; r.initTexture(t); b.close(); return t; };
-  const T: Record<string, Texture> = {}; for (const n of [...noms, ...opt, 'tout-alpha', 'table-alpha']) T[n] = await tex(a(n)); T.ville = await tex(`${D}/ville${xm}.avif`); T.halo = await tex(`${D}/halo${xm}.avif`);
-  const json = async (n: string) => JSON.parse(await recu.get(`${D}/${n}.json`)!.text()); const LU = await json(`lumieres${xm}`) as { r?: number[]; teinte?: number[]; ech?: number; l: number[][] }, teinte = LU.teinte ?? await json('teinte') as number[];
+  const T: Record<string, Texture> = {}; for (const n of [...noms, ...opt, 'tout-alpha', 'table-alpha']) T[n] = await tex(a(n)); if (cinq) { for (const n of ['ville', 'r0', 'r1', 'r2', 'r3', 'r4']) T[n] = await tex(a(n)); T.collines = await tex(collinesU); T.collines.generateMipmaps = false; T.collines.minFilter = LinearFilter; } else { T.ville = await tex(`${D}/ville${xm}.avif`); T.halo = await tex(`${D}/halo${xm}.avif`); }
+  const json = async (n: string) => JSON.parse(await recu.get(`${D}/${n}.json`)!.text()); const LU = (cinq ? { teinte: [1, 1, 1], l: [] } : await json(`lumieres${xm}`)) as { r?: number[]; teinte?: number[]; ech?: number; l: number[][] }, teinte = LU.teinte ?? await json('teinte') as number[];
   // Une lumière est un disque ; sa valeur est partagée entre ses pixels (même formule que le rendu de l'artiste).
   const somme = new Map<number, number>(), aire = (r: number) => { let v = somme.get(r); if (!v) { const e = LU.ech ?? 1, q = r * e; v = 0; const n = Math.ceil(q) + 2; for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) { const d = Math.hypot(x, y); v += Math.min(1, Math.max(0, q + 0.5 - d)) * (1 + 0.22 * Math.min(1, d / q) ** 4); } somme.set(r, v); } return v; };
-  const glb = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await recu.get(`${D}/scene.glb`)!.arrayBuffer(), '');
+  const glb = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await recu.get(glbU)!.arrayBuffer(), '');
   avance(0.94);
 
   // ── Caméras ──
@@ -55,7 +56,7 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
   const projecteur = (c: SceneJ['K'], sur: number) => { const p = new PerspectiveCamera(2 * Math.atan(Math.tan(champDe(c) / 2) * sur) * 57.29578, c.ratio, 0.05, 50); p.position.copy(V3(c.oeil)); p.lookAt(V3(c.cible)); p.updateMatrixWorld(); return p; };
   const proj = projecteur(C, J.sur), uProj = new Matrix4().multiplyMatrices(proj.projectionMatrix, proj.matrixWorldInverse);
   // La ville est très loin : seule la direction du regard compte. Chaque vue a la sienne, dans son propre cadre.
-  const pk = projecteur(J[vue], vue === 'M' ? J.sur : 1); pk.position.set(0, 0, 0); pk.updateMatrixWorld(); const uVille = new Matrix4().multiplyMatrices(pk.projectionMatrix, pk.matrixWorldInverse), tanK = Math.tan(champDe(J.K) / 2);
+  const pk = projecteur(J[vue], cinq || vue === 'M' ? J.sur : 1); pk.position.set(0, 0, 0); pk.updateMatrixWorld(); const uVille = new Matrix4().multiplyMatrices(pk.projectionMatrix, pk.matrixWorldInverse), tanK = Math.tan(champDe(J.K) / 2);
 
   // ── Matières peintes ──
   const flamme = V3(J.flamme), neuf = new Vector4(), dose = new Vector3(), com = {
@@ -83,33 +84,40 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
   // ── Ciel et lumières de la ville ──
   const plein = () => { const q = new BufferGeometry(); q.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); return q; };
   const lueurs = new Vector4(), uCamInv = { value: new Matrix4() }, uCamVP = { value: new Matrix4() }, uK = { value: 1 }, uT = { value: 0 };
-  const mCiel = new ShaderMaterial({ vertexShader: S.CIEL_V, fragmentShader: S.CIEL_F, depthTest: false, depthWrite: false, blending: NoBlending, uniforms: { uCamInv, uVille: { value: uVille }, uFond: { value: T.ville }, uHalo: { value: T.halo }, uHalA: { value: P.A.halo }, uAv: { value: new Vector4(P.A.ville) }, uTeinte: { value: V3(teinte) }, uVilleT: { value: new Vector3() }, uLueurs: { value: new Vector4() }, uBande: { value: 1 }, uB1: { value: new Vector2() } } });
+  const mCiel = new ShaderMaterial({ vertexShader: S.CIEL_V, fragmentShader: S.CIEL_F, depthTest: false, depthWrite: false, blending: NoBlending, uniforms: { uCamInv, uVille: { value: uVille }, uFond: { value: T.ville }, uHalo: { value: T.halo ?? null }, uHalA: { value: P.A.halo }, uAv: { value: new Vector4(P.A.ville) }, uTeinte: { value: V3(teinte) }, uVilleT: { value: new Vector3() }, uLueurs: { value: new Vector4() }, uBande: { value: 1 }, uB1: { value: new Vector2() } } });
   const fond = new Mesh(plein(), mCiel); fond.frustumCulled = false; fond.renderOrder = -2; sc.add(fond);
+  // La table a une lueur par groupe de feux ; la fin, une seule force pour toute la vallée.
+  const lueursA = cinq ? [0, 0, 0, 0] : J.etats.courant.lueurs;
   const miroir = 1.2, pts: number[] = [], co: number[] = [], qs: number[] = []; let gr = 11; const al = () => (gr = (gr * 16807) % 2147483647) / 2147483647;
-  const rs: number[] = [], fs: number[] = [], lum0: { x: number; y: number; h: number; c: number[]; r: number; rang: number; col: number; ordre: number }[] = [];
-  for (const [h, px, py, cr, cg, cb, rp, quartier] of LU.l) for (const m of [0, -1, 1]) { const x = m ? (m < 0 ? -px : 2 - px) : px; if (x >= 0.5 - miroir / 2 && x <= 0.5 + miroir / 2) lum0.push({ x, y: py, h, c: [cr, cg, cb], r: rp ?? LU.r![h], rang: 0, col: quartier ?? -1, ordre: 0 }); }
+  const rs: number[] = [], lum0: { x: number; y: number; h: number; c: number[]; r: number; rang: number }[] = [];
+  for (const [h, px, py, cr, cg, cb, rp] of LU.l) for (const m of [0, -1, 1]) { const x = m ? (m < 0 ? -px : 2 - px) : px; if (x >= 0.5 - miroir / 2 && x <= 0.5 + miroir / 2) lum0.push({ x, y: py, h, c: [cr, cg, cb], r: rp ?? LU.r![h], rang: 0 }); }
   // Le rang : du plus proche (bas de la vallée) au plus lointain. Le message le remonte, et chaque rythme en rallume un cinquième.
   [...lum0].map((l) => ({ l, k: l.y + (al() - 0.5) * 0.02 })).sort((a, b) => b.k - a.k).forEach(({ l }, i) => { l.rang = (i + 0.5) / lum0.length; });
   const rangH = [0, 1, 2, 3].map((h) => { const q = lum0.filter((l) => l.h === h); return q.reduce((a, l) => a + l.rang, 0) / Math.max(1, q.length); });
-  // Les cinq collines, de la plus proche à la plus lointaine : celles du fond s'il les donne, sinon cinq bandes de profondeur.
-  // Dans chacune, un rythme rallume un voisinage (un cinquième, d'un seul côté), et chaque coup un groupe de feux autour d'un point.
-  const cote = [2, 0, 4, 1, 3], collines = [0, 1, 2, 3, 4].map((c) => { const l = lum0.filter((q) => { if (q.col < 0) q.col = Math.min(4, Math.floor(q.rang * 5)); return q.col === c; }).sort((a, b) => a.x - b.x); l.forEach((q, i) => { const p = (i / l.length) * 5, g = Math.floor(p); q.ordre = (cote[(g + c * 2) % 5] + (p - g)) / 5; }); return l; });
-  const partH = [0, 1, 2].map((h) => { const q = lum0.filter((l) => l.h === h); return collines.map((_, c) => q.filter((l) => l.col === c).length / Math.max(1, q.length)); });
-  for (const { x, y, h, c, r: rl, rang, col, ordre } of lum0) { rs.push(rl, aire(rl)); fs.push(col, ordre); pts.push(x * 2 - 1, 1 - y * 2, 0); co.push(c[0], c[1], c[2], h);
+  for (const { x, y, h, c, r: rl, rang } of lum0) { rs.push(rl, aire(rl)); pts.push(x * 2 - 1, 1 - y * 2, 0); co.push(c[0], c[1], c[2], h);
     // Les quartiers tombent un par un, du plus lointain au plus proche.
     const quart = Math.floor(x * 7 + Math.sin(y * 40) * 0.6), hz = Math.abs(Math.sin(quart * 12.9 + h * 78.2)); qs.push(borne(0.04 + [0, 0.2, 0.42, 0.52][h] + hz * 0.3 + al() * 0.05, 0.03, 0.93), al(), rang); }
-  const gl = new BufferGeometry(); gl.setAttribute('position', new BufferAttribute(new Float32Array(pts), 3)); gl.setAttribute('aC', new BufferAttribute(new Float32Array(co), 4)); gl.setAttribute('aQ', new BufferAttribute(new Float32Array(qs), 3)); gl.setAttribute('aR', new BufferAttribute(new Float32Array(rs), 2)); gl.setAttribute('aF', new BufferAttribute(new Float32Array(fs), 2));
-  const mLum = new ShaderMaterial({ vertexShader: S.LUM_V, fragmentShader: S.LUM_F, transparent: true, depthTest: false, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneFactor, uniforms: { uCinq: { value: cinq ? 1 : 0 }, uCol: { value: [0, 1, 2, 3, 4].map(() => new Vector4(0, -1, -1, 0)) }, uVilleInv: { value: uVille.clone().invert() }, uCamVP, uK, uT, uCourant: { value: 1 }, uNiv: { value: -1 }, uEcl: { value: 0 }, uG: { value: new Vector2(-1, -1) }, uMont: { value: 0 }, uMontF: { value: 0 }, uLueurs: { value: V4(J.etats.courant.lueurs) }, uBande: mCiel.uniforms.uBande } });
-  const lum = new Points(gl, mLum); lum.frustumCulled = false; lum.renderOrder = -1; sc.add(lum);
+  const gl = new BufferGeometry(); gl.setAttribute('position', new BufferAttribute(new Float32Array(pts), 3)); gl.setAttribute('aC', new BufferAttribute(new Float32Array(co), 4)); gl.setAttribute('aQ', new BufferAttribute(new Float32Array(qs), 3)); gl.setAttribute('aR', new BufferAttribute(new Float32Array(rs), 2));
+  const mLum = new ShaderMaterial({ vertexShader: S.LUM_V, fragmentShader: S.LUM_F, transparent: true, depthTest: false, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneFactor, uniforms: { uVilleInv: { value: uVille.clone().invert() }, uCamVP, uK, uT, uCourant: { value: 1 }, uNiv: { value: -1 }, uEcl: { value: 0 }, uG: { value: new Vector2(-1, -1) }, uMont: { value: 0 }, uMontF: { value: 0 }, uLueurs: { value: V4(lueursA) }, uBande: mCiel.uniforms.uBande } });
+  const lum = new Points(gl, mLum); lum.frustumCulled = false; lum.renderOrder = -1; if (!cinq) sc.add(lum);
 
-  // ── Les anneaux de la vallée : seulement pour la fin ──
+  // ── La vallée de la fin : cinq collines peintes, leur scintillement et leurs anneaux ──
+  const uCol = { value: [0, 1, 2, 3, 4].map(() => new Vector3(0, -1, 0)) }, couches = Object.fromEntries([0, 1, 2, 3, 4].map((i) => [`uR${i}`, { value: T[`r${i}`] ?? null }])), uForce = { value: J.etats.courant.lueurs as unknown as number }, uDpr = { value: 1 };
+  let feux: { c: number; r: number; x: number; y: number }[] = [];
+  if (cinq) {
+    const u = mCiel.uniforms; fond.material = new ShaderMaterial({ vertexShader: S.CIEL_V, fragmentShader: S.VALLEE_F, depthTest: false, depthWrite: false, blending: NoBlending, uniforms: { uCamInv, uVille: u.uVille, uFond: u.uFond, uAv: u.uAv, uVilleT: u.uVilleT, uAr: { value: P.A.r }, uForce, uCol, uCollines: { value: T.collines }, uMont: mLum.uniforms.uMont, uMontF: mLum.uniforms.uMontF, ...couches } });
+    feux = (JSON.parse(await recu.get(feuxU)!.text()).l as number[][]).map(([c, r, x, y]) => ({ c, r, x, y }));
+    const q = new BufferGeometry(); q.setAttribute('position', new BufferAttribute(new Float32Array(feux.flatMap((f) => [f.x * 2 - 1, 1 - f.y * 2, 0])), 3)); q.setAttribute('aF', new BufferAttribute(new Float32Array(feux.flatMap((f) => [f.c, f.r, al()])), 3));
+    const o = new Points(q, new ShaderMaterial({ vertexShader: S.FEUX_V, fragmentShader: S.FEUX_F, transparent: true, depthTest: false, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneFactor, uniforms: { uVilleInv: mLum.uniforms.uVilleInv, uCamVP, uAr: { value: P.A.r }, uForce, uCol, uT, uDpr, ...couches } })); o.frustumCulled = false; o.renderOrder = -1; sc.add(o);
+  }
   const aN = new BufferAttribute(new Float32Array(ANNEAUX * 4), 4), ages = new Float32Array(ANNEAUX).fill(1); let prochain = 0; aN.setUsage(DynamicDrawUsage);
   if (cinq) { const q = new BufferGeometry(); q.setAttribute('position', new BufferAttribute(new Float32Array(ANNEAUX * 3), 3)); q.setAttribute('aN', aN); const o = new Points(q, new ShaderMaterial({ vertexShader: S.ANNEAU_V, fragmentShader: S.ANNEAU_F, transparent: true, depthTest: false, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneFactor, uniforms: { uVilleInv: mLum.uniforms.uVilleInv, uCamVP, uK } })); o.frustumCulled = false; o.renderOrder = -0.5; sc.add(o); }
-  /** Une colline répond : ses feux d'ordre a à b s'allument, brillent un instant, et un anneau part de leur centre. */
-  const allumer = (c: number, a: number, b: number, force: number, anneau: boolean) => {
-    const q = e.cols[c]; q.niv = Math.max(q.niv, b); q.g0 = a; q.g1 = b; q.ecl = force; if (!anneau) return;
-    const l = collines[c].filter((f) => f.ordre >= a && f.ordre <= b && f.x > 0.02 && f.x < 0.98); if (!l.length) return;
-    const n = prochain++ % ANNEAUX; ages[n] = 0; aN.setXYZW(n, (l.reduce((s, f) => s + f.x, 0) / l.length) * 2 - 1, 1 - (l.reduce((s, f) => s + f.y, 0) / l.length) * 2, 0, force * 0.5);
+  /** Une colline répond : son niveau passe à b (en rythmes, de 0 à 5), le quartier de ce rythme brille un instant, et un anneau part du coup k sur n. */
+  const allumer = (c: number, rythme: number, k: number, n: number, force: number, anneau: boolean) => {
+    const q = e.cols[c]; q.niv = Math.max(q.niv, rythme + (k + 1) / n); q.r = rythme; q.ecl = force; if (!anneau) return;
+    // Les coups se suivent de gauche à droite dans le quartier ; si le quartier est caché, l'anneau part de la colline.
+    const vus = (f: { x: number }) => (vue === 'M' ? f.x > 0.17 && f.x < 0.88 : f.x > 0.07 && f.x < 0.93), ici = feux.filter((f) => f.c === c && f.r === rythme && vus(f)), l = (ici.length > 2 ? ici : feux.filter((f) => f.c === c && vus(f))).sort((a, b) => a.x - b.x); if (!l.length) return;
+    const z = l.slice(Math.floor((l.length * k) / n), Math.max(Math.floor((l.length * k) / n) + 1, Math.floor((l.length * (k + 1)) / n))), m = prochain++ % ANNEAUX; ages[m] = 0; aN.setXYZW(m, (z.reduce((s, f) => s + f.x, 0) / z.length) * 2 - 1, 1 - (z.reduce((s, f) => s + f.y, 0) / z.length) * 2, 0, force * 0.5);
   };
 
   // ── Flamme et poussière ──
@@ -146,7 +154,7 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
   const cam = new PerspectiveCamera(30, 1, 0.03, 60), dep = R.depart[vue], matN = new Matrix4().fromArray(J.nkul), but0 = V3(dep.cible).applyMatrix4(matN), ptF = { grave: V3(R.frappe.grave).applyMatrix4(matN), aigu: V3(R.frappe.aigu).applyMatrix4(matN) };
   const e = { courant: 1, courantV: 1, entree: 0, lettres: -1, flamme: 1, px: 0, py: 0, lx: 0, ly: 0, msg: -1, msgF: 0, choc: 0, aube: 0, niveau: 0, ral: 0, ralV: 0, eclat: 0, g0: -1, g1: -1, ecran: 0, ecranV: 0,
     /** La fin : les cinq collines, l'onde qui passe de l'une à l'autre, la porte derrière nous, et le mode sans mouvement. */
-    cols: [0, 1, 2, 3, 4].map(() => ({ niv: 0, vu: 0, g0: -1, g1: -1, ecl: 0 })), monte: 0, monteF: 0, porte: 0, porteV: 0, calme: false };
+    cols: [0, 1, 2, 3, 4].map(() => ({ niv: 0, vu: 0, r: -1, ecl: 0 })), monte: 0, monteF: 0, porte: 0, porteV: 0, calme: false };
   if (cinq) Object.assign(e, { courant: 0, courantV: 0, entree: 1, aube: 1, lettres: 99 });
   let L = 1, H = 1, dpr = 1, essai = 0, libre = true;
   const plafond = () => Math.min(devicePixelRatio || 1, 2);
@@ -156,10 +164,10 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
   /** Champ vertical : le cadre du rendu couvre l'écran sans jamais montrer son bord. */
   const champRepos = () => {
     const t = Math.tan(champDe(C) / 2), ra = L / H; // Un peu moins large que prévu (16:10) : on élargit le champ, la marge des rendus le permet.
-    return 2 * Math.atan(ra >= C.ratio ? (t * C.ratio) / ra : vue === 'K' ? t * Math.min(1.09, C.ratio / ra) : t); };
+    return 2 * Math.atan(ra >= C.ratio ? (t * C.ratio) / ra : vue === 'K' ? t * Math.min(1.09, C.ratio / ra) : cinq ? t * F.largeM : t); };
   /** Sur ordinateur, le tambour cache 9 % des lettres, quelle que soit la forme de l'écran. */
   function caler(h: HTMLElement) {
-    if (vue !== 'K') return; const q = new PerspectiveCamera(champRepos() * 57.29578, L / H, 0.05, 50); q.position.copy(oeil); q.lookAt(cible); q.updateMatrixWorld();
+    if (vue !== 'K' || cinq) return; const q = new PerspectiveCamera(champRepos() * 57.29578, L / H, 0.05, 50); q.position.copy(oeil); q.lookAt(cible); q.updateMatrixWorld();
     const ys = [-0.35, -0.15, 0.05, 0.25].map((x) => { let y = Infinity; for (let k = 0; k < 40; k++) { const t = (k / 40) * 6.2832; y = Math.min(y, (0.5 - new Vector3(x, 0.14 * Math.sin(t), -0.185 * Math.cos(t)).applyMatrix4(matN).project(q).y * 0.5) * H); } return y; }), bord = Math.min(...ys);
     const i = h.querySelector('i')!, st = getComputedStyle(i), c = document.createElement('canvas').getContext('2d')!; c.font = `800 condensed ${st.fontSize} "Bricolage Grotesque Variable"`; const m = c.measureText('P'), r = i.getBoundingClientRect(), base = r.top + (r.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
     const top = h.getBoundingClientRect().top + bord + 0.09 * m.actualBoundingBoxAscent - base; h.style.top = `${top.toFixed(1)}px`;
@@ -223,12 +231,11 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
     const vac = fige ? 1 : 1 + 0.035 * n1(t * 1.7) + 0.02 * n1(t * 5.3) + 0.012 * n1(t * 11); mFl.uniforms.uF.value = vac * e.flamme; mFl.uniforms.uP.value = fige ? 1 : (0.96 + 0.05 * n1(t * 2.3)) * Math.max(0.05, e.flamme);
     // À l'ouverture, la lampe est seule ; le ciel et la ville se lèvent pendant le recul.
     const au = doux(e.aube); dose.set(mix(B.ciel, A.ciel, k) * mix(0.12, 1, au), mix(B.porte, A.porte, Math.max(doux((c - 0.12) / 0.3), doux(e.porteV))) * au, mix(1.05, mix(B.lampe, A.lampe, k), au) * vac * e.flamme); com.uB.value = fige ? 0 : borne(0.38 + 0.34 * n1(t * 1.3) + 0.2 * n1(t * 3.7) + e.lx * 0.3);
-    for (let i = 0; i < 3; i++) mCiel.uniforms.uVilleT.value.setComponent(i, mix(B.ville[i], A.ville[i], k) * mix(0.05, 1, au)); lueurs.set(...(A.lueurs as [number, number, number, number])).multiplyScalar(au); (mLum.uniforms.uLueurs.value as Vector4).copy(lueurs);
+    for (let i = 0; i < 3; i++) mCiel.uniforms.uVilleT.value.setComponent(i, mix(B.ville[i], A.ville[i], k) * mix(0.05, 1, au)); lueurs.set(...(lueursA as [number, number, number, number])).multiplyScalar(au); (mLum.uniforms.uLueurs.value as Vector4).copy(lueurs);
     const on = (a: number, h: number) => Math.max(doux((c - a) / 0.3), doux((e.niveau - rangH[h] + 0.12) / 0.2)); mCiel.uniforms.uLueurs.value.set(lueurs.x * on(0.6, 0), lueurs.y * on(0.4, 1), lueurs.z * on(0.1, 2), 0);
     if (cinq) {
       // Sans mouvement, les feux montent en fondu ; sinon chaque coup les allume net.
-      e.porteV += (e.porte - e.porteV) * (1 - Math.exp(-dt * 2.2)); e.cols.forEach((q, i) => { q.vu = e.calme ? q.vu + (q.niv - q.vu) * (1 - Math.exp(-dt * 2.5)) : q.niv; q.ecl = Math.max(0, q.ecl - dt / R.eclat); (mLum.uniforms.uCol.value as Vector4[])[i].set(q.vu, q.g0, q.g1, e.calme ? 0 : Math.min(1, q.ecl * 1.6)); });
-      const part = (h: number) => partH[h].reduce((s, p, i) => s + p * e.cols[i].vu, 0); mCiel.uniforms.uLueurs.value.set(lueurs.x * part(0), lueurs.y * part(1), lueurs.z * part(2), 0);
+      e.porteV += (e.porte - e.porteV) * (1 - Math.exp(-dt * 2.2)); e.cols.forEach((q, i) => { q.vu = q.vu + (q.niv - q.vu) * (1 - Math.exp(-dt * (e.calme ? 2.5 : 16))); q.ecl = Math.max(0, q.ecl - dt / R.eclat); uCol.value[i].set(q.vu, q.r, e.calme ? 0 : Math.min(1, q.ecl * 1.6)); }); uDpr.value = dpr;
       for (let i = 0; i < ANNEAUX; i++) { if (ages[i] < 1) ages[i] = Math.min(1, ages[i] + dt / 0.9); aN.setZ(i, ages[i]); if (ages[i] >= 1) aN.setW(i, 0); } aN.needsUpdate = true;
     }
     e.eclat = Math.max(0, e.eclat - dt / R.eclat); const u = mLum.uniforms; u.uCourant.value = c; u.uNiv.value = e.niveau > 0 ? e.niveau : -1; u.uEcl.value = Math.min(1, e.eclat * 1.6); u.uG.value.set(e.g0, e.g1);
@@ -244,7 +251,10 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
     // Caméra : un seul mouvement, de la frise à la table. Puis elle respire.
     const q = e.entree, s = doux(q) * 0.55 + (1 - (1 - q) ** 3) * 0.45, d0 = oeil.clone().lerp(but0, dep.avance), pos = d0.lerp(oeil, s), vise = but0.clone().add(new Vector3(dep.dx, 0, 0)).lerp(cible, 1 - (1 - s) ** 1.5), droite = new Vector3().crossVectors(vise.clone().sub(pos), new Vector3(0, 1, 0)).normalize(), calme = 0.12 + 0.88 * s;
     if (!fige) { pos.addScaledVector(droite, (e.lx * 0.055 + 0.006 * n1(t * 0.31)) * calme); pos.y += (-e.ly * 0.03 + 0.004 * n1(t * 0.27 + 9)) * calme; vise.y += e.choc * 0.0018 * Math.sin(t * 60); }
-    cam.position.copy(pos); cam.lookAt(vise); const a0 = Math.log(Math.tan((dep.champ / 2) / 57.29578) * Math.min(1, C.ratio / (L / H))), a1 = Math.log(Math.tan(champRepos() / 2)); const tanV = Math.exp(mix(a0, a1, s)); cam.fov = 2 * Math.atan(tanV) * 57.29578; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.position.copy(pos); cam.lookAt(vise); const a0 = Math.log(Math.tan((dep.champ / 2) / 57.29578) * Math.min(1, C.ratio / (L / H))), a1 = Math.log(Math.tan(champRepos() / 2)); const tanV = Math.exp(mix(a0, a1, s)); cam.fov = 2 * Math.atan(tanV) * 57.29578; cam.updateProjectionMatrix();
+    // La fin, au téléphone : le cadre glisse un peu à droite, pour garder les deux points de frappe.
+    if (cinq && vue === 'M') { cam.projectionMatrix.elements[8] += F.decaleM / (L / H / C.ratio) * 2 / F.largeM; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
+    cam.updateMatrixWorld();
     uCamInv.value.multiplyMatrices(new Matrix4().extractRotation(cam.matrixWorld), cam.projectionMatrixInverse); uCamVP.value.multiplyMatrices(cam.projectionMatrix, new Matrix4().extractRotation(cam.matrixWorld).invert());
     const ech = (H / (2 * tanV)) * ((2 * tanK) / 540); uK.value = ech * dpr; mP.uniforms.uK.value = (H * dpr) / 900; mP.uniforms.uLa.value = e.flamme * doux((q - 0.3) / 0.7);
     const pf = flamme.clone().add(new Vector3(0, 0.02, 0)).project(cam); mFin.uniforms.uFl.value.set(pf.x * 0.5 + 0.5, pf.y * 0.5 + 0.5, Math.max(ech, 0.1), dose.z / 1); const tr = Math.tan(champDe(C) / 2); mFin.uniforms.uCadre.value.set(0.5, 0.5, (L / H) * tanV / (tr * Math.min(C.ratio, vue === 'M' ? L / H : 9)), tanV / tr).multiply(new Vector4(1, 1, mix(0.0, 1, s) || 0.001, mix(0.0, 1, s) || 0.001));

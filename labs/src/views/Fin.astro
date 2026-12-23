@@ -1,6 +1,6 @@
 ---
 // Essai de la fin du voyage, « Les collines répondent » : hors menu, non indexée.
-// Mêmes images que la table en attendant celles de l'artiste (option `dossier` de creerTable).
+// Images et ville dans public/fin (option `dossier` de creerTable).
 import '../styles/global.css';
 import '../styles/table.css';
 import Logo from '../components/Logo.astro';
@@ -37,12 +37,11 @@ const d = t[lang], m = d.mot, x = m.fin, autre = lang === 'fr' ? 'en' : 'fr';
       <p id="consigne" class="quand" role="status" data-battez={x.battez} data-relais={x.relais} data-encore={x.encore} data-plein={x.plein}>{x.battez}</p>
       <button type="button" id="eteindre" hidden>{x.eteindre}</button>
       <div class="t-bas quand">
-        <p class="t-sous">{m.finTexte}</p>
         <p class="t-statut">{m.statut}</p>
       </div>
       <!-- Là depuis le début, dans l'ombre : quand la vallée est rallumée, ils prennent la lumière. -->
       <div class="f-suite quand">
-        <button type="button" id="passer" data-url={href(lang, '/')} data-fait={m.copie}><span aria-live="polite">{m.passer}</span></button>
+        <p id="fin-texte" class="sr-only">{m.finTexte}</p><button type="button" id="passer" aria-describedby="fin-texte" data-url={href(lang, '/')} data-fait={m.copie}><span aria-live="polite">{m.passer}</span></button>
         <a href={href(lang, '/contact')}>{d.nav.contact}</a>
       </div>
     </main>
@@ -55,7 +54,12 @@ const d = t[lang], m = d.mot, x = m.fin, autre = lang === 'fr' ? 'en' : 'fr';
 <style is:global>
   /* L'attente : une flamme seule. Puis la nuit se lève autour d'elle. */
   .fin { --fx: 50%; --fy: 62%; } .fin .feu { opacity: 1; } .fin #charge { transition: opacity 0.8s; } .fin.vivante #charge { display: block; opacity: 0; pointer-events: none; }
-  .fin #consigne { z-index: 4; }
+  .fin #consigne { z-index: 4; left: 50%; } .fin #eteindre { left: 50%; }
+  /* Le titre tient dans le ciel, au-dessus de l'horizon ; le statut dans le coin droit, à côté du tambour. */
+  @media (min-aspect-ratio: 85/100) {
+    .fin .t-titre { top: 9.5svh; font-size: min(14.4vw, 25.5svh); } .fin .t-bas { left: auto; right: 0; width: auto; max-width: 11.5vw; min-width: 8.6em; padding: 0 var(--marge) max(14px, 2.2svh) 0; text-align: right; } .fin .t-bas::before { left: -6vw; right: -8vw; width: auto; height: 26svh; bottom: -12svh; }
+    .fin .t-tambour { inset: 74% 13% 0 15%; }
+  }
   .f-suite { position: fixed; z-index: 6; top: 14px; right: calc(var(--marge) + 104px); display: flex; gap: 10px; }
   .f-suite > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 99px; border: 1.5px solid rgb(243 238 230 / 0.38); background: rgb(13 10 8 / 0.5); color: var(--ivoire); font-weight: 650; font-size: 1rem; white-space: nowrap; transition: background-color 0.9s, color 0.9s, border-color 0.9s, box-shadow 0.9s, opacity 0.4s; }
   .f-suite > :hover { border-color: var(--ivoire); background: rgb(13 10 8 / 0.8); }
@@ -64,10 +68,11 @@ const d = t[lang], m = d.mot, x = m.fin, autre = lang === 'fr' ? 'en' : 'fr';
   #eteindre, #avec-son { position: fixed; z-index: 6; min-height: 44px; padding: 0 18px; border-radius: 99px; font-weight: 650; font-size: 1rem; white-space: nowrap; animation: prendre 0.5s; } :is(#eteindre, #avec-son)[hidden] { display: none; }
   #eteindre { left: 53%; top: 95.5svh; translate: -50% -50%; background: rgb(13 10 8 / 0.62); color: var(--ivoire); } #eteindre:hover { background: rgb(13 10 8 / 0.9); }
   #avec-son { right: var(--marge); top: 66px; background: var(--ivoire); color: var(--ebene); border-radius: 22px 6px 22px 22px; }
+  @media (min-aspect-ratio: 85/100) { #avec-son { right: calc(var(--marge) * 0.6); padding: 0 14px; font-size: 0.94rem; } }
   .fixe :is(#eteindre, #avec-son, #son) { display: none; }
   @media (max-aspect-ratio: 85/100) {
     .f-suite { top: auto; left: 14px; right: 14px; bottom: calc(max(12px, 1.6svh) + 1.9rem); } .f-suite > * { flex: 1; justify-content: center; padding: 0 10px; background: rgb(13 10 8 / 0.62); }
     .fin #consigne, .fin.defile #consigne { bottom: calc(max(12px, 1.6svh) + 1.9rem + 58px); } #eteindre { left: 50%; top: auto; bottom: calc(max(12px, 1.6svh) + 1.9rem + 54px); translate: -50% 0; }
-    .fin .t-sous { display: none; } .fin .t-bas::before { bottom: -9svh; height: 24svh; } #avec-son { right: 10px; top: 58px; }
+    .fin .t-titre { top: 10svh; font-size: min(24vw, 12.2svh); } .fin .t-bas::before { bottom: -9svh; height: 24svh; } #avec-son { right: 10px; top: 58px; }
   }
 </style>
