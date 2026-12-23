@@ -8,8 +8,8 @@ export const R = {
   coupure: 0.85, retour: 1.1,
   /** Le jeu : silence qui clôt un rythme, trajet de l'onde jusqu'à la colline, éclat d'un coup, rythmes pour tout rallumer. */
   silence: 0.9, coupsMax: 6, trajet: 0.9, eclat: 0.18, rythmes: 5, texteReponse: 0.6,
-  /** true : l'ouverture ne garde que la réponse de la colline la plus proche. À activer quand la fin sera en place. */
-  uneReponse: false,
+  /** L'ouverture ne garde que la réponse de la colline la plus proche : les cinq rythmes sont le jeu de la fin. */
+  uneReponse: true,
   /** Les mailloches pendant un rythme : hauteur au-dessus de la lèvre (m), attente après le dernier coup, durée et arc du seul retour.
    *  Vue du téléphone, la mailloche grave repose derrière le flanc du tambour : avec 5 cm elle traverserait le bois. */
   tenue: 0.06, attente: 0.9, retourM: 0.4, arcM: 0.05, arcGraveM: 0.13,
@@ -25,6 +25,10 @@ export const F = {
   /** Si personne ne joue : le tambour bat la phrase du site. [instant, voix (0 grave, 1 aigu), force] */
   attente: 4, reprise: 9, phrase: [[0, 0, 1], [0.46, 1, 0.7], [0.72, 1, 0.7], [1.18, 0, 0.9]],
   eteindre: 1.2,
+  /** La vague : durée de la traversée, épaisseur de la première bande (px pour 720 de haut), délai minimal entre deux, force à chaque rythme. */
+  vague: 1.9, epais: 82, vagueMin: 0.5, forces: [0.9, 0.95, 1, 1.05, 1.75],
+  /** Le relais : temps d'une colline du pied à la crête, et fin de course du front (feux, puis brume). */
+  front: 0.62, frontFin: 1.6,
   /** Au téléphone : champ élargi dans la marge des passes, et décalage vers la droite (part de la largeur du cadre rendu). */
   largeM: 1.08, decaleM: 0.03,
 };

@@ -30,7 +30,11 @@ void main(){
   if(uSansOn>.5){float d0=seg(vM,uR0a,uR0b),d1=seg(vM,uR1a,uR1b);float s=mix(uLeves.y,uLeves.x,smoothstep(-.018,.018,d1-d0));if(s>0.)la=mix(la,hdr(texture2D(uSans,uv).rgb,uA.z),s);}
   float al=mix(texture2D(uAlpha,uv).r,1.,uOpaque);
   vec3 alb=(ci/max(uDose.x,.3)*2.+la*.4);alb=.25*alb/(max(alb.r,max(alb.g,alb.b))+.05);
-  if(uMob>.5){vec3 L=uFlamme-vM;float n=.35+.65*max(0.,dot(normalize(vN),normalize(L)));la*=mix(1.,clamp(n*.30/(dot(L,L)+.08),.75,1.8),uLeve);}
+  if(uMob>.5&&(uv.y<.01||uv.x<.01||uv.x>.99)){
+    // Sa place au repos est hors de l'image rendue : même bois que le tambour, éclairé directement par la lampe.
+    vec3 L=uFlamme-vM,N=normalize(vN);float dl=dot(L,L),f=.10+.90*max(0.,dot(N,normalize(L))),v=.88+.12*sin(vM.x*210.+sin(vM.y*90.)*2.+vM.z*160.);
+    vec3 bo=vec3(.62,.185,.045)*v;la=bo*f*.34/(dl+.12);ci=bo*vec3(.16,.22,.34)*(.4+.6*max(0.,N.y));po=vec3(0.);alb=bo*.3;}
+  else if(uMob>.5){vec3 L=uFlamme-vM;float n=.35+.65*max(0.,dot(normalize(vN),normalize(L)));la*=mix(1.,clamp(n*.30/(dot(L,L)+.08),.75,1.8),uLeve);}
   else if(uCapO>0.)la*=1.-.86*uCapO*ombre(vM);
   vec3 c=ci*uDose.x+po*uDose.y+la*uDose.z;
   // La lueur du téléphone, rendue à part : elle ne vacille pas avec la flamme.
@@ -88,6 +92,11 @@ export const AGX = /* glsl */ `vec3 agx(vec3 x){
   vec3 y=clamp(15.5*x4*x2-40.14*x4*x+31.96*x4-6.868*x2*x+.4298*x2+.1191*x-.00232,0.,1.);float l=dot(y,vec3(.2126,.7152,.0722));y=pow(y,vec3(uEtal.y));l=pow(l,uEtal.y);y=l+uEtal.z*(y-l);return clamp(Mi*y,0.,1.);}`;
 export const FINAL_F = /* glsl */ `
 precision highp float;uniform sampler2D uS,uTitre;uniform vec2 uR;uniform vec4 uEtal,uFl,uTi;uniform vec3 uFlC;uniform float uGrain,uT,uLettres,uChaud,uNoir,uTOn,uBan,uNuitT,uRal,uEteint;uniform vec2 uBa;uniform vec4 uCadre;varying vec2 v;
+#ifdef VAGUE
+// La vague de « Passe le mot » : trois bandes franches, nées du coup. Ici, dans le ciel : elle ondule et découpe les lettres. Sur la terre, voir VALLEE_F.
+uniform vec4 uVag[VAGUE];uniform float uCoupe[VAGUE];uniform sampler2D uRelief;uniform float uEpais;varying vec4 vP;
+float terre(vec2 q,float n){return texture2D(uRelief,vec2((clamp(q.x,.004,.996)+n)/3.,q.y)).r;}
+#endif
 ${AGX}
 float hz(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){vec4 s=texture2D(uS,v);vec3 c=max(s.rgb,0.)*uEtal.x;
@@ -96,40 +105,68 @@ void main(){vec4 s=texture2D(uS,v);vec3 c=max(s.rgb,0.)*uEtal.x;
   vec2 f=(v-uCadre.xy)*uCadre.zw+.5;c*=1.-uEtal.w*(pow(f.x-.5,2.)*1.1+pow(f.y-.5,2.));
   // Derrière le titre, la ville baisse d'un tiers : les lettres gardent leurs contours.
   float by=1.-v.y;c*=1.-.32*uBan*(1.-.8*uNuitT)*(1.-s.a)*smoothstep(uBa.x-.07,uBa.x+.01,by)*smoothstep(uBa.y+.07,uBa.y-.01,by);
-  vec3 o=agx(c);
-  if(uTOn>.5){vec2 t=(vec2(v.x,1.-v.y)*uR-uTi.xy)/uTi.zw;if(t.x>0.&&t.y>0.&&t.x<1.&&t.y<1.){vec4 e=texture2D(uTitre,vec2(t.x,1.-t.y));float n=e.g/max(e.r,.01)*32.;float k=clamp((uLettres-n)*.55+.0,0.,1.);
+  vec3 o=agx(c);vec2 dep=vec2(0.);float M=0.,Ml=0.;vec3 bleu=vec3(0.);
+#ifdef VAGUE
+  {vec2 p=vec2(v.x,1.-v.y)*uR,q=vP.xy/vP.w*.5+.5;float U=uR.y/720.,ciel=terre(q,2.),aa=1.1,li=0.;
+  for(int i=0;i<VAGUE;i++){vec4 w=uVag[i];if(w.w<=0.||w.z>=1.)continue;vec2 e=p-w.xy;float d=length(e),r=length(uR)*.86*(1.-pow(1.-w.z,1.9));
+    float x=r-d,xt=x,t=max(uEpais*U*w.w*pow(1.-w.z,.9),1.5),f=smoothstep(1.,.80,w.z);
+    float b=smoothstep(-aa,aa,xt)*smoothstep(-aa,aa,t-xt),b0=b;b=max(b,smoothstep(-aa,aa,xt-t*1.4)*smoothstep(-aa,aa,t*1.95-xt));b=max(b,smoothstep(-aa,aa,xt-t*2.35)*smoothstep(-aa,aa,t*2.55-xt));
+    // Ml : ce qui découpe les lettres. Coups rapprochés : la grande bande seule, pour ne pas les faire clignoter.
+    M=max(M,b*f);Ml=max(Ml,mix(b0,b,uCoupe[i])*f);li=max(li,b*f*smoothstep(t*.16,0.,xt));
+    dep+=e/max(d,1.)*sin(clamp(x/(90.*U),-3.14,3.14))*exp(-x*x/(13000.*U*U))*46.*U*min(w.w,1.7)*pow(1.-w.z,.7)*mix(.6,1.,uCoupe[i]);}
+  dep/=1.+length(dep)/(150.*U);
+  // Vers le haut, l'élan est court : une lettre ne passe jamais sous les boutons.
+  if(dep.y>0.)dep.y/=1.+dep.y/(9.*U);
+  // Un bleu Droplet un peu plus sombre, le vrai sur le bord d'attaque : le passage d'une bande ne fait pas un éclair.
+  M*=(1.-s.a)*ciel;Ml*=(1.-s.a)*ciel;bleu=mix(vec3(.027,.322,.816),vec3(.039,.424,1.),li);
+  o=mix(o,bleu,M*(.84+.16*li));}
+#endif
+  if(uTOn>.5){vec2 t=(vec2(v.x,1.-v.y)*uR+dep-uTi.xy)/uTi.zw;if(t.x>0.&&t.y>0.&&t.x<1.&&t.y<1.){vec4 e=texture2D(uTitre,vec2(t.x,1.-t.y));float n=e.g/max(e.r,.01)*32.;float k=clamp((uLettres-n)*.55+.0,0.,1.);
     vec3 iv=vec3(.953,.933,.902),ch=mix(vec3(1.,.698,.42),iv,smoothstep(0.,.45,v.x));vec3 q=mix(iv,ch,uChaud);q=mix(vec3(1.,.55,.2),q,smoothstep(.0,1.,k));
     // Ville éteinte : seule la lampe éclaire les lettres. Chaque rythme en rallume deux.
     float ra=clamp(uRal-n,0.,1.);// Éteinte, une lettre garde son contour : elle se lit, et la ville se voit au travers.
     vec2 px=2.1/uTi.zw;float mi=1.;for(int i=0;i<8;i++){float a=float(i)*.7854;mi=min(mi,texture2D(uTitre,vec2(t.x,1.-t.y)+vec2(cos(a),sin(a))*px).r);}float tr=e.r*(1.-mi);
-    float op=mix(1.,mix(mix(.95,max(uEteint,.82*tr),smoothstep(.10,.45,v.x)),1.,ra),uNuitT);o=mix(o,q,e.r*smoothstep(0.,.55,k)*op*(1.-s.a));}}
+    float op=mix(1.,mix(mix(.95,max(uEteint,.82*tr),smoothstep(.10,.45,v.x)),1.,ra),uNuitT);
+    // Dans une bande, la lettre s'inverse : ivoire si elle était éteinte, nuit si elle était allumée.
+    float ins=smoothstep(.45,.62,mix(mix(.95,uEteint,smoothstep(.10,.45,v.x)),1.,ra));q=mix(q,mix(iv,vec3(.035,.055,.13),ins),Ml);op=mix(op,1.,Ml);
+    o=mix(o,q,e.r*smoothstep(0.,.55,k)*op*(1.-s.a));}}
   float l=(o.r+o.g+o.b)/3.;o+=(hz(v*uR+fract(uT)*61.)+hz(v*uR+fract(uT)*37.+7.)-1.)*2.2*uGrain*(.35+2.6*l*(1.-l));
   gl_FragColor=vec4(o*uNoir,1.);}`;
-
-// Les anneaux de la fin : un par coup entendu dans la vallée, tous dans un seul appel de dessin. aN : place dans le fond, âge (0 à 1), force.
-export const ANNEAU_V = 'attribute vec4 aN;uniform mat4 uVilleInv,uCamVP;uniform float uK;varying float vA,vF,vP;void main(){vA=aN.z;vF=aN.w;vec4 w=uVilleInv*vec4(aN.xy,1.,1.);gl_Position=uCamVP*vec4(w.xyz/w.w,0.);gl_Position.z=gl_Position.w*.9999;gl_PointSize=2.*uK*mix(8.,70.,1.-pow(1.-vA,2.));vP=gl_PointSize;if(vF<=0.)gl_Position=vec4(9.,9.,9.,1.);}';
-export const ANNEAU_F = 'precision highp float;varying float vA,vF,vP;void main(){float d=length(gl_PointCoord-.5)*2.;float l=max(.045,3./vP);float a=exp(-pow((d-.86)/l,2.))+.10*smoothstep(.9,.2,d);gl_FragColor=vec4(vec3(.02,.24,1.)*a*vF*pow(1.-vA,1.6)*smoothstep(1.,.96,d),0.);}';
 
 // La ville de la fin, peinte par l'artiste : le lieu sans lampe, plus ce que chaque rythme ajoute (lampes, sol éclairé, brume).
 // Chaque pixel attend le tour de sa colline. uCol : niveau (0 à 5 rythmes), rythme en cours, éclat ; une valeur par colline.
 export const VALLEE_F = /* glsl */ `
-precision highp float;uniform sampler2D uFond,uR0,uR1,uR2,uR3,uR4,uCollines;uniform vec4 uAv;uniform vec3 uVilleT,uCol[5];uniform float uAr,uForce,uMont,uMontF;varying vec4 vP;
+precision highp float;uniform sampler2D uFond,uR0,uR1,uR2,uR3,uR4,uCollines;uniform vec4 uAv;uniform vec3 uVilleT,uCol[5];uniform vec2 uFr[5];uniform vec4 uVag[VAGUE];uniform vec2 uR;uniform sampler2D uRelief;uniform float uAr,uForce,uDpr,uEpais;varying vec4 vP;
+// Une bande de lumière : vive au bord d'attaque, puis une traînée qui s'éteint. e : fondu du bord, l : longueur.
+float bande(float x,float l,float e){return smoothstep(-e,e,x)*exp(-max(x,0.)/l*2.6)*smoothstep(l*1.6,l,x);}
 ${HDR}
 void main(){vec2 uv=vP.xy/vP.w*.5+.5;uv.x=1.-abs(mod(uv.x,2.)-1.);
   vec3 a=texture2D(uCollines,vec2(min(uv.x*.5,.4985),uv.y)).rgb;float p[5];p[0]=a.r;p[1]=a.g;p[2]=a.b;p[3]=texture2D(uCollines,vec2(max(.5015,.5+uv.x*.5),uv.y)).r;p[4]=max(0.,1.-p[0]-p[1]-p[2]-p[3]);
-  float l[5];float b=0.;for(int i=0;i<5;i++)l[i]=0.;
-  for(int c=0;c<5;c++){vec3 q=uCol[c];for(int i=0;i<5;i++){float f=float(i);l[i]+=p[c]*clamp(q.x-f,0.,1.)*(1.+1.1*q.z*step(abs(q.y-f),.5));}
-    b+=p[c]*exp(-pow((uMont*5.-float(c)-.5)*1.5,2.));}
   vec3 r0=hdr(texture2D(uR0,uv).rgb,uAr),r1=hdr(texture2D(uR1,uv).rgb,uAr),r2=hdr(texture2D(uR2,uv).rgb,uAr),r3=hdr(texture2D(uR3,uv).rgb,uAr),r4=hdr(texture2D(uR4,uv).rgb,uAr);
-  // L'onde passe : les fenêtres encore éteintes prennent un instant le bleu du message.
+  float s=texture2D(uRelief,vec2(clamp(uv.x,.004,.996)/3.,uv.y)).r,ciel=texture2D(uRelief,vec2((clamp(uv.x,.004,.996)+2.)/3.,uv.y)).r;
+  float bord=texture2D(uRelief,vec2((clamp(uv.x,.004,.996)+1.)/3.,uv.y)).r;
+  float l[5];float b=0.;for(int i=0;i<5;i++)l[i]=0.;
+  // Le relais : un front bleu gravit chaque colline à son tour. Derrière lui les feux s'allument, puis la brume.
+  for(int c=0;c<5;c++){vec3 q=uCol[c];float fr=uFr[c].x,x=fr-s;
+    for(int i=0;i<5;i++){float f=float(i),la=step(abs(q.y-f),.5);vec3 k=i==0?r0:i==1?r1:i==2?r2:i==3?r3:r4;float vif=clamp(dot(k,vec3(.4))*2.2,0.,1.);
+      l[i]+=p[c]*clamp(q.x-f,0.,1.)*(1.+.8*q.z*la)*mix(1.,smoothstep(.10,mix(.62,.24,vif),x),la);}
+    float e=max(.012,1.6*fwidth(s));b+=p[c]*(bande(x,.30,e)+.5*bande(x-.34,.20,e)+.28*bande(x-.60,.14,e))*uFr[c].y*mix(.5,1.,bord)*smoothstep(.03,.30,bord);}
+  // La vague de la frappe, couchée sur les pentes : chaque pente la retarde de son pied à sa crête, et les crêtes la cachent.
+  {vec2 z=vec2(gl_FragCoord.x/uDpr,uR.y-gl_FragCoord.y/uDpr);float U=uR.y/720.;
+  for(int i=0;i<VAGUE;i++){vec4 w=uVag[i];if(w.w<=0.||w.z>=1.)continue;float r=length(uR)*.86*(1.-pow(1.-w.z,1.9)),x=r-length(z-w.xy)-(s-.45)*.12*uR.y,t=max(uEpais*U*w.w*pow(1.-w.z,.9)*1.1,2.),e=max(1.6,1.3*fwidth(x));
+    b+=(bande(x,t,e)+.55*bande(x-t*1.25,t*.7,e)+.3*bande(x-t*2.1,t*.45,e))*smoothstep(1.,.8,w.z)*.8*smoothstep(.02,.85,bord);}}
+  b*=1.-ciel;
+  // Sous le front, les fenêtres encore éteintes prennent un instant le bleu du message.
   float t=dot(r0+r1+r2+r3+r4,vec3(.33));
-  vec3 c=hdr(texture2D(uFond,uv).rgb,uAv.x)*uVilleT+uForce*(r0*l[0]+r1*l[1]+r2*l[2]+r3*l[3]+r4*l[4])*(1.-.5*b*uMontF)+vec3(.03,.24,1.)*t*b*uMontF*1.1;gl_FragColor=vec4(c,0.);}`;
+  // Le grain du terrain : arbres, chemins et replis accrochent le bleu ; la brume le diffuse.
+  vec3 fo=texture2D(uFond,uv).rgb;float gr=pow(clamp(dot(fo,vec3(.33))/max(dot(texture2D(uFond,uv,5.).rgb,vec3(.33)),.01),.35,1.8),2.6);
+  vec3 c=hdr(texture2D(uFond,uv).rgb,uAv.x)*uVilleT+uForce*(r0*l[0]+r1*l[1]+r2*l[2]+r3*l[3]+r4*l[4])*(1.-.4*min(b,1.))+b*(vec3(.001,.026,.24)*(.10+.42*gr+3.2*dot(fo,vec3(.33)))+vec3(.02,.26,1.25)*min(t*1.7,2.2));gl_FragColor=vec4(c,0.);}`;
 
-// Le scintillement : les lampes sont déjà peintes, on n'ajoute que leur variation (en plus ou en moins). aF : colline, rythme, hasard.
+// Le scintillement : les lampes sont déjà peintes, on n'ajoute que leur variation (surtout en plus : en moins, une lampe trop fine deviendrait un point noir). aF : colline, rythme, hasard.
 export const FEUX_V = /* glsl */ `
-attribute vec3 aF;uniform mat4 uVilleInv,uCamVP;uniform sampler2D uR0,uR1,uR2,uR3,uR4;uniform vec3 uCol[5];uniform float uAr,uForce,uT,uDpr;varying vec3 vC;
+attribute vec3 aF;uniform mat4 uVilleInv,uCamVP;uniform sampler2D uR0,uR1,uR2,uR3,uR4;uniform vec3 uCol[5];uniform vec2 uFr[5];uniform float uAr,uForce,uT,uDpr;varying vec3 vC;
 ${HDR}
 void main(){vec2 u=position.xy*.5+.5;float i=aF.y;vec3 k=i<.5?textureLod(uR0,u,0.).rgb:i<1.5?textureLod(uR1,u,0.).rgb:i<2.5?textureLod(uR2,u,0.).rgb:i<3.5?textureLod(uR3,u,0.).rgb:textureLod(uR4,u,0.).rgb;
-  float l=clamp(uCol[int(aF.x+.5)].x-i,0.,1.);float s=sin(uT*(1.1+aF.z*2.7)+aF.z*60.)*.6+sin(uT*(3.1+aF.z*4.1)+aF.z*23.)*.4;
-  vC=hdr(k,uAr)*uForce*l*s*.34;vec4 w=uVilleInv*vec4(position.xy,1.,1.);gl_Position=uCamVP*vec4(w.xyz/w.w,0.);gl_Position.z=gl_Position.w*.9999;gl_PointSize=2.*uDpr+1.;if(l<.01)gl_Position=vec4(9.,9.,9.,1.);}`;
+  int c=int(aF.x+.5);float l=clamp(uCol[c].x-i,0.,1.);if(abs(uCol[c].y-i)<.5)l*=smoothstep(1.1,1.5,uFr[c].x);float s=sin(uT*(1.1+aF.z*2.7)+aF.z*60.)*.6+sin(uT*(3.1+aF.z*4.1)+aF.z*23.)*.4;
+  vC=hdr(k,uAr)*uForce*l*(s>0.?s:s*.22)*.34;vec4 w=uVilleInv*vec4(position.xy,1.,1.);gl_Position=uCamVP*vec4(w.xyz/w.w,0.);gl_Position.z=gl_Position.w*.9999;gl_PointSize=2.*uDpr+1.;if(l<.01)gl_Position=vec4(9.,9.,9.,1.);}`;
 export const FEUX_F = 'precision highp float;varying vec3 vC;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vC*smoothstep(1.,.2,d),0.);}';

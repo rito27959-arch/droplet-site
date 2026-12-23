@@ -30,7 +30,7 @@ async function lancer() {
   const plus = (t: number, f: () => void) => { const a = { t, f }; agenda.push(a); return a; }, oublier = (a: { t: number; f: () => void } | null) => { agenda = agenda.filter((x) => x !== a); };
   const pas = (dt: number) => {
     temps += dt; const p = agenda.filter((a) => (a.t -= dt) <= 0); if (p.length) { agenda = agenda.filter((a) => a.t > 0); p.sort((a, b) => a.t - b.t).forEach((a) => a.f()); }
-    vague(dt); nuit(dt); seul(dt); table.image(dt); };
+    nuit(dt); seul(dt); table.image(dt); };
   const tour = (t: number) => { const dt = Math.min(0.1, Math.max(0, (t - avant) / 1000)); avant = t; if (!gele && !document.hidden) pas(dt); if (!fenetre.__film) requestAnimationFrame(tour); };
 
   const dit = $('#consigne'), eteindre = $<HTMLButtonElement>('#eteindre'), avecSon = $<HTMLButtonElement>('#avec-son');
@@ -38,31 +38,29 @@ async function lancer() {
 
   // ── Le relais ──
   // `lances` : rythmes partis dans la vallée ; `finis` : rythmes que la dernière colline a répétés.
-  let coups: { i: number; t: number }[] = [], clos: ReturnType<typeof plus> | null = null, lances = 0, finis = 0, onde: { c: number; t: number } | null = null;
+  let coups: { i: number; t: number }[] = [], clos: ReturnType<typeof plus> | null = null, lances = 0, finis = 0;
   const repondre = () => {
     const l = coups; coups = []; clos = null; if (!l.length || lances >= F.rythmes) return; const r = lances++, n = l.length, duree = l[n - 1].t - l[0].t;
     dire(dit.dataset.relais!);
     for (let c = 0; c < 5; c++) l.forEach((x, k) => plus(c * F.ecart + x.t - l[0].t, () => {
-      jouer(x.i ? 'aigu' : 'grave', F.force * F.affaibli ** c, F.filtre[c]); table.allumer(c, r, k, n, F.affaibli ** (c * 0.6), !doux);
-      if (k === 0 && c < 4 && !doux) onde = { c, t: 0 };
+      jouer(x.i ? 'aigu' : 'grave', F.force * F.affaibli ** c, F.filtre[c]); table.allumer(c, r, k, n, F.affaibli ** (c * 0.6) * (r === F.rythmes - 1 ? 1.3 : 1));
     }));
     plus(4 * F.ecart + duree + 0.05, () => { finis++; e.ral = Math.max(e.ral, finis >= F.rythmes ? nbLettres : finis * 2); if (finis >= F.rythmes) plus(0.7, allume); else if (lances === finis && !coups.length) plus(1.2, () => { if (lances < F.rythmes && lances === finis) dire(dit.dataset.encore!); }); });
   };
-  // Entre deux collines, le message se voit passer : un front bleu remonte la vallée en 0,55 s.
-  const vague = (dt: number) => { if (!onde) { e.monteF = 0; return; } onde.t += dt; const k = onde.t / F.ecart; e.monte = (onde.c + 0.5 + k) / 5; e.monteF = Math.max(0, Math.min(1, k / 0.2, (1.15 - k) / 0.3)) * 0.75 ** onde.c; if (k >= 1.15) onde = null; };
 
   // ── Tout est allumé, puis la nuit revient ──
   const allume = () => { html.classList.add('allume'); e.porte = 1; dire(dit.dataset.plein!); plus(3.2, () => { dire(''); eteindre.hidden = false; }); };
   let baisse = -1;
-  eteindre.addEventListener('click', () => { if (baisse >= 0) return; agenda = []; coups = []; clos = null; onde = null; baisse = 0; html.classList.remove('allume'); e.porte = 0; e.ral = 0; eteindre.hidden = true; $('[data-voix]').focus({ preventScroll: true }); });
+  eteindre.addEventListener('click', () => { if (baisse >= 0) return; agenda = []; coups = []; clos = null; baisse = 0; html.classList.remove('allume'); e.porte = 0; e.ral = 0; eteindre.hidden = true; $('[data-voix]').focus({ preventScroll: true }); });
   // De la colline la plus lointaine à la plus proche.
-  const nuit = (dt: number) => { if (baisse < 0) return; baisse += dt / F.eteindre; e.cols.forEach((x, c) => { const v = Math.min(1, Math.max(0, (baisse - (4 - c) * 0.13) / 0.48)); x.niv = Math.min(x.niv, F.rythmes * (1 - v)); x.ecl = 0; }); if (baisse >= 1) { e.cols.forEach((x) => { x.niv = 0; }); baisse = -1; lances = finis = 0; oisif = 0; premier = true; dire(dit.dataset.battez!); } };
+  const nuit = (dt: number) => { if (baisse < 0) return; baisse += dt / F.eteindre; e.cols.forEach((x, c) => { const v = Math.min(1, Math.max(0, (baisse - (4 - c) * 0.13) / 0.48)); x.niv = Math.min(x.niv, F.rythmes * (1 - v)); x.ecl = 0; x.fr = F.frontFin; x.ff = 0; }); if (baisse >= 1) { e.cols.forEach((x) => { x.niv = 0; }); baisse = -1; lances = finis = 0; oisif = 0; premier = true; dire(dit.dataset.battez!); } };
 
   // ── Battre ──
   const battre = (i: number, force: number) => {
     const note = () => {
       jouer(i ? 'aigu' : 'grave', force); if (baisse >= 0 || lances >= F.rythmes || coups.length >= F.coupsMax) return;
       coups.push({ i, t: temps }); oublier(clos); clos = plus(coups.length >= F.coupsMax ? F.reponse : F.silence + F.reponse, repondre); };
+    e.vague = F.forces[lances] ?? 0.8;
     if (doux) note(); else table.frapper(i, note);
   };
   let auto: ReturnType<typeof plus>[] = [], oisif = 0, premier = true, demande = false;

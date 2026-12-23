@@ -62,8 +62,8 @@ async function lancer() {
   // Quand l'écran du téléphone sort du cadre, « Bien reçu » entre par le bord droit. Une fois par rythme.
   const bulle = $('#bulle'), bulleDit = $('#bulle-dit'); let finBulle: ReturnType<typeof plus> | null = null;
   const recu = () => { if (table.telVu() >= R.telVu) return; oublier(finBulle); bulle.classList.add('la'); if (!bulleDit.textContent) bulleDit.textContent = bulle.textContent!.trim(); finBulle = plus(0.35 + R.bulle, () => { bulle.classList.remove('la'); finBulle = null; }, true); };
-  // L'ouverture ne gardera qu'une réponse, celle de la colline la plus proche, quand la fin sera en place (?une pour l'essayer).
-  const une = R.uneReponse || q.has('une');
+  // L'ouverture ne garde qu'une réponse, celle de la colline la plus proche. Les cinq collines, c'est la fin.
+  const une = R.uneReponse;
   const repondre = () => {
     const l = coups; coups = []; clos = null; if (!l.length) return; repond = true;
     if (une) fait = 0;
