@@ -10,7 +10,7 @@ void main(){vec3 p=position+normal*uEnfle;vP=uProj*uRepos*vec4(p,1.);vec4 m=mode
 export const PEINT_F = /* glsl */ `
 precision highp float;
 uniform sampler2D uCiel,uPorte,uLampe,uLampeB,uAlpha,uFin,uSans,uEcranL;uniform vec4 uA,uZone;uniform vec3 uDose;uniform float uB,uFinOn,uSansOn,uOpaque,uEcrOn,uFris,uMob,uLeve;
-uniform vec4 uZoneE;uniform vec3 uEcrC,uVerre,uR0a,uR0b,uR1a,uR1b;uniform vec2 uLeves;uniform vec3 uFlamme,uCapA,uCapB;uniform float uCapO;uniform vec3 uFrappe;uniform vec4 uMsg;
+uniform vec4 uZoneE;uniform vec3 uEcrC,uTelA,uTelB,uVerre,uR0a,uR0b,uR1a,uR1b;uniform vec2 uLeves;uniform vec3 uFlamme,uCapA,uCapB;uniform float uCapO;uniform vec3 uFrappe;uniform vec4 uMsg;
 varying vec4 vP;varying vec3 vM,vN;
 ${HDR}
 // Ombre douce d'une mailloche en vol : un segment entre le point et la flamme.
@@ -34,7 +34,9 @@ void main(){
   else if(uCapO>0.)la*=1.-.86*uCapO*ombre(vM);
   vec3 c=ci*uDose.x+po*uDose.y+la*uDose.z;
   // La lueur du téléphone, rendue à part : elle ne vacille pas avec la flamme.
-  if(uEcrOn>0.){vec2 z=(uv-uZoneE.xy)/(uZoneE.zw-uZoneE.xy);vec2 b=smoothstep(vec2(0.),vec2(.05),z)*smoothstep(vec2(1.),vec2(.95),z);c+=hdr(texture2D(uEcranL,z).rgb,uA.w)*uEcrC*uEcrOn*b.x*b.y;}
+  if(uEcrOn>0.){vec2 z=(uv-uZoneE.xy)/(uZoneE.zw-uZoneE.xy);vec2 b=smoothstep(vec2(0.),vec2(.05),z)*smoothstep(vec2(1.),vec2(.95),z);c+=min(hdr(texture2D(uEcranL,z).rgb,uA.w),vec3(.002))*uEcrC*uEcrOn*b.x*b.y;
+    // Le halo bleu sur le bois : la passe garde la forme, celui-ci la rend visible ; la dalle elle-même n'en prend pas.
+    float d=seg(vM,uTelA,uTelB)-.036;c+=alb*vec3(.10,.30,1.)*.30*uEcrOn*smoothstep(-.004,.006,d)*exp(-max(d,0.)*20.);}
   // Le message : trois anneaux fins. Ils accrochent les arêtes et passent au-dessus des creux.
   if(uMsg.y>0.){float d=length(vM-uFrappe),x=uMsg.x-d,f=uMsg.z;float o=exp(-x*x*f)+.5*exp(-pow(x-uMsg.w,2.)*f)+.25*exp(-pow(x-2.*uMsg.w,2.)*f)+
       .035*exp(-max(x,0.)*7.)*step(0.,x);
@@ -66,7 +68,7 @@ export const LUM_F = 'precision highp float;uniform float uK,uBande;varying vec3
 
 // L'écran du téléphone, dessiné par-dessus la dalle noire.
 export const ECRAN_V = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}';
-export const ECRAN_F = 'precision highp float;varying vec2 vUv;uniform sampler2D uX;uniform float uOn;void main(){vec3 c=pow(texture2D(uX,vUv).rgb,vec3(2.2));gl_FragColor=vec4(c*.34*uOn,uOn);}';
+export const ECRAN_F = 'precision highp float;varying vec2 vUv;uniform sampler2D uX;uniform float uOn;void main(){vec2 k=vec2(1.,2.22),q=abs(vUv-.5)*k-(k*.5-.02-.13);float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.13,w=max(fwidth(d),.004);float a=(1.-smoothstep(-w,w,d))*uOn;vec3 c=pow(texture2D(uX,vUv).rgb,vec3(2.2));gl_FragColor=vec4(c*.30*a,a);}';
 
 export const FLAMME_F = /* glsl */ `
 precision highp float;varying vec2 q;uniform float uT,uF,uP;

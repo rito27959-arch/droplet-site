@@ -34,12 +34,12 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance) {
   const [J, P] = (await Promise.all(['scene', 'passes'].map((f) => fetch(`${D}/${f}.json`).then((r) => r.json())))) as [SceneJ, Passes];
   const a = (n: string) => `${D}/${v}-${n}.avif`, il = (n: string) => `${vue}-${n}` in P.passes;
   const noms = ['tout-ciel', 'tout-porte', 'tout-lampe', 'table-ciel', 'table-porte', 'table-lampe'], opt = ['tout-lampeb', 'table-lampeb', 'table0-lampe', 'fin-lampe', 'fintable-lampe', 'ecran-ecran'].filter(il);
-  const xm = vue === 'M' ? '-m' : '', urls = [`${D}/scene.glb`, `${D}/lumieres${xm}.json`, ...(xm ? [] : [`${D}/teinte.json`]), `${D}/ville${xm}.avif`, `${D}/halo${xm}.avif`, a('tout-alpha'), a('table-alpha'), ...[...noms, ...opt].map(a)]; const chat = `/ecrans/msg-tout-${document.documentElement.lang === 'fr' ? 'fr' : 'en'}.webp`; if (J.ecran) urls.push(chat);
+  const xm = vue === 'M' ? '-m' : '', urls = [`${D}/scene.glb`, `${D}/lumieres${xm}.json`, ...(xm ? [] : [`${D}/teinte.json`]), `${D}/ville${xm}.avif`, `${D}/halo${xm}.avif`, a('tout-alpha'), a('table-alpha'), ...[...noms, ...opt].map(a)];
   const recu = await telecharger(urls, (p) => avance(p * 0.9));
   const r = new WebGLRenderer({ canvas: toile, antialias: false, alpha: false, powerPreference: 'high-performance' }); r.autoClear = false; r.setClearColor(0, 0);
   const bl = new ImageBitmapLoader(); void bl;
   const tex = async (u: string) => { const b = await createImageBitmap(recu.get(u)!, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); const t = new Texture(b as unknown as HTMLImageElement); t.flipY = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; r.initTexture(t); b.close(); return t; };
-  const T: Record<string, Texture> = {}; for (const n of [...noms, ...opt, 'tout-alpha', 'table-alpha']) T[n] = await tex(a(n)); T.ville = await tex(`${D}/ville${xm}.avif`); T.halo = await tex(`${D}/halo${xm}.avif`); if (recu.has(chat)) T.chat = await tex(chat);
+  const T: Record<string, Texture> = {}; for (const n of [...noms, ...opt, 'tout-alpha', 'table-alpha']) T[n] = await tex(a(n)); T.ville = await tex(`${D}/ville${xm}.avif`); T.halo = await tex(`${D}/halo${xm}.avif`);
   const json = async (n: string) => JSON.parse(await recu.get(`${D}/${n}.json`)!.text()); const LU = await json(`lumieres${xm}`) as { r?: number[]; teinte?: number[]; ech?: number; l: number[][] }, teinte = LU.teinte ?? await json('teinte') as number[];
   // Une lumière est un disque ; sa valeur est partagée entre ses pixels (même formule que le rendu de l'artiste).
   const somme = new Map<number, number>(), aire = (r: number) => { let v = somme.get(r); if (!v) { const e = LU.ech ?? 1, q = r * e; v = 0; const n = Math.ceil(q) + 2; for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) { const d = Math.hypot(x, y); v += Math.min(1, Math.max(0, q + 0.5 - d)) * (1 + 0.22 * Math.min(1, d / q) ** 4); } somme.set(r, v); } return v; };
@@ -57,7 +57,7 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance) {
   const flamme = V3(J.flamme), neuf = new Vector4(), dose = new Vector3(), com = {
     uProj: { value: uProj }, uDose: { value: dose }, uB: { value: 0 }, uA: { value: new Vector4(P.A.ciel, P.A.porte, P.A.lampe, P.A.ecran ?? 0.2) }, uFlamme: { value: flamme.clone().add(new Vector3(0, 0.022, 0)) },
     uCapA: { value: new Vector3() }, uCapB: { value: new Vector3() }, uCapO: { value: 0 }, uFrappe: { value: new Vector3() }, uMsg: { value: new Vector4(-1, 0, 260, 0) }, uLeve: { value: 0 }, uVib: { value: 0 }, uFris: { value: 0 }, uVerre: { value: V3(J.verre ?? [9, 9, 9]) }, uLeves: { value: new Vector2() }, uR0a: { value: new Vector3() }, uR0b: { value: new Vector3() }, uR1a: { value: new Vector3() }, uR1b: { value: new Vector3() },
-    uEcranL: { value: T['ecran-ecran'] ?? null }, uEcrOn: { value: 0 }, uEcrC: { value: new Vector3(2.4, 2.5, 2.8) }, uZoneE: { value: (() => { const z = P.zones?.[`${vue}-ecran`]; return z ? new Vector4(z[0], 1 - z[3], z[1], 1 - z[2]) : new Vector4(0, 0, 1, 1); })() },
+    uEcranL: { value: T['ecran-ecran'] ?? null }, uEcrOn: { value: 0 }, uEcrC: { value: new Vector3(0.5, 0.95, 2.4) }, uTelA: { value: J.ecran ? V3(J.ecran[0]).add(V3(J.ecran[1])).multiplyScalar(0.5) : new Vector3(9, 9, 9) }, uTelB: { value: J.ecran ? V3(J.ecran[2]).add(V3(J.ecran[1])).sub(V3(J.ecran[0])).add(V3(J.ecran[2])).multiplyScalar(0.5) : new Vector3(9, 9, 9) }, uZoneE: { value: (() => { const z = P.zones?.[`${vue}-ecran`]; return z ? new Vector4(z[0], 1 - z[3], z[1], 1 - z[2]) : new Vector4(0, 0, 1, 1); })() },
   };
   const peindre = (couche: 'tout' | 'table', plus: Record<string, unknown> = {}) => {
     const z = P.zones?.[`${vue}-${couche === 'tout' ? 'fin' : 'fintable'}`], fin = T[couche === 'tout' ? 'fin-lampe' : 'fintable-lampe'];
@@ -104,6 +104,17 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance) {
   const po = new Points(gp, mP); po.frustumCulled = false; po.renderOrder = 9; sc.add(po);
 
   // ── L'écran du téléphone : il s'allume quand la colline répond ──
+  // Un écran fictif, dessiné ici : thème sombre, un seul message, ni nom ni contact.
+  const ecranDessine = async () => {
+    const W = 256, H2 = 568, c = document.createElement('canvas'); c.width = W; c.height = H2; const x = c.getContext('2d')!, mots = (toile.dataset.recu ?? '').split(' ');
+    await document.fonts.load('700 60px "Schibsted Grotesk Variable"', mots.join('')).catch(() => {});
+    x.fillStyle = '#070b14'; x.fillRect(0, 0, W, H2); const h = x.createRadialGradient(W / 2, 330, 20, W / 2, 330, 300); h.addColorStop(0, '#12306e'); h.addColorStop(1, 'rgba(7,11,20,0)'); x.fillStyle = h; x.fillRect(0, 0, W, H2);
+    x.strokeStyle = '#5b9bff'; x.lineWidth = 11; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.arc(W / 2, 140, 42, 0, 7); x.stroke(); x.beginPath(); x.moveTo(W / 2 - 18, 141); x.lineTo(W / 2 - 4, 156); x.lineTo(W / 2 + 20, 126); x.stroke();
+    x.fillStyle = '#1c5fe0'; x.beginPath(); x.roundRect(14, 226, W - 28, 206, 44); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center';
+    let t = 96; do { x.font = `700 ${t}px "Schibsted Grotesk Variable", sans-serif`; } while (Math.max(...mots.map((m) => x.measureText(m).width)) > W - 56 && --t > 20); mots.forEach((m, i) => x.fillText(m, W / 2, 312 + i * 84));
+    const e = new CanvasTexture(c); e.generateMipmaps = true; e.minFilter = LinearMipmapLinearFilter; e.anisotropy = r.capabilities.getMaxAnisotropy(); return e;
+  };
+  if (J.ecran && toile.dataset.recu) T.chat = await ecranDessine();
   const mE = new ShaderMaterial({ vertexShader: S.ECRAN_V, fragmentShader: S.ECRAN_F, transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40, uniforms: { uX: { value: T.chat ?? null }, uOn: { value: 0 } } });
   if (T.chat && J.ecran) { const [a0, b0, c0] = J.ecran.map(V3), n0 = new Vector3().crossVectors(b0.clone().sub(a0), c0.clone().sub(a0)).normalize().multiplyScalar(0.0012), d0 = b0.clone().add(c0).sub(a0), ge = new BufferGeometry(); // coins (0,0), (1,0), (0,1)
     ge.setAttribute('position', new BufferAttribute(new Float32Array([a0, b0, d0, c0].flatMap((p) => p.clone().add(n0).toArray())), 3)); ge.setAttribute('uv', new BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2)); ge.setIndex([0, 1, 2, 0, 2, 3]); const o = new Mesh(ge, mE); o.frustumCulled = false; o.renderOrder = 4.5; sc.add(o); }
