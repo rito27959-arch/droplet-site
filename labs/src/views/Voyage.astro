@@ -1,6 +1,5 @@
 ---
 // Essai du voyage au défilement : la table, le tambour vu du dedans, la véranda, la coupure, la porte. Hors menu, non indexé.
-// La véranda est une image PROVISOIRE (public/voyage), en attendant celle de l'artiste.
 import '../styles/global.css';
 import '../styles/table.css';
 import '../styles/porte.css';
@@ -52,8 +51,8 @@ const liens = [['/products', d.nav.products], ['/founder', d.nav.founder], ['/co
       <div class="v-piste"><div class="v-scene">
         <h2 class="sr-only">{m.avantTitre}</h2>
         {m.avant.map((p, i) => <section class="v-t" data-v={T.phrases[i].join()}><p class="moyen v-phrase">{p}</p>{i === 2 && <p class="v-src mono">{m.sources}{lang === 'fr' ? ' :' : ':'} {sources.map((s, j) => <>{' '}<span class="whitespace-nowrap"><a class="underline underline-offset-4" href={s.url} rel="noopener">{s.nom.split(',')[0]}</a>{j < sources.length - 1 && ','}</span></>)}</p>}</section>)}
-        <section class="v-t v-ciel" data-v={T.ici.join()}><picture><source media="(max-aspect-ratio: 85/100)" srcset="/voyage/m-veranda-soir.avif" /><img class="v-img" src="/voyage/k-veranda-soir.avif" alt="" loading="lazy" width="960" height="540" /></picture><p class="moyen">{m.ici}</p></section>
-        <section class="v-t v-ciel" data-v={T.nuit.join()} data-coupe><picture><source media="(max-aspect-ratio: 85/100)" srcset="/voyage/m-veranda-nuit.avif" /><img class="v-img" src="/voyage/k-veranda-nuit.avif" alt="" loading="lazy" width="960" height="540" /></picture><h2 class="moyen">{m.puis}</h2><p class="v-reseau"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 19v-3M9 19v-6M14 19V9M3 3l18 18" /></svg>{m.pasDeReseau}</p></section>
+        <section class="v-t v-ciel" data-v={T.ici.join()}><picture><source media="(max-aspect-ratio: 85/100)" srcset="/voyage/m-veranda-soir.avif" /><img class="v-img" src="/voyage/k-veranda-soir.avif" alt="" loading="lazy" width="1714" height="964" /></picture><p class="moyen">{m.ici}</p></section>
+        <section class="v-t v-ciel" data-v={T.nuit.join()} data-coupe><picture><source media="(max-aspect-ratio: 85/100)" srcset="/voyage/m-veranda-nuit.avif" /><img class="v-img" src="/voyage/k-veranda-nuit.avif" alt="" loading="lazy" width="1714" height="964" /></picture><h2 class="moyen">{m.puis}</h2><p class="v-reseau"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 19v-3M9 19v-6M14 19V9M3 3l18 18" /></svg>{m.pasDeReseau}</p></section>
         <section class="v-effi joue" data-v={`${T.effi[3][0]},${T.fin}`}>
           <picture class="v-img"><source media="(max-aspect-ratio: 85/100)" srcset="/porte/m-fixe.avif" /><img class="porte__fixe" src="/porte/k-fixe.avif" alt={`${lang === 'fr' ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`} loading="lazy" width="1920" height="1080" /></picture>
           <div class="porte__txt"><h2 class="moyen">{m.fondateur}</h2><p>{founder.name && <>{founder.name}<br /></>}{d.roleTitle}</p><a class="bouton" href={href(lang, '/founder')}>{d.home.founderLink}</a><p class="porte__statut">{m.statut}</p></div>

@@ -42,14 +42,14 @@ async function lancer() {
   }
 
   // ── La coupure : une horloge, pas le doigt ──
-  let coupee = false, tc = 0; const vil = [1, 1, 1, 1, 1]; let mai = 1, cie = 1, nuit = 1;
+  let coupee = false, tc = 0; const vil = [1, 1, 1, 1, 1]; let mai = 1, nuit = 1;
   function courant(dt: number) {
     if (!coupee && vraie >= T.coupe && v > T.coupe - 0.25) { coupee = true; tc = 0; } else if (coupee && vraie < T.rend) coupee = false;
-    if (!coupee) { const d = dt / C.retour; for (let i = 0; i < 5; i++) vil[i] = Math.min(1, vil[i] + d); mai = Math.min(1, mai + d); cie = Math.min(1, cie + d); return; }
+    if (!coupee) { const d = dt / C.retour; for (let i = 0; i < 5; i++) vil[i] = Math.min(1, vil[i] + d); mai = Math.min(1, mai + d); return; }
     // Le visiteur est déjà plus loin : elle se termine en un tiers de seconde, sans jamais le retenir.
     tc += dt * (v > T.nuit[1] ? Math.max(1, (C.fin - tc) / 0.3) : 1); const b = tc < C.baisse ? C.creux : mix(C.creux, 1, doux((tc - C.baisse) / 0.1)), tombe = (t: number) => 1 - borne((tc - t) / C.chute);
     for (let i = 0; i < 5; i++) vil[i] = Math.min(vil[i], b * tombe(C.collines + (4 - i) * C.ecart)) || (tc < C.collines ? b : 0); if (tc < C.collines) vil.fill(b);
-    mai = (tc < C.collines ? b : 1) * tombe(C.maison); cie = Math.min(cie, 1 - 0.35 * doux((tc - C.collines) / 0.8)) * tombe(C.maison); nuit = tc < C.maison ? 1 : mix(0.33, 1, doux((tc - C.maison) / (C.fin - C.maison)));
+    mai = (tc < C.collines ? b : 1) * tombe(C.maison); nuit = tc < C.maison ? 1 : mix(0.33, 1, doux((tc - C.maison) / (C.fin - C.maison)));
   }
 
   let v = lire(), vraie = v, temps = 0, frappe = false, px = 0, py = 0;
@@ -65,8 +65,8 @@ async function lancer() {
     // Le tambour vu du dedans : on tombe par l'ouïe, on suit la fente, on remonte vers elle.
     const mo = doux(part(v, T.monte)); u.uT.value = temps; u.uTun.value = doux(part(v, T.tunnel)); u.uX.value = mix(-0.43, 0.02, doux(part(v, [1.1, 3.7]))) ; u.uPitch.value = mix(-1.15, 0.05, doux(part(v, [1.1, 1.7]))) + mo * 1.5; u.uY.value = mix(0.06, -0.02, doux(part(v, [1.1, 1.6]))) + mo * 0.125; u.uLarge.value = mix(0.009, 0.05, mo ** 2); u.uSoir.value = doux(part(v, [2.9, 3.4])); u.uBleu.value = passage.pret() ? 1 : 0;
     // La véranda, floue puis nette ; puis la nuit se referme sur la flamme, et la flamme glisse.
-    const ve = doux(part(v, T.sort)), se = part(v, T.eteint), gl = doux(part(v, T.glisse)); u.uVer.value = ve; u.uFlou.value = 4 * (1 - doux(part(v, T.nette))); vil.forEach((x, i) => { u.uVil.value[i] = x; }); u.uMai.value = mai; u.uCie.value = cie; u.uNuit.value = nuit; u.uSerre.value = se; u.uVac.value = 0.05 * Math.sin(temps * 5.3) + 0.04 * Math.sin(temps * 2.1 + 1);
-    const [fx, fy, ft] = passage.cadrer(1 + 0.06 * part(v, T.avance), px * 5, py * 2), boite = toileP.getBoundingClientRect(), [dx, dy, dk] = flammeDepart(boite.width, boite.height), d = passage.dpr();
+    const ve = doux(part(v, T.sort)), se = part(v, T.eteint), gl = doux(part(v, T.glisse)); u.uVer.value = ve; u.uFlou.value = 4 * (1 - doux(part(v, T.nette))); vil.forEach((x, i) => { u.uVil.value[i] = x; }); u.uMai.value = mai; u.uBat.value = 0.5 + 0.3 * Math.sin(temps * 1.9) + 0.2 * Math.sin(temps * 3.7 + 1); u.uNuit.value = nuit; u.uSerre.value = se; u.uVac.value = 0.05 * Math.sin(temps * 5.3) + 0.04 * Math.sin(temps * 2.1 + 1);
+    const [fx, fy, ft] = passage.cadrer(1.015 + 0.06 * part(v, T.avance), px * 5, py * 2), boite = toileP.getBoundingClientRect(), [dx, dy, dk] = flammeDepart(boite.width, boite.height), d = passage.dpr();
     u.uFl.value.set(mix(fx, dx, gl) * d, (mix(fy, dy, gl) - 40 * Math.sin(Math.PI * gl) * (innerHeight / 900)) * d, mix(ft, dk, gl) * 34 * d, doux((se - 0.45) / 0.5)); u.uHalo.value = 1;
     if (v > T.eteint[1]) u.uVer.value = 0; if (v > T.sort[1]) { u.uTun.value = 0; u.uSoir.value = 0; }
     const op = porteLa ? doux(part(v, T.porte)) : 0; montre(toileP, op); montre(toileV, v > T.porte[1] && porteLa ? 0 : voile); if (voile > 0 && op < 1) passage.image();

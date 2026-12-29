@@ -36,6 +36,16 @@ Ces éléments servent au rendu. Aucun n'est encore dans le site.
 | Lettres « EFFI » | Dessinées à partir de Bricolage Grotesque | SIL OFL 1.1 | Non, pour une image |
 | Portrait | Photo du fondateur, non retouchée | Fournie par le fondateur | À voir avec lui |
 
+## Scène « La véranda » (images dans `public/voyage`, page d’essai /essai-voyage)
+
+| Élément | Source / auteur | Licence | Attribution requise |
+|---|---|---|---|
+| Chaise `plastic_monobloc_chair_01`, tabouret `wooden_stool_01` | Poly Haven, Kuutti Siitonen | CC0 1.0 | Non |
+| Plante `pachira_aquatica_01` | Poly Haven, Rob Tuytel et Rico Cilliers | CC0 1.0 | Non |
+| Sol `concrete_floor_worn_001` | Poly Haven, Dimitrios Savva et Rico Cilliers | CC0 1.0 | Non |
+| Tôle `rusty_metal_02` | Poly Haven, Rob Tuytel | CC0 1.0 | Non |
+| Pot, claustras, ampoule, charpente, ville | Modelés ou calculés pour Droplet Labs | Création originale | Non |
+
 ### Photo envisagée pour la ville : pas encore utilisée
 « View of Yaoundé from Montée du Park », par **Bdx**, 21 décembre 2014, 6288 × 2402 px. Page : https://commons.wikimedia.org/wiki/File:View_of_Yaound%C3%A9_from_Mont%C3%A9e_du_Park.JPG
 

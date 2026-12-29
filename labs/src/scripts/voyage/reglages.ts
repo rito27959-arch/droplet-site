@@ -7,7 +7,7 @@ export const T = {
   /** La véranda, puis la coupure : le défilement la déclenche au passage, il ne la dose pas. */
   nette: [3.45, 4.1], ici: [4.2, 4.92], avance: [3.4, 6.3], coupe: 5, rend: 4.8, nuit: [5, 6.22],
   /** Le noir à la lampe : on se retourne. La flamme ne reste jamais seule plus d'un demi-écran. */
-  eteint: [6.2, 6.45], glisse: [6.28, 6.6], porte: [6.55, 6.7],
+  eteint: [6.2, 6.42], glisse: [6.38, 6.62], porte: [6.57, 6.71],
   /** La porte : [v, secondes de la scène]. */
   effi: [[6.55, 1.5], [6.66, 2.1], [6.9, 3.2], [7.6, 6.2], [8.4, 13]],
   fin: 8.5,
@@ -16,5 +16,5 @@ export const T = {
 export const MEMOIRE = { tableDort: 1.75, tableRevient: 2.6, prechauffe: 2.4, porteVient: 5.3, porteDort: 5 };
 /** La coupure, en secondes : baisse de tension, collines de loin en près, la maison, puis l'œil s'habitue. */
 export const C = { baisse: 0.12, creux: 0.55, collines: 0.35, ecart: 0.16, chute: 0.08, maison: 1.5, fin: 2.6, texte: 2, retour: 1.1 };
-/** Véranda PROVISOIRE (ordinateur : brouillon de l’artiste ; téléphone : montage simple) : où se trouve la flamme (0 à 1), et sa taille face à celle de la porte. */
-export const VERANDA = { K: { ratio: 960 / 540, flamme: [0.37, 0.835], taille: 0.42 }, M: { ratio: 1000 / 1667, flamme: [0.1546, 0.7], taille: 0.3 } };
+/** La véranda de l'artiste : où se trouve la flamme (0 à 1), sa taille face à celle de la porte, et le point gardé quand l'écran est plus étroit (0 gauche, 1 droite). */
+export const VERANDA = { K: { ratio: 1714 / 964, flamme: [0.37, 0.83], taille: 0.38, garde: 0.5 }, M: { ratio: 858 / 1428, flamme: [0.21, 0.7], taille: 0.4, garde: 0.42 } };
