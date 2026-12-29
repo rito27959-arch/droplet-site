@@ -1,13 +1,16 @@
 ---
 import Parcours from '../components/Parcours.astro';
-// Essai de la scène de la porte : hors menu, non indexée. Image fixe seulement, le mouvement attend l'accord sur l'image de contrôle.
+// Essai de la scène de la porte : hors menu, non indexée. L'image est validée par le fondateur ; le mouvement est joué au temps, pas encore au défilement.
 // Tant que le décor n'est pas dans public/porte, la page n'affiche que le texte : jamais la photo sans le tambour devant.
 import '../styles/global.css';
+import '../styles/table.css';
+import Logo from '../components/Logo.astro';
 import { t, href, type Lang } from '../i18n';
 import { founder } from '../config';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t[lang], m = d.mot, autre = lang === 'fr' ? 'en' : 'fr';
+const liens = [['/products', d.nav.products], ['/founder', d.nav.founder], ['/contact', d.nav.contact]];
 ---
 <!doctype html>
 <html lang={lang} data-ton="nuit" class="porte">
@@ -17,36 +20,55 @@ const d = t[lang], m = d.mot, autre = lang === 'fr' ? 'en' : 'fr';
     <meta name="theme-color" content="#15110e" /><link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <picture class="porte__fixe"><source media="(max-aspect-ratio: 85/100)" srcset="/essai/porte-telephone.jpg" /><img src="/essai/porte-ordinateur.jpg" alt="" /></picture>
     <canvas id="toile" role="img" aria-label={`${lang === 'fr' ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`}></canvas>
+    <header class="t-tete">
+      <a href={href(lang, '/')} class="flex min-h-11 items-center gap-2" aria-label={d.nav.home}><Logo class="size-7" /><span class="t text-[1.3rem]" style="--wd:80;font-weight:750">Droplet Labs</span></a>
+      <nav aria-label={lang === 'fr' ? 'Navigation principale' : 'Main'}>{liens.map(([to, l]) => <a href={href(lang, to)}>{l}</a>)}</nav>
+      <div class="t-regl"><a class="rond mono" href={href(autre, '/essai-porte')} hreflang={autre} lang={autre} aria-label={d.otherLang}>{autre.toUpperCase()}</a></div>
+    </header>
     <main class="porte__txt">
       <h1 class="moyen">{m.fondateur}</h1>
       <p>{founder.name && <>{founder.name}<br /></>}{d.roleTitle}</p>
       <a class="bouton" href={href(lang, '/founder')}>{d.home.founderLink}</a>
       <p class="porte__statut">{m.statut}</p>
     </main>
-    <a class="porte__langue mono" href={href(autre, '/essai-porte')} hreflang={autre} lang={autre} aria-label={d.otherLang}>{autre.toUpperCase()}</a>
+    <noscript><picture><source media="(max-aspect-ratio: 85/100)" srcset="/porte/m-fixe.avif" /><img class="porte__fixe" src="/porte/k-fixe.avif" alt="" /></picture></noscript>
     <script>
-      import { calme } from '../scripts/niveau';
-      import { creerPorte } from '../scripts/porte/scene';
-      const toile = document.querySelector<HTMLCanvasElement>('#toile')!;
-      try {
-        const s = await creerPorte(toile, { pres: new URLSearchParams(location.search).has('pres') }); let avant = performance.now();
-        (window as unknown as { __porte: unknown }).__porte = s; toile.style.opacity = '1';
-        if (calme()) { s.image(0); addEventListener('resize', () => s.image(0)); }
-        else {
-          addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { s.e.px = (e.clientX / innerWidth) * 2 - 1; s.e.py = (e.clientY / innerHeight) * 2 - 1; } }, { passive: true });
-          const tour = (t: number) => { s.image(Math.min(0.1, (t - avant) / 1000)); avant = t; requestAnimationFrame(tour); }; requestAnimationFrame(tour);
-        }
-      } catch (e) { console.info(String(e)); toile.remove(); }
+      import { niveau } from '../scripts/niveau';
+      import { creerPorte, vueDe } from '../scripts/porte/scene';
+      import { CADRE } from '../scripts/porte/reglages';
+      const html = document.documentElement, toile = document.querySelector<HTMLCanvasElement>('#toile')!, f = window as unknown as { __porte?: unknown; __film?: boolean; __pas?: (dt: number) => void };
+      // Téléphone : la place prise par le texte, du bas de l'écran.
+      const texte = document.querySelector<HTMLElement>('.porte__txt')!, haut = () => innerHeight - texte.offsetTop + 10;
+      // Mouvement réduit, sans WebGL ou panne : la même scène, finie, en une seule image où le tambour est déjà devant lui.
+      const fixe = () => { const i = new Image(); i.className = 'porte__fixe'; i.alt = toile.getAttribute('aria-label') ?? ''; i.onload = () => { toile.replaceWith(i); if (vueDe() !== 'M') return;
+        const C = CADRE.M, cale = () => { const h = (innerWidth * C.h) / C.l; i.style.height = `${h}px`; i.style.top = `${Math.max(innerHeight - h, Math.min(0, innerHeight - haut() - (h * (C.cy + (C.bas - C.cy) * C.large)) / C.h))}px`; }; cale(); document.fonts.ready.then(cale); addEventListener('resize', cale); }; i.onerror = () => toile.remove(); i.src = `/porte/${vueDe().toLowerCase()}-fixe.avif`; html.classList.add('fixe', 'dit'); };
+      if (!niveau()) fixe();
+      else try {
+        html.classList.add('joue'); const s = await creerPorte(toile), place = () => { s.e.texte = haut(); s.taille(); }; place(); document.fonts.ready.then(place); addEventListener('resize', () => { place(); s.image(0); }); f.__porte = s;
+        toile.addEventListener('webglcontextlost', (e) => { e.preventDefault(); vif = false; fixe(); });
+        let vif = true, avant = performance.now(); const borne = (x: number) => Math.max(-1, Math.min(1, x));
+        addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { s.e.px = borne((e.clientX / innerWidth) * 2 - 1); s.e.py = borne((e.clientY / innerHeight) * 2 - 1); } }, { passive: true });
+        addEventListener('deviceorientation', (e) => { if (e.gamma !== null && e.beta !== null) { s.e.px = borne(e.gamma / 25); s.e.py = borne((e.beta - 45) / 30); } });
+        const pas = (dt: number) => { s.image(dt); if (s.e.t >= s.dit()) html.classList.add('dit'); }; f.__pas = pas; pas(0); html.classList.add('prete');
+        const tour = (t: number) => { if (!vif) return; pas(Math.min(0.1, (t - avant) / 1000)); avant = t; requestAnimationFrame(tour); }; if (!f.__film) requestAnimationFrame(tour);
+      } catch (e) { console.info(String(e)); fixe(); }
     </script>
     <Parcours />
   </body>
 </html>
 <style is:global>
-  .porte body { background: #15110e; color: var(--ivoire); overflow: hidden; height: 100svh; } .porte #toile { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
-  .porte__txt { position: fixed; right: var(--marge); top: 30svh; width: min(22vw, 24em); display: grid; gap: 14px; justify-items: start; text-shadow: 0 0 16px rgb(21 17 14 / 0.7); } .porte__txt .bouton { background: var(--ivoire); color: var(--ebene); text-shadow: none; } .porte__statut { font-weight: 650; font-size: 0.95rem; }
-  .porte__fixe img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; } .porte__txt { z-index: 2; }
-  .porte__langue { position: fixed; right: var(--marge); top: 14px; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
-  @media (max-aspect-ratio: 85/100) { .porte__txt { top: auto; bottom: 18px; width: min(52vw, 15em); gap: 10px; } }
+  .porte body { background: #15110e; color: var(--ivoire); overflow: hidden; height: 100svh; }
+  .porte :is(#toile, .porte__fixe) { position: fixed; inset: 0; width: 100%; height: 100%; } .porte__fixe { object-fit: cover; object-position: 0 40%; } .porte #toile { opacity: 0; } .porte.prete #toile { opacity: 1; }
+  .porte__txt { position: fixed; z-index: 2; left: 79%; right: calc(var(--marge) * 0.6); top: 13svh; display: grid; gap: clamp(10px, 1.8svh, 18px); justify-items: start; text-shadow: 0 0 16px rgb(21 17 14 / 0.8); }
+  .porte__txt h1 { font-size: min(2.75vw, 6.4svh); line-height: 0.95; } .porte__txt p { font-size: clamp(0.92rem, 1.15vw, 1.15rem); line-height: 1.4; } .porte__txt .bouton { background: var(--ivoire); color: var(--ebene); text-shadow: none; font-size: clamp(0.9rem, 1.1vw, 1.05rem); padding-inline: 1.1em; min-height: 48px; } .porte__txt .porte__statut { font-weight: 650; }
+  /* Le texte arrive après lui, statut compris. Un bouton atteint au clavier se montre. */
+  .joue .porte__txt > * { opacity: 0; translate: 0 10px; transition: opacity 0.9s, translate 0.9s var(--sortie); } .dit .porte__txt > *, .porte__txt > :focus-visible { opacity: 1; translate: 0 0; }
+  .dit .porte__txt > :nth-child(2) { transition-delay: 0.15s; } .dit .porte__txt > :nth-child(n + 3) { transition-delay: 0.3s; } .fixe .porte__txt > * { transition: none !important; }
+  /* Écran moins large que 1,65 : la scène en haut, entière, et le texte dessous. */
+  @media (min-aspect-ratio: 85/100) and (max-aspect-ratio: 165/100) {
+    .porte :is(#toile, .porte__fixe) { height: min(calc(100svh - 150px), 62vw); } .porte__txt { left: var(--marge); right: var(--marge); top: calc(min(100svh - 150px, 62vw) + 18px); grid-template-columns: 1.2fr 1.3fr auto; align-items: center; gap: 8px 24px; } .porte__txt h1 { font-size: min(3.4vw, 2.2rem); } .porte__statut { grid-column: 1 / -1; }
+  }
+  @media (max-aspect-ratio: 85/100) { .porte__fixe { object-position: 50% 40%; } .porte__txt { left: 31vw; right: 12px; top: auto; bottom: 12px; gap: 8px; } .porte__txt h1 { font-size: clamp(1.25rem, 5.9vw, 2rem); text-wrap: balance; } .porte__txt :is(p, .bouton) { font-size: clamp(0.82rem, 3.75vw, 1.05rem); line-height: 1.3; } .porte__txt .bouton { min-height: 44px; padding-block: 0.4em; }
+    .porte__txt::before { content: ''; position: absolute; z-index: -1; inset: -34px -12px -12px -9vw; background: linear-gradient(transparent, rgb(13 10 8 / 0.5) 34%, rgb(13 10 8 / 0.62)); mask: linear-gradient(90deg, transparent, #000 26%); opacity: 0; transition: opacity 0.9s; } .dit .porte__txt::before { opacity: 1; } .porte__txt { isolation: isolate; } }
 </style>
