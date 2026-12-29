@@ -1,0 +1,111 @@
+// Les passes de la séquence : la ville, le bois vu du dedans, la mise au point, le flou de mouvement, l'étalonnage.
+import { AGX, HDR } from '../table/shaders';
+const PLEIN = 'void main(){gl_Position=vec4(position.xy,.99999,1.);}';
+const HAS = 'float hz(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}';
+export { PLEIN };
+
+/** La ville de la véranda : seule la direction du regard compte. Chaque colline a son courant (uVil) et son front de message (uFr : place, force). */
+export const VILLE_V = 'varying vec4 vP;uniform mat4 uCamInv,uVille;void main(){vec4 w=uCamInv*vec4(position.xy,1.,1.);vP=uVille*vec4(w.xyz/w.w,0.);gl_Position=vec4(position.xy,.99999,1.);}';
+export const VILLE_F = /* glsl */ `
+precision highp float;uniform sampler2D uFond,uFeux,uCol,uRel;uniform vec3 uVilleT;uniform float uAv,uAf,uLu,uVil[5],uT;uniform vec2 uFr[5];varying vec4 vP;
+${HDR}${HAS}
+float bande(float x,float l,float e){return smoothstep(-e,e,x)*exp(-max(x,0.)/l*2.6)*smoothstep(l*1.6,l,x);}
+void main(){if(vP.w<=0.){gl_FragColor=vec4(.004,.004,.006,0.);return;}vec2 uv=vP.xy/vP.w*.5+.5;uv=clamp(1.-abs(mod(uv,2.)-1.),.002,.998);
+  vec3 a=texture2D(uCol,vec2(min(uv.x*.5,.4990),uv.y)).rgb,b=texture2D(uCol,vec2(max(.5010,.5+uv.x*.5),uv.y)).rgb,rl=texture2D(uRel,uv).rgb;float p[5];p[0]=a.r;p[1]=a.g;p[2]=a.b;p[3]=b.r;p[4]=b.g;
+  vec3 fo=hdr(texture2D(uFond,uv).rgb,uAv),fe=hdr(texture2D(uFeux,uv).rgb,uAf);float on=0.,bl=0.,e=max(.012,1.6*fwidth(rl.r));
+  for(int i=0;i<5;i++){on+=p[i]*uVil[i];float x=uFr[i].x-rl.r;bl+=p[i]*(bande(x,.42,e)+.5*bande(x-.5,.26,e)+.25*bande(x-.86,.16,e))*uFr[i].y*smoothstep(.0,.28,rl.g);}
+  on+=b.b*uVil[4];// Le ciel garde la lueur de la dernière crête.
+  // Les lampes vivent : chaque quartier respire à son heure.
+  vec2 k=floor(uv*vec2(90.,150.));float v=1.+.16*sin(uT*(.7+hz(k)*2.6)+hz(k+3.)*40.);
+  // Le relief accroche le bleu ; les fenêtres le renvoient.
+  float gr=clamp(dot(fo,vec3(.33))/max(dot(hdr(texture2D(uFond,uv,5.).rgb,uAv),vec3(.33)),.001),.35,1.9);
+  vec3 c=fo*uVilleT+fe*uLu*on*v*(1.-.45*min(bl,1.))+bl*(vec3(.002,.055,.42)*(.22+.78*gr*gr)*.9+vec3(.03,.36,1.7)*min(dot(fe,vec3(.33))*2.2,2.));
+  gl_FragColor=vec4(c,0.);}`;
+
+/** Un texte posé dans le décor : lettres blanches sur fond transparent. uOnde : la frappe les bouscule. */
+export const TEXTE_V = 'varying vec2 vUv;varying vec4 vC;void main(){vUv=uv;vC=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=vC;}';
+export const TEXTE_F = `precision highp float;uniform sampler2D uX;uniform vec3 uC;uniform float uO,uMont,uChoc,uEf;varying vec2 vUv;void main(){vec2 u=vUv;u.y+=uChoc*sin(u.x*9.-uChoc*30.)*.06;float a=texture2D(uX,u).a;// Il se lève ligne à ligne, de gauche à droite, comme éclairé.
+  float l=smoothstep(0.,.35,uMont*1.45-vUv.x-(1.-vUv.y)*.1);float ef=vUv.x+.05*sin(vUv.y*7.),bo=uEf<0.?0.:smoothstep(.16,.0,abs(ef-uEf));a*=uO*l*smoothstep(uEf-.05,uEf,ef);gl_FragColor=vec4(mix(uC,vec3(.10,.55,2.4),bo)*a,a);}`;
+
+/** Le bois. Rayons lancés dans le repère du tambour : cavité elliptique, fente et deux ouïes percées dans une paroi épaisse, lumière qui entre pour de vrai par ces trous. */
+export const BOIS_F = /* glsl */ `
+precision highp float;uniform sampler2D uW,uBois,uRelief;uniform highp sampler2D uZ;uniform float uPix;uniform mat4 uProjInv;uniform mat3 uRotL;uniform vec3 uO,uAmp,uAmpC,uLam,uLamC,uCielC;uniform vec2 uR,uNF;uniform vec3 uMsg;uniform vec4 uDeh;uniform float uFente,uActif,uMsgF,uT,uLoin,uChoc,uPoudre;
+${HAS}
+const float YI=.112,YO=.137,RZ=.150,LO=.545;
+// Le contour réel de l'instrument : fente de 22 mm, ouïes de 34 mm de rayon. uFente l'écarte quand la caméra y passe.
+float trou(vec2 p){float w=.011+uFente,r=.034+uFente*.75;p.x=abs(p.x);return min(max(p.x-.40,abs(p.y)-w),length(p-vec2(.40,0.))-r);}
+float n1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hz(i),hz(i+vec2(1.,0.)),f.x),mix(hz(i+vec2(0.,1.)),hz(i+vec2(1.,1.)),f.x),f.y);}
+// Une lampe du dehors, vue à travers les trous : part visible, avec une pénombre qui grandit avec la distance.
+float jour(vec3 q,vec3 l,float r){vec3 d=l-q;if(d.y<=.001)return 0.;float t=(YO-q.y)/d.y,t1=(YI-q.y)/d.y;float a=trou((q+d*t).xz),b=trou((q+d*max(t1,0.)).xz);float e=.0016+r*(YO-q.y);return smoothstep(e,-e,a)*smoothstep(e,-e,b);}
+vec3 lumiere(vec3 q,vec3 n,vec3 rd,float gl){
+  vec3 c=vec3(0.),d=uAmp-q;float l2=dot(d,d);vec3 L=d/sqrt(l2);float j=jour(q,uAmp,.050);c+=uAmpC*j*(max(dot(n,L),0.)+gl*pow(max(dot(reflect(rd,n),L),0.),22.)*1.2)/l2;
+  d=uLam-q;l2=dot(d,d);L=d/sqrt(l2);c+=uLamC*jour(q,uLam,.055)*max(dot(n,L),0.)/l2;
+  // Le ciel par la fente : une source en ligne, puis les deux ouïes.
+  vec2 h=vec2(YI,0.)-q.yz;float r=length(h);h/=max(r,.001);float w=.011+uFente;c+=uCielC*max(dot(n.yz,h),0.)*h.x*w/(r+.012)*2.2*smoothstep(.50,.36,abs(q.x))*step(q.y,YI+.002);
+  for(int i=0;i<2;i++){vec3 o=vec3(i==0?-.40:.40,YI,0.)-q;float o2=dot(o,o)+.0004;o/=sqrt(o2);c+=uCielC*max(dot(n,o),0.)*max(o.y,0.)*.0036/o2;}
+  return c;}
+// Le message : une lueur qui court dans l'axe, et un front fin qui suit les fibres.
+vec3 message(vec3 q,vec3 n,float fil,float creux){if(uMsgF<=0.)return vec3(0.);vec3 d=uMsg-q;float l2=dot(d,d)+.0016;d/=sqrt(l2);float x=uMsg.x-q.x+.010*(fil-.5);
+  float f=exp(-x*x*9000.)+.5*exp(-pow(x-.030,2.)*7000.)+.25*exp(-pow(x-.062,2.)*5200.)+.10*exp(-max(x,0.)*11.)*step(0.,x);
+  return uMsgF*(vec3(.008,.115,.72)*(max(dot(n,d),0.)+.05)*.0075/l2+vec3(.03,.34,1.55)*f*(.25+1.3*fil*fil)*creux*.55);}
+vec3 matiere(vec3 q,float th,vec3 n0,vec3 tx,vec3 tt,vec3 rd,float t,vec2 u){float g=clamp(log2(t*uPix/.00054/sqrt(max(abs(dot(rd,n0)),.06))),0.,6.);
+  vec3 a=textureLod(uBois,u,g).rgb,r=textureLod(uRelief,u,max(g-.4,0.)).rgb;a=pow(a,vec3(2.2));vec2 p=(r.rg-.5)/.9;
+  // De très près, le fil fin prend le relais de l'image.
+  float pr=smoothstep(.30,.06,t),fi=n1(vec2(q.x*160.,u.y*2600.));a*=1.+pr*(fi-.5)*.7;p.y+=pr*(n1(vec2(q.x*170.+9.,u.y*2600.+.6))-fi)*.8;
+  vec3 n=normalize(n0-tx*p.x*1.15-tt*p.y*1.15);float cr=r.b*2.;cr=mix(.45,1.,smoothstep(.2,1.,cr))*mix(1.,cr,.5);
+  vec3 c=lumiere(q,n,rd,.10*r.b);// Rebonds : le bois rougit la lumière qu'il renvoie.
+  vec3 am=(uAmpC*.0125+uLamC*.03+uCielC*.10)*vec3(1.,.62,.38)*(.35+.65*max(dot(n,normalize(vec3(-q.x*.2,-q.y+.05,-q.z))),0.));
+  // Sous le bleu, le rouge du bois s'éteint : sinon tout vire au violet.
+  vec3 me=message(q,n,clamp(r.b*1.1+(r.g-.5)*.8,0.,1.),cr)*(dot(a,vec3(.40,.45,.15))*2.6+.02);return a*cr*(c+am)*mix(vec3(1.),vec3(.16,.50,.95),clamp(me.b*11.,0.,1.))+me;}
+vec3 levre(vec3 q,vec3 rd,vec3 ro){vec2 e=vec2(.0008,0.);vec2 g=normalize(vec2(trou(q.xz+e.xy)-trou(q.xz-e.xy),trou(q.xz+e.yx)-trou(q.xz-e.yx))+1e-5);vec3 n=normalize(vec3(-g.x,0.,-g.y));float k=smoothstep(YI,YO,q.y);
+  float fi=n1(vec2(q.x*70.,q.y*900.))*.6+n1(vec2(q.x*190.,q.y*2100.))*.4;n=normalize(n+vec3(0.,(fi-.5)*.5+k*k*.8,0.));vec3 a=mix(vec3(.20,.075,.028),vec3(.50,.235,.095),fi);
+  vec3 L=uAmp-q;float l2=dot(L,L);L/=sqrt(l2);vec3 M=uLam-q;float m2=dot(M,M);M/=sqrt(m2);
+  return a*(uAmpC*max(dot(n,L),0.)/l2*mix(.35,1.,k)+uLamC*max(dot(n,M),0.)/m2*k+uCielC*(.12+.5*k)+uAmpC*.02)+uMsgF*dot(a,vec3(.4,.45,.15))*vec3(.008,.115,.80)*.0085*(.25+.75*max(dot(n,normalize(uMsg-q)),0.))/(dot(uMsg-q,uMsg-q)+.0016);}
+float lin(float z){return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x));}
+void main(){vec2 uv=gl_FragCoord.xy/uR;vec4 v=uProjInv*vec4(uv*2.-1.,1.,1.);vec3 cd=normalize(v.xyz/v.w),rd=normalize(uRotL*cd);float ck=-cd.z;
+  vec4 W=texture2D(uW,uv);float zb=texture2D(uZ,uv).r,tw=(zb>.99998?400.:lin(zb))/ck;vec3 col=W.rgb;float dist=tw*ck;if(zb>.99998)dist=uLoin;
+  if(uActif>.5){vec3 o=uO;float t=0.;bool dans=false,monte=rd.y>0.;int etat=0;// 0 : le décor ; 1 : dans l'épaisseur ; 2 : dans la cavité.
+    vec2 el=vec2(o.y/YI,o.z/RZ);bool cav=dot(el,el)<1.&&abs(o.x)<LO&&o.y<YI;bool gor=!cav&&o.y>=YI-.004&&o.y<=YO&&trou(o.xz)<0.;
+    bool cav0=cav;if(cav)etat=2;else if(gor)etat=1;else if(o.y>YO&&rd.y<0.){float a=(YO-o.y)/rd.y;vec3 p=o+rd*a;if(trou(p.xz)<0.&&a<tw+.05){t=a;o=p;etat=1;}}
+    float touche=0.;vec3 c2=vec3(0.);
+    if(etat==1&&!monte){float b=(YI-o.y)/rd.y;vec3 p=o+rd*b;if(trou(p.xz)<0.){t+=b;o=p;etat=2;}else touche=b;}
+    else if(etat==1&&monte){float b=(YO-o.y)/rd.y;vec3 p=o+rd*b;if(trou(p.xz)<0.)etat=0;else touche=b;}
+    if(etat==2){// Paroi elliptique et fonds.
+      vec3 s=vec3(0.,1./YI,1./RZ);vec2 O=o.yz*s.yz,D=rd.yz*s.yz;float A=dot(D,D),B=dot(O,D),C=dot(O,O)-1.,tt=(-B+sqrt(max(B*B-A*C,0.)))/max(A,1e-6),bt=0.;vec3 cc=vec3(0.);
+      // Les bouts sont arrondis, comme les laisse l'herminette.
+      if(abs(o.x+rd.x*tt)>.40){cc.x=rd.x>0.?.40:-.40;s.x=1./.155;vec3 Q=(o-cc)*s,E=rd*s;float a3=dot(E,E),b3=dot(Q,E),c3=dot(Q,Q)-1.;tt=(-b3+sqrt(max(b3*b3-a3*c3,0.)))/a3;bt=1.;}
+      float ty=monte?(YI-.0015-o.y)/rd.y:-1.;vec3 pt=o+rd*ty;
+      if(ty>0.&&ty<tt+.02&&trou(pt.xz)<0.){float b=(YO-pt.y)/rd.y;vec3 p=pt+rd*b;if(trou(p.xz)<0.)etat=0;else{o=pt;t+=ty;touche=b;}}
+      else{vec3 q=o+rd*tt;vec3 n=normalize(-vec3(0.,q.y/(YI*YI),q.z/(RZ*RZ)));float th=atan(q.z/RZ,-q.y/YI);if(bt>.5)n=-normalize((q-cc)*s*s);float po=smoothstep(.35,.80,abs(n.x));col=vec3(0.);if(po<1.)col+=(1.-po)*matiere(q,th,n,vec3(1.,0.,0.),normalize(vec3(0.,-n.z,n.y)*-1.),rd,t+tt,vec2(q.x/1.1+.5,th/6.2831853));if(po>0.)col+=po*matiere(q,th,n,vec3(0.,0.,1.),vec3(0.,1.,0.),rd,t+tt,vec2(q.z*.9+.33,q.y*1.2+.4));t+=tt;dist=t*ck;}}
+    // Par la fente, tant qu'on regarde le long du bois : la tôle, floue, que l'ampoule éclaire.
+    if(cav0&&etat==0&&touche<=0.&&uDeh.w>0.){vec3 z=uDeh.rgb*(.35+.40*sin(rd.x*46.+rd.z*9.)*n1(rd.xz*5.)+1.6*pow(max(dot(rd,normalize(uAmp-uO)),0.),3.));col=mix(col,z,uDeh.w);dist=mix(dist,2.,uDeh.w);}
+    if(touche>0.){float a=0.,b=touche;for(int i=0;i<9;i++){float m=.5*(a+b);if(trou((o+rd*m).xz)<0.)a=m;else b=m;}t+=b;col=levre(o+rd*b,rd,uO);dist=t*ck;}
+    // La poussière dans la lame de lumière : douze pas le long du rayon, tant qu'on est dans la cavité.
+    if(uPoudre>0.){float T=min(etat==0?tw:t,.9),h=hz(gl_FragCoord.xy+fract(uT)*91.);vec3 s=vec3(0.);for(int i=0;i<12;i++){vec3 q=uO+rd*T*(float(i)+h)/12.;if(q.y<YI&&abs(q.x)<LO){vec3 d=uAmp-q;s+=uAmpC*jour(q,uAmp,.05)/dot(d,d)*(.55+.9*n1(q.xz*26.+vec2(uT*.13,q.y*31.)));if(uMsgF>0.){vec3 m=q-uMsg;s+=vec3(.012,.15,.85)*uMsgF*.0022/(dot(m,m)+.0010);}}}col+=s*T/12.*uPoudre;}}
+  gl_FragColor=vec4(col,dist);}`;
+
+/** Demi-définition : couleur, et rayon de flou signé (négatif : devant le point). uFlou : (point, ouverture, limite, échelle). */
+export const COC = 'float coc(float d){if(d<0.)return 0.;return clamp((1./uFlou.x-1./max(d,.004))*uFlou.y,-uFlou.z,uFlou.z*.75)*uFlou.w;}';
+export const DEMI_F = `precision highp float;uniform sampler2D uC;uniform vec2 uP;uniform vec4 uFlou;${COC}
+void main(){vec2 u=gl_FragCoord.xy*uP;vec2 e=uP*.25;vec4 a=texture2D(uC,u+e*vec2(-1.,-1.)),b=texture2D(uC,u+e*vec2(1.,-1.)),c=texture2D(uC,u+e*vec2(-1.,1.)),d=texture2D(uC,u+e*vec2(1.,1.));
+  // Une seule valeur brûlée ne doit pas clignoter : chaque point pèse moins s'il est plus vif.
+  vec4 w=vec4(1./(1.+dot(a.rgb,vec3(.33))),1./(1.+dot(b.rgb,vec3(.33))),1./(1.+dot(c.rgb,vec3(.33))),1./(1.+dot(d.rgb,vec3(.33))));gl_FragColor=vec4((a.rgb*w.x+b.rgb*w.y+c.rgb*w.z+d.rgb*w.w)/dot(w,vec4(1.)),coc(a.a));}`;
+/** Le disque de l'objectif : 56 prises en spirale. Un premier plan flou déborde sur ce qui est net derrière lui ; jamais l'inverse. */
+export const DISQUE_F = `precision highp float;uniform sampler2D uC;uniform vec2 uP;uniform float uK;
+void main(){vec2 u=gl_FragCoord.xy*uP;vec4 c=texture2D(uC,u);float pres=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;pres=max(pres,-texture2D(uC,u+vec2(cos(a),sin(a))*uP*uK*.55,4.).a);}pres=max(pres,-texture2D(uC,u,4.).a);
+  float r=max(abs(c.a),pres);if(r<.6){gl_FragColor=vec4(c.rgb,0.);return;}
+  vec3 s=vec3(0.);float n=0.,dev=0.,lod=max(0.,log2(r*.24));for(int i=0;i<56;i++){float k=(float(i)+.5)/56.,q=sqrt(k)*r,a=float(i)*2.399963;vec4 x=texture2D(uC,u+vec2(cos(a),sin(a))*q*uP,lod);float o=x.a<0.?-x.a:min(x.a,max(c.a,0.));if(x.a<0.&&c.a>=0.)o=-x.a;float w=smoothstep(q-1.5,q+1.,o)+.0001;w/=(3.14*max(o*o,1.));w*=1.+.35*k;s+=x.rgb*w;n+=w;dev+=(x.a<0.?1.:0.)*smoothstep(q-1.5,q+1.,-x.a);}
+  gl_FragColor=vec4(s/n,max(smoothstep(.6,2.2,abs(c.a)),clamp(dev/56.*2.2,0.,1.)));}`;
+export const VIF_F = `precision highp float;uniform sampler2D uC;uniform vec2 uP;uniform float uE;void main(){vec3 c=texture2D(uC,gl_FragCoord.xy*uP).rgb*uE;gl_FragColor=vec4(min(max(c-1.1,0.),vec3(14.)),1.);}`;
+
+/** Le dernier passage : flou de mouvement d'après la vitesse réelle de chaque point, halo, vignettage, étalonnage, grain. */
+export const FINAL_F = /* glsl */ `
+precision highp float;uniform sampler2D uC,uD,uV;uniform mat4 uProjInv,uAvant;uniform mat3 uRotM;uniform vec3 uOeil;uniform vec2 uR;uniform vec4 uEtal,uFlou;uniform float uT,uGrain,uObt,uNoir,uAb;
+${HAS}${AGX}${COC}
+vec3 lire(vec2 u){vec4 a=texture2D(uC,u),b=texture2D(uD,u);return mix(a.rgb,b.rgb,b.a);}
+void main(){vec2 u=gl_FragCoord.xy/uR;vec4 v=uProjInv*vec4(u*2.-1.,1.,1.);vec3 cd=v.xyz/v.w;cd/=-cd.z;float d=abs(texture2D(uC,u).a);vec4 q=uAvant*vec4(uOeil+uRotM*cd*min(d,400.),1.);vec2 m=(u-(q.xy/max(q.w,.001)*.5+.5))*uObt;if(q.w<=.001)m=vec2(0.);
+  // Borné à 7 % de l'image : au-delà, on ne lit plus la direction.
+  float l=length(m*uR)/uR.y;m*=min(1.,.07/max(l,1e-5));vec3 c;float px=length(m*uR);
+  if(px<.7)c=lire(u);else{float h=hz(gl_FragCoord.xy+fract(uT)*53.)-.5,n=0.;c=vec3(0.);for(int i=0;i<13;i++){float k=(float(i)+h)/12.-.5;vec2 w=u+m*k;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)continue;float d2=abs(texture2D(uC,w).a),g=d2<d*1.02+.02||i==6?1.:.35;c+=lire(w)*g;n+=g;}c/=n;}
+  c=max(c,0.)*uEtal.x;c+=texture2D(uV,u,1.).rgb*.055+texture2D(uV,u,3.).rgb*.055+texture2D(uV,u,5.).rgb*.045;
+  vec2 f=u-.5;c*=1.-uEtal.w*(f.x*f.x*1.1+f.y*f.y);vec3 o=agx(c);float y=(o.r+o.g+o.b)/3.;o+=(hz(gl_FragCoord.xy+fract(uT)*61.)+hz(gl_FragCoord.xy+fract(uT)*37.+7.)-1.)*2.2*uGrain*(.35+2.6*y*(1.-y));gl_FragColor=vec4(o*uNoir,1.);}`;
