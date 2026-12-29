@@ -1,6 +1,6 @@
 // La table : géométrie simple, lumière de Cycles projetée, étalonnage de Cycles.
 import {
-  BufferAttribute, BufferGeometry, CanvasTexture, CustomBlending, AddEquation, HalfFloatType, ImageBitmapLoader, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor,
+  DataTexture, BufferAttribute, BufferGeometry, CanvasTexture, CustomBlending, AddEquation, HalfFloatType, ImageBitmapLoader, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor,
   PerspectiveCamera, PlaneGeometry, Points, Quaternion, Raycaster, Scene, ShaderMaterial, Texture, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget, NoBlending, ZeroFactor, Color,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -30,10 +30,11 @@ async function telecharger(urls: string[], avance: Avance) {
 }
 
 /** cinq : la fin du voyage. La nuit, sans gros plan ni téléphone, et cinq collines qui répondent chacune à leur tour. */
-export type Options = { cinq?: boolean; dossier?: string };
+/** vague : dans le voyage, la frappe de la table lance aussi la vague bleue derrière le titre. */
+export type Options = { cinq?: boolean; dossier?: string; vague?: boolean };
 const VAGUES = 3;
 
-export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cinq = false, dossier = R.dossier }: Options = {}) {
+export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cinq = false, dossier = R.dossier, vague = false }: Options = {}) {
   const portrait = () => innerWidth < innerHeight * 0.85; const vue: 'K' | 'M' = portrait() ? 'M' : 'K', v = vue.toLowerCase(), D = dossier;
   const [J, P] = (await Promise.all([cinq && vue === 'M' ? 'scene-m' : 'scene', 'passes'].map((f) => fetch(`${D}/${f}.json`).then((r) => r.json())))) as [SceneJ, Passes];
   const a = (n: string) => `${D}/${v}-${n}.avif`, il = (n: string) => `${vue}-${n}` in P.passes;
@@ -43,7 +44,7 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
   const recu = await telecharger(urls, (p) => avance(p * 0.9));
   const r = new WebGLRenderer({ canvas: toile, antialias: false, alpha: false, powerPreference: 'high-performance' }); r.autoClear = false; r.setClearColor(0, 0);
   const bl = new ImageBitmapLoader(); void bl;
-  const tex = async (u: string) => { const b = await createImageBitmap(recu.get(u)!, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); const t = new Texture(b as unknown as HTMLImageElement); t.flipY = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; r.initTexture(t); b.close(); return t; };
+  const origine = new Map<Texture, string>(); const tex = async (u: string) => { const b = await createImageBitmap(recu.get(u)!, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); const t = new Texture(b as unknown as HTMLImageElement); t.flipY = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; r.initTexture(t); b.close(); origine.set(t, u); return t; };
   const T: Record<string, Texture> = {}; for (const n of [...noms, ...opt, 'tout-alpha', 'table-alpha']) T[n] = await tex(a(n)); if (cinq) { for (const n of ['ville', 'r0', 'r1', 'r2', 'r3', 'r4']) T[n] = await tex(a(n)); T.collines = await tex(collinesU); T.collines.generateMipmaps = false; T.collines.minFilter = LinearFilter; T.relief = await tex(reliefU); T.relief.generateMipmaps = false; T.relief.minFilter = LinearFilter; } else { T.ville = await tex(`${D}/ville${xm}.avif`); T.halo = await tex(`${D}/halo${xm}.avif`); }
   const json = async (n: string) => JSON.parse(await recu.get(`${D}/${n}.json`)!.text()); const LU = (cinq ? { teinte: [1, 1, 1], l: [] } : await json(`lumieres${xm}`)) as { r?: number[]; teinte?: number[]; ech?: number; l: number[][] }, teinte = LU.teinte ?? await json('teinte') as number[];
   // Une lumière est un disque ; sa valeur est partagée entre ses pixels (même formule que le rendu de l'artiste).
@@ -142,19 +143,21 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
 
   // ── Étalonnage ──
   const cible2 = new WebGLRenderTarget(4, 4, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, samples: 4 }), E = J.etal, titre = document.createElement('canvas'), tTitre = new CanvasTexture(titre); tTitre.generateMipmaps = false; tTitre.minFilter = LinearFilter; tTitre.premultiplyAlpha = false;
-  const mFin = new ShaderMaterial({ defines: cinq ? { VAGUE: VAGUES } : {}, vertexShader: 'varying vec2 v;\n#ifdef VAGUE\nvarying vec4 vP;uniform mat4 uCamInv,uVille;\n#endif\nvoid main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);\n#ifdef VAGUE\nvec4 w=uCamInv*vec4(position.xy,1.,1.);vP=uVille*vec4(w.xyz/w.w,0.);\n#endif\n}', fragmentShader: S.FINAL_F, depthTest: false, depthWrite: false, blending: NoBlending, uniforms: { uCamInv, uVille: { value: uVille }, uVag: vagues, uCoupe: coupe, uRelief: { value: T.relief ?? null }, uEpais: { value: F.epais }, uS: { value: cible2.texture }, uTitre: { value: tTitre }, uR: { value: new Vector2() }, uEtal: { value: new Vector4(E.EXPO, E.PUISS, E.SAT, E.VIGN) }, uGrain: { value: E.GRAIN }, uFl: { value: new Vector4() }, uFlC: { value: new Vector3(1, 0.62, 0.26) }, uTi: { value: new Vector4(0, 0, 1, 1) }, uT, uLettres: { value: -1 }, uChaud: { value: 0 }, uNoir: { value: 1 }, uTOn: { value: 0 }, uBan: { value: 0 }, uNuitT: { value: 0 }, uRal: { value: 0 }, uEteint: { value: R.titreEteint }, uBa: { value: new Vector2(0.14, 0.4) }, uCadre: { value: new Vector4(0.5, 0.5, 1, 1) } } });
+  const mFin = new ShaderMaterial({ defines: cinq || vague ? { VAGUE: VAGUES } : {}, vertexShader: 'varying vec2 v;\n#ifdef VAGUE\nvarying vec4 vP;uniform mat4 uCamInv,uVille;\n#endif\nvoid main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);\n#ifdef VAGUE\nvec4 w=uCamInv*vec4(position.xy,1.,1.);vP=uVille*vec4(w.xyz/w.w,0.);\n#endif\n}', fragmentShader: S.FINAL_F, depthTest: false, depthWrite: false, blending: NoBlending, uniforms: { uCamInv, uVille: { value: uVille }, uVag: vagues, uCoupe: coupe, uRelief: { value: T.relief ?? (vague ? partout() : null) }, uEpais: { value: F.epais }, uS: { value: cible2.texture }, uTitre: { value: tTitre }, uR: { value: new Vector2() }, uEtal: { value: new Vector4(E.EXPO, E.PUISS, E.SAT, E.VIGN) }, uGrain: { value: E.GRAIN }, uFl: { value: new Vector4() }, uFlC: { value: new Vector3(1, 0.62, 0.26) }, uTi: { value: new Vector4(0, 0, 1, 1) }, uT, uLettres: { value: -1 }, uChaud: { value: 0 }, uNoir: { value: 1 }, uTOn: { value: 0 }, uBan: { value: 0 }, uNuitT: { value: 0 }, uRal: { value: 0 }, uEteint: { value: R.titreEteint }, uBa: { value: new Vector2(0.14, 0.4) }, uCadre: { value: new Vector4(0.5, 0.5, 1, 1) } } });
   const sFin = new Scene(), qFin = new Mesh(plein(), mFin); qFin.frustumCulled = false; sFin.add(qFin); const cFin = new PerspectiveCamera();
 
   // ── État ──
-  const cam = new PerspectiveCamera(30, 1, 0.03, 60), dep = R.depart[vue], matN = new Matrix4().fromArray(J.nkul), but0 = V3(dep.cible).applyMatrix4(matN), ptF = { grave: V3(R.frappe.grave).applyMatrix4(matN), aigu: V3(R.frappe.aigu).applyMatrix4(matN) };
+  const cam = new PerspectiveCamera(30, 1, 0.03, 60), dep = R.depart[vue], matN = new Matrix4().fromArray(J.nkul), ouie = new Vector3(-0.403, 0.125, 0).applyMatrix4(matN), but0 = V3(dep.cible).applyMatrix4(matN), ptF = { grave: V3(R.frappe.grave).applyMatrix4(matN), aigu: V3(R.frappe.aigu).applyMatrix4(matN) };
   const e = { courant: 1, courantV: 1, entree: 0, lettres: -1, flamme: 1, px: 0, py: 0, lx: 0, ly: 0, msg: -1, msgF: 0, choc: 0, aube: 0, niveau: 0, ral: 0, ralV: 0, eclat: 0, g0: -1, g1: -1, ecran: 0, ecranV: 0,
     /** La fin : les cinq collines (fr, ff : front du relais), la force de la vague, la porte derrière nous, et le mode sans mouvement. */
-    cols: [0, 1, 2, 3, 4].map(() => ({ niv: 0, vu: 0, r: -1, ecl: 0, fr: F.frontFin, ff: 0 })), vague: 0.85, porte: 0, porteV: 0, calme: false };
+    cols: [0, 1, 2, 3, 4].map(() => ({ niv: 0, vu: 0, r: -1, ecl: 0, fr: F.frontFin, ff: 0 })), vague: 0.85, porte: 0, porteV: 0, calme: false,
+    /** Le voyage : plongée vers l'ouïe gauche (0 à 1), lettres qui s'effacent (0 à 1), et scène cachée : on ne dessine plus. */
+    plonge: 0, efface: 0, cache: false };
   if (cinq) Object.assign(e, { courant: 0, courantV: 0, entree: 1, aube: 1, lettres: 99 });
-  let L = 1, H = 1, dpr = 1, essai = 0, libre = true;
+  let dort = false, L = 1, H = 1, dpr = 1, essai = 0, libre = true;
   const plafond = () => Math.min(devicePixelRatio || 1, 2);
   function taille() {
-    L = innerWidth; H = innerHeight; r.setPixelRatio(dpr); r.setSize(L, H, false); cible2.setSize(Math.round(L * dpr), Math.round(H * dpr)); mFin.uniforms.uR.value.set(L, H); uREcran.value.set(L, H); cam.aspect = L / H; dessinerTitre();
+    if (dort) return; L = innerWidth; H = innerHeight; r.setPixelRatio(dpr); r.setSize(L, H, false); cible2.setSize(Math.round(L * dpr), Math.round(H * dpr)); mFin.uniforms.uR.value.set(L, H); uREcran.value.set(L, H); cam.aspect = L / H; dessinerTitre();
   }
   /** Champ vertical : le cadre du rendu couvre l'écran sans jamais montrer son bord. */
   const champRepos = () => {
@@ -192,7 +195,7 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
     if (h.file.filter((g) => g.fin).length > 2) return false;
     // On garde les coups déjà partis, on oublie le retour.
     const reste = h.file.slice(0, h.file.reduce((a, g, k) => (g.fin ? k + 1 : a), 0)), enAir = h.leve > 0.5 || reste.length > 0; if (!reste.length) h.t = 0; else if (!reste.includes(h.file[0])) h.t = 0;
-    const coup = () => { com.uFrappe.value.copy(pt); e.msg = 0; e.msgF = 1; e.choc = 1; depuis = 0; if (cinq && !e.calme) onder(pt); fin?.(); };
+    const coup = () => { com.uFrappe.value.copy(pt); e.msg = 0; e.msgF = 1; e.choc = 1; depuis = 0; if ((cinq || vague) && !e.calme) onder(pt); fin?.(); };
     // Deux coups trop proches ne font qu'une vague, plus forte. Dès que deux vagues se suivent, une seule bande par vague découpe les lettres : trois passages par seconde au plus.
     const onder = (q: Vector3) => { const t = uT.value; if (t - dernier < F.vagueMin) { const w = vagues.value[(rang0 + VAGUES - 1) % VAGUES]; w.w = Math.min(w.w * 1.12, 1.9); return; } const seule = t - dernier > 1.2; dernier = t; coupe.value.fill(0); coupe.value[rang0 % VAGUES] = seule ? 1 : 0; const s = q.clone().project(cam); vagues.value[rang0++ % VAGUES].set((s.x * 0.5 + 0.5) * L, (0.5 - s.y * 0.5) * H, 0, e.vague); };
     h.file = [...reste, { a: null, b: enAir ? N : B, d: enAir ? 0.05 : lent ? 0.42 : 0.15, ease: doux, arc: enAir ? 0 : vue === 'M' && !i ? R.arcGraveM : 0.09 }, { a: null, b: Z, d: enAir ? 0.06 : lent ? 0.13 : 0.07, ease: (k) => k ** 2.2, arc: 0, fin: coup }, { a: null, b: N, d: 0.13, ease: (k) => Math.sin(k * 1.5708), arc: 0 }, { a: null, b: N, d: 0, ease: droit, arc: 0, tenir: !lent }, { a: null, b: M, d: R.retourM, ease: doux, arc: vue === 'M' && !i ? R.arcGraveM : R.arcM, repos: true }];
@@ -220,6 +223,7 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
   const n1 = (x: number) => { const i = Math.floor(x), f = x - i, h = (k: number) => { const s = Math.sin(k * 127.1) * 43758.5; return s - Math.floor(s); }; return mix(h(i), h(i + 1), f * f * (3 - 2 * f)) * 2 - 1; };
   let derniere = 0, vite = 0, moy = 16, chrono = 0, fige = false;
   function image(dt: number) {
+    if (dort || e.cache) return;
     const t = (uT.value += dt); chrono += dt;
     // Le courant : la ville tombe par quartiers, puis l'œil s'habitue à la lampe seule.
     const d = e.courant > e.courantV ? dt / R.retour : -dt / R.coupure; e.courantV = borne(e.courant > e.courantV ? Math.min(e.courant, e.courantV + d) : Math.max(e.courant, e.courantV + d));
@@ -234,8 +238,8 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
       // Sans mouvement, les feux montent en fondu ; sinon chaque coup les allume net.
       e.porteV += (e.porte - e.porteV) * (1 - Math.exp(-dt * 2.2)); e.cols.forEach((q, i) => { q.vu = q.vu + (q.niv - q.vu) * (1 - Math.exp(-dt * (e.calme ? 2.5 : 16))); q.ecl = Math.max(0, q.ecl - dt / R.eclat); uCol.value[i].set(q.vu, q.r, e.calme ? 0 : Math.min(1, q.ecl * 1.6)); }); uDpr.value = dpr;
       e.cols.forEach((q, i) => { if (q.fr < F.frontFin) q.fr = Math.min(F.frontFin, q.fr + dt / F.front); uFr.value[i].set(q.fr, q.ff * Math.min(1, Math.max(0, (F.frontFin - q.fr) / 0.2))); });
-      vagues.value.forEach((w) => { if (w.w > 0 && (w.z += dt / F.vague) >= 1) w.w = 0; });
     }
+    if (cinq || vague) vagues.value.forEach((w) => { if (w.w > 0 && (w.z += dt / F.vague) >= 1) w.w = 0; });
     e.eclat = Math.max(0, e.eclat - dt / R.eclat); const u = mLum.uniforms; u.uCourant.value = c; u.uNiv.value = e.niveau > 0 ? e.niveau : -1; u.uEcl.value = Math.min(1, e.eclat * 1.6); u.uG.value.set(e.g0, e.g1);
     gestes(dt);
     // L'onde : le tambour, la table à 0,1 s, le garde-corps à 0,35 s, puis la vallée jusqu'à la colline à 0,9 s.
@@ -248,6 +252,7 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
     // Caméra : un seul mouvement, de la frise à la table. Puis elle respire.
     const q = e.entree, s = doux(q) * 0.55 + (1 - (1 - q) ** 3) * 0.45, d0 = oeil.clone().lerp(but0, dep.avance), pos = d0.lerp(oeil, s), vise = but0.clone().add(new Vector3(dep.dx, 0, 0)).lerp(cible, 1 - (1 - s) ** 1.5), droite = new Vector3().crossVectors(vise.clone().sub(pos), new Vector3(0, 1, 0)).normalize(), calme = 0.12 + 0.88 * s;
     if (!fige) { pos.addScaledVector(droite, (e.lx * 0.055 + 0.006 * n1(t * 0.31)) * calme); pos.y += (-e.ly * 0.03 + 0.004 * n1(t * 0.27 + 9)) * calme; vise.y += e.choc * 0.0018 * Math.sin(t * 60); }
+    if (e.plonge > 0) { const p = doux(e.plonge), h = ouie.clone().lerp(pos, 0.13); pos.lerp(h, p); vise.lerp(ouie, 1 - (1 - e.plonge) ** 2.4); }
     cam.position.copy(pos); cam.lookAt(vise); const a0 = Math.log(Math.tan((dep.champ / 2) / 57.29578) * Math.min(1, C.ratio / (L / H))), a1 = Math.log(Math.tan(champRepos() / 2)); const tanV = Math.exp(mix(a0, a1, s)); cam.fov = 2 * Math.atan(tanV) * 57.29578; cam.updateProjectionMatrix();
     // La fin, au téléphone : le cadre glisse un peu à droite, pour garder les deux points de frappe.
     if (cinq && vue === 'M') { cam.projectionMatrix.elements[8] += F.decaleM / (L / H / C.ratio) * 2 / F.largeM; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
@@ -255,7 +260,7 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
     uCamInv.value.multiplyMatrices(new Matrix4().extractRotation(cam.matrixWorld), cam.projectionMatrixInverse); uCamVP.value.multiplyMatrices(cam.projectionMatrix, new Matrix4().extractRotation(cam.matrixWorld).invert());
     const ech = (H / (2 * tanV)) * ((2 * tanK) / 540); uK.value = ech * dpr; mP.uniforms.uK.value = (H * dpr) / 900; mP.uniforms.uLa.value = e.flamme * doux((q - 0.3) / 0.7);
     const pf = flamme.clone().add(new Vector3(0, 0.02, 0)).project(cam); mFin.uniforms.uFl.value.set(pf.x * 0.5 + 0.5, pf.y * 0.5 + 0.5, Math.max(ech, 0.1), dose.z / 1); const tr = Math.tan(champDe(C) / 2); mFin.uniforms.uCadre.value.set(0.5, 0.5, (L / H) * tanV / (tr * Math.min(C.ratio, vue === 'M' ? L / H : 9)), tanV / tr).multiply(new Vector4(1, 1, mix(0.0, 1, s) || 0.001, mix(0.0, 1, s) || 0.001));
-    mFin.uniforms.uLettres.value = e.lettres; mFin.uniforms.uBan.value = doux(e.lettres / 8); mFin.uniforms.uChaud.value = 1 - k; mCiel.uniforms.uBande.value = 1;
+    mFin.uniforms.uLettres.value = e.efface > 0 ? Math.min(e.lettres, 16) - e.efface * 19 : e.lettres; mFin.uniforms.uBan.value = doux(e.lettres / 8); mFin.uniforms.uChaud.value = 1 - k; mCiel.uniforms.uBande.value = 1;
     r.setRenderTarget(cible2); r.clear(); r.render(sc, cam); r.setRenderTarget(null); r.render(sFin, cFin);
     // La définition suit la vitesse réelle ; si la baisser ne fait rien gagner (écran bridé à 30 images), on la rend et on n'y touche plus.
     if (libre && chrono > 1.2 && (!fige || e.calme) && !(window as { __film?: boolean }).__film) { const la = performance.now(); moy += ((derniere ? Math.min(1000, la - derniere) : 16) - moy) * 0.06; derniere = la; if (++vite > 40) { vite = 0; const av = dpr; if (essai && moy > essai * 0.93) { dpr = Math.min(plafond(), dpr / 0.86); libre = false; } else if (libre && moy > 22 && dpr > 0.65) { essai = moy; dpr = Math.max(0.65, dpr * 0.86); } if (dpr !== av) taille(); } }
@@ -270,7 +275,12 @@ export async function creerTable(toile: HTMLCanvasElement, avance: Avance, { cin
   };
   /** Part de l'écran du téléphone qui tient dans le cadre, caméra au repos. */
   const telVu = () => { if (!J.ecran) return 0; const [a, b, c] = J.ecran.map(V3), n = 12; let k = 0; for (let i = 0; i < n * n; i++) { const p = a.clone().addScaledVector(b.clone().sub(a), ((i % n) + 0.5) / n).addScaledVector(c.clone().sub(a), (Math.floor(i / n) + 0.5) / n).project(cam); if (Math.abs(p.x) < 1 && Math.abs(p.y) < 1) k++; } return k / (n * n); };
-  return { image, e, allumer, telVu, definition: () => ({ dpr, l: Math.round(L * dpr), h: Math.round(H * dpr) }), frise, frapper, viser, vue, titre: dessinerTitre, reglerDpr: (x: number) => { dpr = x; taille(); }, figer: (x: boolean) => { fige = x; }, poids: () => [...recu.values()].reduce((a, b) => a + b.size, 0), info: r.info };
+  // Une scène quittée rend ses textures à la carte. Les fichiers compressés restent : le retour ne télécharge rien.
+  const dormir = () => { if (dort) return; dort = true; origine.forEach((_, t) => t.dispose()); cible2.setSize(4, 4); };
+  const reveiller = async () => { if (!dort) return; for (const [t, u] of origine) { const b = await createImageBitmap(recu.get(u)!, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); t.image = b as unknown as HTMLImageElement; t.needsUpdate = true; r.initTexture(t); b.close(); } dort = false; taille(); };
+  return { image, dormir, reveiller, e, allumer, telVu, definition: () => ({ dpr, l: Math.round(L * dpr), h: Math.round(H * dpr) }), frise, frapper, viser, vue, titre: dessinerTitre, reglerDpr: (x: number) => { dpr = x; taille(); }, figer: (x: boolean) => { fige = x; }, poids: () => [...recu.values()].reduce((a, b) => a + b.size, 0), info: r.info };
 }
+/** Un relief sans terre : la vague passe partout derrière les objets. */
+function partout() { const t = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; }
 function V4(a: number[]) { return new Vector4(a[0], a[1], a[2], a[3]); }
 void Color;

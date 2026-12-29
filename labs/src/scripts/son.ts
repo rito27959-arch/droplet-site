@@ -29,3 +29,10 @@ export function jouer(voix: Voix, force = 1, loin = 0) {
   const b = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
   b.buffer = n; fl.type = 'bandpass'; fl.frequency.value = f * 5; g.gain.value = 0.5; b.connect(fl).connect(g).connect(sortie); b.start(t);
 }
+
+/** Le ronflement du courant, très bas. 0 : il s'arrête net, et c'est ce silence qu'on entend. */
+let ronron: { g: GainNode } | null = null;
+export function ronfler(force: number) {
+  if (!ronron) { if (!force || !actif || !ctx || ctx.state !== 'running') return; const c = ctx, g = c.createGain(); g.gain.value = 0; g.connect(c.destination); for (const [f, v] of [[100, 1], [200, 0.35], [300, 0.12]]) { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = f; q.gain.value = v; o.connect(q).connect(g); o.start(); } ronron = { g }; }
+  ronron.g.gain.setTargetAtTime(actif && !document.hidden ? 0.035 * force : 0, ctx!.currentTime, force ? 0.25 : 0.008);
+}
