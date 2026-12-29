@@ -10,7 +10,7 @@ export function creerBande(c: C, sortie: AudioNode) {
   const tampon = (d: number, f: (i: number, n: number) => number, voies = 1) => { const n = Math.round(d * sr), b = c.createBuffer(voies, n, sr); for (let v = 0; v < voies; v++) { const x = b.getChannelData(v); for (let i = 0; i < n; i++) x[i] = f(i, n); } return b; };
   const G = (v: number, vers: AudioNode) => { const g = c.createGain(); g.gain.value = v; g.connect(vers); return g; }, F = (type: BiquadFilterType, f: number, q: number, vers: AudioNode) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(vers); return b; };
   // Sortie : un limiteur doux. Une seule pièce résonne, la véranda ; dans le bois, une résonance courte et sourde.
-  const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 6; lim.attack.value = 0.003; lim.release.value = 0.18; const maitre = G(1.35, lim); lim.connect(sortie);
+  const lim = c.createDynamicsCompressor(); lim.threshold.value = -12; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.18; const maitre = G(1.05, lim); lim.connect(sortie);
   const salle = c.createConvolver(); salle.buffer = tampon(2.4, (i, n) => (al() * 2 - 1) * (1 - i / n) ** 3.2 * Math.exp((-i / sr) * 2.1), 2); const rs = G(0.32, maitre); salle.connect(rs); const coffre = c.createConvolver(); coffre.buffer = tampon(0.5, (i, n) => (al() * 2 - 1) * (1 - i / n) ** 4 * (0.6 + 0.4 * Math.sin((i / sr) * 6.2832 * 96)), 2); const cf = G(0.9, F('lowpass', 520, 0.8, maitre)); coffre.connect(cf);
   const bruit = tampon(4, () => al() * 2 - 1), boucle = (vers: AudioNode, v = 1) => { const s = c.createBufferSource(); s.buffer = bruit; s.loop = true; s.playbackRate.value = v; s.connect(vers); s.start(); return s; }, osc = (f: number, vers: AudioNode, type: OscillatorType = 'sine') => { const o = c.createOscillator(); o.type = type; o.frequency.value = f; o.connect(vers); o.start(); return o; };
   // ── Dehors : la nuit et la ville, derrière un filtre qui se ferme quand on entre dans le bois ──
@@ -51,5 +51,5 @@ export function creerBande(c: C, sortie: AudioNode) {
     vers(boisG.gain, 0.10 * bois, w, 0.05); vers(souG.gain, 0.26 * allure ** 1.4, w); vers(souF.frequency, 240 + 1500 * allure * (1 - 0.6 * bois), w);
     const c0 = s - S.coupe, hoq = c0 < 0 ? 1 : c0 < 0.05 ? 0.3 : c0 < 0.13 ? 1.3 : c0 < 0.19 ? 0.4 : 0.85; vers(couG.gain, nuit ? 0 : 0.05 * doux(part(s, 6.2, 7.4)) * hoq, w, nuit ? 0.004 : 0.015); vers(mechG.gain, nuit * 0.10 * doux(part(s, S.maison + 0.35, 14)), w, 0.08);
     if (s > s0) for (const k of coups) if (k.s > s0 && k.s <= s) k.f(w);
-  }, volume: (v: number, w: number) => vers(maitre.gain, v * 1.35, w, 0.08) };
+  }, volume: (v: number, w: number) => vers(maitre.gain, v * 1.05, w, 0.08) };
 }

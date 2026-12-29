@@ -78,7 +78,8 @@ void main(){vec2 uv=gl_FragCoord.xy/uR;vec4 v=uProjInv*vec4(uv*2.-1.,1.,1.);vec3
       if(ty>0.&&ty<tt+.02&&trou(pt.xz)<0.){float b=(YO-pt.y)/rd.y;vec3 p=pt+rd*b;if(trou(p.xz)<0.)etat=0;else{o=pt;t+=ty;touche=b;}}
       else{vec3 q=o+rd*tt;vec3 n=normalize(-vec3(0.,q.y/(YI*YI),q.z/(RZ*RZ)));float th=atan(q.z/RZ,-q.y/YI);if(bt>.5)n=-normalize((q-cc)*s*s);float po=smoothstep(.35,.80,abs(n.x));col=vec3(0.);if(po<1.)col+=(1.-po)*matiere(q,th,n,vec3(1.,0.,0.),normalize(vec3(0.,-n.z,n.y)*-1.),rd,t+tt,vec2(q.x/1.1+.5,th/6.2831853));if(po>0.)col+=po*matiere(q,th,n,vec3(0.,0.,1.),vec3(0.,1.,0.),rd,t+tt,vec2(q.z*.9+.33,q.y*1.2+.4));t+=tt;dist=t*ck;}}
     // Par la fente, tant qu'on regarde le long du bois : la tôle, floue, que l'ampoule éclaire.
-    if(cav0&&etat==0&&touche<=0.&&uDeh.w>0.){vec3 z=uDeh.rgb*(.35+.40*sin(rd.x*46.+rd.z*9.)*n1(rd.xz*5.)+1.6*pow(max(dot(rd,normalize(uAmp-uO)),0.),3.));col=mix(col,z,uDeh.w);dist=mix(dist,2.,uDeh.w);}
+    if(cav0&&etat==0&&touche<=0.&&uDeh.w>0.){// Le ciel du soir, trop clair pour l'œil habitué au noir : il déborde.
+    vec3 z=uDeh.rgb*(.80+.45*rd.y+.22*(n1(rd.xz*4.+3.)-.5))+vec3(1.,.55,.24)*.9*pow(max(dot(rd,normalize(uAmp-uO)),0.),7.);col=mix(col,z,uDeh.w);dist=mix(dist,2.,uDeh.w);}
     if(touche>0.){float a=0.,b=touche;for(int i=0;i<9;i++){float m=.5*(a+b);if(trou((o+rd*m).xz)<0.)a=m;else b=m;}t+=b;col=levre(o+rd*b,rd,uO);dist=t*ck;}
     // La poussière dans la lame de lumière : douze pas le long du rayon, tant qu'on est dans la cavité.
     if(uPoudre>0.){float T=min(etat==0?tw:t,.9),h=hz(gl_FragCoord.xy+fract(uT)*91.);vec3 s=vec3(0.);for(int i=0;i<12;i++){vec3 q=uO+rd*T*(float(i)+h)/12.;if(q.y<YI&&abs(q.x)<LO){vec3 d=uAmp-q;s+=uAmpC*jour(q,uAmp,.05)/dot(d,d)*(.55+.9*n1(q.xz*26.+vec2(uT*.13,q.y*31.)));if(uMsgF>0.){vec3 m=q-uMsg;s+=vec3(.012,.15,.85)*uMsgF*.0022/(dot(m,m)+.0010);}}}col+=s*T/12.*uPoudre;}}
