@@ -4,11 +4,11 @@ import { href, type Lang } from '../i18n';
 const fr = !/^\/en(\/|$)/.test(Astro.url.pathname) && /^\/fr(\/|\.|$)/.test(Astro.url.pathname);
 const lang: Lang = fr ? 'fr' : 'en';
 const etapes: [string, string, string][] = [
-  ['/', 'La table', 'The table'], ['/essai-porte', 'La porte', 'The door'], ['/products', 'Les projets', 'Projects'], ['/essai-fin', 'Les collines', 'The hills'],
+  ['/', 'Le voyage', 'The journey'], ['/products', 'Les projets', 'Projects'], ['/essai-fin', 'Les collines', 'The hills'],
   ['/founder', 'Fondateur', 'Founder'], ['/vision', 'Vision', 'Vision'], ['/innovation', 'Innovation', 'Innovation'], ['/about', 'À propos', 'About'], ['/contact', 'Contact', 'Contact'],
 ];
 const ici = '/' + Astro.url.pathname.replace(/\.html$/, '').replace(/^\/fr(?=\/|$)/, '').replace(/^\/+|\/+$/g, '').replace(/^index$/, '');
-const i = etapes.findIndex(([p]) => p === ici || (p === '/' && ici === '/essai-table'));
+const i = etapes.findIndex(([p]) => p === ici || (p === '/' && ici === '/essai-voyage'));
 const n = etapes.length, nom = (k: number) => etapes[(k + n) % n][fr ? 1 : 2], lien = (k: number) => href(lang, etapes[(k + n) % n][0]);
 ---
 {i >= 0 && (

@@ -6,6 +6,7 @@ import '../styles/table.css';
 import '../styles/porte.css';
 import '../styles/voyage.css';
 import Logo from '../components/Logo.astro';
+import Parcours from '../components/Parcours.astro';
 import police from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
 import { t, href, sources, type Lang } from '../i18n';
 import { founder } from '../config';
@@ -35,7 +36,7 @@ const liens = [['/products', d.nav.products], ['/founder', d.nav.founder], ['/co
     <header class="t-tete quand">
       <a href={href(lang, '/')} class="flex min-h-11 items-center gap-2" aria-label={d.nav.home}><Logo class="size-7" /><span class="t text-[1.3rem]" style="--wd:80;font-weight:750">Droplet Labs</span></a>
       <nav aria-label={lang === 'fr' ? 'Navigation principale' : 'Main'}>{liens.map(([to, l]) => <a href={href(lang, to)}>{l}</a>)}</nav>
-      <div class="t-regl"><button type="button" id="courant" hidden><i></i><span><b data-oui={m.oui} data-non={m.non}>{m.oui}</b></span></button><button type="button" class="rond" id="son" aria-pressed="false" aria-label={m.son} data-action="son"><span class="ondeson" aria-hidden="true">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}></i>)}</span></button><a class="rond mono" href={href(autre, '/essai-voyage')} hreflang={autre} lang={autre} aria-label={d.otherLang}>{autre.toUpperCase()}</a></div>
+      <div class="t-regl"><button type="button" id="courant" hidden><i></i><span><b data-oui={m.oui} data-non={m.non}>{m.oui}</b></span></button><button type="button" class="rond" id="son" aria-pressed="false" aria-label={m.son} data-action="son"><span class="ondeson" aria-hidden="true">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}></i>)}</span></button><a class="rond mono" href={href(autre, '/')} hreflang={autre} lang={autre} aria-label={d.otherLang}>{autre.toUpperCase()}</a></div>
     </header>
 
     <main>
@@ -59,6 +60,7 @@ const liens = [['/products', d.nav.products], ['/founder', d.nav.founder], ['/co
         </section>
       </div></div>
     </main>
+    <Parcours />
     <script>import '../scripts/table/table'; import '../scripts/voyage/voyage';</script>
     <script is:inline define:vars={{ lent: x.lent }}>
       window.__lent = setTimeout(function () { var a = document.getElementById('attente'); if (a) a.textContent = lent; }, 6000);
