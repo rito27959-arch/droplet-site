@@ -16,8 +16,6 @@ import Base from '../layouts/Base.astro';
 import Navigation from './Navigation.astro';
 import Pied from './Pied.astro';
 import Badge from './Badge.astro';
-import Appareil from './Appareil.astro';
-import Ecran from './Ecran.astro';
 import policeLatine from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
 import { BASE, chemin, textes, type Langue } from '../i18n';
 import { FICHES, LIEN_ANDROID, LIEN_ANDROID_32, LIEN_ANDROID_X86 } from '../config';
@@ -46,7 +44,7 @@ const estLatin = (s: string) => /^[A-Za-z ]+$/.test(s) && ['ru', 'ar', 'hi', 'zh
 // Ce que voit un relais : une suite de signes, toujours la même au départ.
 const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 let graine = 7;
-const chiffre = Array.from({ length: 44 }, () => { graine = (graine * 1103515245 + 12345) % 2147483648; return abc[graine % 64]; }).join('');
+const chiffre = Array.from({ length: 44 }, () => { graine = (Math.imul(graine, 1103515245) + 12345) >>> 0; return abc[(graine >>> 16) % 64]; }).join('');
 const questions = [[t.q1, t.r1], [t.q2, t.r2], [t.q3, t.r3], [t.q4, t.r4]];
 ---
 <Base langue={langue} ton="jour">
@@ -122,13 +120,12 @@ const questions = [[t.q1, t.r1], [t.q2, t.r2], [t.q3, t.r3], [t.q4, t.r4]];
               {i === 1 && <span id="confidentialite" class="repere" style={`--v:${V.confidentialite}`}></span>}
               <h2 class={`lieu__nom t ${estLatin(f.nom) ? 'latin' : ''}`} data-titre-onde={`f${i}`}>{f.nom.split(' ').map((w, k) => <><span data-mot data-zone={k ? undefined : `nom-${i}`}>{w}</span>{' '}</>)}</h2>
               <div class="lieu__media" aria-hidden="true">
-                {i < 2 && <Appareil largeur="min(300px, 60vw)"><Ecran t={t} vue="discussion" theme="clair" /></Appareil>}
-                {i === 2 && <Appareil largeur="min(300px, 60vw)"><Ecran t={t} vue="appel" theme="sombre" /></Appareil>}
+                {i < 3 && <img class="lieu__tel" src={`${BASE}/voyage/ecrans/${i === 2 ? 'appel' : 'complet'}-${langue}.webp`} alt="" loading="lazy" width="446" height="1000" />}
                 {i === 3 && <span class="lieu__onde"></span>}
                 {i === 4 && <img src={`${BASE}/voyage/ecrans/droplet-id.webp`} alt="" loading="lazy" width="1280" height="800" />}
               </div>
               <div class="lieu__plan" data-de={debutForce(i) - 0.1} data-ent="0.3" data-a={i === 4 ? T.trame[0] + 0.25 : debutForce(i) + 1.04} data-sor="0.22">
-                <p class="lieu__haut mono" aria-hidden="true">{i + 1} / 5</p>
+                <p class="lieu__haut mono" aria-hidden="true"><bdi dir="ltr">{i + 1} / 5</bdi></p>
                 <div class="lieu__texte" data-zone={`texte-${i}`}>
                   <p class="lieu__ligne">{f.ligne}</p>
                   {i === 1 && <p class="lieu__chiffre"><span>{t.confVuRelais} ({m.exemple})</span><code dir="ltr" data-chiffre>{chiffre}</code></p>}
