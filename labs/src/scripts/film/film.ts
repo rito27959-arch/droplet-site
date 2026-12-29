@@ -19,16 +19,19 @@ async function lancer() {
   son.addEventListener('click', () => { actif = !actif; son.setAttribute('aria-pressed', String(actif)); if (actif && !ctx) { ctx = new AudioContext(); bande = creerBande(ctx, ctx.destination); } void ctx?.resume(); if (ctx) bande!.volume(actif ? 1 : 0, ctx.currentTime); });
 
   // ── Le ressort ──
-  let s = 0, vs = 0, joue = false, t = 0, dernier = 0; const course = () => Math.max(1, piste.offsetHeight - scene.offsetHeight), voulu = () => borne((scrollY - piste.offsetTop) / course(), 0, 1) * DUREE;
+  let dAvant = 0, plancher = 0, repere = 0, s = 0, vs = 0, joue = false, t = 0, dernier = 0; const course = () => Math.max(1, piste.offsetHeight - scene.offsetHeight), voulu = () => borne((scrollY - piste.offsetTop) / course(), 0, 1) * DUREE;
   const etat = () => { lire.setAttribute('aria-pressed', String(joue)); lire.querySelector('span')!.textContent = joue ? lire.dataset.pause! : s >= DUREE - 0.05 ? lire.dataset.encore! : lire.dataset.lire!; html.classList.toggle('lit', joue); };
   const suivre = () => { dernier = Math.round(piste.offsetTop + (s / DUREE) * course()); scrollTo({ top: dernier, behavior: 'instant' as ScrollBehavior }); };
   lire.addEventListener('click', () => { if (!joue && s >= DUREE - 0.05) { s = 0; vs = 0; } joue = !joue; etat(); }); const rendre = () => { if (joue) { joue = false; vs = 1; etat(); } };
   addEventListener('wheel', rendre, { passive: true }); addEventListener('touchmove', rendre, { passive: true }); addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) rendre(); });
   addEventListener('pointermove', (e) => { film.e.px = (e.clientX / innerWidth) * 2 - 1; film.e.py = (e.clientY / innerHeight) * 2 - 1; }, { passive: true }); addEventListener('resize', () => { if ((innerWidth < innerHeight * 0.85 ? 'M' : 'K') !== film.vue) { location.reload(); return; } film.taille(); });
   function avancer(dt: number) {
-    const s0 = s; if (joue) { s = Math.min(DUREE, s + dt); vs = 1; if (s >= DUREE) { joue = false; vs = 0; etat(); } suivre(); }
+    const s0 = s, sAvant = dAvant; dAvant = s; if (joue) { s = Math.min(DUREE, s + dt); vs = 1; if (s >= DUREE) { joue = false; vs = 0; etat(); } suivre(); }
     else {
-      let c = voulu(), pousse = false; for (const [a, b] of S.forts) if (s >= a && s < b && c >= a) { if (c > s - 0.4) { c = Math.max(c, b); pousse = true; } }
+      // Un temps fort lancé va au bout, même si le doigt s'arrête ; ensuite la séquence attend là, et ne recule que si l'on remonte la page.
+      const v0 = voulu(); if (plancher && (v0 < repere - 0.35 || v0 >= plancher)) plancher = 0; else if (plancher) repere = Math.max(repere, v0);
+      if (!plancher && vs >= 0) for (const [a, b] of S.forts) if (s >= a && s < b && v0 >= a && v0 < b && (sAvant < a || v0 > s + 0.1)) { plancher = b; repere = v0; }
+      const c = Math.max(v0, plancher), pousse = vs >= 0 && S.forts.some(([a, b]) => s >= a && s < b && c >= b);
       // Masse et frein : léger dépassement (amortissement 0,86), deux fois et demie la vitesse réelle au plus, pour que l'image reste un film.
       const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n; for (let i = 0; i < n; i++) { vs += (34 * (c - s) - 10 * vs) * h; vs = borne(vs, -4, 2.6); if (pousse) vs = borne(vs, 0.95, 1.25); s = borne(s + vs * h, 0, DUREE); } if (Math.abs(c - s) < 0.0008 && Math.abs(vs) < 0.004) { s = c; vs = 0; }
     }

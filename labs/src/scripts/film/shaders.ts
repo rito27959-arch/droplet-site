@@ -13,7 +13,7 @@ float bande(float x,float l,float e){return smoothstep(-e,e,x)*exp(-max(x,0.)/l*
 void main(){if(vP.w<=0.){gl_FragColor=vec4(.004,.004,.006,0.);return;}vec2 uv=vP.xy/vP.w*.5+.5;uv=clamp(1.-abs(mod(uv,2.)-1.),.002,.998);
   vec3 a=texture2D(uCol,vec2(min(uv.x*.5,.4990),uv.y)).rgb,b=texture2D(uCol,vec2(max(.5010,.5+uv.x*.5),uv.y)).rgb,rl=texture2D(uRel,uv).rgb;float p[5];p[0]=a.r;p[1]=a.g;p[2]=a.b;p[3]=b.r;p[4]=b.g;
   vec3 fo=hdr(texture2D(uFond,uv).rgb,uAv),fe=hdr(texture2D(uFeux,uv).rgb,uAf);float on=0.,bl=0.,e=max(.012,1.6*fwidth(rl.r));
-  for(int i=0;i<5;i++){on+=p[i]*uVil[i];float x=uFr[i].x-rl.r;bl+=p[i]*(bande(x,.42,e)+.5*bande(x-.5,.26,e)+.25*bande(x-.86,.16,e))*uFr[i].y*smoothstep(.0,.28,rl.g);}
+  for(int i=0;i<5;i++){on+=p[i]*uVil[i];float x=uFr[i].x-rl.r;bl+=p[i]*(bande(x,.62,e)+.5*bande(x-.55,.30,e)+.25*bande(x-.86,.16,e))*uFr[i].y*smoothstep(.0,.28,rl.g);}
   on+=b.b*uVil[4];// Le ciel garde la lueur de la dernière crête.
   // Les lampes vivent : chaque quartier respire à son heure.
   vec2 k=floor(uv*vec2(90.,150.));float v=1.+.16*sin(uT*(.7+hz(k)*2.6)+hz(k+3.)*40.);

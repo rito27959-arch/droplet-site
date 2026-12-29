@@ -13,7 +13,7 @@ export const S = {
   bascule: 3.3,
   /** L'intérieur : trois battements, puis le message file et sort par la fente. */
   battements: [3.72, 4.32, 4.92],
-  message: [8.75, 10.6], ici: [7.9, 10.95],
+  message: [8.5, 10.6], ici: [7.9, 10.95],
   coupe: 11, collines: 11.38, ecart: 0.15, chute: 0.09, maison: 12.15, nuit: [13.35, 15],
 };
 /** La lampe de la véranda n'est pas exactement où elle est sur la table : décalage et rotation, d'après veranda_plan.py. */
@@ -77,9 +77,9 @@ export const CLES: Record<Vue, Cle[]> = {
     // La grue recule jusqu'à la place du rendu ; le tambour rentre par le bas.
     { s: 7.6, p: [-0.19, 1.555, 1.13], d: [6.6, 3], c: 63, f: 4, o: 12 },
     { s: 8.7, p: [-0.445, 1.795, 2.13], d: [dV.M[0], dV.M[1] + 0.2], c: 69, f: 60, o: 10 },
-    { s: 10.9, p: [-0.445, 1.785, 2.08], d: dV.M, c: 68, f: 60, o: 10 },
+    { s: 10.9, p: [-0.405, 1.735, 1.84], d: [dV.M[0] + 0.3, dV.M[1] - 0.6], c: 67, f: 60, o: 10 },
     // Le noir a un centre : on va vers la lampe.
-    { s: 12.2, p: [-0.45, 1.775, 2.04], d: [dV.M[0] - 0.4, dV.M[1] - 0.6], c: 67.4, f: 12, o: 10 },
+    { s: 12.2, p: [-0.41, 1.715, 1.77], d: [dV.M[0], dV.M[1] - 1.2], c: 66.4, f: 12, o: 10 },
     { s: 14.3, p: [-0.53, 1.42, 1.13], d: [2.4, -9.3], c: 60, f: 1.14, o: 14 },
     { s: 15, p: [-0.532, 1.41, 1.105], d: [2.3, -9.4], c: 60, f: 1.12, o: 14 },
   ],
@@ -102,8 +102,8 @@ export const CLES: Record<Vue, Cle[]> = {
     { s: 6.6, p: [0.03, 0.23, 0.1], b: true, d: [6, 9], c: 41, f: 1.9, o: 9 },
     { s: 7.6, p: [-0.254, 1.515, 1.1], d: [9, 0.5], c: 43, f: 4, o: 12 },
     { s: 8.7, p: [-0.545, 1.716, 2.03], d: [dV.K[0], dV.K[1] + 0.1], c: 45.2, f: 60, o: 10 },
-    { s: 10.9, p: [-0.545, 1.71, 1.99], d: dV.K, c: 44.6, f: 60, o: 10 },
-    { s: 12.2, p: [-0.545, 1.7, 1.95], d: [dV.K[0] - 0.4, dV.K[1] - 0.3], c: 44.2, f: 12, o: 10 },
+    { s: 10.9, p: [-0.46, 1.655, 1.74], d: [dV.K[0] + 0.3, dV.K[1] - 0.3], c: 44.2, f: 60, o: 10 },
+    { s: 12.2, p: [-0.455, 1.635, 1.67], d: [dV.K[0] + 0.2, dV.K[1] - 0.5], c: 43.8, f: 12, o: 10 },
     { s: 14.3, p: [-0.5, 1.36, 1.08], d: [13, -5.5], c: 41, f: 1.05, o: 14 },
     { s: 15, p: [-0.499, 1.352, 1.055], d: [13.1, -5.6], c: 41, f: 1.03, o: 14 },
   ],

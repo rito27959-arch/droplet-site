@@ -41,7 +41,7 @@ export function creerBande(c: C, sortie: AudioNode) {
   const chute = (w: number) => { const b = G(1, maitre); b.connect(salle); claque(w, 1900, 0.7, 0.018, b); claque(w + 0.016, 760, 0.55, 0.05, b); const o = c.createOscillator(), h = c.createGain(); o.frequency.setValueAtTime(100, w); o.frequency.exponentialRampToValueAtTime(28, w + 0.7); env(h.gain, w, 0.42, 0.004, 0.75); o.connect(h).connect(maitre); o.start(w); o.stop(w + 0.9); };
   const coups: { s: number; f: (w: number) => void }[] = [
     { s: 0.9, f: (w) => balaye(w, 260, 700, 0.35, 0.03) }, { s: S.contact - 0.14, f: (w) => balaye(w, 500, 2400, 0.14, 0.12) }, { s: S.contact, f: grand },
-    ...S.battements.map((s, i) => ({ s, f: (w: number) => sourd(w, i) })), ...[0, 1, 2, 3, 4].map((i) => ({ s: S.message[0] + i * 0.34, f: (w: number) => loin(w, i) })),
+    ...S.battements.map((s, i) => ({ s, f: (w: number) => sourd(w, i) })), ...[0, 1, 2, 3, 4].map((i) => ({ s: S.message[0] + 0.15 + i * 0.3, f: (w: number) => loin(w, i) })),
     { s: S.coupe, f: (w) => { relais(w, 0); relais(w + 0.13, 1); } }, ...[4, 3, 2, 1, 0].map((h, k) => ({ s: S.collines + k * S.ecart, f: (w: number) => relais(w, 4 - h) })), { s: S.maison, f: chute }, { s: 13.9, f: (w) => loin(w, 3) }, { s: 14.4, f: (w) => loin(w, 4) }];
   const vers = (p: AudioParam, v: number, w: number, k = 0.03) => p.setTargetAtTime(v, w, k);
   /** Règle tout pour s, à l'instant audio w ; lance les coups franchis depuis s0, en avant seulement. allure : vitesse de l'image, 0 à 1. */
