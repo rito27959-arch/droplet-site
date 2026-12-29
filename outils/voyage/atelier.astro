@@ -1,0 +1,47 @@
+---
+// PAGE D'ATELIER : copiée le temps d'une capture dans src/pages/ par
+// outils/voyage/ecrans.mjs, puis retirée. Jamais publiée.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/bricolage-grotesque/wdth.css';
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import QRCode from 'qrcode';
+import Ecran from '../components/Ecran.astro';
+import { LANGUES, textes, type Langue } from '../i18n';
+export const getStaticPaths = () => LANGUES.map((l) => ({ params: { atelier: `atelier-${l.code}` } }));
+const langue = Astro.params.atelier!.replace('atelier-', '') as Langue;
+const t = textes(langue);
+// Les deux téléphones de l'histoire : celui qui écrit, celui qui reçoit.
+const env = { ...t, telEtat: t.conf1Titre }, rec = { ...t, telNom: 'Sami', telEtat: t.conf1Titre }, autre = { ...t, parcoursDest: 'Sami' };
+const qr = await QRCode.toString('https://dropletid.dropletmesh.app/', { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#15110e', light: '#ffffff' } });
+---
+<!doctype html>
+<html lang={langue} dir={langue === 'ar' ? 'rtl' : 'ltr'} data-theme="clair">
+  <head><meta charset="utf-8" /><style is:global>
+    html { --goutte: #007aff !important; } body { margin: 0; background: transparent !important; font-family: 'Inter Variable', sans-serif; } html { background: transparent !important; }
+    .tel { position: relative; width: 446px; height: 1000px; container-type: inline-size; overflow: hidden; margin-bottom: 20px; }
+    .tel .ecran { padding-top: 0.5em; } .tel .saisie, .tel .reecoute { padding-bottom: 1.6em; }
+    .barre-etat__droite svg:first-child, .reaction { display: none !important; }
+    .bulle--reaction { margin-bottom: 0 !important; } .bulle { box-shadow: none !important; }
+    #env .photo-bulle, #env .frappe, #env .relais, #env .a4, #rec .photo-bulle, #rec .frappe, #rec .relais, #rec .a4 { display: none !important; }
+    #complet .frappe { display: none !important; }
+    .bulle time { margin: 0.45em 0 -0.15em !important; margin-inline-start: 0.6em !important; }
+    #id { width: 1280px; height: 800px; background: #f3eee6; color: #15110e; display: flex; align-items: center; justify-content: center; gap: 90px; font: 700 92px/1 'Bricolage Grotesque Variable'; letter-spacing: -0.04em; }
+    #id .qr { width: 470px; padding: 34px; background: #fff; border-radius: 44px; } #id svg { display: block; } #id .mq { display: grid; gap: 34px; } #id .mq svg { width: 150px; height: 150px; }
+    .vide #rec .bulle { visibility: hidden !important; }
+    .nu #env .a2, .nu #rec .a2 { visibility: hidden; }
+  </style></head>
+  <body>
+    <div class="tel" id="env"><Ecran t={env} vue="discussion" theme="clair" /></div>
+    <div class="tel" id="rec"><Ecran t={rec} vue="discussion" theme="clair" /></div>
+    <div class="tel" id="complet"><Ecran t={t} vue="discussion" theme="clair" /></div>
+    <div class="tel" id="appel"><Ecran t={t} vue="appel" theme="sombre" /></div>
+    <div class="tel" id="appel2"><Ecran t={autre} vue="appel" theme="sombre" /></div>
+    <div id="id" dir="ltr"><div class="qr" set:html={qr} /><div class="mq"><Logo taille={150} />Droplet ID</div></div>
+    <script is:inline>
+      document.querySelectorAll('.barre-etat > span:first-child').forEach((e) => { e.textContent = '21:04'; });
+      // Sur le téléphone qui reçoit, les bulles changent de côté.
+      document.querySelectorAll('#rec .bulle').forEach((b) => { b.classList.toggle('bulle--recue'); b.classList.toggle('bulle--envoyee'); });
+    </script>
+  </body>
+</html>

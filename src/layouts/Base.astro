@@ -1,8 +1,13 @@
 ---
-import '@fontsource-variable/inter-tight';
-import '@fontsource-variable/commissioner/full.css';
+import '@fontsource-variable/bricolage-grotesque/wdth.css';
+import '@fontsource-variable/schibsted-grotesk';
 import '@fontsource-variable/inter';
+import '@fontsource-variable/sofia-sans-condensed';
+import '@fontsource-variable/noto-sans-arabic';
+import '@fontsource-variable/noto-sans-devanagari';
+import '../styles/titres-sc.css';
 import '../styles/global.css';
+import '../styles/marque.css';
 import { BASE, LANGUES, chemin, estRtl, textes, type Langue } from '../i18n';
 import { CLE_STOCKAGE, COULEURS } from '../couleurs';
 import { LIEN_ANDROID, LIEN_ANDROID_32, LIEN_ANDROID_X86 } from '../config';
@@ -24,8 +29,10 @@ interface Props {
   canonique?: string;
   /** Des données structurées schema.org (JSON-LD) en plus. */
   donnees?: Record<string, unknown>[];
+  /** L'accueil : la page porte son propre ton, sans mode clair ou sombre. */
+  ton?: string;
 }
-const { langue, page = '', titre, description, langues, canonique, donnees = [] } = Astro.props;
+const { langue, page = '', titre, description, langues, canonique, donnees = [], ton } = Astro.props;
 const t = textes(langue);
 const site = Astro.site ?? new URL('https://dropletmesh.app');
 const urlPage = new URL(chemin(langue, page), site);
@@ -88,14 +95,14 @@ const accueilDonnees = page === '' ? [
 const toutesDonnees = [...accueilDonnees, ...donnees];
 ---
 <!doctype html>
-<html lang={langue} dir={estRtl(langue) ? 'rtl' : 'ltr'}>
+<html lang={langue} dir={estRtl(langue) ? 'rtl' : 'ltr'} data-ton={ton} data-accueil={ton ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{titreComplet}</title>
     <meta name="description" content={descriptionPage} />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={ton ? '#f3eee6' : '#15110e'} media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3eee6" media="(prefers-color-scheme: light)" />
     <script is:inline>
       // Le thème choisi avec le bouton soleil/lune, appliqué avant le premier
       // dessin (sinon la page clignote). Sans choix : celui du téléphone.
@@ -140,6 +147,7 @@ const toutesDonnees = [...accueilDonnees, ...donnees];
         }
       } catch (e) {}
     </script>
+    <slot name="tete" />
   </head>
   <body>
     <slot />

@@ -56,7 +56,7 @@ const donnees = [
   canonique={enTraduction ? chemin('en', cle) : undefined}
   donnees={donnees}
 >
-  <Navigation t={t} accueil={chemin(langue)} surAccueil={false} clairEnHaut={false} />
+  <Navigation t={t} accueil={chemin(langue)} langue={langue} page={cle} />
   <main class="guide" lang={ecritEn}>
     <header class="guide__tete fond-noir toujours-sombre">
       <div class="contenu">

@@ -88,7 +88,7 @@ export const fr = {
   q1: 'Faut-il Internet pour utiliser Droplet ?',
   r1: "Non. Deux téléphones à portée l'un de l'autre se parlent directement, et chaque téléphone Droplet étend la portée. Internet est utilisé en plus, quand il est là.",
   q2: 'Jusqu’où va un message ?',
-  r2: "Chaque saut couvre quelques dizaines de mètres, selon les murs et les appareils. Plus il y a de téléphones Droplet autour de vous, plus le message va loin.",
+  r2: "Chaque saut couvre une courte distance, selon les murs et les appareils. Plus il y a de téléphones Droplet autour de vous, plus le message va loin.",
   q3: 'Les relais peuvent-ils lire mes messages ?',
   r3: "Non. Ils transportent un message chiffré dont seul le destinataire a la clé. Ils ne savent même pas ce qu'ils transportent.",
   q4: 'Droplet existe-t-il sur iPhone ?',
@@ -190,6 +190,38 @@ export const fr = {
   sonCouper: "Couper le son",
   curseurCouper: "Coupez le réseau",
   rechercheReseau: "Recherche du réseau…",
+
+  // Le voyage de l’accueil, « Passe le mot ».
+  voyage: {
+    lignes: ["Passe", "le mot."],
+    touchez: "Touchez le tambour",
+    frapper: "Frapper le tambour",
+    animations: "Animations",
+    oui: "oui",
+    non: "non",
+    reperes: ["Tambour", "Relais", "Cinq forces", "Télécharger"],
+    avantTitre: "Avant les réseaux",
+    avant: ["Autour de Yaoundé, chaque enfant ewondo recevait un nom de tambour. C’était une adresse.", "Un tambour envoyait le message. Le suivant le répétait.", "Puis le téléphone a remplacé le tambour."],
+    sources: "Sources",
+    puis: "Puis le réseau tombe.",
+    relais: "Alors le téléphone refait comme le tambour.",
+    relaisTexte: "Droplet fait passer votre message chiffré de téléphone en téléphone, par Bluetooth et Wi‑Fi, jusqu’à la bonne personne.",
+    consigne: "Touchez ce téléphone",
+    message: "Tu m’entends ?",
+    arrive: "Arrivé, sans réseau.",
+    demo: "Démonstration. Dans la vraie vie, il faut des téléphones Droplet à portée.",
+    forces: [
+      { nom: "Sans réseau", ligne: "Ni antenne, ni forfait : vos messages passent d’un téléphone à l’autre jusqu’à la bonne personne.", limite: "Il faut d’autres téléphones Droplet à portée.", lien: "Comment ça marche" },
+      { nom: "Chiffré", ligne: "Seuls vous et la personne à qui vous écrivez avez les clés. Les téléphones qui relaient ne peuvent rien lire.", limite: "Pas de numéro à donner : un pseudo suffit.", lien: "Voir la sécurité" },
+      { nom: "Appels", ligne: "Appelez quelqu’un tout près, sans Internet, en Wi‑Fi Direct.", limite: "En liaison directe seulement : par relais, c’est trop lent pour la voix.", lien: "Tout sur les appels" },
+      { nom: "SOS", ligne: "Votre appel à l’aide part vers les téléphones Droplet proches, qui le font passer.", limite: "Il ne prévient pas les services de secours.", lien: "Quand le réseau tombe" },
+      { nom: "Droplet ID", ligne: "Connectez-vous à des sites sans numéro, sans e-mail et sans nom, avec un identifiant différent pour chacun.", limite: "Ce service demande Internet.", lien: "Découvrir Droplet ID" },
+    ],
+    finTexte: "Le jour où le réseau tombe, il sera trop tard pour le télécharger.",
+    passer: "Envoyer cette page",
+    copie: "Lien copié",
+    credit: "Le tambour est un nkul, le tambour d’appel ewondo. Modèle 3D fait pour Droplet, textures Poly Haven (CC0).",
+  },
 };
 
 export type Textes = typeof fr;

@@ -1,0 +1,28 @@
+/* La voix de Droplet, commune à toutes les pages : une grotesque serrée et
+   grasse pour les titres, une grotesque calme pour le texte. Chaque écriture
+   a sa police : on ne laisse jamais le navigateur deviner. */
+:root {
+  --ivoire: #f3eee6; --ebene: #15110e; --bleu: #0a6cff; --bleu-fin: #0057d9; --bleu-clair: #4d8dff;
+  --f-secours: system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --f-latin: 'Bricolage Grotesque Variable', 'Arial Narrow';
+  --titres: var(--f-latin), var(--f-secours);
+  --corps: 'Schibsted Grotesk Variable', var(--f-secours);
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --marge: clamp(1rem, 2.6vw, 2.6rem);
+  --sortie: cubic-bezier(0.16, 1, 0.3, 1);
+  /* La largeur des lettres d'affiche ; seule la police latine sait se serrer. */
+  --serre: 75%; --gras: 800; --approche: -0.05em; --haut-ligne: 0.8;
+}
+:root:lang(ru) { --titres: 'Sofia Sans Condensed Variable', var(--f-latin), var(--f-secours); --corps: 'Inter Variable', var(--f-secours); --mono: var(--corps); --serre: 100%; --gras: 900; --approche: -0.03em; }
+:root:lang(ar) { --titres: 'Noto Sans Arabic Variable', var(--f-latin), var(--f-secours); --corps: 'Schibsted Grotesk Variable', 'Noto Sans Arabic Variable', var(--f-secours); --mono: var(--corps); --serre: 100%; --gras: 800; --approche: 0; --haut-ligne: 1.15; }
+:root:lang(hi) { --titres: 'Noto Sans Devanagari Variable', var(--f-latin), var(--f-secours); --corps: 'Schibsted Grotesk Variable', 'Noto Sans Devanagari Variable', var(--f-secours); --mono: var(--corps); --serre: 100%; --gras: 800; --approche: 0; --haut-ligne: 1.1; }
+:root:lang(zh) { --titres: 'Droplet Titres SC', var(--f-latin), var(--f-secours); --mono: var(--corps); --serre: 100%; --gras: 900; --approche: 0; --haut-ligne: 0.95; }
+/* « SOS », « Droplet ID » : des mots latins, dans toutes les langues. */
+.latin { font-family: var(--f-latin), sans-serif !important; font-stretch: 75% !important; font-weight: 800 !important; letter-spacing: -0.05em !important; }
+
+/* D'une page à l'autre, la nouvelle s'ouvre comme une onde. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: onde-page 0.7s cubic-bezier(0.7, 0, 0.2, 1); }
+@keyframes onde-page { from { clip-path: circle(0 at 50% 100%); } to { clip-path: circle(150% at 50% 100%); } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

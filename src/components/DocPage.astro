@@ -50,7 +50,7 @@ const ICONES: Record<string, string> = {
 const genre = (b: Bloc) => (typeof b === 'string' ? 'p' : Object.keys(b)[0]);
 ---
 <Base langue={langue} page={cle} titre={page.titre} description={page.description}>
-  <Navigation t={t} accueil={chemin(langue)} surAccueil={false} clairEnHaut={false} />
+  <Navigation t={t} accueil={chemin(langue)} langue={langue} page={cle} />
   <main class:list={['doc', `doc--${cle}`]}>
     <header class:list={['doc__tete', sombre ? 'fond-noir toujours-sombre' : cle === 'support' ? 'fond-gris' : 'fond-blanc', { 'doc__tete--visuel': !!visuel }]}>
       <div class="contenu--large doc__scene">

@@ -1,1307 +1,190 @@
 ---
-// LA PAGE D'ACCUEIL — Apple pour la mise en scène, Linear pour la finition.
+// L'ACCUEIL : « Passe le mot », un seul voyage au défilement.
 //
-//   1. L'accroche, et le produit en grand qui s'ouvre au défilement.
-//   2. Le manifeste, qui s'allume mot à mot pendant qu'on lit.
-//   3. Le maillage : un message qui saute de téléphone en téléphone.
-//   4. Les fonctions, en mosaïque, chacune avec sa petite animation.
-//   5. Le chiffrement montré : ce que vous écrivez, ce que voit un relais.
-//   6. Les moments où le réseau lâche.
-//   7. Les questions, puis un seul bouton.
+//   1. Le tambour, entre les deux moitiés du titre, et le téléchargement.
+//   2. La plongée dans le tambour.
+//   3. La nuit : le message passe de téléphone en téléphone ; on peut couper
+//      le réseau et le faire passer soi-même.
+//   4. Les cinq forces de Droplet, une couleur chacune.
+//   5. Le tambour revient : télécharger. Puis les questions.
 //
-// Clair ou sombre selon le téléphone (bouton soleil/lune pour forcer).
-// Les écrans de l'app sont redessinés (Ecran.astro), avec des noms inventés.
+// Sans WebGL, sans JavaScript ou avec « réduire les animations », la même page
+// se lit de haut en bas. Durées : src/accueil/trajet.ts. Styles : voyage.css.
+import '../styles/voyage.css';
+import QRCode from 'qrcode';
 import Base from '../layouts/Base.astro';
 import Navigation from './Navigation.astro';
 import Pied from './Pied.astro';
+import Badge from './Badge.astro';
 import Appareil from './Appareil.astro';
 import Ecran from './Ecran.astro';
-import Badge from './Badge.astro';
+import policeLatine from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
 import { BASE, chemin, textes, type Langue } from '../i18n';
-import { FICHES, LIEN_ANDROID } from '../config';
+import { FICHES, LIEN_ANDROID, LIEN_ANDROID_32, LIEN_ANDROID_X86 } from '../config';
 import { textesTelecharger } from '../telecharger/textes';
-import QRCode from 'qrcode';
+import { ACCENTS, debutForce, T } from '../accueil/trajet';
+import MESURES from '../accueil/mesures.json';
 
 interface Props { langue: Langue }
 const { langue } = Astro.props;
-const t = textes(langue);
-const bientotSur = textesTelecharger[langue].bientotSur;
-// Les autres boutiques : leurs logos en petit, sous les deux badges.
-const autres = [
-  ...(FICHES.uptodown ? [] : [{ nom: 'Uptodown', logo: `${BASE}/plateformes/uptodown.svg` }]),
-  ...(FICHES.apkpure ? [] : [{ nom: 'APKPure', logo: `${BASE}/plateformes/apkpure.svg` }]),
-  { nom: 'Aptoide', logo: `${BASE}/plateformes/aptoide.png` },
-  { nom: 'Huawei AppGallery', logo: `${BASE}/plateformes/appgallery.svg` },
-  { nom: 'Xiaomi GetApps', logo: `${BASE}/plateformes/xiaomi.svg` },
-  { nom: 'Samsung Galaxy Store', logo: `${BASE}/plateformes/samsung.svg` },
-];
-const accueil = chemin(langue);
-// L'accroche sur deux lignes : une phrase par ligne.
-const [accroche1, ...accrocheReste] = t.accroche.split(/(?<=[.。।])\s*/);
-const accroche2 = accrocheReste.join(' ');
-// Les lettres de la première phrase, groupées par mot (pour ne jamais couper
-// un mot en fin de ligne). Les écritures liées (arabe, hindi) tombent mot
-// par mot, pour garder leurs ligatures.
-const parLettre = /^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Han}\p{P}\p{N}\s]+$/u.test(accroche1);
-const motsAccroche = accroche1.split(/\s+/).map((m) => (parLettre ? [...m] : [m]));
-// Le bandeau : des mots déjà traduits.
-const bandeau = [t.conf1Titre, 'Bluetooth', 'Wi‑Fi', t.conf2Titre, t.fGroupesTitre, t.conf3Titre, t.fAppelsTitre, t.fEphemeresTitre];
-const lienTelecharger = `${accueil}telecharger/`;
+const t = textes(langue), m = t.voyage, d = textesTelecharger[langue];
 const site = Astro.site ?? new URL('https://dropletmesh.app');
-const qr = await QRCode.toString(new URL(chemin(langue, 'telecharger'), site).toString(), { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } });
-const comparaison = [[t.comp1, false], [t.comp2, false], [t.comp3, null], [t.comp4, false]] as const;
+const qr = await QRCode.toString(new URL(chemin(langue, 'telecharger'), site).toString(), { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#15110e', light: '#ffffff' } });
+const mes = (MESURES as Record<string, { l: number[]; f: number[][] }>)[langue];
 
-// Le manifeste, mot par mot (les écritures sans espaces, mot par caractère).
-const sansEspaces = langue === 'zh';
-const mots = sansEspaces ? [...t.manifeste] : t.manifeste.split(/\s+/);
-
-// Le maillage : des téléphones posés au hasard (mais toujours au même
-// endroit), reliés à leurs voisins ; le message suit le chemin en couleur.
-const noeuds = [
-  [60, 200], [150, 110], [170, 290], [260, 190], [300, 60], [330, 320], [400, 140],
-  [450, 250], [520, 80], [560, 330], [600, 190], [680, 120], [700, 280], [780, 200],
-  [120, 360], [430, 370], [640, 40], [240, 30], [760, 350], [40, 60],
+const reperes: [string, number, number][] = [['tambour', T.phrases[0][0] + 0.45, 0], ['maillage', T.relais[0] + 0.75, 1], ['fonctions', T.forces + 0.4, 2], ['telecharger', T.total, 3]];
+const autres: [string, number][] = [['coupure', T.coupe[0] + 0.5], ['confidentialite', debutForce(1) + 0.4]];
+const V = Object.fromEntries([...reperes.map(([id, v]) => [id, v]), ...autres]);
+const liens = [chemin(langue, 'messaging-without-internet'), chemin(langue, 'security'), `${chemin(langue, 'support')}#appels`, `${chemin(langue, 'support')}#sans-reseau`, 'https://dropletid.dropletmesh.app'];
+const sources = [
+  ['HuffPost', 'https://www.huffingtonpost.com/entry/cameroons-talking-drums-a_us_10015934'],
+  ['Wikipedia', 'https://en.wikipedia.org/wiki/Slit_drum'],
+  ['Science Museum Group', 'https://collection.sciencemuseumgroup.org.uk/objects/co8345501'],
 ];
-const proches: [number, number][] = [];
-noeuds.forEach((a, i) => noeuds.forEach((b, j) => {
-  if (j > i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 150) proches.push([i, j]);
-}));
-const route = [0, 1, 3, 6, 7, 10, 13];
-const traceRoute = route.map((i, k) => `${k ? 'L' : 'M'}${noeuds[i][0]} ${noeuds[i][1]}`).join(' ');
-
-// Ce que voit un relais : la même phrase, chiffrée (un faux chiffré stable).
-const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const majuscules = (s: string) => s.toLocaleUpperCase(langue);
+const estLatin = (s: string) => /^[A-Za-z ]+$/.test(s) && ['ru', 'ar', 'hi', 'zh'].includes(langue);
+// Ce que voit un relais : une suite de signes, toujours la même au départ.
+const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 let graine = 7;
-const chiffre = Array.from({ length: 64 }, () => { graine = (graine * 1103515245 + 12345) % 2147483648; return alphabet[graine % 64]; }).join('');
-
-const etapes = [
-  { titre: t.etape1Titre, texte: t.etape1Texte },
-  { titre: t.etape2Titre, texte: t.etape2Texte },
-  { titre: t.etape3Titre, texte: t.etape3Texte },
-  { titre: t.etape4Titre, texte: t.etape4Texte },
-];
-const usages = [
-  { titre: t.u1Titre, texte: t.u1Texte, barres: 0 },
-  { titre: t.u2Titre, texte: t.u2Texte, barres: 1 },
-  { titre: t.u3Titre, texte: t.u3Texte, barres: 0 },
-  { titre: t.u4Titre, texte: t.u4Texte, barres: 4 },
-];
-const cles = [
-  { titre: t.conf1Titre, texte: t.conf1Texte },
-  { titre: t.conf2Titre, texte: t.conf2Texte },
-  { titre: t.conf3Titre, texte: t.conf3Texte },
-];
-const questions = [
-  { q: t.q1, r: t.r1 }, { q: t.q2, r: t.r2 }, { q: t.q3, r: t.r3 }, { q: t.q4, r: t.r4 },
-];
-const bonjour = ['Bonjour', 'Hello', 'مرحبا', 'नमस्ते', '你好', 'Hola', 'Olá', 'Привет', 'Hallo', 'Ciao'];
-const avatars = [['A', '#ff9f0a'], ['F', '#30d158'], ['P', '#0a84ff'], ['V', '#ff375f'], ['L', '#bf5af2']];
+const chiffre = Array.from({ length: 44 }, () => { graine = (graine * 1103515245 + 12345) % 2147483648; return abc[graine % 64]; }).join('');
+const questions = [[t.q1, t.r1], [t.q2, t.r2], [t.q3, t.r3], [t.q4, t.r4]];
 ---
-<Base langue={langue}>
-  <script is:inline>document.documentElement.classList.add('js');</script>
-  <Navigation t={t} accueil={accueil} />
-  <div class="a-arrivee" data-arrivee aria-hidden="true">
-    <span class="a-arrivee__barres"><i></i><i></i><i></i><i></i></span>
-    <p>Droplet</p>
-  </div>
-  <div class="a-curseur cache" data-curseur aria-hidden="true"></div>
-  <canvas class="a-tel3d" data-tel3d aria-hidden="true"></canvas>
-  <main class="a">
+<Base langue={langue} ton="jour">
+  {!['ar', 'hi', 'zh', 'ru'].includes(langue) && <link slot="tete" rel="preload" href={policeLatine} as="font" type="font/woff2" crossorigin />}
+  <script is:inline slot="tete">
+    (function (h) {
+      h.classList.add('js');
+      try { var m = localStorage.getItem('droplet-mouvement'); } catch (e) {}
+      if (m ? m === 'non' : matchMedia('(prefers-reduced-motion: reduce)').matches) h.dataset.niveau = '0';
+    })(document.documentElement);
+  </script>
+  <a class="aller" href="#suite">{t.navQuestions}</a>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <Navigation t={t} accueil={chemin(langue)} langue={langue} surAccueil />
+  <nav class="fil" aria-label={t.surCettePage}>{reperes.map(([id, , i]) => <a href={`#${id}`}><span>{m.reperes[i]}</span></a>)}</nav>
+  <div id="sol" aria-hidden="true"></div>
 
-    <!-- 1. L'ouverture, à la manière de Canva : un grand panneau coloré et
-         joyeux, une question pour titre, un bouton « gratuit » qu'on ne
-         peut pas rater, et l'app entourée de tout ce qu'on peut y envoyer. -->
-    <section class="a-canva" data-hero>
-      <div class="a-canva__panneau">
-        <div class="a-canva__texte">
-          <h1 class="a-canva__titre" data-apparait>{t.question}</h1>
-          <p class="a-canva__chapo" data-apparait>{t.accrocheTexte}</p>
-          <div class="a-canva__actions" data-apparait>
-            <a class="a-canva__cta" href={LIEN_ANDROID}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>
-              {t.gratuit}
-            </a>
-            <a class="a-canva__secondaire" href="#maillage">{t.voirFonctionnement}</a>
+  <main id="main">
+    <div class="voyage" style={`--total:${T.total}`}>
+      <div class="monde">
+        <!-- 1 ── Le tambour, entre les deux moitiés du titre -->
+        <section class="heros">
+          <h1 class="heros__titre" data-titre-onde="heros">
+            {m.lignes.map((l, i) => <><span class={`heros__l heros__l${i}`} style={`--em:${mes.l[i]}`} data-mot>{majuscules(l)}</span>{' '}</>)}
+          </h1>
+          <div class="heros__cadre" data-zone="heros-cadre">
+            <picture class="heros__fixe"><source media="(max-aspect-ratio: 85/100)" srcset={`${BASE}/voyage/fixe/heros-mobile.webp`} /><img src={`${BASE}/voyage/fixe/heros.webp`} alt="" width="1500" height="1000" fetchpriority="high" /></picture>
           </div>
-          <p class="a-canva__note" data-apparait>Android 8+ · {t.fLanguesTitre} · {t.conf1Titre}</p>
-        </div>
-        <div class="a-canva__scene" aria-hidden="true">
-          <div class="a-canva__tel">
-            <div class="a-sombre"><img src={`${BASE}/3d/telephone-trois-sombre.webp`} alt="" width="600" height="790" fetchpriority="high" /></div>
-            <div class="a-clair"><img src={`${BASE}/3d/telephone-trois-clair.webp`} alt="" width="600" height="790" fetchpriority="high" /></div>
-          </div>
-          <div class="a-flot a-flot--vocal" style="--r:-6deg;--d:0s">
-            <span class="a-flot__lecture">▶</span>
-            <span class="a-onde">{[6,12,18,10,22,14,8,16,20,9,13,7,17,11].map((h) => <i style={`height:${h}px`}></i>)}</span>
-            <b>0:12</b>
-          </div>
-          <div class="a-flot a-flot--photo" style="--r:5deg;--d:-1.5s"><span class="a-flot__img"></span><small>Concert ✨</small></div>
-          <div class="a-flot a-flot--sondage" style="--r:-3deg;--d:-3s">
-            <small>On se retrouve où ?</small>
-            <span class="a-barre" style="--v:72%"><em>Devant la scène</em><b>72%</b></span>
-            <span class="a-barre" style="--v:28%"><em>À la buvette</em><b>28%</b></span>
-          </div>
-          <div class="a-flot a-flot--sticker" style="--r:10deg;--d:-2s">🎉</div>
-          <div class="a-flot a-flot--relais" style="--r:-4deg;--d:-4s"><span class="a-flot__point"></span>{t.telRelais}</div>
-          <div class="a-flot a-flot--lieu" style="--r:4deg;--d:-0.8s"><span class="a-flot__carte"></span><small>📍 Marché central</small></div>
-        </div>
-      </div>
-      <div class="a-canva__badges">
-        <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" />
-        <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" />
-        {FICHES.uptodown && <Badge href={FICHES.uptodown} icone="uptodown" haut={t.badgeSur} nom="Uptodown" />}
-        {FICHES.apkpure && <Badge href={FICHES.apkpure} icone="apkpure" haut={t.badgeSur} nom="APKPure" />}
-        <p class="a-bientot"><span>{bientotSur}</span>{autres.map((o) => <img src={o.logo} alt={o.nom} title={o.nom} width="22" height="22" loading="lazy" />)}</p>
-      </div>
-    </section>
-
-    <!-- 1 bis. Des onglets, comme les outils de Canva : on touche, l'écran change. -->
-    <section class="a-section a-onglets" data-onglets>
-      <div class="a-contenu">
-        <h2 class="a-titre a-degrade">{t.titreOnglets}</h2>
-        <div class="a-onglets__puces" role="tablist" aria-label={t.titreOnglets}>
-          {[['liste', t.listeTitre], ['discussion', t.conf1Titre], ['vocal', t.fVocauxTitre], ['appel', t.fAppelsTitre]].map(([v, nom], i) => (
-            <button type="button" role="tab" class="a-puce" aria-selected={i === 0 ? 'true' : 'false'} data-vue={v}>{nom}</button>
-          ))}
-        </div>
-        <div class="a-onglets__scene">
-          {['liste', 'discussion', 'vocal', 'appel'].map((v, i) => (
-            <div class:list={['a-onglets__ecran', { 'est-actif': i === 0 }]} data-ecran={v}>
-              <Appareil largeur="min(300px, 70vw)">
-                <div class="a-sombre"><Ecran t={t} vue={v as any} theme="sombre" anime={v === 'discussion'} /></div>
-                <div class="a-clair"><Ecran t={t} vue={v as any} theme="clair" anime={v === 'discussion'} /></div>
-              </Appareil>
+          <div class="heros__plan arret arret--pres" data-de="-1" data-ent="0" data-a={T.plonge + 0.3} data-sor="0.45">
+            <button type="button" class="heros__frapper" data-action="frapper" aria-label={m.frapper}></button>
+            <div class="heros__sous" data-zone="heros-texte">
+              <p class="heros__accroche">{t.piedSignature}</p>
+              <p class="heros__detail">{t.accrocheTexte}</p>
+              <a class="bouton bouton--bleu" href={LIEN_ANDROID}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>{t.gratuit}</a>
+              <p class="heros__note">{t.heroNote}</p>
             </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-
-    <!-- 1 bis. Le produit, en très grand, qui se pose pendant qu'on défile
-         (Apple), dans une lumière de Linear. Trois légendes racontent le trajet. -->
-
-    <!-- 1 ter. L'essai, comme l'extrait audio de Headspace : on touche le
-         produit avant de l'installer. -->
-    <section class="a-section a-demo" data-demo data-livre={t.demoLivre}>
-      <div class="a-contenu">
-        <h2 class="a-titre a-degrade">{t.demoTitre}</h2>
-        <p class="a-chapo">{t.demoTexte}</p>
-        <div class="a-demo__carte">
-          <form class="a-demo__champ" data-demo-form>
-            <label class="visuellement-cache" for="demo-message">{t.demoTitre}</label>
-            <input id="demo-message" maxlength="60" value={t.demoDefaut} autocomplete="off" />
-            <button type="submit">{t.demoBouton}</button>
-          </form>
-          <ol class="a-demo__chemin" aria-hidden="true">
-            {[t.demoVous, t.demoRelais, t.demoRelais, t.demoAmi].map((nom, i) => (
-              <li class="a-demo__noeud" data-noeud={i}>
-                <span class="a-demo__tel"><span class="a-demo__bulle" data-bulle></span></span>
-                <small>{nom}</small>
-              </li>
-            ))}
-            <span class="a-demo__goutte" data-goutte></span>
-          </ol>
-          <p class="a-demo__etat" data-etat aria-live="polite"></p>
-        </div>
-        <p class="a-demo__note">{t.demoNote}</p>
-      </div>
-    </section>
-
-    <section class="a-scene" data-scene aria-label={t.parcoursTitre}>
-      <div class="a-scene__colle">
-        <div class="a-scene__sol" aria-hidden="true"></div>
-        <div class="a-scene__anneau" aria-hidden="true"></div>
-        <div class="a-scene__tel" aria-hidden="true">
-          <div class="a-sombre"><img class="a-rendu" src={`${BASE}/3d/telephone-trois-sombre.webp`} alt="" width="600" height="790" /></div>
-          <div class="a-clair"><img class="a-rendu" src={`${BASE}/3d/telephone-trois-clair.webp`} alt="" width="600" height="790" /></div>
-        </div>
-        <ol class="a-scene__legendes">
-          {etapes.slice(0, 3).map((e, i) => (
-            <li class={`a-legende a-legende--${i + 1}`} data-legende={i}>
-              <span class="a-legende__num">{i + 1}</span>
-              <h3>{e.titre}</h3>
-              <p>{e.texte}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-
-    <!-- 1 ter. Le bandeau -->
-    <div class="a-bandeaux" aria-hidden="true">
-      {[0, 1].map((r) => (
-        <div class="a-bandeau" data-bandeau>
-          <div class="a-bandeau__piste" data-piste>
-            {[0, 1].map(() => bandeau.map((m) => <span class="a-bandeau__mot">{m}<svg viewBox="0 0 64 64"><path d="M33 12c6 8 12 14 12 22a12 12 0 0 1-24 0c0-8 6-14 12-22z" /></svg></span>))}
+            <p class="heros__indice mono" aria-hidden="true">{m.touchez}</p>
           </div>
-        </div>
-      ))}
+        </section>
+
+        <!-- 2 ── À l'intérieur du nkul : on passe à côté des phrases -->
+        <section class="avant" aria-labelledby="avant-t" data-reperes="tambour">
+          <span id="tambour" class="repere" style={`--v:${V.tambour}`}></span>
+          <h2 id="avant-t" class="avant__titre mono arret arret--fixe" data-de={T.dedans} data-a={T.lumiere + 0.3}>{m.avantTitre}</h2>
+          {m.avant.map((p, i) => <p class={`avant__p t arret arret--passe arret--${i % 2 ? 'd' : 'g'}`} data-de={T.phrases[i][0]} data-a={T.phrases[i][1]} data-ent="0.34" data-sor="0.26"><span>{p}</span></p>)}
+          <p class="avant__src mono arret arret--fixe" data-de={T.dedans + 0.2} data-a={T.lumiere + 0.3}>{m.sources} : {sources.map(([nom, url], i) => <>{i > 0 && ', '}<a href={url} rel="noopener">{nom}</a></>)}</p>
+        </section>
+
+        <!-- 3 ── La nuit : le message vole de téléphone en téléphone -->
+        <section class="relais" data-reperes="maillage coupure">
+          <span id="maillage" class="repere" style={`--v:${V.maillage}`}></span><span id="coupure" class="repere" style={`--v:${V.coupure}`}></span>
+          <h2 class="relais__t relais__t1 t arret" data-de={T.chute[0] + 0.12} data-a={T.chute[1]}><span>{m.puis}</span></h2>
+          <p class="relais__reseau mono arret arret--fixe" data-de={T.chute[0]} data-a={T.chute[1] + 0.1} aria-hidden="true"><span class="barres">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}></i>)}</span><span>{t.statutSans}</span></p>
+          <h2 class="relais__t relais__t2 t arret" data-de={T.relais[0]} data-a={T.relais[1]}><span>{m.relais}</span></h2>
+          <p class="relais__txt arret arret--fixe" data-de={T.relais[0] + 0.22} data-a={T.relais[1]}><span>{m.relaisTexte}</span></p>
+          <ol class="relais__fixe" aria-hidden="true">{[1, 2, 3].map((i) => <li><img src={`${BASE}/voyage/fixe/relais-${i}.webp`} alt="" loading="lazy" width="1200" height="720" /></li>)}</ol>
+          <div class="coupure arret arret--fixe" data-coupure="0" data-de={T.coupe[0] - 0.05} data-a={T.coupe[1]} data-ent="0.25" data-sor="0.2">
+            <button type="button" class="coupure__tel" data-tel="0" data-action="envoyer"><i class="coupure__ping" aria-hidden="true"></i><span class="coupure__bulle">{m.message}</span><span class="coupure__consigne">{m.consigne}</span></button>
+            <p class="coupure__vers" data-tel="2" aria-hidden="true"><span class="coupure__bulle">{m.message}</span></p>
+            <div class="coupure__bas">
+              <button type="button" class="bouton" data-action="couper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.7 6.2a8 8 0 1 0 10.6 0" /></svg><span data-mot-coupure data-couper={t.curseurCouper} data-rejouer={t.rejouer}>{t.curseurCouper}</span></button>
+              <p class="coupure__dit" role="status" data-dit-coupure data-texte={m.arrive}></p>
+            </div>
+          </div>
+          <p class="coupure__demo arret arret--fixe" data-de={T.coupe[0]} data-a={T.coupe[1]} data-ent="0.25" data-sor="0.2">{m.demo}</p>
+        </section>
+
+        <!-- 4 ── Les cinq forces : cinq lieux, l'onde mène de l'un à l'autre -->
+        <section class="forces" aria-label={t.galerieTitre} data-reperes="fonctions">
+          <span id="fonctions" class="repere" style={`--v:${V.fonctions}`}></span>
+          {m.forces.map((f, i) => (
+            <article class={`lieu lieu--${i}`} style={`--accent:${ACCENTS[i]};--em:${Math.max(...mes.f[i])};--emt:${mes.f[i].reduce((a, b) => a + b + 0.2, -0.2).toFixed(3)};--mots:${mes.f[i].length}`} data-reperes={i === 1 ? 'confidentialite' : undefined}>
+              {i === 1 && <span id="confidentialite" class="repere" style={`--v:${V.confidentialite}`}></span>}
+              <h2 class={`lieu__nom t ${estLatin(f.nom) ? 'latin' : ''}`} data-titre-onde={`f${i}`}>{f.nom.split(' ').map((w) => <><span data-mot>{w}</span>{' '}</>)}</h2>
+              <div class="lieu__media" aria-hidden="true">
+                {i < 2 && <Appareil largeur="min(300px, 60vw)"><Ecran t={t} vue="discussion" theme="clair" /></Appareil>}
+                {i === 2 && <Appareil largeur="min(300px, 60vw)"><Ecran t={t} vue="appel" theme="sombre" /></Appareil>}
+                {i === 3 && <span class="lieu__onde"></span>}
+                {i === 4 && <img src={`${BASE}/voyage/ecrans/droplet-id.webp`} alt="" loading="lazy" width="1280" height="800" />}
+              </div>
+              <div class="lieu__plan" data-de={debutForce(i) - 0.1} data-ent="0.3" data-a={i === 4 ? T.trame[0] + 0.25 : debutForce(i) + 1.04} data-sor="0.22">
+                <p class="lieu__haut mono" aria-hidden="true">{i + 1} / 5</p>
+                <div class="lieu__texte" data-zone={`texte-${i}`}>
+                  <p class="lieu__ligne">{f.ligne}</p>
+                  {i === 1 && <p class="lieu__chiffre"><span>{t.confVuRelais}</span><code dir="ltr" data-chiffre>{chiffre}</code></p>}
+                  <p class="lieu__limite">{f.limite}</p>
+                  <a class="bouton" href={liens[i]}>{f.lien}</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <!-- 5 ── La caméra recule : le tambour, de loin, et Droplet à télécharger -->
+        <section class="finale" data-reperes="telecharger">
+          <span id="telecharger" class="repere" style={`--v:${V.telecharger}`}></span>
+          <h2 class="finale__t t" style={`--em:${Math.max(...mes.l)};--emt:${(mes.l[0] + mes.l[1] + 0.2).toFixed(3)}`} data-titre-onde="fin">{m.lignes.map((l) => <><span data-mot>{majuscules(l)}</span>{' '}</>)}</h2>
+          <div class="finale__cadre" data-zone="finale-cadre"><img class="fixe0" src={`${BASE}/voyage/fixe/dessus.webp`} alt="" loading="lazy" width="1200" height="1000" /></div>
+          <div class="finale__bas arret arret--fixe" data-de={T.recul[0] + 0.7} data-a="99" data-zone="finale-texte">
+            <div class="finale__gauche">
+              <p class="finale__txt">{m.finTexte}</p>
+              <div class="finale__badges">
+                <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" />
+                <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" />
+                {FICHES.uptodown && <Badge href={FICHES.uptodown} icone="uptodown" haut={t.badgeSur} nom="Uptodown" />}
+                {FICHES.apkpure && <Badge href={FICHES.apkpure} icone="apkpure" haut={t.badgeSur} nom="APKPure" />}
+              </div>
+              <p class="finale__autres"><a href={LIEN_ANDROID_32}>{d.ancien}</a><a href={LIEN_ANDROID_X86}>Intel / x86-64</a></p>
+            </div>
+            <div class="finale__droite">
+              <div class="finale__qr"><span set:html={qr} /><p>{t.qrTexte}</p></div>
+              <button type="button" class="bouton contour" data-action="passer" data-fait={m.copie}><span data-dit>{m.passer}</span></button>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
 
-    <!-- 2. Le manifeste, qui s'allume à la lecture -->
-    <section class="a-manifeste" data-manifeste>
-      <p class="a-manifeste__texte" lang={langue}>
-        {mots.map((m) => <span class="a-mot">{m}{sansEspaces ? '' : ' '}</span>)}
-      </p>
-    </section>
-
-    <!-- 3. Le maillage -->
-    <section id="maillage" class="a-section a-maillage">
-      <div class="a-contenu">
-        <h2 class="a-titre a-degrade">{t.zoomTitre}</h2>
-        <figure class="a-rendu-3d" aria-label={t.parcoursTitre}>
-          <div class="a-sombre"><img src={`${BASE}/3d/maillage-sombre.webp`} alt="" width="2000" height="870" loading="lazy" decoding="async" /></div>
-          <div class="a-clair"><img src={`${BASE}/3d/maillage-clair.webp`} alt="" width="2000" height="870" loading="lazy" decoding="async" /></div>
-        </figure>
-        <p class="a-chapo a-maillage__fin"><strong>{etapes[3].titre}.</strong> {etapes[3].texte}</p>
-      </div>
-    </section>
-
-    <!-- 4. Les fonctions -->
-    <section id="fonctions" class="a-section a-section--gris">
-      <div class="a-contenu">
-        <h2 class="a-titre a-degrade">{t.titreFonctions}</h2>
-        <p class="a-chapo">{t.fonctionsTitre}</p>
-        <div class="a-mosaique" data-revele data-horizontal>
-          <article class="a-carte a-carte--grande">
-            <div class="a-carte__texte"><h3>{t.fVocauxTitre}</h3><p>{t.fVocauxTexte}</p></div>
-            <Appareil largeur="min(230px, 56vw)" class="a-carte__tel">
-              <div class="a-sombre"><Ecran t={t} vue="vocal" theme="sombre" /></div>
-              <div class="a-clair"><Ecran t={t} vue="vocal" theme="clair" /></div>
-            </Appareil>
-          </article>
-          <article class="a-carte a-carte--grande">
-            <div class="a-carte__texte"><h3>{t.fAppelsTitre}</h3><p>{t.fAppelsTexte}</p></div>
-            <Appareil largeur="min(230px, 56vw)" class="a-carte__tel">
-              <div class="a-sombre"><Ecran t={t} vue="appel" theme="sombre" /></div>
-              <div class="a-clair"><Ecran t={t} vue="appel" theme="clair" /></div>
-            </Appareil>
-          </article>
-          <article class="a-carte">
-            <div class="a-illu a-illu--groupe" aria-hidden="true">
-              {avatars.map(([l, c], i) => <span style={`--c:${c};--i:${i}`}>{l}</span>)}
-            </div>
-            <h3>{t.fGroupesTitre}</h3><p>{t.fGroupesTexte}</p>
-          </article>
-          <article class="a-carte">
-            <div class="a-illu a-illu--minuteur" aria-hidden="true">
-              <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="a-minuteur__fond" /><circle cx="32" cy="32" r="26" class="a-minuteur__arc" /></svg>
-              <b>24 h</b>
-            </div>
-            <h3>{t.fEphemeresTitre}</h3><p>{t.fEphemeresTexte}</p>
-          </article>
-          <article class="a-carte">
-            <div class="a-illu a-illu--empreinte" aria-hidden="true">
-              <svg viewBox="0 0 48 48"><path d="M14 20a10 10 0 0 1 20 0v4M10 26v-6a14 14 0 0 1 28 0v8M19 22a5 5 0 0 1 10 0v6c0 5-2 9-5 12M24 22v6c0 4-1 7-3 10M33 30c0 4-1 8-3 11M15 30c0 3 1 6 2 8" /></svg>
-            </div>
-            <h3>{t.fVerrouTitre}</h3><p>{t.fVerrouTexte}</p>
-          </article>
-          <article class="a-carte">
-            <div class="a-illu a-illu--langues" aria-hidden="true">
-              <div class="a-defile">{[...bonjour, bonjour[0]].map((b) => <span>{b}</span>)}</div>
-            </div>
-            <h3>{t.fLanguesTitre}</h3><p>{t.fLanguesTexte}</p>
-          </article>
+    <!-- 6 ── Les questions, au calme -->
+    <section class="suite" id="suite">
+      <div id="questions" class="suite__dedans">
+        <h2 class="t">{t.faqTitre}</h2>
+        <div class="suite__liste">
+          {questions.map(([q, r]) => <details><summary>{q}</summary><p>{r}</p></details>)}
+          <a class="bouton" href={chemin(langue, 'support')}>{t.faqToutes}</a>
         </div>
       </div>
-    </section>
-
-    <!-- 5. Le chiffrement, montré -->
-    <section id="confidentialite" class="a-section a-secret toujours-sombre">
-      <div class="a-contenu a-contenu--etroit">
-        <h2 class="a-titre a-degrade">{t.titreSecret}</h2>
-        <p class="a-chapo">{t.confTexte}</p>
-        <div class="a-secret__duo" data-revele>
-          <div class="a-secret__vue">
-            <span class="a-secret__qui">{t.secretVous}</span>
-            <p class="a-secret__clair">{t.confClair}</p>
-          </div>
-          <svg class="a-secret__fleche" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h42m-8-8 8 8-8 8" /></svg>
-          <div class="a-secret__vue a-secret__vue--relais">
-            <span class="a-secret__qui">{t.confVuRelais}</span>
-            <p class="a-secret__chiffre" dir="ltr" data-chiffre={chiffre}>{chiffre}</p>
-          </div>
-        </div>
-        <ul class="a-cles" data-revele>
-          {cles.map((c) => <li><h3>{c.titre}</h3><p>{c.texte}</p></li>)}
-        </ul>
-        <a class="a-lien" href={`${accueil}security/`}>{t.confPlus}</a>
-      </div>
-    </section>
-
-    <!-- 6. Quand le réseau lâche -->
-    <section class="a-section">
-      <div class="a-contenu">
-        <h2 class="a-titre a-degrade">{t.titreUsages}</h2>
-        <p class="a-chapo">{t.usagesTitre}.</p>
-        <ul class="a-usages" data-revele>
-          {usages.map((u) => (
-            <li class="a-carte a-usage">
-              <span class="a-signal" aria-hidden="true">{[1, 2, 3, 4].map((b) => <i class:list={{ allume: u.barres >= b }}></i>)}</span>
-              <h3>{u.titre}</h3>
-              <p>{u.texte}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <!-- 6 bis. Les objections, en face : ce que Droplet fait qu'une messagerie classique ne fait pas. -->
-    <section class="a-section a-comp">
-      <div class="a-contenu a-contenu--etroit">
-        <h2 class="a-titre a-degrade">{t.compTitre}</h2>
-        <div class="a-comp__table" role="table">
-          <div class="a-comp__ligne a-comp__tete" role="row">
-            <span role="columnheader"></span>
-            <span role="columnheader" class="a-comp__nous"><img src={`${BASE}/favicon.svg`} alt="" width="20" height="20" />Droplet</span>
-            <span role="columnheader">{t.compAutre}</span>
-          </div>
-          {comparaison.map(([nom, autre]) => (
-            <div class="a-comp__ligne" role="row">
-              <span role="rowheader">{nom}</span>
-              <span role="cell" class="a-comp__nous"><i class="a-oui" aria-label="✓">✓</i></span>
-              <span role="cell">{autre === null ? <em>{t.compSelon}</em> : <i class="a-non" aria-label="✗">✕</i>}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. Questions, puis la fin -->
-    <section id="questions" class="a-section a-section--gris">
-      <div class="a-contenu a-contenu--etroit">
-        <h2 class="a-titre a-degrade">{t.faqTitre}</h2>
-        <div class="a-faq">
-          {questions.map((q) => <details><summary>{q.q}</summary><p>{q.r}</p></details>)}
-        </div>
-        <a class="a-lien" href={`${accueil}support/`}>{t.faqToutes}</a>
-      </div>
-    </section>
-
-    <section class="a-fin">
-      <div class="a-fin__halo" aria-hidden="true"></div>
-      <figure class="a-rendu-3d a-rendu-3d--trio" aria-hidden="true">
-        <div class="a-sombre"><img src={`${BASE}/3d/trio-sombre.webp`} alt="" width="1558" height="833" loading="lazy" decoding="async" /></div>
-        <div class="a-clair"><img src={`${BASE}/3d/trio-clair.webp`} alt="" width="1555" height="833" loading="lazy" decoding="async" /></div>
-      </figure>
-      <div class="a-contenu a-contenu--etroit">
-        <h2 class="a-titre a-degrade">{t.finTitre}</h2>
-        <p class="a-chapo">{t.finTexte}</p>
-        <div class="a-badges a-badges--fin">
-          <Badge href={LIEN_ANDROID} icone="android" haut={t.badgePour} nom="Android" taille="grand" />
-          <Badge href={FICHES.github} icone="github" haut={t.badgeSur} nom="GitHub" taille="grand" />
-          {FICHES.uptodown && <Badge href={FICHES.uptodown} icone="uptodown" haut={t.badgeSur} nom="Uptodown" taille="grand" />}
-          {FICHES.apkpure && <Badge href={FICHES.apkpure} icone="apkpure" haut={t.badgeSur} nom="APKPure" taille="grand" />}
-        </div>
-        <p class="a-hero__note">{t.heroNote}</p>
-        <div class="a-qr"><span class="a-qr__code" set:html={qr} /><p>{t.qrTexte}</p></div>
-        <p class="a-bientot">
-          <span>{bientotSur}</span>
-          {autres.map((o) => <img src={o.logo} alt={o.nom} title={o.nom} width="22" height="22" loading="lazy" />)}
-        </p>
-      </div>
-      <p class="a-marque" data-marque aria-hidden="true">{[...'Droplet'].map((l) => <span>{l}</span>)}</p>
     </section>
   </main>
-  <!-- La barre qui suit, comme Duolingo ou Revolut : le téléchargement
-       reste à un geste, une fois l'ouverture passée. -->
-  <div class="a-suivi" data-suivi>
-    <img src={`${BASE}/favicon.svg`} alt="" width="28" height="28" />
-    <span class="a-suivi__texte"><b>Droplet</b><small>{t.barreTexte}</small></span>
-    <a class="a-suivi__cta" href={LIEN_ANDROID}>{t.gratuit}</a>
-  </div>
-  <Pied t={t} langue={langue} />
+  <Pied t={t} langue={langue} surAccueil />
+  <div id="curseur" aria-hidden="true"><i></i></div>
 </Base>
-
 <script>
-  import { demarrerMouvement } from '../scripts/accueil-mouvement';
-  demarrerMouvement();
-
-  // La barre qui suit : visible entre la fin de l'ouverture et la fin de page.
-  const suivi = document.querySelector<HTMLElement>('[data-suivi]');
-  const ouverture = document.querySelector<HTMLElement>('[data-hero]');
-  const fin = document.querySelector<HTMLElement>('.a-fin');
-  if (suivi && ouverture && fin && 'IntersectionObserver' in window) {
-    let ouvVisible = true, finVisible = false;
-    const maj = () => suivi.classList.toggle('est-visible', !ouvVisible && !finVisible);
-    new IntersectionObserver(([e]) => { ouvVisible = e.isIntersecting; maj(); }).observe(ouverture);
-    new IntersectionObserver(([e]) => { finVisible = e.isIntersecting; maj(); }).observe(fin);
-  }
-
-  // L'essai : la goutte saute de téléphone en téléphone.
-  document.querySelectorAll<HTMLElement>('[data-demo]').forEach((zone) => {
-    const form = zone.querySelector<HTMLFormElement>('[data-demo-form]')!;
-    const champ = form.querySelector('input')!;
-    const bouton = form.querySelector('button')!;
-    const noeuds = [...zone.querySelectorAll<HTMLElement>('[data-noeud]')];
-    const goutte = zone.querySelector<HTMLElement>('[data-goutte]')!;
-    const etat = zone.querySelector<HTMLElement>('[data-etat]')!;
-    const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const pause = (ms: number) => new Promise((r) => setTimeout(r, calme ? 0 : ms));
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const texte = champ.value.trim();
-      if (!texte) { champ.focus(); return; }
-      bouton.disabled = true;
-      noeuds.forEach((n) => { n.classList.remove('est-passe', 'est-arrive'); n.querySelector<HTMLElement>('[data-bulle]')!.textContent = ''; });
-      etat.textContent = '';
-      noeuds[0].querySelector<HTMLElement>('[data-bulle]')!.textContent = texte;
-      noeuds[0].classList.add('est-passe');
-      const chemin = zone.querySelector<HTMLElement>('.a-demo__chemin')!;
-      const base = chemin.getBoundingClientRect();
-      const centre = (n: HTMLElement) => { const r = n.querySelector('.a-demo__tel')!.getBoundingClientRect(); return [r.left - base.left + r.width / 2, r.top - base.top + r.height / 2]; };
-      for (let i = 1; i < noeuds.length; i++) {
-        const [x0, y0] = centre(noeuds[i - 1]); const [x1, y1] = centre(noeuds[i]);
-        goutte.style.transition = 'none'; goutte.style.transform = `translate(${x0}px, ${y0}px)`; goutte.style.opacity = '1';
-        await pause(30);
-        goutte.style.transition = ''; goutte.style.transform = `translate(${x1}px, ${y1}px)`;
-        await pause(560);
-        noeuds[i].classList.add('est-passe');
-      }
-      goutte.style.opacity = '0';
-      const dernier = noeuds[noeuds.length - 1];
-      dernier.classList.add('est-arrive');
-      dernier.querySelector<HTMLElement>('[data-bulle]')!.textContent = texte;
-      etat.textContent = `✓ ${zone.dataset.livre}`;
-      bouton.disabled = false;
-    });
-  });
-  // Les onglets : une puce touchée, l'écran du téléphone change.
-  document.querySelectorAll<HTMLElement>('[data-onglets]').forEach((zone) => {
-    const puces = [...zone.querySelectorAll<HTMLButtonElement>('[data-vue]')];
-    puces.forEach((p) => p.addEventListener('click', () => {
-      puces.forEach((q) => q.setAttribute('aria-selected', String(q === p)));
-      zone.querySelectorAll<HTMLElement>('[data-ecran]').forEach((e) => e.classList.toggle('est-actif', e.dataset.ecran === p.dataset.vue));
-    }));
-  });
-  // Le téléphone 3D : ordinateur, souris, bonne connexion, animations permises.
-  {
-    const toile = document.querySelector<HTMLCanvasElement>('[data-tel3d]');
-    const rendu = new URLSearchParams(location.search).has('rendu');
-    const c = (navigator as any).connection || {};
-    const ok = rendu || (matchMedia('(min-width: 900px) and (pointer: fine)').matches
-      && !matchMedia('(prefers-reduced-motion: reduce)').matches && !c.saveData
-      && !!document.createElement('canvas').getContext('webgl2'));
-    if (toile && ok) {
-      import('../scripts/telephone3d').then(({ demarrerTelephone3D }) =>
-        demarrerTelephone3D({ toile, racine: import.meta.env.BASE_URL.replace(/\/$/, ''), rendu }));
-    }
-  }
-  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Les blocs entrent une fois, quand ils arrivent à l'écran.
-  const vu = new IntersectionObserver(
-    (e) => e.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('est-vu'); vu.unobserve(x.target); } }),
-    { threshold: 0.12 },
-  );
-  document.querySelectorAll('[data-revele]').forEach((el) => vu.observe(el));
-
-  // Le défilement pilote deux choses : l'ouverture des téléphones du haut,
-  // et le manifeste qui s'allume mot à mot.
-  const hero = document.querySelector<HTMLElement>('[data-hero]');
-  const manifeste = document.querySelector<HTMLElement>('[data-manifeste]');
-  const scene = document.querySelector<HTMLElement>('[data-scene]');
-  const legendes = scene ? [...scene.querySelectorAll<HTMLElement>('[data-legende]')] : [];
-  const mots = manifeste ? [...manifeste.querySelectorAll<HTMLElement>('.a-mot')] : [];
-  let attente = false;
-  const maj = () => {
-    attente = false;
-    const h = innerHeight;
-    if (hero) {
-      const p = Math.min(1, Math.max(0, scrollY / (h * 0.8)));
-      hero.style.setProperty('--p', p.toFixed(3));
-    }
-    if (scene) {
-      const r = scene.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - h)));
-      scene.style.setProperty('--s', p.toFixed(3));
-      const actif = p < 0.08 ? -1 : Math.min(2, Math.floor((p - 0.08) / 0.3));
-      legendes.forEach((l, i) => l.classList.toggle('est-active', i === actif));
-    }
-    if (manifeste && mots.length) {
-      const r = manifeste.getBoundingClientRect();
-      const p = calme ? 1 : Math.min(1, Math.max(0, (h * 0.85 - r.top) / (r.height + h * 0.1)));
-      const n = Math.round(p * mots.length);
-      mots.forEach((m, i) => m.classList.toggle('allume', i < n));
-    }
-  };
-  addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
-  maj();
-
-  // La lumière qui suit le doigt ou la souris sur les cartes (façon Linear).
-  document.querySelectorAll<HTMLElement>('.a-carte').forEach((c) => {
-    c.addEventListener('pointermove', (e) => {
-      const r = c.getBoundingClientRect();
-      c.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      c.style.setProperty('--my', `${e.clientY - r.top}px`);
-    });
-  });
-
-  // Le chiffré « respire » : quelques caractères changent sans cesse.
-  const chiffre = document.querySelector<HTMLElement>('[data-chiffre]');
-  if (chiffre && !calme) {
-    const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-    const base = [...(chiffre.dataset.chiffre ?? '')];
-    setInterval(() => {
-      if (document.hidden) return;
-      for (let k = 0; k < 6; k++) base[Math.floor(Math.random() * base.length)] = abc[Math.floor(Math.random() * 64)];
-      chiffre.textContent = base.join('');
-    }, 120);
-  }
+  import '../scripts/voyage/mouvement';
+  // Le chiffré « respire » : quelques signes changent sans cesse, tant qu'on le voit.
+  const c = document.querySelector<HTMLElement>('[data-chiffre]'), abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  if (c) setInterval(() => {
+    if (document.hidden || document.documentElement.dataset.niveau === '0' || c.closest<HTMLElement>('[data-de]')?.dataset.etat !== 'la') return;
+    const s = [...c.textContent!]; for (let k = 0; k < 4; k++) s[Math.floor(Math.random() * s.length)] = abc[Math.floor(Math.random() * 64)]; c.textContent = s.join('');
+  }, 110);
 </script>
-
-<style>
-  .a { background: var(--noir); color: var(--encre); overflow-x: clip; }
-
-  /* Les écrans de l'app suivent le thème du site. */
-  .a-sombre { display: contents; }
-  .a-clair { display: none; }
-  :global(:root[data-theme='clair']) .a-clair { display: contents; }
-  :global(:root[data-theme='clair']) .a-sombre { display: none; }
-  @media (prefers-color-scheme: light) {
-    :global(:root:not([data-theme='sombre'])) .a-clair { display: contents; }
-    :global(:root:not([data-theme='sombre'])) .a-sombre { display: none; }
-  }
-
-  .a-contenu { width: min(1120px, 100% - 2 * var(--gouttiere)); margin-inline: auto; }
-  .a-contenu--etroit { width: min(780px, 100% - 2 * var(--gouttiere)); text-align: center; }
-  .a-section { padding: clamp(96px, 12vw, 160px) 0; position: relative; }
-  .a-section--gris { background: var(--gris); }
-
-  /* Les titres : la voix de SF Pro Display (Inter Tight, demi-gras, serré). */
-  .a-titre {
-    font-size: clamp(44px, 7vw, 96px);
-    line-height: 1.0;
-    letter-spacing: -0.045em;
-    font-weight: 600;
-    text-align: center;
-    max-width: 16ch;
-    margin: 0 auto;
-  }
-  /* Le dégradé de Linear sur les titres, en sombre seulement. */
-  .a-degrade {
-    background: linear-gradient(180deg, var(--encre) 40%, color-mix(in srgb, var(--encre) 62%, transparent));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .a-chapo {
-    margin: 22px auto 0; max-width: 36em;
-    font-size: clamp(17px, 1.55vw, 21px); line-height: 1.5; letter-spacing: -0.01em;
-    color: var(--encre-2); text-align: center;
-  }
-
-  .a-bouton {
-    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    min-height: 50px; padding: 0 26px; border-radius: 980px;
-    background: var(--goutte); color: #fff;
-    font-weight: 600; font-size: 17px; letter-spacing: -0.01em; text-decoration: none;
-    box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--goutte) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    transition: transform 0.15s var(--ease), box-shadow 0.25s var(--ease), background-color 0.2s;
-  }
-  .a-bouton svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  .a-bouton:hover { box-shadow: 0 12px 32px -8px color-mix(in srgb, var(--goutte) 85%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
-  .a-bouton:active { transform: scale(0.97); }
-  .a-bouton--verre {
-    background: color-mix(in srgb, var(--encre) 7%, transparent); color: var(--encre);
-    box-shadow: inset 0 0 0 1px var(--trait-nuit);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  }
-  .a-bouton--verre:hover { background: color-mix(in srgb, var(--encre) 12%, transparent); box-shadow: inset 0 0 0 1px var(--trait-nuit); }
-  .a-bouton--grand { min-height: 56px; padding: 0 32px; font-size: 19px; margin-top: 40px; }
-  .a-lien { display: inline-block; margin-top: 40px; color: var(--lien-sombre); font-size: 17px; text-decoration: none; }
-  .a-lien:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .a-lien::after { content: ' ›'; }
-
-  /* ---- 1. L'accroche ---- */
-  .a-hero { position: relative; padding: clamp(104px, 12vh, 140px) 0 clamp(24px, 3vw, 48px); text-align: center; overflow: hidden; --p: 0; }
-  .a-hero__grille {
-    position: absolute; inset: 0; pointer-events: none;
-    background-image:
-      linear-gradient(var(--trait-nuit) 1px, transparent 1px),
-      linear-gradient(90deg, var(--trait-nuit) 1px, transparent 1px);
-    background-size: 64px 64px;
-    mask-image: radial-gradient(70% 55% at 50% 30%, #000 20%, transparent 75%);
-    -webkit-mask-image: radial-gradient(70% 55% at 50% 30%, #000 20%, transparent 75%);
-    opacity: 0.55;
-  }
-  .a-hero__halo {
-    position: absolute; left: 50%; top: 52%; width: min(1100px, 120vw); aspect-ratio: 1.6; translate: -50% 0;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--goutte) 38%, transparent), transparent);
-    filter: blur(40px); opacity: 0.7; pointer-events: none;
-  }
-  .a-hero__texte { position: relative; width: min(1000px, 100% - 2 * var(--gouttiere)); margin: 0 auto; }
-  .a-pastille {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 7px 14px 7px 12px; margin-bottom: 22px; border-radius: 980px;
-    font-size: 14px; font-weight: 500; color: var(--encre-2);
-    background: color-mix(in srgb, var(--encre) 5%, transparent); box-shadow: inset 0 0 0 1px var(--trait-nuit);
-    animation: a-monte 0.8s var(--ease-sortie) both;
-  }
-  .a-pastille__ok { color: var(--goutte); font-weight: 600; }
-  .a-pastille__barres { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
-  .a-pastille__barres i { width: 3px; border-radius: 1px; background: currentColor; opacity: 0.25; }
-  .a-pastille__barres i:nth-child(1) { height: 4px; } .a-pastille__barres i:nth-child(2) { height: 6px; }
-  .a-pastille__barres i:nth-child(3) { height: 9px; } .a-pastille__barres i:nth-child(4) { height: 12px; }
-  .a-hero__titre {
-    font-size: clamp(44px, 6.6vw, 92px); line-height: 1.0; letter-spacing: -0.045em; font-weight: 600;
-    max-width: 15ch; margin: 0 auto;
-    animation: a-monte 0.9s 0.05s var(--ease-sortie) both;
-  }
-  .a-hero__chapo {
-    margin: 26px auto 0; max-width: 33em;
-    font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; letter-spacing: -0.01em; color: var(--encre-2);
-    animation: a-monte 0.9s 0.12s var(--ease-sortie) both;
-  }
-  .a-hero__actions {
-    display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 36px;
-    animation: a-monte 0.9s 0.2s var(--ease-sortie) both;
-  }
-  .a-hero__note { margin-top: 18px; font-size: 14px; color: var(--encre-2); }
-  .a-lien-petit { color: var(--lien-sombre); text-decoration: none; margin-inline-start: 6px; white-space: nowrap; }
-  .a-lien-petit:hover { text-decoration: underline; }
-  .a-badges { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-  @media (max-width: 430px) { .a-badges { gap: 10px; } .a-hero__titre { font-size: clamp(38px, 10.5vw, 48px); } }
-  .a-badges--fin { margin-top: 40px; }
-  .a-bientot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; font-size: 13px; color: var(--encre-2); }
-  .a-bientot img { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; filter: grayscale(0.15); opacity: 0.9; }
-  .a-bientot img[alt='Uptodown'], .a-bientot img[alt='APKPure'] { background: #fff; padding: 2px; }
-  /* ---- 1 bis. La scène ---- */
-  .a-scene { position: relative; height: 320vh; --s: 0; }
-  .a-scene__colle {
-    position: sticky; top: 0; height: 100svh; overflow: hidden;
-    display: grid; place-items: center;
-  }
-  /* Le sol en perspective et l'anneau de lumière (Linear). */
-  .a-scene__sol {
-    position: absolute; left: -20%; right: -20%; bottom: -10%; height: 60%;
-    background-image: linear-gradient(var(--trait-nuit) 1px, transparent 1px), linear-gradient(90deg, var(--trait-nuit) 1px, transparent 1px);
-    background-size: 72px 72px;
-    transform: perspective(600px) rotateX(62deg); transform-origin: 50% 0;
-    mask-image: linear-gradient(transparent, #000 30%, #000 60%, transparent);
-    -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 60%, transparent);
-    opacity: calc(0.25 + var(--s) * 0.6);
-  }
-  .a-scene__anneau {
-    position: absolute; width: min(900px, 130vw); aspect-ratio: 1; border-radius: 50%;
-    background: conic-gradient(from calc(var(--s) * 220deg), transparent 0deg, color-mix(in srgb, var(--goutte) 70%, transparent) 60deg, transparent 130deg, color-mix(in srgb, #bf5af2 45%, transparent) 220deg, transparent 300deg);
-    filter: blur(70px); opacity: calc(0.35 + var(--s) * 0.45);
-    scale: calc(0.7 + var(--s) * 0.35);
-  }
-  /* Le téléphone : énorme au début, il recule et se pose (Apple). */
-  .a-scene__tel {
-    position: relative; z-index: 2;
-    transform: translateY(calc((1 - var(--s)) * 22%)) scale(calc(1.32 - var(--s) * 0.42));
-    filter: drop-shadow(0 60px 80px rgba(0, 0, 0, 0.45));
-    will-change: transform;
-  }
-  .a-scene__legendes { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-  .a-legende {
-    position: absolute; width: min(320px, 28vw); top: 50%;
-    opacity: 0; transform: translateY(calc(-50% + 30px)); filter: blur(6px);
-    transition: opacity 0.6s var(--ease-sortie), transform 0.7s var(--ease-sortie), filter 0.6s var(--ease-sortie);
-  }
-  .a-legende.est-active { opacity: 1; transform: translateY(-50%); filter: none; }
-  .a-legende--1, .a-legende--3 { inset-inline-start: max(24px, 7vw); }
-  .a-legende--2 { inset-inline-end: max(24px, 7vw); }
-  .a-legende__num {
-    display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; margin-bottom: 16px;
-    color: var(--goutte); font-weight: 600; font-size: 15px;
-    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--goutte) 60%, transparent), 0 0 20px color-mix(in srgb, var(--goutte) 35%, transparent);
-  }
-  .a-legende h3 { font-size: clamp(24px, 2.6vw, 36px); line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 10px; }
-  .a-legende p { color: var(--encre-2); font-size: 16px; line-height: 1.5; }
-  @media (max-width: 860px) {
-    .a-scene { height: 300vh; }
-    .a-scene__colle { place-items: start center; padding-top: 92px; }
-    .a-scene__tel { transform: translateY(calc((1 - var(--s)) * 10%)) scale(calc(1.06 - var(--s) * 0.26)); transform-origin: 50% 0; }
-    .a-legende, .a-legende--1, .a-legende--2, .a-legende--3 {
-      inset-inline: 20px; width: auto; top: auto; bottom: max(28px, 4svh);
-      padding: 18px 20px; border-radius: 22px; text-align: center;
-      background: color-mix(in srgb, var(--noir) 78%, transparent);
-      backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
-      box-shadow: inset 0 0 0 1px var(--trait-nuit), 0 20px 40px -16px rgba(0, 0, 0, 0.4);
-      transform: translateY(30px);
-    }
-    .a-legende.est-active { transform: none; }
-    .a-legende__num { margin: 0 auto 10px; }
-    .a-legende h3 { font-size: 22px; }
-    .a-legende p { font-size: 15px; }
-  }
-
-  .a-rendu { width: clamp(300px, 36vw, 460px); height: auto; filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.28)); }
-  @media (max-width: 860px) { .a-rendu { width: min(88vw, 400px); } }
-  .a-rendu-3d { margin: 48px auto 40px; width: min(1200px, 100% - 2 * var(--gouttiere)); }
-  .a-rendu-3d img { width: 100%; height: auto; display: block; }
-  .a-rendu-3d--trio { width: min(900px, 100% - 2 * var(--gouttiere)); margin: 0 auto 40px; position: relative; }
-  /* ---- L'ouverture en scène ---- */
-  .a-scene-ouverture {
-    position: relative; min-height: 100svh; padding: 48px var(--gouttiere) 28px; overflow: hidden;
-    display: grid; grid-template-rows: 1fr auto; text-align: start;
-  }
-  .a-geant {
-    position: absolute; inset: 48px 0 auto; height: calc(100svh - 48px - 150px);
-    margin: 0; z-index: 0; pointer-events: none;
-    font-family: var(--f-titre); font-weight: 600; letter-spacing: -0.055em; line-height: 0.88;
-    font-size: clamp(64px, 10.5vw, 176px);
-  }
-  .a-geant__l1 { position: absolute; top: 9%; inset-inline-start: var(--gouttiere); max-width: 9ch; }
-  .a-geant__l2 {
-    position: absolute; bottom: 4%; inset-inline-end: var(--gouttiere); max-width: 9ch; text-align: end;
-    background: linear-gradient(180deg, var(--encre) 30%, color-mix(in srgb, var(--encre) 55%, transparent));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .a-hero__produit-img { position: absolute; left: 50%; top: 52%; translate: -50% -50%; z-index: 1; pointer-events: none; }
-  .a-hero__produit-img img { width: clamp(260px, 30vw, 430px); height: auto; filter: drop-shadow(0 50px 60px rgba(0, 0, 0, 0.3)); }
-  :global(html.tel3d) .a-hero__produit-img { visibility: hidden; }
-  .a-coin { position: absolute; z-index: 2; font-size: 13px; line-height: 1.5; color: var(--encre-2); }
-  .a-coin--hg { top: 72px; inset-inline-start: var(--gouttiere); display: inline-flex; align-items: center; gap: 8px; }
-  .a-coin--hd { top: 72px; inset-inline-end: var(--gouttiere); text-align: end; }
-  .a-coin__point { width: 7px; height: 7px; border-radius: 50%; background: #30d158; box-shadow: 0 0 10px #30d158; }
-  .a-hero__bas {
-    grid-row: 2; position: relative; z-index: 2;
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 24px;
-  }
-  .a-hero__bas .a-hero__chapo { margin: 0; max-width: 30ch; font-size: 16px; text-align: start; }
-  .a-hero__bas .a-hero__actions { margin: 0; }
-  .a-hero__bas .a-bientot { justify-content: flex-end; margin: 0; }
-  @media (max-width: 860px) {
-    .a-scene-ouverture { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 88px; gap: 18px; }
-    .a-geant { position: relative; inset: auto; height: auto; font-size: clamp(46px, 13vw, 72px); width: 100%; }
-    .a-geant__l1, .a-geant__l2 { position: relative; inset: auto; display: block; max-width: none; text-align: center; top: auto; bottom: auto; }
-    .a-geant__l2 { margin-top: -0.05em; }
-    .a-hero__produit-img { position: relative; left: auto; top: auto; translate: none; order: 1; margin: -10px 0 -30px; }
-    .a-hero__produit-img img { width: min(74vw, 330px); }
-    .a-coin { display: none; }
-    .a-hero__bas { order: 2; grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 16px; }
-    .a-hero__bas .a-hero__chapo { text-align: center; }
-    .a-hero__bas .a-bientot { justify-content: center; }
-    .a-geant { order: 0; }
-  }
-
-  /* ---- L'ouverture façon Canva ---- */
-  .a-canva { padding: 66px 12px 0; }
-  .a-canva__panneau {
-    position: relative; overflow: hidden; isolation: isolate;
-    border-radius: 32px; padding: clamp(56px, 7vw, 96px) clamp(20px, 5vw, 64px) 0;
-    background:
-      radial-gradient(60% 80% at 10% 0%, #00c4cc 0%, transparent 60%),
-      radial-gradient(50% 70% at 95% 10%, #ff5fa2 0%, transparent 55%),
-      radial-gradient(70% 90% at 60% 100%, #7d2ae8 0%, transparent 70%),
-      linear-gradient(135deg, #3b5bfd, #7d2ae8);
-    color: #fff;
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 24px;
-    min-height: min(760px, calc(100svh - 160px));
-  }
-  .a-canva__texte { align-self: center; padding-bottom: 40px; }
-  .a-canva__titre {
-    font-family: var(--f-titre); font-weight: 700; letter-spacing: -0.045em; line-height: 0.98;
-    font-size: clamp(46px, 6.6vw, 100px); max-width: 11ch; text-wrap: balance;
-  }
-  .a-canva__chapo { margin-top: 22px; max-width: 32em; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; color: rgba(255, 255, 255, 0.88); }
-  .a-canva__actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 32px; }
-  .a-canva__cta {
-    display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 30px; border-radius: 14px;
-    background: #fff; color: #1b1464; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; text-decoration: none;
-    box-shadow: 0 14px 34px -12px rgba(20, 0, 80, 0.55);
-    transition: transform 0.15s var(--ease), box-shadow 0.2s;
-  }
-  .a-canva__cta svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-  .a-canva__cta:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -12px rgba(20, 0, 80, 0.7); }
-  .a-canva__cta:active { transform: scale(0.97); }
-  .a-canva__secondaire {
-    display: inline-flex; align-items: center; height: 56px; padding: 0 22px; border-radius: 14px;
-    color: #fff; font-weight: 600; text-decoration: none; background: rgba(255, 255, 255, 0.16);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); backdrop-filter: blur(8px);
-  }
-  .a-canva__secondaire:hover { background: rgba(255, 255, 255, 0.24); }
-  .a-canva__note { margin-top: 18px; font-size: 14px; color: rgba(255, 255, 255, 0.8); }
-  .a-canva__scene { position: relative; height: clamp(440px, 48vw, 640px); }
-  .a-canva__tel { position: absolute; left: 50%; bottom: -8%; translate: -50% 0; }
-  .a-canva__tel img { width: clamp(260px, 27vw, 380px); height: auto; filter: drop-shadow(0 40px 50px rgba(30, 0, 80, 0.45)); }
-  .a-canva__badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 14px; padding: 26px 0 8px; }
-  .a-canva__badges .a-bientot { margin: 0 0 0 10px; }
-
-  /* Les bulles flottantes : ce qu'on peut envoyer. */
-  .a-flot {
-    position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px;
-    padding: 12px 14px; border-radius: 18px;
-    background: #fff; color: #1d1d1f; font-size: 14px; font-weight: 600;
-    box-shadow: 0 18px 40px -14px rgba(30, 0, 80, 0.5);
-    rotate: var(--r); animation: a-flotte 6s var(--d) ease-in-out infinite;
-  }
-  .a-flot small { font-size: 13px; font-weight: 600; color: #3a3a3c; }
-  .a-flot--vocal { left: 0; top: 30%; }
-  .a-flot__lecture { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--goutte); color: #fff; font-size: 11px; }
-  .a-onde { display: flex; align-items: center; gap: 3px; height: 24px; }
-  .a-onde i { width: 3px; border-radius: 2px; background: #7d2ae8; animation: a-onde-v 1.2s ease-in-out infinite alternate; }
-  .a-onde i:nth-child(odd) { animation-delay: -0.4s; }
-  @keyframes a-onde-v { to { transform: scaleY(0.45); } }
-  .a-flot--photo { right: 2%; top: 6%; flex-direction: column; align-items: flex-start; padding: 8px 8px 10px; }
-  .a-flot__img { width: 150px; height: 104px; border-radius: 12px; background: radial-gradient(60% 80% at 50% 100%, #ff5fa2, transparent), linear-gradient(180deg, #1b1464, #7d2ae8 60%, #ff9f0a); }
-  .a-flot--sondage { right: -2%; top: 48%; flex-direction: column; align-items: stretch; width: 210px; gap: 8px; }
-  .a-barre { position: relative; display: flex; justify-content: space-between; padding: 7px 10px; border-radius: 10px; background: #f2f2f7; overflow: hidden; font-size: 12px; }
-  .a-barre::before { content: ''; position: absolute; inset: 0; width: var(--v); background: color-mix(in srgb, var(--goutte) 22%, transparent); border-radius: inherit; }
-  .a-barre em, .a-barre b { position: relative; font-style: normal; }
-  .a-flot--sticker { left: 14%; top: 2%; font-size: 44px; padding: 8px 12px; background: #ffd60a; }
-  .a-flot--relais { left: 4%; bottom: 10%; }
-  .a-flot__point { width: 9px; height: 9px; border-radius: 50%; background: #30d158; box-shadow: 0 0 10px #30d158; }
-  .a-flot--lieu { right: 8%; bottom: 4%; flex-direction: column; align-items: flex-start; padding: 8px 8px 10px; }
-  .a-flot__carte { width: 130px; height: 70px; border-radius: 10px; background: repeating-linear-gradient(35deg, #e8f0e3 0 14px, #dfe9d8 14px 28px), #e8f0e3; position: relative; }
-  .a-flot__carte::after { content: ''; position: absolute; left: 50%; top: 45%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #ff375f; box-shadow: 0 0 0 4px rgba(255, 55, 95, 0.25); }
-
-  @media (max-width: 860px) {
-    .a-canva { padding: 56px 8px 0; }
-    .a-canva__panneau { grid-template-columns: 1fr; text-align: center; border-radius: 26px; padding-top: 44px; min-height: 0; }
-    .a-canva__texte { padding-bottom: 0; }
-    .a-canva__titre, .a-canva__chapo { margin-inline: auto; }
-    .a-canva__actions { justify-content: center; }
-    .a-canva__secondaire { display: none; }
-    .a-canva__scene { height: 470px; margin: 0 -20px; }
-    .a-canva__tel img { width: min(66vw, 290px); }
-    .a-flot { font-size: 12px; padding: 9px 11px; }
-    .a-flot--photo { right: 4%; top: 2%; } .a-flot__img { width: 108px; height: 76px; }
-    .a-flot--sondage { display: none; }
-    .a-flot--vocal { left: 2%; top: 38%; }
-    .a-flot--sticker { left: 8%; top: 4%; font-size: 34px; }
-    .a-flot--lieu { display: none; }
-    .a-flot--relais { left: auto; right: 4%; bottom: 14%; }
-    .a-canva__badges .a-bientot { width: 100%; justify-content: center; margin: 4px 0 0; }
-  }
-
-  .visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  /* ---- L'essai ---- */
-  .a-demo__carte {
-    max-width: 760px; margin: 48px auto 0; padding: clamp(20px, 4vw, 40px); border-radius: 28px;
-    background: var(--gris); box-shadow: inset 0 0 0 1px var(--trait-nuit);
-  }
-  .a-demo__champ { display: flex; gap: 10px; }
-  .a-demo__champ input {
-    flex: 1; min-width: 0; height: 52px; padding: 0 18px; border-radius: 14px; border: 0;
-    font: 500 17px var(--f-texte); color: var(--encre); background: var(--noir);
-    box-shadow: inset 0 0 0 1px var(--trait-nuit);
-  }
-  .a-demo__champ input:focus-visible { outline: 2px solid var(--goutte); outline-offset: 2px; }
-  .a-demo__champ button {
-    height: 52px; padding: 0 24px; border: 0; border-radius: 14px; cursor: pointer;
-    font: 700 16px var(--f-texte); color: #fff; background: linear-gradient(135deg, #3b5bfd, #7d2ae8);
-    transition: transform 0.15s, opacity 0.2s;
-  }
-  .a-demo__champ button:active { transform: scale(0.96); }
-  .a-demo__champ button:disabled { opacity: 0.55; cursor: default; }
-  .a-demo__chemin { position: relative; list-style: none; display: flex; justify-content: space-between; margin: 40px 0 0; padding: 0; }
-  .a-demo__chemin::before { content: ''; position: absolute; left: 12%; right: 12%; top: 46px; border-top: 2px dashed var(--trait-nuit); }
-  .a-demo__noeud { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 25%; }
-  .a-demo__noeud small { font-size: 13px; font-weight: 600; color: var(--encre-2); }
-  .a-demo__tel {
-    position: relative; width: 56px; height: 92px; border-radius: 14px; background: var(--noir);
-    box-shadow: inset 0 0 0 2px var(--trait-nuit), 0 10px 24px -14px rgba(0, 0, 0, 0.5);
-    transition: box-shadow 0.3s, transform 0.3s;
-  }
-  .a-demo__noeud.est-passe .a-demo__tel { box-shadow: inset 0 0 0 2px var(--goutte), 0 0 0 6px color-mix(in srgb, var(--goutte) 18%, transparent); }
-  .a-demo__noeud.est-arrive .a-demo__tel { transform: scale(1.08); box-shadow: inset 0 0 0 2px #30d158, 0 0 0 8px rgba(48, 209, 88, 0.2); }
-  .a-demo__bulle {
-    position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 0; max-width: 170px; width: max-content;
-    padding: 7px 11px; border-radius: 14px; font-size: 13px; font-weight: 600; line-height: 1.3;
-    color: #fff; background: var(--goutte); opacity: 0; scale: 0.8; transition: opacity 0.25s, scale 0.3s var(--ease-sortie);
-  }
-  .a-demo__bulle:not(:empty) { opacity: 1; scale: 1; }
-  .a-demo__noeud.est-arrive .a-demo__bulle { background: #fff; color: #1d1d1f; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.4); }
-  .a-demo__noeud:not(:first-child):not(:last-child) .a-demo__bulle { display: none; }
-  .a-demo__goutte {
-    position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%;
-    background: var(--goutte); box-shadow: 0 0 18px var(--goutte); opacity: 0; pointer-events: none;
-    transition: transform 0.55s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.2s;
-  }
-  .a-demo__etat { min-height: 22px; margin-top: 18px; text-align: center; font-weight: 700; color: #30d158; }
-  .a-demo__note { max-width: 560px; margin: 18px auto 0; text-align: center; font-size: 13px; color: var(--encre-2); }
-  .a-demo__chemin { padding-top: 40px; }
-  @media (max-width: 560px) {
-    .a-demo__champ { flex-direction: column; }
-    .a-demo__tel { width: 44px; height: 74px; }
-    .a-demo__chemin::before { top: 77px; }
-    .a-demo__bulle { max-width: 120px; font-size: 12px; }
-  }
-
-  /* ---- La comparaison ---- */
-  .a-comp__table { margin-top: 48px; border-radius: 24px; overflow: hidden; background: var(--gris); box-shadow: inset 0 0 0 1px var(--trait-nuit); }
-  .a-comp__ligne { display: grid; grid-template-columns: 1.6fr 1fr 1fr; align-items: center; }
-  .a-comp__ligne + .a-comp__ligne { border-top: 1px solid var(--trait-nuit); }
-  .a-comp__ligne > span { padding: 18px 20px; font-size: 16px; }
-  .a-comp__ligne > span:not(:first-child) { text-align: center; }
-  .a-comp__tete > span { font-weight: 700; font-size: 15px; color: var(--encre-2); }
-  .a-comp__tete .a-comp__nous { display: inline-flex; justify-content: center; align-items: center; gap: 8px; color: var(--encre); }
-  .a-comp__nous { background: color-mix(in srgb, var(--goutte) 9%, transparent); align-self: stretch; display: grid; place-items: center; }
-  .a-comp__ligne [role='rowheader'] { font-weight: 600; text-align: start; }
-  .a-oui, .a-non { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-style: normal; font-weight: 800; font-size: 14px; }
-  .a-oui { background: var(--goutte); color: #fff; }
-  .a-non { background: color-mix(in srgb, var(--encre) 8%, transparent); color: var(--encre-2); }
-  .a-comp em { font-style: normal; font-size: 14px; color: var(--encre-2); }
-  @media (max-width: 560px) { .a-comp__ligne > span { padding: 14px 10px; font-size: 14px; } }
-
-  /* ---- Le QR de la fin ---- */
-  .a-qr { display: none; }
-  @media (min-width: 1000px) and (pointer: fine) {
-    .a-qr { display: inline-flex; align-items: center; gap: 16px; margin-top: 28px; padding: 12px 20px 12px 12px; border-radius: 18px; background: var(--gris); box-shadow: inset 0 0 0 1px var(--trait-nuit); text-align: left; }
-    .a-qr__code { display: block; width: 84px; height: 84px; padding: 6px; border-radius: 10px; background: #fff; }
-    .a-qr__code :global(svg) { width: 100%; height: 100%; display: block; }
-    .a-qr p { max-width: 15em; font-size: 14px; font-weight: 600; }
-  }
-
-  /* ---- La barre qui suit ---- */
-  .a-suivi {
-    position: fixed; z-index: 50; left: 50%; bottom: max(14px, env(safe-area-inset-bottom));
-    display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 12px; border-radius: 20px;
-    width: min(420px, calc(100% - 24px));
-    background: color-mix(in srgb, var(--gris) 78%, transparent); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
-    box-shadow: inset 0 0 0 1px var(--trait-nuit), 0 18px 40px -16px rgba(0, 0, 0, 0.45);
-    transform: translate(-50%, 140%); opacity: 0; transition: transform 0.5s var(--ease-sortie), opacity 0.3s;
-    pointer-events: none;
-  }
-  .a-suivi.est-visible { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-  .a-suivi__texte { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; white-space: nowrap; }
-  .a-suivi__texte small { overflow: hidden; text-overflow: ellipsis; }
-  .a-suivi__texte b { font-size: 15px; } .a-suivi__texte small { font-size: 12px; color: var(--encre-2); }
-  .a-suivi__cta { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 13px; font-weight: 700; font-size: 15px; color: #fff; text-decoration: none; background: linear-gradient(135deg, #3b5bfd, #7d2ae8); }
-  .a-suivi__cta:active { transform: scale(0.96); }
-  @media (prefers-reduced-motion: reduce) { .a-suivi { transition: opacity 0.2s; } }
-
-  /* ---- Les onglets ---- */
-  .a-onglets__puces { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 40px auto 48px; }
-  .a-puce {
-    height: 44px; padding: 0 20px; border-radius: 999px; border: 0; cursor: pointer;
-    font: 600 15px var(--f-texte); color: var(--encre);
-    background: color-mix(in srgb, var(--encre) 7%, transparent);
-    transition: background-color 0.2s, color 0.2s, transform 0.15s;
-  }
-  .a-puce:hover { background: color-mix(in srgb, var(--encre) 12%, transparent); }
-  .a-puce:active { transform: scale(0.96); }
-  .a-puce[aria-selected='true'] { background: linear-gradient(135deg, #3b5bfd, #7d2ae8); color: #fff; }
-  @media (max-width: 700px) {
-    .a-onglets__puces { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--marge, 20px)); padding-inline: var(--marge, 20px); }
-    .a-puce { flex: none; }
-  }
-  .a-onglets__scene { display: grid; place-items: center; }
-  .a-onglets__ecran { grid-area: 1 / 1; opacity: 0; transform: translateY(24px) scale(0.97); transition: opacity 0.45s var(--ease-sortie), transform 0.55s var(--ease-sortie); pointer-events: none; }
-  .a-onglets__ecran.est-actif { opacity: 1; transform: none; pointer-events: auto; }
-
-  /* ---- Le téléphone 3D ---- */
-  .a-tel3d { display: none; }
-  :global(html.tel3d) .a-tel3d { display: block; position: fixed; inset: 0; width: 100%; height: 100vh; z-index: 1; pointer-events: none; transition: opacity 0.2s; }
-  :global(html.tel3d) .a-scene__tel { visibility: hidden; }
-  :global(html.tel3d) .a-hero__bas, :global(html.tel3d) .a-coin { z-index: 2; }
-  :global(html.tel3d) .a-scene__legendes { z-index: 3; }
-  :global(html.tel3d) .a-scene__colle { z-index: auto; }
-  :global(html.tel3d) .a-scene__sol, :global(html.tel3d) .a-scene__anneau { z-index: 0; }
-  :global(html.tel3d) .a-manifeste, :global(html.tel3d) .a-bandeaux { position: relative; z-index: 2; }
-
-  /* ---- L'arrivée ---- */
-  .a-arrivee { display: none; }
-  :global(html.js:not(.pret)) .a-arrivee {
-    position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 18px;
-    background: var(--noir); color: var(--encre);
-  }
-  .a-arrivee__barres { display: flex; align-items: flex-end; gap: 6px; height: 40px; }
-  .a-arrivee__barres i { width: 9px; border-radius: 3px; background: var(--goutte); opacity: 0.15; }
-  .a-arrivee__barres i:nth-child(1) { height: 12px; } .a-arrivee__barres i:nth-child(2) { height: 20px; }
-  .a-arrivee__barres i:nth-child(3) { height: 30px; } .a-arrivee__barres i:nth-child(4) { height: 40px; }
-  .a-arrivee p { font-family: var(--f-titre); font-weight: 600; font-size: 22px; letter-spacing: -0.03em; }
-
-  /* ---- Le curseur ---- */
-  .a-curseur { display: none; }
-  :global(html.curseur-actif) .a-curseur {
-    display: block; position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none;
-    width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
-    background: var(--goutte); mix-blend-mode: normal;
-    transition: width 0.3s var(--ease), height 0.3s var(--ease), margin 0.3s var(--ease), opacity 0.3s, background-color 0.3s;
-  }
-  :global(html.curseur-actif) .a-curseur.sur-lien { width: 56px; height: 56px; margin: -28px 0 0 -28px; background: color-mix(in srgb, var(--goutte) 22%, transparent); box-shadow: inset 0 0 0 1.5px var(--goutte); }
-  :global(html.curseur-actif) .a-curseur.cache { opacity: 0; }
-
-  /* ---- L'accroche qui tombe ---- */
-  .a-tombe, .a-reste { display: block; }
-  .a-mot-h { display: inline-block; white-space: nowrap; margin-inline-end: 0.22em; }
-  .a-mot-h:last-child { margin-inline-end: 0; }
-  .a-lettre { display: inline-block; will-change: transform; }
-  .a-reste { margin-top: 0.02em; transform-origin: 50% 0; }
-  :global(html.mouvement:not(.pret)) .a-scene-ouverture > * { visibility: hidden; }
-  :global(html.mouvement) .a-hero__titre, :global(html.mouvement) .a-hero__chapo, :global(html.mouvement) .a-hero__actions, :global(html.mouvement) .a-pastille { animation: none; }
-
-  /* ---- Le bandeau ---- */
-  .a-bandeaux { padding: clamp(40px, 6vw, 80px) 0; overflow: hidden; display: grid; gap: 14px; }
-  .a-bandeau { overflow: hidden; transform-origin: center; }
-  .a-bandeau__piste { display: flex; width: max-content; }
-  :global(html:not(.mouvement)) .a-bandeau__piste { animation: a-bandeau 40s linear infinite; }
-  .a-bandeau:nth-child(2) .a-bandeau__piste { animation-direction: reverse; }
-  @keyframes a-bandeau { to { transform: translateX(-50%); } }
-  .a-bandeau__mot {
-    display: inline-flex; align-items: center; gap: 0.5em; padding-inline-end: 0.5em; white-space: nowrap;
-    font-family: var(--f-titre); font-weight: 600; letter-spacing: -0.04em;
-    font-size: clamp(40px, 7vw, 104px); line-height: 1.1; color: var(--encre);
-  }
-  .a-bandeau:nth-child(2) .a-bandeau__mot { color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--encre) 45%, transparent); }
-  .a-bandeau__mot svg { width: 0.5em; height: 0.5em; fill: var(--goutte); }
-
-  /* ---- Les fonctions à l'horizontale ---- */
-  .a-mosaique.est-horizontal {
-    display: flex; gap: 22px; width: max-content; max-width: none;
-    margin-inline-start: max(0px, calc((100vw - 1120px) / 2 - (100vw - min(1120px, 100vw - 2 * var(--gouttiere))) / 2));
-  }
-  .a-mosaique.est-horizontal > * { width: 380px; flex: none; }
-  .a-mosaique.est-horizontal > .a-carte--grande { width: 520px; }
-  :global(html.mouvement) #fonctions .a-contenu { overflow: visible; }
-  :global(html.mouvement) #fonctions { overflow: hidden; }
-  @media (min-width: 1000px) {
-    :global(html.mouvement) #fonctions { padding: clamp(80px, 10vh, 110px) 0 40px; min-height: 100vh; }
-    :global(html.mouvement) #fonctions .a-mosaique { margin-top: 44px; }
-    .a-mosaique.est-horizontal > * { max-height: min(60vh, 560px); }
-  }
-
-  /* ---- Le grand Droplet ---- */
-  .a-marque {
-    position: relative; margin: clamp(60px, 8vw, 120px) 0 0; overflow: hidden; text-align: center; padding-bottom: 0.04em;
-    font-family: var(--f-titre); font-weight: 700; letter-spacing: -0.07em; line-height: 0.92;
-    font-size: clamp(96px, 24vw, 380px);
-    user-select: none;
-  }
-  .a-marque span {
-    display: inline-block;
-    background: linear-gradient(180deg, var(--encre) 10%, color-mix(in srgb, var(--encre) 8%, transparent) 92%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-
-  /* ---- Sur téléphone : les cartes défilent au doigt, comme chez Apple ---- */
-  @media (max-width: 999px) {
-    .a-mosaique, .a-usages {
-      display: flex !important; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
-      margin-inline: calc(-1 * var(--gouttiere)); padding: 8px var(--gouttiere) 24px;
-      scroll-padding-inline: var(--gouttiere); scrollbar-width: none; overscroll-behavior-x: contain;
-    }
-    .a-mosaique::-webkit-scrollbar, .a-usages::-webkit-scrollbar { display: none; }
-    .a-mosaique > *, .a-usages > * { flex: none; width: min(82vw, 380px); scroll-snap-align: start; }
-    .a-mosaique > .a-carte--grande { width: min(86vw, 420px); max-height: 520px; }
-    .a-usage { min-height: 260px; }
-  }
-
-  /* ---- 2. Le manifeste ---- */
-  .a-manifeste { padding: clamp(100px, 14vw, 190px) 0; }
-  .a-manifeste__texte {
-    width: min(1000px, 100% - 2 * var(--gouttiere)); margin: 0 auto;
-    font-family: var(--f-titre); font-weight: 600;
-    font-size: clamp(28px, 4.2vw, 56px); line-height: 1.16; letter-spacing: -0.03em;
-  }
-  .a-mot { color: color-mix(in srgb, var(--encre) 18%, var(--noir)); transition: color 0.35s var(--ease); }
-  .a-mot.allume { color: var(--encre); }
-  :global(html:not(.js)) .a-mot { color: var(--encre); }
-
-  /* ---- 3. Le maillage ---- */
-  .a-maillage__fin { margin-top: 0; }
-  .a-maillage__fin strong { color: var(--encre); font-weight: 600; }
-  .a-maillage__carte { background: radial-gradient(60% 80% at 50% 50%, color-mix(in srgb, var(--goutte) 7%, var(--noir)), var(--noir)) !important; margin: 56px auto 48px; padding: clamp(12px, 2vw, 28px); }
-  .a-maillage__svg { width: 100%; height: auto; overflow: visible; }
-  .a-lien-maillage { stroke: color-mix(in srgb, var(--encre) 10%, transparent); stroke-width: 1; }
-  .a-route { fill: none; stroke: var(--goutte); stroke-width: 2.4; stroke-dasharray: 6 8; stroke-linecap: round; opacity: 0.85; animation: a-tirets 1.2s linear infinite; }
-  @keyframes a-tirets { to { stroke-dashoffset: -28; } }
-  .a-noeud__point { fill: color-mix(in srgb, var(--encre) 22%, var(--noir)); }
-  .a-noeud--route .a-noeud__point { fill: var(--noir); stroke: var(--goutte); stroke-width: 2.5; }
-  .a-bout circle { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25)); }
-  .a-bout__lettre { fill: #fff; font-family: var(--f-titre); font-size: 18px; font-weight: 700; }
-  .a-noeud__onde { fill: none; stroke: var(--goutte); stroke-width: 1; opacity: 0; }
-  .a-noeud--route .a-noeud__onde { animation: a-onde 2.8s var(--d) ease-out infinite; }
-  @keyframes a-onde { 0% { opacity: 0.6; r: 10; } 100% { opacity: 0; r: 30; } }
-  .a-message { fill: #fff; stroke: var(--goutte); stroke-width: 3; }
-  .a-etiquette { fill: var(--encre); font-family: var(--f-texte); font-size: 15px; font-weight: 600; }
-
-  .a-etapes { list-style: none; counter-reset: e; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
-  .a-etapes li { counter-increment: e; }
-  .a-etapes li::before {
-    content: counter(e); display: grid; place-items: center;
-    width: 30px; height: 30px; border-radius: 50%; margin-bottom: 16px;
-    font-size: 14px; font-weight: 600; color: var(--goutte);
-    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--goutte) 60%, transparent);
-  }
-  .a-etapes h3 { font-size: 19px; letter-spacing: -0.02em; margin-bottom: 8px; }
-  .a-etapes p { color: var(--encre-2); font-size: 15px; line-height: 1.55; }
-  @media (max-width: 860px) { .a-etapes { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 520px) { .a-etapes { grid-template-columns: 1fr; } }
-
-  /* ---- Les cartes : verre fin, liseré lumineux, lumière qui suit le doigt ---- */
-  .a-carte {
-    position: relative; isolation: isolate; overflow: hidden;
-    border-radius: 28px; padding: 32px;
-    background: color-mix(in srgb, var(--noir) 86%, var(--encre) 3%);
-    box-shadow: inset 0 0 0 1px var(--trait-nuit), inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--carte-ombre, 0 0 0 transparent);
-  }
-  .a-section--gris .a-carte { background: var(--noir); }
-  .a-carte::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
-    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--goutte) 16%, transparent), transparent 70%);
-    transition: opacity 0.3s;
-  }
-  .a-carte:hover::before { opacity: 1; }
-  .a-carte h3 { font-size: clamp(20px, 1.9vw, 26px); letter-spacing: -0.025em; margin-bottom: 8px; }
-  .a-carte p { color: var(--encre-2); font-size: 15px; line-height: 1.55; }
-
-  /* ---- 4. La mosaïque ---- */
-  .a-mosaique { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 64px; }
-  .a-carte--grande {
-    grid-column: span 2; display: flex; flex-direction: column; align-items: center;
-    padding-bottom: 0; text-align: center; max-height: 580px;
-  }
-  .a-carte__texte { max-width: 26em; margin-bottom: 32px; }
-  .a-illu { height: 72px; display: flex; align-items: center; margin-bottom: 22px; }
-  .a-illu--groupe span {
-    width: 40px; height: 40px; margin-inline-end: -10px; border-radius: 50%;
-    display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 16px;
-    background: var(--c); box-shadow: 0 0 0 3px var(--noir);
-    animation: a-sautille 3s calc(var(--i) * 0.18s) ease-in-out infinite;
-  }
-  @keyframes a-sautille { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-8px); } }
-  .a-illu--minuteur { position: relative; width: 72px; }
-  .a-illu--minuteur svg { width: 72px; height: 72px; rotate: -90deg; }
-  .a-minuteur__fond { fill: none; stroke: var(--trait-nuit); stroke-width: 5; }
-  .a-minuteur__arc { fill: none; stroke: var(--goutte); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 163.4; animation: a-compte 8s linear infinite; }
-  @keyframes a-compte { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 163.4; } }
-  .a-illu--minuteur b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
-  .a-illu--empreinte svg { width: 60px; height: 60px; fill: none; stroke: var(--goutte); stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--goutte) 60%, transparent)); animation: a-pulse 2.6s ease-in-out infinite; }
-  @keyframes a-pulse { 50% { opacity: 0.55; } }
-  .a-illu--langues { overflow: hidden; height: 44px; margin-bottom: 36px; mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent); }
-  .a-defile { display: flex; flex-direction: column; animation: a-defile 15s steps(10) infinite; }
-  .a-defile span { height: 44px; line-height: 44px; font-family: var(--f-titre); font-size: 30px; font-weight: 600; letter-spacing: -0.02em; color: var(--goutte); }
-  @keyframes a-defile { to { transform: translateY(-440px); } }
-  @media (max-width: 960px) { .a-mosaique { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 600px) { .a-mosaique { grid-template-columns: 1fr; } .a-carte--grande { grid-column: auto; max-height: 520px; } }
-
-  /* ---- 5. Le chiffrement ---- */
-  .a-secret { background: radial-gradient(70% 60% at 50% 0%, color-mix(in srgb, var(--goutte) 20%, transparent), transparent 70%), #07080a; color: var(--encre); }
-  .a-secret__duo { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; margin: 56px 0 0; text-align: start; }
-  .a-secret__vue { border-radius: 22px; padding: 22px 24px; background: #0d0e12; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); min-height: 132px; }
-  .a-secret__vue--relais { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--goutte) 45%, transparent), 0 0 40px -10px color-mix(in srgb, var(--goutte) 50%, transparent); }
-  .a-secret__qui { display: block; font-size: 13px; color: #8d93a3; margin-bottom: 10px; }
-  .a-secret__clair { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
-  .a-secret__chiffre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.5; color: color-mix(in srgb, var(--goutte) 70%, #fff); word-break: break-all; }
-  .a-secret__fleche { width: 48px; fill: none; stroke: #8d93a3; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  [dir='rtl'] .a-secret__fleche { transform: scaleX(-1); }
-  .a-cles { list-style: none; padding: 0; margin: 56px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; text-align: start; }
-  .a-cles h3 { font-size: 18px; margin-bottom: 6px; }
-  .a-cles p { color: #a1a1a6; font-size: 15px; line-height: 1.5; }
-  @media (max-width: 680px) {
-    .a-secret__duo { grid-template-columns: 1fr; }
-    .a-secret__fleche { rotate: 90deg; margin: 0 auto; }
-    .a-cles { grid-template-columns: 1fr; text-align: center; }
-  }
-
-  /* ---- 6. Usages ---- */
-  .a-usages { list-style: none; padding: 0; margin: 56px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-  .a-usage { min-height: 230px; display: flex; flex-direction: column; justify-content: flex-start; padding: 30px 28px; }
-  .a-usage h3 { font-size: 24px; margin-top: 28px; }
-  .a-signal { height: 32px; }
-  .a-signal i { width: 8px; }
-  .a-signal i:nth-child(1) { height: 9px !important; } .a-signal i:nth-child(2) { height: 16px !important; } .a-signal i:nth-child(3) { height: 24px !important; } .a-signal i:nth-child(4) { height: 32px !important; }
-  .a-signal { display: flex; align-items: flex-end; gap: 4px; height: 24px; margin-bottom: 22px; }
-  .a-signal i { width: 6px; border-radius: 2px; background: var(--encre); opacity: 0.15; }
-  .a-signal i:nth-child(1) { height: 7px; } .a-signal i:nth-child(2) { height: 12px; } .a-signal i:nth-child(3) { height: 18px; } .a-signal i:nth-child(4) { height: 24px; }
-  .a-signal i.allume { opacity: 1; background: var(--goutte); }
-  .a-usage:has(.a-signal i.allume) .a-signal i.allume { background: #30d158; }
-  .a-usage:not(:has(.allume)) .a-signal i { animation: a-cherche 2.2s ease-in-out infinite; }
-  .a-usage:not(:has(.allume)) .a-signal i:nth-child(2) { animation-delay: 0.15s; }
-  .a-usage:not(:has(.allume)) .a-signal i:nth-child(3) { animation-delay: 0.3s; }
-  .a-usage:not(:has(.allume)) .a-signal i:nth-child(4) { animation-delay: 0.45s; }
-  @keyframes a-cherche { 40% { opacity: 0.6; } }
-  @media (max-width: 960px) { .a-usages { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 520px) { .a-usages { grid-template-columns: 1fr; } }
-
-  /* ---- 7. Questions et fin ---- */
-  .a-faq { margin: 48px 0 0; text-align: start; }
-  .a-faq details { border-bottom: 1px solid var(--trait-nuit); }
-  .a-faq summary {
-    display: flex; justify-content: space-between; gap: 16px; align-items: center;
-    padding: 22px 0; cursor: pointer; list-style: none;
-    font-size: clamp(17px, 1.6vw, 20px); font-weight: 600; letter-spacing: -0.015em;
-  }
-  .a-faq summary::-webkit-details-marker { display: none; }
-  .a-faq summary::after { content: '+'; flex: none; font-weight: 300; font-size: 26px; color: var(--encre-2); transition: transform 0.25s var(--ease); }
-  .a-faq details[open] summary::after { transform: rotate(45deg); }
-  .a-faq p { padding: 0 0 22px; color: var(--encre-2); line-height: 1.55; max-width: 40em; }
-
-  .a-fin { position: relative; overflow: hidden; padding: clamp(120px, 16vw, 200px) 0 0; text-align: center; }
-  .a-fin__halo {
-    position: absolute; left: 50%; bottom: -40%; width: min(1000px, 140vw); aspect-ratio: 1.4; translate: -50% 0;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--goutte) 45%, transparent), transparent);
-    filter: blur(50px); pointer-events: none;
-  }
-  .a-fin .a-contenu { position: relative; }
-
-  /* Les entrées : une fois, en douceur (avec JavaScript seulement). */
-  :global(html.js) [data-revele] > * {
-    opacity: 0; transform: translateY(28px); filter: blur(4px);
-    transition: opacity 0.8s var(--ease-sortie), transform 0.9s var(--ease-sortie), filter 0.8s var(--ease-sortie);
-  }
-  :global(html.js) [data-revele].est-vu > * { opacity: 1; transform: none; filter: none; }
-  [data-revele].est-vu > :nth-child(2) { transition-delay: 0.07s; }
-  [data-revele].est-vu > :nth-child(3) { transition-delay: 0.14s; }
-  [data-revele].est-vu > :nth-child(4) { transition-delay: 0.21s; }
-  [data-revele].est-vu > :nth-child(5) { transition-delay: 0.28s; }
-  [data-revele].est-vu > :nth-child(6) { transition-delay: 0.35s; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .a-hero *, .a-illu *, .a-route, .a-noeud__onde, .a-signal i { animation: none !important; }
-    :global(html.js) [data-revele] > * { opacity: 1; transform: none; filter: none; transition: none; }
-    .a-mot { color: var(--encre); }
-
-  }
-
-  /* ═══════════ L'AURORE ═══════════════════════════════════════════════
-     Le panneau d'ouverture et les zones phares respirent : des nappes de
-     couleur (cyan, rose, violet, bleu, orange — la palette du panneau)
-     dérivent lentement, comme une aurore. Un seul calque flouté par zone,
-     animé en transform (le compositeur le fait seul, sans repeindre). */
-  @keyframes a-aurore {
-    0%   { transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1); }
-    33%  { transform: translate3d(5%, 3%, 0) rotate(40deg) scale(1.12); }
-    66%  { transform: translate3d(-3%, 6%, 0) rotate(-25deg) scale(0.95); }
-    100% { transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1); }
-  }
-  .a-canva__panneau::before,
-  .a-fin__halo,
-  .a-secret::before {
-    content: ''; position: absolute; inset: -35%; z-index: -1; pointer-events: none;
-    background:
-      radial-gradient(28% 34% at 22% 28%, #00c4cc 0%, transparent 70%),
-      radial-gradient(26% 30% at 78% 22%, #ff5fa2 0%, transparent 70%),
-      radial-gradient(34% 38% at 62% 78%, #7d2ae8 0%, transparent 70%),
-      radial-gradient(24% 28% at 30% 74%, #ff9f0a 0%, transparent 70%),
-      radial-gradient(40% 44% at 50% 50%, #3b5bfd 0%, transparent 75%);
-    filter: blur(48px) saturate(1.15);
-    animation: a-aurore 22s ease-in-out infinite;
-  }
-  .a-canva__panneau::before { opacity: 0.9; mix-blend-mode: screen; }
-  /* Zones phares : la fin (« Installez Droplet ») et la confidentialité. */
-  .a-fin__halo { left: 0; bottom: auto; top: 25%; width: auto; aspect-ratio: auto; translate: none; inset: 10% -20% -30%; opacity: 0.45; animation-duration: 28s; }
-  .a-secret { position: relative; isolation: isolate; overflow: hidden; }
-  .a-fin { isolation: isolate; }
-  .a-fin__halo { z-index: -1; }
-  .a-secret::before { opacity: 0.28; animation-duration: 30s; animation-direction: reverse; }
-
-  /* Les bulles flottent pour de vrai (l'animation « a-flotte » n'existait
-     pas : elles restaient figées), et suivent la souris ou l'inclinaison
-     du téléphone, chacune à sa profondeur (--z). */
-  @keyframes a-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-  .a-flot {
-    translate: calc(var(--px, 0) * var(--z, 1) * 22px) calc(var(--py, 0) * var(--z, 1) * 16px);
-    transition: translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .a-flot--sticker { --z: 1.6; }
-  .a-flot--photo { --z: 1.2; }
-  .a-flot--vocal { --z: 0.9; }
-  .a-flot--sondage { --z: 1.4; }
-  .a-flot--relais { --z: 0.7; }
-  .a-flot--lieu { --z: 1.1; }
-  .a-canva__tel {
-    translate: calc(-50% + var(--px, 0) * -8px) calc(var(--py, 0) * -6px);
-    transition: translate 1.1s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .a-canva__panneau::before, .a-fin__halo, .a-secret::before, .a-flot { animation: none; }
-    .a-flot, .a-canva__tel { transition: none; }
-  }
-</style>

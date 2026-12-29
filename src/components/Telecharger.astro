@@ -48,7 +48,7 @@ const donnees = [{
 }];
 ---
 <Base langue={langue} page="telecharger" titre={d.metaTitre} description={d.metaDescription} donnees={donnees}>
-  <Navigation t={t} accueil={chemin(langue)} surAccueil={false} clairEnHaut={false} />
+  <Navigation t={t} accueil={chemin(langue)} langue={langue} page="telecharger" />
   <main class="tl">
     <header class="tl__tete tl__scene">
       <div class="tl__gauche">
