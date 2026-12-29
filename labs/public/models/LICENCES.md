@@ -27,7 +27,7 @@ Ces éléments servent au rendu. Aucun n'est encore dans le site.
 | Écran du téléphone | Capture de Droplet Drop (`src/assets/media/screen-drop.png`) | Propriété de Droplet Labs | Non |
 | Collines et lumières de la ville | Calculées par `table_fond.py`. Ce n'est pas une photo, et ce n'est pas Yaoundé | Création originale | Non |
 
-## Scènes « La fin » (page d’essai /essai-fin) et « Effi à la porte » (images de contrôle, pas encore dans le site)
+## Scènes « La fin » (page d’essai /essai-fin) et « Effi à la porte » (page d’essai /essai-porte)
 
 | Élément | Source / auteur | Licence | Attribution requise |
 |---|---|---|---|
