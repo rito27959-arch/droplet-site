@@ -53,3 +53,10 @@ Licence : **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/), av
 - crédit visible : « Photo : Bdx, Wikimedia Commons, CC BY-SA 4.0, modifiée », avec un lien vers la page et un lien vers la licence ;
 - l'image modifiée (étalonnage, découpe en plans, lumières ajoutées) doit être partagée sous la même licence ;
 - à trancher avant usage : jusqu'où cette obligation s'étend quand la photo est intégrée à une image complète. Une photo prise par le fondateur éviterait la question.
+
+## Images du film (`public/film/`)
+
+| Fichier | Source | Licence |
+|---|---|---|
+| `bois.avif`, `relief.avif` | Intérieur du tambour, calculé par `outils/film/interieur.py` à partir de `rough_wood` (polyhaven.com/a/rough_wood) | CC0 1.0 (Poly Haven) |
+| Les autres | Rendus Blender et ville peinte de l'équipe, objets Poly Haven déjà cités | Création de l'équipe, sources CC0 1.0 |

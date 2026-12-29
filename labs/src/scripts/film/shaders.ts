@@ -66,7 +66,7 @@ void main(){vec2 uv=gl_FragCoord.xy/uR;vec4 v=uProjInv*vec4(uv*2.-1.,1.,1.);vec3
   vec4 W=texture2D(uW,uv);float zb=texture2D(uZ,uv).r,tw=(zb>.99998?400.:lin(zb))/ck;vec3 col=W.rgb;float dist=tw*ck;if(zb>.99998)dist=uLoin;
   if(uActif>.5){vec3 o=uO;float t=0.;bool dans=false,monte=rd.y>0.;int etat=0;// 0 : le décor ; 1 : dans l'épaisseur ; 2 : dans la cavité.
     vec2 el=vec2(o.y/YI,o.z/RZ);bool cav=dot(el,el)<1.&&abs(o.x)<LO&&o.y<YI;bool gor=!cav&&o.y>=YI-.004&&o.y<=YO&&trou(o.xz)<0.;
-    bool cav0=cav;if(cav)etat=2;else if(gor)etat=1;else if(o.y>YO&&rd.y<0.){float a=(YO-o.y)/rd.y;vec3 p=o+rd*a;if(trou(p.xz)<0.&&a<tw+.05){t=a;o=p;etat=1;}}
+    bool cav0=cav;if(cav)etat=2;else if(gor)etat=1;else if(o.y>YO&&rd.y<0.){float a=(YO-o.y)/rd.y;vec3 p=o+rd*a;if(trou(p.xz)<0.&&(a<tw+.05||o.y<.6)){t=a;o=p;etat=1;}}
     float touche=0.;vec3 c2=vec3(0.);
     if(etat==1&&!monte){float b=(YI-o.y)/rd.y;vec3 p=o+rd*b;if(trou(p.xz)<0.){t+=b;o=p;etat=2;}else touche=b;}
     else if(etat==1&&monte){float b=(YO-o.y)/rd.y;vec3 p=o+rd*b;if(trou(p.xz)<0.)etat=0;else touche=b;}
