@@ -54,7 +54,8 @@ main, .voyage { position: relative; }
 .heros__l0 { inset-inline-start: calc(var(--marge) * 0.7); top: 76px; --large-l: 64vw; }
 .heros__l1 { inset-inline-end: calc(var(--marge) * 0.9); bottom: 10px; --large-l: 88vw; }
 .heros__cadre { position: absolute; left: 50%; top: 48%; width: min(76vw, 118svh); aspect-ratio: 3 / 2; transform: translate(-50%, -50%); }
-.heros__fixe img { width: 100%; height: 100%; object-fit: contain; transition: opacity 0.3s 0.15s; }
+:is(html:lang(ar), html:lang(hi), html:lang(zh), html:lang(ru)) .heros__fixe { --tambour: 0.74; }
+.heros__fixe img { width: 100%; height: 100%; object-fit: contain; scale: var(--tambour, 1); transition: opacity 0.3s 0.15s; }
 [dir='rtl'] .heros__fixe { display: block; height: 100%; transform: scaleX(-1); }
 .heros__plan { position: absolute; inset: 0; }
 .heros__frapper { position: absolute; inset: 24% 14%; border: 0; border-radius: 40%; background: none; cursor: pointer; }
@@ -68,7 +69,8 @@ main, .voyage { position: relative; }
 .avant__p { font-size: clamp(2.3rem, 6.2vw, 6.2rem); max-width: 17ch; margin: 0.6em 0; }
 .avant__src a { color: inherit; text-underline-offset: 4px; }
 .relais { background: var(--ebene); color: var(--ivoire); }
-.relais__t { text-wrap: balance; max-width: 18ch; margin-bottom: 0.4em; font-size: clamp(2.6rem, 6.1vw, 6rem); }
+[data-accueil] :is(.relais__t, .avant__p) { text-wrap: balance; }
+.relais__t { max-width: 18ch; margin-bottom: 0.4em; font-size: clamp(2.6rem, 6.1vw, 6rem); }
 .relais__txt { margin-top: 1.1em; max-width: 34em; font-size: clamp(1.1rem, 1.4vw, 1.35rem); line-height: 1.45; }
 .relais__reseau { display: none; }
 .relais__fixe { list-style: none; margin: 40px 0 24px; padding: 0; display: flex; justify-content: center; align-items: center; gap: clamp(14px, 5vw, 90px); }
@@ -187,6 +189,10 @@ main, .voyage { position: relative; }
 
 @keyframes arrive { from { transform: scale(0.2) translateY(30px); opacity: 0; } }
 @keyframes ping { from { transform: scale(1); opacity: 1; } 80%, to { transform: scale(2.3); opacity: 0; } }
+
+/* Le cyrillique a des lettres qui montent (Й) et qui descendent (Д). */
+@media (min-width: 48rem) and (min-aspect-ratio: 85/100) { html:lang(ru) .heros__l0 { top: 96px; } html:lang(ru) .heros__l1 { bottom: 5.5svh; } }
+html:lang(zh) .relais__t1 { word-break: keep-all; }
 
 /* ── En hauteur : le téléphone ───────────────────────────────────────── */
 @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) {

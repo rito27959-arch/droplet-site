@@ -14,10 +14,14 @@ const POSES: Record<string, (p: boolean) => Partial<Vue> & { k: number }> = {
   heros: (p) => p ? { k: 1.0, d: 2.5, az: 34, el: 26, roul: 34 } : { k: 0.9, d: 2.5, az: 30, el: 24, roul: 9 },
   finale: (p) => ({ k: p ? 1.18 : 1.3, d: 2.4, az: 0, el: 66, roul: 14 }),
 };
+/** À garder égal à --tambour dans voyage.css (l'image fixe de l'ouverture). */
+const FIN_LETTRES = 0.74;
 function dansCadre(z: Zone, pose: string): Vue {
   const { k, ...v } = POSES[pose](portrait());
+  // Ces écritures ont des lettres plus larges ou plus hautes : le tambour leur laisse la place.
+  const f = pose === 'heros' && ['ar', 'hi', 'zh', 'ru'].includes(page.langue) ? FIN_LETTRES : 1;
   if (page.rtl) { v.az = -(v.az ?? 0); v.roul = -(v.roul ?? 0); }
-  return vue({ ...v, x: z.gauche + z.largeur / 2, y: haut(z) + z.hauteur / 2, s: (z.largeur * k) / 1.36 });
+  return vue({ ...v, x: z.gauche + z.largeur / 2, y: haut(z) + z.hauteur / 2, s: (z.largeur * k * f) / 1.36 });
 }
 
 /** Une vue donnée par la place de l'œil et ce qu'il regarde ; champ = hauteur vue à 1 m. */
