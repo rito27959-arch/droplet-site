@@ -24,31 +24,29 @@
 
 ## Overview
 
-A static [Astro](https://astro.build) site in ten languages — French at the root, the others under `/en/`, `/de/`, `/ar/`… Every phone screen on the page is drawn in HTML, so it stays sharp at any size and is translated like the rest of the copy.
+A static [Astro](https://astro.build) site in ten languages — French at the root, the others under `/en/`, `/de/`, `/ar/`… Every app screen on the home page is made from the same HTML components, in each language, with fictional content.
 
-## The page, section by section
+## The home page: one journey, told by scrolling
 
 ```mermaid
 flowchart LR
-    H[Hero] --> G[Highlights] --> Z[Zoom] --> M[Manifesto] --> P[Journey] --> F[Features] --> C[Privacy] --> U[Use cases] --> Q[FAQ] --> E[Finale]
-    classDef s fill:#1c1c1e,stroke:#ff2d55,color:#fff
-    class H,G,Z,M,P,F,C,U,Q,E s
+    T[The drum] --> I[Inside it] --> R[Phone to phone, network off] --> F[Five strengths] --> D[Download] --> Q[Questions]
+    classDef s fill:#15110e,stroke:#0a6cff,color:#f3eee6
+    class T,I,R,F,D,Q s
 ```
 
-| Component | What it does |
+| File | What it does |
 |:--|:--|
-| `Hero` | The headline and three phones that spread apart as you scroll |
-| `Galerie` | The *Highlights* carousel |
-| `Zoom` | A screen that pulls back to reveal the phones around it |
-| `Manifeste` | Copy that lights up word by word |
-| `Parcours` | A message travelling relay to relay |
-| `Fonctions`, `Confidentialite`, `Usages`, `Questions`, `Fin` | Features, privacy, use cases, FAQ and closing |
-| `Appareil`, `Ecran` | The phone and app screens, drawn in HTML |
+| `src/components/Accueil.astro` | The page itself: every word is real HTML, readable without 3D |
+| `src/accueil/trajet.ts` | Every duration of the journey, in screen heights: the only place to change them |
+| `src/scripts/voyage/` | Scroll, sound, pointer, and the Three.js scene, loaded after the first paint |
+| `src/styles/marque.css`, `voyage.css`, `pages.css` | Shared type and colours, the home page, all other pages |
+| `outils/voyage/` | Makes the app screens, still images and title measurements used by the scene |
 
 ## Craft
 
-- **Theme colour chosen by the visitor** — eight hues, the same as in the app, from the swatch in the top bar or under the opening phones. Everything derives from `--goutte` (`src/styles/global.css`); the choice is remembered and applied before first paint.
-- **Motion with manners** — the top mesh pauses off-screen and in hidden tabs; the carousel only moves while visible and stops on touch; *Reduce motion* freezes everything.
+- **Works without the show** — no WebGL, no JavaScript or *Reduce motion*: the same page reads top to bottom.
+- **One source for links** — every download link comes from `src/config.ts`.
 - **Privacy by construction** — fonts are served by the site itself: no request to Google, no cookies, no analytics.
 - **Invitation links** — `/i/#…` receives the links the app creates. Everything that identifies the inviter sits after the `#`: the browser never sends it to the server; the page reads it on the guest's phone and opens `droplet://droplet/invite?d=…`.
 
