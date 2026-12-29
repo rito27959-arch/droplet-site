@@ -30,7 +30,7 @@ async function lancer() {
     charge.style.setProperty('--p', vu.toFixed(3)); const n = vu >= 1 ? tri.length : Math.floor(vu * tri.length + 0.02); tri.forEach((x, i) => x.classList.toggle('la', i < n)); if (vu >= 1) ok(); else requestAnimationFrame(tour); }; void imgOk.then(tour); });
 
   let table: Awaited<ReturnType<typeof import('./scene')['creerTable']>>;
-  try { await document.fonts.load('800 condensed 100px "Bricolage Grotesque Variable"', 'PASSE').catch(() => {}); const m = await import('./scene'); table = await m.creerTable($('#toile'), (p) => { vrai = p; }); } catch (e) { console.warn('3D indisponible', e); sans3D(); return; }
+  try { await document.fonts.load('800 condensed 100px "Bricolage Grotesque Variable"', 'PASSE').catch(() => {}); const m = await import('./scene'); table = await m.creerTable($('#toile'), (p) => { vrai = p; }, { vague: html.classList.contains('voyage') }); } catch (e) { console.warn('3D indisponible', e); sans3D(); return; }
   attente.__table = table; await plein; clearTimeout(attente.__lent); charge.classList.add('tout'); await attendre(0.35);
   try { sessionStorage.setItem('table', 'vue'); } catch {}
 
@@ -76,7 +76,7 @@ async function lancer() {
     }));
   };
   const taper = (i: number) => {
-    if (T < R.texteA * 0.8) return; const voix = i ? 'aigu' as const : 'grave' as const;
+    if (T < R.texteA * 0.8 || e.cache || e.plonge > 0) return; const voix = i ? 'aigu' as const : 'grave' as const;
     table.frapper(i, () => { jouer(voix, 1); navigator.vibrate?.(12); if (repond || coups.length >= R.coupsMax) return; coups.push({ i, t: temps }); oublier(clos); clos = plus(coups.length >= R.coupsMax ? R.trajet : Math.max(R.silence, R.trajet), repondre); });
   };
   brancher(table, taper);
