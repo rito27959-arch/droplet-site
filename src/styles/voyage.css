@@ -81,7 +81,7 @@ main, .voyage { position: relative; }
 [data-accueil] .lieu .bouton { background: var(--ebene); color: #fff; --signal-b: #fff; --texte-b: var(--ebene); }
 .lieu__plan { position: absolute; inset: 0; }
 .lieu__haut { position: absolute; inset-inline-start: var(--marge); top: 78px; }
-[data-accueil] .lieu__nom { position: absolute; inset: 0 0 auto; height: 78svh; padding-block-start: 108px; padding-inline-start: calc(var(--marge) * 1.1); display: flex; flex-direction: column; align-items: flex-start; font-size: min(calc(47vw / var(--em)), calc(54svh / var(--mots) / max(0.86, var(--haut-ligne))), 40svh); line-height: max(0.86, var(--haut-ligne)); letter-spacing: calc(var(--approche) * 0.6); white-space: nowrap; }
+[data-accueil] .lieu__nom { position: absolute; inset: 0 0 auto; height: 78svh; padding-block-start: 108px; padding-inline-start: calc(var(--marge) * 1.1); display: flex; flex-direction: column; align-items: flex-start; font-size: min(calc(47vw / var(--em)), calc(52svh / var(--mots) / max(0.86, var(--haut-ligne))), 40svh); line-height: max(0.86, var(--haut-ligne)); letter-spacing: calc(var(--approche) * 0.6); white-space: nowrap; }
 .lieu__nom span { display: block; }
 [dir='rtl'] .lieu__nom.latin { direction: ltr; align-items: flex-end; padding-inline: 0 calc(var(--marge) * 1.1); }
 .lieu__texte { position: absolute; inset-inline-start: var(--marge); bottom: 34px; width: min(35vw, 27em); }

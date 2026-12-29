@@ -55,7 +55,7 @@ const fr: Record<CleGuide, Guide> = {
         titre: 'Comment un message passe sans réseau',
         blocs: [
           "Droplet relie les téléphones entre eux par **Bluetooth et Wi‑Fi**, sans antenne ni opérateur. Deux téléphones à portée se parlent directement.",
-          "Quand la personne est trop loin, le message est confié aux téléphones Droplet autour de vous. **Chaque téléphone le relaie sans pouvoir le lire**, quelques dizaines de mètres à la fois, jusqu'à ce qu'il arrive.",
+          "Quand la personne est trop loin, le message est confié aux téléphones Droplet autour de vous. **Chaque téléphone le relaie sans pouvoir le lire**, de proche en proche, jusqu'à ce qu'il arrive.",
           "Le message est **chiffré sur votre téléphone** avant de partir : les relais ne transportent qu'une enveloppe scellée. Seuls vous et votre correspondant avez les clés.",
           "Et quand Internet revient, Droplet s'en sert aussi, ou passe par Tor pour cacher qui parle à qui. Vous ne choisissez rien : le meilleur chemin est pris tout seul.",
         ],
@@ -102,7 +102,7 @@ const fr: Record<CleGuide, Guide> = {
           {
             liste: [
               "**Les appels ne passent pas de téléphone en téléphone.** La voix demande trop de débit pour le Bluetooth sur plusieurs sauts : un appel fonctionne sur le même Wi‑Fi, ou quand vous avez Internet tous les deux.",
-              "**La portée dépend des téléphones autour de vous.** Chaque saut couvre quelques dizaines de mètres, selon les murs et les appareils. Si personne n'est à portée et qu'Internet manque, le message attend sur votre téléphone et part tout seul dès qu'un chemin s'ouvre.",
+              "**La portée dépend des téléphones autour de vous.** Chaque saut couvre une courte distance, selon les murs et les appareils. Si personne n'est à portée et qu'Internet manque, le message attend sur votre téléphone et part tout seul dès qu'un chemin s'ouvre.",
               "**Pas encore sur iPhone.** Droplet est disponible sur Android.",
             ],
           },
@@ -130,7 +130,7 @@ const fr: Record<CleGuide, Guide> = {
       },
       {
         q: 'Jusqu’où va un message sans réseau ?',
-        r: "Chaque saut couvre quelques dizaines de mètres, selon les murs et les appareils. Plus il y a de téléphones Droplet autour de vous, plus le message va loin.",
+        r: "Chaque saut couvre une courte distance, selon les murs et les appareils. Plus il y a de téléphones Droplet autour de vous, plus le message va loin.",
       },
       {
         q: 'Les téléphones qui relaient peuvent-ils lire mes messages ?',
@@ -249,7 +249,7 @@ const en: Record<CleGuide, Guide> = {
         titre: 'How a message travels without a network',
         blocs: [
           'Droplet connects phones directly over **Bluetooth and Wi‑Fi**, with no cell tower and no carrier. Two phones in range talk to each other directly.',
-          "When the person is too far away, the message is handed to the Droplet phones around you. **Each phone relays it without being able to read it**, a few dozen metres at a time, until it arrives.",
+          "When the person is too far away, the message is handed to the Droplet phones around you. **Each phone relays it without being able to read it**, one short hop at a time, until it arrives.",
           'The message is **encrypted on your phone** before it leaves: relays only carry a sealed envelope. Only you and the person you are writing to hold the keys.',
           'When the internet comes back, Droplet uses it too, or goes through Tor to hide who is talking to whom. You choose nothing: the best route is picked automatically.',
         ],
@@ -296,7 +296,7 @@ const en: Record<CleGuide, Guide> = {
           {
             liste: [
               "**Calls don't hop from phone to phone.** Voice needs more bandwidth than Bluetooth can carry over several hops: a call works on the same Wi‑Fi, or when you both have internet.",
-              "**Range depends on the phones around you.** Each hop covers a few dozen metres, depending on walls and devices. If nobody is in range and there is no internet, the message waits on your phone and leaves on its own as soon as a route opens.",
+              "**Range depends on the phones around you.** Each hop covers a short distance, depending on walls and devices. If nobody is in range and there is no internet, the message waits on your phone and leaves on its own as soon as a route opens.",
               '**Not on iPhone yet.** Droplet is available on Android.',
             ],
           },
@@ -324,7 +324,7 @@ const en: Record<CleGuide, Guide> = {
       },
       {
         q: 'How far does a message go without a network?',
-        r: 'Each hop covers a few dozen metres, depending on walls and devices. The more Droplet phones around you, the further the message goes.',
+        r: 'Each hop covers a short distance, depending on walls and devices. The more Droplet phones around you, the further the message goes.',
       },
       {
         q: 'Can the phones that relay my messages read them?',

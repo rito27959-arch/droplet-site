@@ -11,9 +11,16 @@
 //
 // Une seule adresse pour toutes les langues : celui qui invite ne sait pas
 // quelle langue lit celui qui reçoit. Le navigateur de l'invité choisit.
-import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/bricolage-grotesque/wdth.css';
+import '@fontsource-variable/schibsted-grotesk';
 import '@fontsource-variable/inter';
+import '@fontsource-variable/roboto-condensed';
+import '@fontsource-variable/noto-sans-arabic';
+import '@fontsource-variable/noto-sans-devanagari';
+import '../styles/titres-sc.css';
 import '../styles/global.css';
+import '../styles/marque.css';
+import '../styles/pages.css';
 import Logo from '../components/Logo.astro';
 import { LIEN_ANDROID } from '../config';
 import { BASE } from '../i18n';
@@ -32,7 +39,7 @@ const teintes = Object.fromEntries(COULEURS.map((c) => [c.cle, c.hex]));
     <!-- Une invitation est personnelle : elle n'a rien à faire dans Google. -->
     <meta name="robots" content="noindex" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0a6cff" />
     <meta property="og:title" content="Droplet" />
     <meta property="og:description" content={t.texte} />
     <meta property="og:image" content={new URL(`${BASE}/apercu.png`, Astro.site)} />

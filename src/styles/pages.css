@@ -1,0 +1,91 @@
+/* ── Les pages de texte, accordées à l'accueil ─────────────────────────
+   Même papier ivoire, même encre ébène, mêmes lettres. Chaque page s'ouvre
+   sur un aplat de la couleur de son lieu dans le voyage ; le texte, dessous,
+   reste au calme, clair ou sombre selon le réglage du téléphone.
+   (La base et la mise en page restent dans global.css et les composants.)  */
+html:root:not([data-accueil]) {
+  --f-titre: var(--titres); --f-texte: var(--corps);
+  --noir: #15110e; --nuit: #15110e; --gris: #1f1a16; --blanc: #15110e; --brume: #1f1a16; --carte-sombre: #211c18;
+  --encre: #f3eee6; --encre-2: #b9b0a4; --clair: #f3eee6; --clair-2: #b9b0a4;
+  --trait-nuit: rgb(243 238 230 / 0.2); --trait-jour: rgb(243 238 230 / 0.2);
+  --goutte: #4d8dff; --signal: #4d8dff; --lien-clair: #8ab6ff; --lien-sombre: #8ab6ff;
+}
+html:root:not([data-accueil])[data-theme='clair'] {
+  --noir: #f3eee6; --nuit: #e8e1d5; --gris: #e8e1d5; --blanc: #f3eee6; --brume: #e8e1d5; --carte-sombre: #e8e1d5;
+  --encre: #15110e; --encre-2: #5f574e; --clair: #15110e; --clair-2: #5f574e;
+  --trait-nuit: rgb(21 17 14 / 0.2); --trait-jour: rgb(21 17 14 / 0.2);
+  --goutte: #0a6cff; --signal: #0a6cff; --lien-clair: #0050c8; --lien-sombre: #0050c8;
+}
+@media (prefers-color-scheme: light) {
+  html:root:not([data-accueil]):not([data-theme='sombre']) {
+    --noir: #f3eee6; --nuit: #e8e1d5; --gris: #e8e1d5; --blanc: #f3eee6; --brume: #e8e1d5; --carte-sombre: #e8e1d5;
+    --encre: #15110e; --encre-2: #5f574e; --clair: #15110e; --clair-2: #5f574e;
+    --trait-nuit: rgb(21 17 14 / 0.2); --trait-jour: rgb(21 17 14 / 0.2);
+    --goutte: #0a6cff; --signal: #0a6cff; --lien-clair: #0050c8; --lien-sombre: #0050c8;
+  }
+}
+html:root:not([data-accueil]) {
+  body { letter-spacing: 0; font-feature-settings: normal; }
+  main :is(h1, h2) { font-family: var(--titres); font-weight: var(--gras); font-stretch: var(--serre); letter-spacing: calc(var(--approche) * 0.62); line-height: max(0.98, var(--haut-ligne)); }
+  main h1 { letter-spacing: calc(var(--approche) * 0.72) !important; font-weight: var(--gras) !important; line-height: max(0.88, var(--haut-ligne)) !important; overflow-wrap: break-word; hyphens: manual; }
+  main :is(h3, .carte__titre) { font-family: var(--titres); font-weight: 700; font-stretch: calc((100% + var(--serre)) / 2); letter-spacing: calc(var(--approche) * 0.3); line-height: max(1.16, var(--haut-ligne)); }
+  main code { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  /* L'aplat d'ouverture : la salle du voyage, son mur de points et son sol. */
+  :is(.doc__tete, .guide__tete, .tl__tete) {
+    --lieu: var(--ivoire); position: relative; isolation: isolate; overflow: clip; background: var(--lieu); color: var(--ebene);
+    --encre: var(--ebene); --encre-2: #2c2520; --clair: var(--ebene); --clair-2: #2c2520; --lien-clair: var(--ebene); --lien-sombre: var(--ebene); --goutte: var(--ebene);
+  }
+  :is(.doc__tete, .guide__tete, .tl__tete)::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle, color-mix(in srgb, var(--lieu) 74%, var(--ebene)) 0 3.4px, transparent 4px) 0 0 / 27px 27px; mask-image: linear-gradient(to bottom left, #000, transparent 62%); }
+  .doc.doc--security .doc__tete { background: var(--lieu); }
+  .doc--support .doc__tete { --lieu: #2fcf83; }
+  .doc--security .doc__tete { --lieu: #4d9bff; }
+  .guide__tete { --lieu: #ff4d6d; }
+  .guide--messaging-without-phone-number .guide__tete { --lieu: #ffcb2e; }
+  .tl__tete { --lieu: var(--bleu); color: #fff; --encre: #fff; --encre-2: #eaf1ff; --clair: #fff; --clair-2: #eaf1ff; --lien-clair: #fff; --lien-sombre: #fff; --goutte: #fff; }
+  :is(.doc--privacy, .doc--terms) .doc__tete { --lieu: #ffcb2e; }
+
+  .doc__tete .doc__titre { max-width: 11ch; font-size: clamp(3.1rem, 8.6vw, 8.6rem); background: none; color: inherit; -webkit-text-fill-color: currentColor; }
+  .doc__tete .doc__chapo { font-weight: 500; } .doc__tete .doc__maj { opacity: 1; }
+  .doc__tete--visuel { padding-bottom: 0; } .doc__tete--visuel .doc__scene { min-height: min(600px, 68vh); }
+  .doc__tete { padding-bottom: clamp(36px, 5vw, 72px); }
+  .cartes { background: none; padding-top: clamp(28px, 4vw, 56px); }
+  .carte { background: var(--gris); box-shadow: none; border-radius: 20px; } .carte:hover { background: var(--bleu); color: #fff; box-shadow: none; --encre-2: #fff; --goutte: #fff; transform: none; }
+  .doc--privacy .doc__corps, .doc--terms .doc__corps { padding-top: clamp(40px, 5vw, 72px); }
+  .texte h2 { font-size: clamp(1.9rem, 3.1vw, 2.9rem); margin-bottom: 0.5em; } .texte h3 { font-size: 1.3rem; }
+
+  .guide__tete { text-align: start; padding-bottom: 0; }
+  .guide__tete .contenu { width: min(100% - 2 * var(--gouttiere), var(--large)); }
+  .guide__tete .contenu > svg, .guide__tete .contenu > :first-child:not(h1) { display: none; }
+  .guide__tete .guide__titre { margin: 0; max-width: 13ch; font-size: clamp(3rem, 8.4vw, 8.4rem); }
+  .guide__tete .guide__chapo { margin: 26px 0 0; font-weight: 500; } .guide__tete .guide__badges { justify-content: flex-start; }
+  .guide__tete .guide__rendu { margin-top: 10px; }
+  .guide__texte h2 { font-size: clamp(2.1rem, 4vw, 3.6rem); margin-bottom: 0.45em; } .guide__texte :is(p, li) { color: color-mix(in srgb, var(--encre) 88%, var(--noir)); }
+
+  .tl { padding: 0 0 96px; }
+  .tl .tl__tete { max-width: none !important; margin: 0 0 80px; padding: 110px max(var(--gouttiere), calc((100% - var(--large)) / 2)) 40px; }
+  .tl__scene h1 { font-size: clamp(3.3rem, 9.4vw, 9.4rem) !important; }
+  .tl__scene .tl__icone { display: none; }
+  .tl__scene .tl__chapo { font-weight: 500; }
+  .tl__scene .tl__iphone { background: #fff; color: var(--ebene); }
+  .tl :is(.tl__bloc, .tl__qr) { width: calc(100% - 2 * var(--gouttiere)); }
+  .tl__bloc h2 { font-size: clamp(2.1rem, 4.2vw, 3.6rem); margin-bottom: 0.4em; }
+  .tl__etapes li::before { background: var(--bleu); color: #fff; }
+  .tl__etapes strong { font-family: var(--titres); font-weight: 700; font-stretch: calc((100% + var(--serre)) / 2); font-size: 1.35rem; line-height: 1.2; }
+  .tl__empreinte { background: var(--gris); font-size: 14px; }
+
+  /* /i/ : l'invitation, en bleu Droplet, comme la fin du voyage. */
+  .inv { --noir: #15110e; --clair: #f3eee6; --encre: #f3eee6; --lien-clair: #8ab6ff; --lien-sombre: #8ab6ff; --goutte: #4d8dff; background: var(--bleu); color: #fff; --clair-2: #eaf1ff; }
+  .inv :is(.lien-fleche, .inv__prive) { color: #fff; }
+  .inv .inv__titre { font-size: clamp(2.6rem, 11vw, 4.2rem); }
+  .inv .inv__marque { font-family: var(--f-latin); font-stretch: 75%; font-weight: 800; font-size: 1.5rem; letter-spacing: -0.03em; opacity: 1; --goutte: #fff; }
+  .inv .inv__avatar { background: var(--ebene); box-shadow: 0 0 0 12px var(--bleu), 0 0 0 17px #fff, 0 0 0 30px var(--bleu), 0 0 0 33px rgb(255 255 255 / 0.7); --goutte: #fff; color: #fff; margin-block: 70px 54px; }
+  .inv .inv__ouvrir { background: var(--ebene); color: #fff; font-weight: 650; } .inv .inv__aide { background: rgb(21 17 14 / 0.28); box-shadow: none; }
+  .inv .inv__ondes span { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.22); }
+}
+@media (max-width: 860px) {
+  html:root:not([data-accueil]) .tl .tl__tete { text-align: start !important; padding-top: 92px; margin-bottom: 64px; }
+  html:root:not([data-accueil]) .tl__scene h1 { margin-inline: 0; }
+  html:root:not([data-accueil]) .tl__scene :is(.tl__badges, .tl__fiche) { justify-content: flex-start; }
+  html:root:not([data-accueil]) .doc__tete { padding-top: 96px; } html:root:not([data-accueil]) .guide__tete { padding-top: 96px; }
+}

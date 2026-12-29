@@ -57,7 +57,7 @@ const donnees = [
   donnees={donnees}
 >
   <Navigation t={t} accueil={chemin(langue)} langue={langue} page={cle} />
-  <main class="guide" lang={ecritEn}>
+  <main class:list={['guide', `guide--${cle}`]} lang={ecritEn}>
     <header class="guide__tete fond-noir toujours-sombre">
       <div class="contenu">
         <Logo taille={52} />
