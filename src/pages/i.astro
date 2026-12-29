@@ -80,12 +80,14 @@ const teintes = Object.fromEntries(COULEURS.map((c) => [c.cle, c.hex]));
         <!-- Sur un ordinateur ou un iPhone. -->
         <div class="inv__actions" data-bloc="ailleurs" hidden>
           <p class="inv__note" data-t="bureau">{t.bureau}</p>
+          <a class="bouton inv__ouvrir" href={`${BASE}/telecharger/`} data-t="telecharger">{t.telecharger}</a>
           <a class="lien-fleche" href={`${BASE}/`} data-t="decouvrir">{t.decouvrir}</a>
         </div>
 
         <!-- Lien abîmé ou coupé. -->
         <div class="inv__actions" data-bloc="invalide" hidden>
           <p class="inv__note" data-t="invalide">{t.invalide}</p>
+          <a class="bouton inv__ouvrir" href={`${BASE}/telecharger/`} data-t="telecharger">{t.telecharger}</a>
           <a class="lien-fleche" href={`${BASE}/`} data-t="decouvrir">{t.decouvrir}</a>
         </div>
 

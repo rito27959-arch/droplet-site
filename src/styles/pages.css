@@ -81,6 +81,7 @@ html:root:not([data-accueil]) {
   .inv .inv__marque { font-family: var(--f-latin); font-stretch: 75%; font-weight: 800; font-size: 1.5rem; letter-spacing: -0.03em; opacity: 1; --goutte: #fff; }
   .inv .inv__avatar { background: var(--ebene); box-shadow: 0 0 0 12px var(--bleu), 0 0 0 17px #fff, 0 0 0 30px var(--bleu), 0 0 0 33px rgb(255 255 255 / 0.7); --goutte: #fff; color: #fff; margin-block: 70px 54px; }
   .inv .inv__ouvrir { background: var(--ebene); color: #fff; font-weight: 650; } .inv .inv__aide { background: rgb(21 17 14 / 0.28); box-shadow: none; }
+  .inv__ouvrir + .lien-fleche { margin-top: 18px; }
   .inv .inv__ondes span { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.22); }
 }
 @media (max-width: 860px) {
