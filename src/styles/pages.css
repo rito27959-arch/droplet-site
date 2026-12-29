@@ -89,3 +89,8 @@ html:root:not([data-accueil]) {
   html:root:not([data-accueil]) .tl__scene :is(.tl__badges, .tl__fiche) { justify-content: flex-start; }
   html:root:not([data-accueil]) .doc__tete { padding-top: 96px; } html:root:not([data-accueil]) .guide__tete { padding-top: 96px; }
 }
+/* Un texte resté en anglais (documents juridiques, guides) garde les lettres
+   latines et son sens de lecture, quelle que soit la langue de la page. */
+html:root:not([data-accueil]) main:is([lang='en'], :has([lang='en'])) :is([lang='en']), html:root:not([data-accueil]) main[lang='en'] {
+  --titres: var(--f-latin), var(--f-secours); --f-titre: var(--titres); --serre: 75%; --gras: 800; --approche: -0.05em; --haut-ligne: 0.8; direction: ltr;
+}
