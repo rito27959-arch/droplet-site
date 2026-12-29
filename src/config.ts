@@ -35,7 +35,7 @@ export const SITE_AFFICHE = 'dropletmesh.app';
 export const FICHES = {
   github: 'https://github.com/rito27959-arch/droplet/releases/latest',
   uptodown: 'https://droplet.en.uptodown.com/android' as string | null,
-  apkpure: null as string | null,
+  apkpure: 'https://apkpure.com/droplet/com.droplet.droplet' as string | null,
   aptoide: null as string | null,
   appgallery: null as string | null,
   getapps: null as string | null,
