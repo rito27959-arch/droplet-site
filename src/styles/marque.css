@@ -18,7 +18,7 @@
 :root:lang(hi) { --titres: 'Noto Sans Devanagari Variable', var(--f-latin), var(--f-secours); --corps: 'Schibsted Grotesk Variable', 'Noto Sans Devanagari Variable', var(--f-secours); --mono: var(--corps); --serre: 100%; --gras: 800; --approche: 0; --haut-ligne: 1.1; }
 :root:lang(zh) { --titres: 'Droplet Titres SC', var(--f-latin), var(--f-secours); --mono: var(--corps); --serre: 100%; --gras: 900; --approche: 0; --haut-ligne: 0.95; }
 /* « SOS », « Droplet ID » : des mots latins, dans toutes les langues. */
-.latin { --haut-ligne: 0.8; font-family: var(--f-latin), sans-serif !important; font-stretch: 75% !important; font-weight: 800 !important; letter-spacing: -0.05em !important; }
+.latin { --haut-ligne: 0.8; font-family: var(--f-latin), sans-serif !important; font-stretch: 75% !important; font-weight: 800 !important; letter-spacing: -0.05em !important; } .lieu__nom.latin { letter-spacing: -0.03em !important; }
 
 /* D'une page à l'autre, la nouvelle s'ouvre comme une onde. */
 @view-transition { navigation: auto; }

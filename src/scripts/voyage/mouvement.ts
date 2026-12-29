@@ -59,7 +59,7 @@ function defile(force = false) {
     const e = +(a.ent ? doux((v - a.de) / a.ent) : 1).toFixed(3), s = +(a.sor ? borne((v - a.a + a.sor) / a.sor) ** 1.6 : 0).toFixed(3);
     if (e !== a.e || s !== a.s) { a.e = e; a.s = s; a.el.style.setProperty('--e', String(e)); a.el.style.setProperty('--s', String(s)); a.el.dataset.etat = e < 0.5 ? 'avant' : s > 0.5 ? 'apres' : 'la'; }
   }
-  const u = borne((v - T.recul[0] - 0.05) / 0.7); if (u > 0 && u < 1) anneaux(sol, doux(u), page.L / 2, page.H * 0.55); sol.style.opacity = u > 0 && u < 1 ? '1' : '0';
+  const u = borne((v - T.recul[0] - 0.03) / 0.55); if (u > 0 && u < 1) anneaux(sol, doux(u), page.L / 2, page.H * 0.55); sol.style.opacity = u > 0 && u < 1 ? '1' : '0';
   const apres = page.decal < -page.U * 0.5, ton = apres ? 'nuit' : tonVoyage(v);
   page.ton = page.decal < -page.U ? 'cache' : ton;
   if (html.dataset.ton !== ton) html.dataset.ton = ton;

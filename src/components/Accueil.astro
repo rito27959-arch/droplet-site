@@ -102,7 +102,7 @@ const questions = [[t.q1, t.r1], [t.q2, t.r2], [t.q3, t.r3], [t.q4, t.r4]];
           <p class="relais__reseau mono arret arret--fixe" data-de={T.chute[0]} data-a={T.chute[1] + 0.1} aria-hidden="true"><span class="barres">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}></i>)}</span><span>{t.statutSans}</span></p>
           <h2 class="relais__t relais__t2 t arret" data-de={T.relais[0]} data-a={T.relais[1]}><span>{m.relais}</span></h2>
           <p class="relais__txt arret arret--fixe" data-de={T.relais[0] + 0.22} data-a={T.relais[1]}><span>{m.relaisTexte}</span></p>
-          <ol class="relais__fixe" aria-hidden="true">{[1, 2, 3].map((i) => <li><img src={`${BASE}/voyage/fixe/relais-${i}.webp`} alt="" loading="lazy" width="1200" height="720" /></li>)}</ol>
+          <ol class="relais__fixe" aria-hidden="true"><li><img src={`${BASE}/voyage/ecrans/env-${langue}.webp`} alt="" loading="lazy" width="446" height="1000" /></li><li><span class="lieu__onde"></span></li><li><img src={`${BASE}/voyage/ecrans/rec-${langue}.webp`} alt="" loading="lazy" width="446" height="1000" /></li></ol>
           <div class="coupure arret arret--fixe" data-coupure="0" data-de={T.coupe[0] - 0.05} data-a={T.coupe[1]} data-ent="0.25" data-sor="0.2">
             <button type="button" class="coupure__tel" data-tel="0" data-action="envoyer"><i class="coupure__ping" aria-hidden="true"></i><span class="coupure__bulle">{m.message}</span><span class="coupure__consigne">{m.consigne}</span></button>
             <p class="coupure__vers" data-tel="2" aria-hidden="true"><span class="coupure__bulle">{m.message}</span></p>
@@ -145,7 +145,7 @@ const questions = [[t.q1, t.r1], [t.q2, t.r2], [t.q3, t.r3], [t.q4, t.r4]];
           <span id="telecharger" class="repere" style={`--v:${V.telecharger}`}></span>
           <h2 class="finale__t t" style={`--em:${Math.max(...mes.l)};--emt:${(mes.l[0] + mes.l[1] + 0.2).toFixed(3)}`} data-titre-onde="fin">{m.lignes.map((l, k) => <><span data-mot data-zone={k ? 'finale-nom' : undefined}>{majuscules(l)}</span>{' '}</>)}</h2>
           <div class="finale__cadre" data-zone="finale-cadre"><img class="fixe0" src={`${BASE}/voyage/fixe/dessus.webp`} alt="" loading="lazy" width="1200" height="1000" /></div>
-          <div class="finale__bas arret arret--fixe" data-de={T.recul[0] + 0.7} data-a="99" data-zone="finale-texte">
+          <div class="finale__bas arret arret--fixe" data-de={T.recul[0] + 0.52} data-a="99" data-zone="finale-texte">
             <div class="finale__gauche">
               <p class="finale__txt">{m.finTexte}</p>
               <div class="finale__badges">
