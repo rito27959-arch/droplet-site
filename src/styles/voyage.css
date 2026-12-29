@@ -191,7 +191,7 @@ main, .voyage { position: relative; }
 @keyframes ping { from { transform: scale(1); opacity: 1; } 80%, to { transform: scale(2.3); opacity: 0; } }
 
 /* Le cyrillique a des lettres qui montent (Й) et qui descendent (Д). */
-@media (min-width: 48rem) and (min-aspect-ratio: 85/100) { html:lang(ru) .heros__l0 { top: 96px; } html:lang(ru) .heros__l1 { bottom: 5.5svh; } }
+@media (min-width: 48rem) and (min-aspect-ratio: 85/100) { html:lang(ru) .heros__l0 { top: 96px; } html:lang(ru) .heros__l1 { bottom: 5.5svh; } html:lang(ru) .heros__indice { display: none; } }
 html:lang(zh) .relais__t1 { word-break: keep-all; }
 
 /* ── En hauteur : le téléphone ───────────────────────────────────────── */

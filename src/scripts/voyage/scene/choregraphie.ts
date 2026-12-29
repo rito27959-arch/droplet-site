@@ -176,7 +176,7 @@ export function mettreEnScene(s: Scene3D, besoin: Besoin, dt: number) {
   if (po) {
     const q = v < T.trame[1] ? pose(4, v, 1, p) : null;
     if (!q) po.cible = null;
-    else { const large = (p ? Math.min(L * 0.94, libre(4).h * 1.35) : L * 0.47) * q.k; po.vif = true; po.cible = vue({ x: q.x, y: q.y + large * 0.06, s: large / 0.36, d: 1.05, el: 14, ty: 0.085 }); po.etats[0] = tel({ ry: q.ry * 1.5 }); po.ouverture(doux(t(v, debutForce(4) - 0.2, debutForce(4) + 0.18))); if (M) { po.cible = miroirVue(po.cible); po.etats[0] = miroirTel(po.etats[0]); } }
+    else { const large = (p ? Math.min(L * 0.94, libre(4).h * 1.2) : L * 0.47) * q.k; po.vif = true; po.cible = vue({ x: q.x, y: q.y + large * 0.06, s: large / 0.36, d: 1.05, el: 14, ty: 0.085 }); po.etats[0] = tel({ ry: q.ry * 1.5 }); po.ouverture(doux(t(v, debutForce(4) - 0.2, debutForce(4) + 0.18))); if (M) { po.cible = miroirVue(po.cible); po.etats[0] = miroirTel(po.etats[0]); } }
   }
 
   // ── Le papier : le titre du moment, l'onde, la lumière du lieu ──
