@@ -9,18 +9,20 @@ export const PHOTO = {
   coupe: [985, 1470],
 };
 
-/** Cadre de référence de chaque vue, en pixels de référence : photo (échelle, axe du corps, yeux), centre optique, flamme. */
-export const CADRE: Record<Vue, { l: number; h: number; echelle: number; axe: number; yeux: number; cx: number; cy: number; flamme: [number, number]; portee: number }> = {
-  K: { l: 1920, h: 1080, echelle: 0.53, axe: 1060, yeux: 297, cx: 947, cy: 381, flamme: [106, 872], portee: 2100 },
-  M: { l: 780, h: 1688, echelle: 0.492, axe: 419, yeux: 642, cx: 314, cy: 720, flamme: [119, 1372], portee: 1150 },
+/**
+ * Cadre de référence de chaque vue, en pixels de référence : photo (échelle, axe du corps, yeux), centre optique, flamme.
+ * large : départ plus large que l'image validée, dans la marge des rendus. Sur ordinateur, avec un léger glissement (glisse), la lampe reste entière
+ * à la fin ; sur téléphone, le prénom reste sous le logo. dx : décalage constant. bouge : part de la parallaxe. bas : dessous du tambour.
+ */
+export const CADRE: Record<Vue, { l: number; h: number; echelle: number; axe: number; yeux: number; cx: number; cy: number; flamme: [number, number]; portee: number; large: number; glisse: number; dx: number; bouge: number; bas: number }> = {
+  K: { l: 1920, h: 1080, echelle: 0.53, axe: 1060, yeux: 297, cx: 947, cy: 381, flamme: [106, 872], portee: 2100, large: 0.965, glisse: 20, dx: 0, bouge: 1, bas: 960 },
+  M: { l: 780, h: 1688, echelle: 0.492, axe: 419, yeux: 642, cx: 314, cy: 720, flamme: [119, 1372], portee: 1450, large: 0.925, glisse: 0, dx: 5, bouge: 0.5, bas: 1290 },
 };
 
 /** Déplacement de chaque plan au pointeur ou à l'inclinaison, en pixels de référence : l'écart ne dépend donc pas de l'écran. */
 export const PARALLAXE = { mur: 4, lui: 11, devant: 16 };
 /** Avancée de la caméra : agrandissement de chaque plan à la fin, d'après sa distance (0,122 m sur 2,04 m jusqu'à lui, soit 6 %). */
 export const AVANCE = { mur: 1.0435, lui: 1.0638, devant: 1.074 };
-/** Départ un peu plus large que l'image validée, dans la marge des rendus, et léger glissement : la lampe reste entière à la fin de l'avancée. */
-export const LARGE = 0.965, GLISSE = 20;
 /** Écart maximal entre lui et le tambour, avancée comprise, en pixels de référence : au-delà, la coupe pourrait se voir. */
 export const ECART_MAX = 8;
 
@@ -38,4 +40,6 @@ export const TEMPS = {
   /** Une fois lui révélé, le décor se retire un peu pour que l'œil aille à son visage. */
   retrait: [6, 9],
   avance: [4.5, 13], texte: 6.4,
+  /** Téléphone court : après le prénom et lui, la vue descend vers la table, où le texte a sa place. */
+  descend: [5, 8.8], texteBas: 7.8,
 };

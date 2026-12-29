@@ -3,7 +3,7 @@
 // Sa photo, elle, n'est jamais étalonnée ni éclairée : un seul fondu, le même pour tous ses pixels, la mène du noir à ses valeurs exactes.
 import { LinearFilter, LinearMipmapLinearFilter, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Texture, Vector2, Vector3, Vector4, WebGLRenderer } from 'three';
 import { AGX, HDR } from '../table/shaders';
-import { AVANCE, CADRE, GLISSE, LARGE, PARALLAXE, PHOTO, RETRAIT, TEMPS, type Vue } from './reglages';
+import { AVANCE, CADRE, PARALLAXE, PHOTO, RETRAIT, TEMPS, type Vue } from './reglages';
 
 /** porte.json, livré avec les passes. A : échelle d'encodage ; sur : marge des rendus autour du cadre ; etal : étalonnage de l'artiste. */
 export type PorteJ = { A: { calme: number; lampe: number; halo: number }; sur: number; etal: { EXPO: number; PUISS: number; SAT: number; VIGN: number; GRAIN: number } };
@@ -21,7 +21,7 @@ export async function creerPorte(toile: HTMLCanvasElement, dossier = '/porte') {
   const [fc, fl, fh, fo, dc, dl, da, photo] = await Promise.all([...['fond-calme', 'fond-lampe', 'fond-halo', 'fond-ombre', 'devant-calme', 'devant-lampe', 'devant-alpha'].map((n) => tex(`${dossier}/${v}-${n}.avif`)), tex(PHOTO.fichier, 'premultiply')]);
   const r = new WebGLRenderer({ canvas: toile, antialias: false, powerPreference: 'high-performance' });
 
-  const e = { px: 0, py: 0, lx: 0, ly: 0, t: 0, /** L'image fixe : cadre validé par le fondateur, sans parallaxe ni flamme qui vacille. */ fige: false };
+  const e = { px: 0, py: 0, lx: 0, ly: 0, t: 0, /** L'image fixe : cadre validé par le fondateur, sans parallaxe ni flamme qui vacille. Vaut l'agrandissement, 0 si la scène vit. */ fige: 0, /** Hauteur prise par le texte en bas de l'écran, en px CSS (téléphone). */ texte: 0 };
   const m = new ShaderMaterial({ blending: NoBlending, depthTest: false, depthWrite: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `
 precision highp float;uniform sampler2D uFC,uFL,uFH,uFO,uDC,uDL,uAl,uP;uniform vec3 uA,uRMur,uRDev;uniform vec4 uEtal,uCadre,uMur,uDev,uLui;uniform vec2 uR,uL,uFl,uOmb,uFront;uniform float uSur,uGrain,uPhoto,uT,uVac,uBraise,uSouffle;
 ${HDR}${AGX}
@@ -49,20 +49,22 @@ void main(){vec2 s=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y);
     uFC: { value: fc }, uFL: { value: fl }, uFH: { value: fh }, uFO: { value: fo }, uDC: { value: dc }, uDL: { value: dl }, uAl: { value: da }, uP: { value: photo }, uA: { value: new Vector3(J.A.calme, J.A.lampe, J.A.halo) }, uEtal: { value: new Vector4(J.etal.EXPO, J.etal.PUISS, J.etal.SAT, J.etal.VIGN) }, uGrain: { value: J.etal.GRAIN }, uSur: { value: J.sur },
     uRMur: { value: new Vector3() }, uRDev: { value: new Vector3() }, uCadre: { value: new Vector4() }, uMur: { value: new Vector4() }, uDev: { value: new Vector4() }, uLui: { value: new Vector4() }, uR: { value: new Vector2() }, uL: { value: new Vector2(C.l, C.h) }, uFl: { value: new Vector2(...C.flamme) }, uOmb: { value: new Vector2() }, uFront: { value: new Vector2() }, uPhoto: { value: 1 }, uT: { value: 0 }, uVac: { value: 1 }, uBraise: { value: 0 }, uSouffle: { value: 0 } } });
   const sc = new Scene(), q = new Mesh(new PlaneGeometry(2, 2), m); q.frustumCulled = false; sc.add(q); const cam = new OrthographicCamera(), u = m.uniforms;
-  let k = 1, x = 0, y = 0;
+  let k = 1, x = 0, y = 0, descente = 0;
   function taille() {
     const l = toile.clientWidth, h = toile.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2, 2560 / l); r.setPixelRatio(dpr); r.setSize(l, h, false); const L = toile.width, H = toile.height;
     // Le cadre couvre la toile. S'il faut couper : à droite sur ordinateur, où il n'y a que du mur ; en hauteur, un peu plus en bas.
-    k = Math.max(L / C.l, H / C.h); x = (L - C.l * k) * (vue === 'K' ? 0 : 0.5); y = (H - C.h * k) * 0.4; u.uR.value.set(L, H); u.uCadre.value.set(x, y, C.l * k, C.h * k);
+    k = Math.max(L / C.l, H / C.h); x = (L - C.l * k) * (vue === 'K' ? 0 : 0.5); y = vue === 'K' ? (H - C.h * k) * 0.4 : 0;
+    // Téléphone : la vue part du haut, puis descend juste assez pour que le tambour finisse au-dessus du texte.
+    descente = vue === 'M' && e.texte ? Math.min(0, H - e.texte * dpr - (C.cy + (C.bas - C.cy) * C.large * AVANCE.devant) * k) : 0; u.uR.value.set(L, H);
   }
   const onde = (t: number) => (Math.sin(t * 1.7) + Math.sin(t * 2.9 + 1.3) + Math.sin(t * 5.3 + 0.7) * 0.6) / 2.6;
   function image(dt: number) {
     e.t += dt; if (e.fige) { e.lx = e.ly = 0; } else { e.lx += (e.px - e.lx) * (1 - Math.exp(-dt * 3)); e.ly += (e.py - e.ly) * (1 - Math.exp(-dt * 3)); }
     const t = e.t, T = TEMPS, av = doux(part(t, T.avance)), le = doux(part(t, T.leve)), vit = e.fige ? 0 : 1;
     // Chaque plan : agrandi autour du centre optique, puis décalé. Résultat : où tombe le cadre de référence.
-    const plan = (z1: number, n: number) => { const z = e.fige ? 1 : LARGE * (1 + (z1 - 1) * av); return { z: z * k, x: x + k * (C.cx * (1 - z) - e.lx * n + (e.fige ? 0 : GLISSE * av)), y: y + k * (C.cy * (1 - z) - e.ly * n * 0.4) }; };
+    const de = e.fige ? 0 : descente * doux(part(t, T.descend)), plan = (z1: number, p: number) => { const z = e.fige || C.large * (1 + (z1 - 1) * av), n = p * C.bouge; return { z: z * k, x: x + k * (C.cx * (1 - z) - e.lx * n + C.dx + (e.fige ? 0 : C.glisse * av)), y: y + de + k * (C.cy * (1 - z) - e.ly * n * 0.4) }; };
     const a = plan(AVANCE.mur, PARALLAXE.mur), l = plan(AVANCE.lui, PARALLAXE.lui), d = plan(AVANCE.devant, PARALLAXE.devant), g = C.echelle * l.z;
-    u.uMur.value.set(a.x, a.y, C.l * a.z, C.h * a.z); u.uDev.value.set(d.x, d.y, C.l * d.z, C.h * d.z);
+    u.uCadre.value.set(x, y + de, C.l * k, C.h * k); u.uMur.value.set(a.x, a.y, C.l * a.z, C.h * a.z); u.uDev.value.set(d.x, d.y, C.l * d.z, C.h * d.z);
     u.uLui.value.set(l.x + C.axe * l.z - (PHOTO.axe - PHOTO.origine[0]) * g, l.y + C.yeux * l.z - (PHOTO.yeux - PHOTO.origine[1]) * g, PHOTO.l * g, PHOTO.h * g);
     // La flamme vacille ; l'ombre lui répond, et glisse à sa place pendant que la lampe se lève.
     u.uVac.value = (0.75 + 0.25 * le) * (1 + vit * (0.035 * onde(t) + 0.02 * onde(t * 3.1 + 4) + 0.1 * Math.sin(Math.PI * le) * le));
@@ -72,5 +74,5 @@ void main(){vec2 s=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y);
     u.uT.value = e.fige ? 0 : t % 97; r.render(sc, cam);
   }
   taille(); addEventListener('resize', () => { taille(); image(0); });
-  return { image, e, vue, /** Place la scène à l'instant t (secondes). */ pose(t: number) { e.t = t; image(0); }, fin: Math.max(...Object.values(TEMPS).flat()) };
+  return { image, e, vue, taille, /** Instant où le texte arrive. */ dit: () => (descente < -20 ? TEMPS.texteBas : TEMPS.texte), /** Place la scène à l'instant t (secondes). */ pose(t: number) { e.t = t; image(0); }, fin: Math.max(...Object.values(TEMPS).flat()) };
 }
