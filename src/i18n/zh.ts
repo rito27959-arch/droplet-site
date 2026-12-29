@@ -211,6 +211,7 @@ export const zh: Textes = {
       { nom: "SOS", ligne: "你的求助会发给附近的 Droplet 手机，由它们继续传递。", limite: "它不会通知紧急救援机构。", lien: "当网络中断时" },
       { nom: "Droplet ID", ligne: "登录网站时无需手机号、邮箱和姓名，每个网站使用不同的标识。", limite: "此服务需要互联网。", lien: "了解 Droplet ID" },
     ],
+    exemple: "示例",
     finTexte: "等到网络断了那天，就来不及下载了。",
     passer: "发送此页面",
     copie: "链接已复制",

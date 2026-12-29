@@ -120,7 +120,7 @@ const questions = [[t.q1, t.r1], [t.q2, t.r2], [t.q3, t.r3], [t.q4, t.r4]];
           {m.forces.map((f, i) => (
             <article class={`lieu lieu--${i}`} style={`--accent:${ACCENTS[i]};--em:${Math.max(...mes.f[i])};--emt:${mes.f[i].reduce((a, b) => a + b + 0.2, -0.2).toFixed(3)};--mots:${mes.f[i].length}`} data-reperes={i === 1 ? 'confidentialite' : undefined}>
               {i === 1 && <span id="confidentialite" class="repere" style={`--v:${V.confidentialite}`}></span>}
-              <h2 class={`lieu__nom t ${estLatin(f.nom) ? 'latin' : ''}`} data-titre-onde={`f${i}`}>{f.nom.split(' ').map((w) => <><span data-mot>{w}</span>{' '}</>)}</h2>
+              <h2 class={`lieu__nom t ${estLatin(f.nom) ? 'latin' : ''}`} data-titre-onde={`f${i}`}>{f.nom.split(' ').map((w, k) => <><span data-mot data-zone={k ? undefined : `nom-${i}`}>{w}</span>{' '}</>)}</h2>
               <div class="lieu__media" aria-hidden="true">
                 {i < 2 && <Appareil largeur="min(300px, 60vw)"><Ecran t={t} vue="discussion" theme="clair" /></Appareil>}
                 {i === 2 && <Appareil largeur="min(300px, 60vw)"><Ecran t={t} vue="appel" theme="sombre" /></Appareil>}
@@ -131,7 +131,7 @@ const questions = [[t.q1, t.r1], [t.q2, t.r2], [t.q3, t.r3], [t.q4, t.r4]];
                 <p class="lieu__haut mono" aria-hidden="true">{i + 1} / 5</p>
                 <div class="lieu__texte" data-zone={`texte-${i}`}>
                   <p class="lieu__ligne">{f.ligne}</p>
-                  {i === 1 && <p class="lieu__chiffre"><span>{t.confVuRelais}</span><code dir="ltr" data-chiffre>{chiffre}</code></p>}
+                  {i === 1 && <p class="lieu__chiffre"><span>{t.confVuRelais} ({m.exemple})</span><code dir="ltr" data-chiffre>{chiffre}</code></p>}
                   <p class="lieu__limite">{f.limite}</p>
                   <a class="bouton" href={liens[i]}>{f.lien}</a>
                 </div>
@@ -143,7 +143,7 @@ const questions = [[t.q1, t.r1], [t.q2, t.r2], [t.q3, t.r3], [t.q4, t.r4]];
         <!-- 5 ── La caméra recule : le tambour, de loin, et Droplet à télécharger -->
         <section class="finale" data-reperes="telecharger">
           <span id="telecharger" class="repere" style={`--v:${V.telecharger}`}></span>
-          <h2 class="finale__t t" style={`--em:${Math.max(...mes.l)};--emt:${(mes.l[0] + mes.l[1] + 0.2).toFixed(3)}`} data-titre-onde="fin">{m.lignes.map((l) => <><span data-mot>{majuscules(l)}</span>{' '}</>)}</h2>
+          <h2 class="finale__t t" style={`--em:${Math.max(...mes.l)};--emt:${(mes.l[0] + mes.l[1] + 0.2).toFixed(3)}`} data-titre-onde="fin">{m.lignes.map((l, k) => <><span data-mot data-zone={k ? 'finale-nom' : undefined}>{majuscules(l)}</span>{' '}</>)}</h2>
           <div class="finale__cadre" data-zone="finale-cadre"><img class="fixe0" src={`${BASE}/voyage/fixe/dessus.webp`} alt="" loading="lazy" width="1200" height="1000" /></div>
           <div class="finale__bas arret arret--fixe" data-de={T.recul[0] + 0.7} data-a="99" data-zone="finale-texte">
             <div class="finale__gauche">

@@ -38,7 +38,10 @@ function mesurer() {
   depart = voy.getBoundingClientRect().top + scrollY;
   const mh = monde.getBoundingClientRect().top;
   zones.clear();
+  // Les zones se mesurent à leur place posée, pas en cours d'arrivée.
+  html.classList.add('mesure');
   document.querySelectorAll<HTMLElement>('[data-zone]').forEach((el) => { const b = el.getBoundingClientRect(); zones.set(el.dataset.zone!, { haut: niv > 0 ? b.top - mh : b.top + scrollY, gauche: b.left, largeur: b.width, hauteur: b.height, el, colle: niv > 0 }); });
+  html.classList.remove('mesure');
 }
 let aMesurer = 0;
 const remesurer = () => { clearTimeout(aMesurer); aMesurer = window.setTimeout(() => { mesurer(); scene?.nouvellePage(); defile(true); }, 120); };

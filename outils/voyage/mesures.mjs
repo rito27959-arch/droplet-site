@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
 const LANGUES = ['fr', 'en', 'de', 'es', 'it', 'pt', 'ru', 'zh', 'ar', 'hi'];
 const textes = {}; for (const l of LANGUES) textes[l] = (await import(`../../src/i18n/${l}.ts`))[l].voyage;
-const F = '/node_modules/@fontsource-variable/', css = [F + 'bricolage-grotesque/wdth.css', F + 'sofia-sans-condensed/index.css', F + 'noto-sans-arabic/index.css', F + 'noto-sans-devanagari/index.css', '/src/styles/titres-sc.css', '/src/styles/marque.css'];
+const F = '/node_modules/@fontsource-variable/', css = [F + 'bricolage-grotesque/wdth.css', F + 'roboto-condensed/index.css', F + 'noto-sans-arabic/index.css', F + 'noto-sans-devanagari/index.css', '/src/styles/titres-sc.css', '/src/styles/marque.css'];
 const s = createServer(async (q, r) => { if (q.url === '/') { r.setHeader('content-type', 'text/html'); return r.end(`<!doctype html><meta charset=utf-8>${css.map((c) => `<link rel=stylesheet href="${c}">`).join('')}`); } try { const b = await readFile('.' + q.url); r.setHeader('content-type', q.url.endsWith('css') ? 'text/css' : 'font/woff2'); r.end(b); } catch { r.statusCode = 404; r.end(); } }).listen(4398);
 const nav = await chromium.launch(), p = await nav.newPage(); await p.goto('http://localhost:4398/');
 const out = {};

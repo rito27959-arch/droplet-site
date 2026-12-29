@@ -13,12 +13,12 @@
   /* La largeur des lettres d'affiche ; seule la police latine sait se serrer. */
   --serre: 75%; --gras: 800; --approche: -0.05em; --haut-ligne: 0.8;
 }
-:root:lang(ru) { --titres: 'Sofia Sans Condensed Variable', var(--f-latin), var(--f-secours); --corps: 'Inter Variable', var(--f-secours); --mono: var(--corps); --serre: 100%; --gras: 900; --approche: -0.03em; }
+:root:lang(ru) { --titres: 'Roboto Condensed Variable', var(--f-latin), var(--f-secours); --corps: 'Inter Variable', var(--f-secours); --mono: var(--corps); --serre: 100%; --gras: 900; --approche: -0.03em; }
 :root:lang(ar) { --titres: 'Noto Sans Arabic Variable', var(--f-latin), var(--f-secours); --corps: 'Schibsted Grotesk Variable', 'Noto Sans Arabic Variable', var(--f-secours); --mono: var(--corps); --serre: 100%; --gras: 800; --approche: 0; --haut-ligne: 1.15; }
 :root:lang(hi) { --titres: 'Noto Sans Devanagari Variable', var(--f-latin), var(--f-secours); --corps: 'Schibsted Grotesk Variable', 'Noto Sans Devanagari Variable', var(--f-secours); --mono: var(--corps); --serre: 100%; --gras: 800; --approche: 0; --haut-ligne: 1.1; }
 :root:lang(zh) { --titres: 'Droplet Titres SC', var(--f-latin), var(--f-secours); --mono: var(--corps); --serre: 100%; --gras: 900; --approche: 0; --haut-ligne: 0.95; }
 /* « SOS », « Droplet ID » : des mots latins, dans toutes les langues. */
-.latin { font-family: var(--f-latin), sans-serif !important; font-stretch: 75% !important; font-weight: 800 !important; letter-spacing: -0.05em !important; }
+.latin { --haut-ligne: 0.8; font-family: var(--f-latin), sans-serif !important; font-stretch: 75% !important; font-weight: 800 !important; letter-spacing: -0.05em !important; }
 
 /* D'une page à l'autre, la nouvelle s'ouvre comme une onde. */
 @view-transition { navigation: auto; }

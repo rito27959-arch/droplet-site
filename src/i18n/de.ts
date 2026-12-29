@@ -214,6 +214,7 @@ export const de: Textes = {
       { nom: "SOS", ligne: "Dein Hilferuf geht an Droplet-Telefone in der Nähe, die ihn weitergeben.", limite: "Er alarmiert nicht die Rettungsdienste.", lien: "Wenn das Netz ausfällt" },
       { nom: "Droplet ID", ligne: "Melde dich auf Websites an, ohne Nummer, ohne E-Mail, ohne Namen, mit einer anderen Kennung für jede.", limite: "Dieser Dienst braucht Internet.", lien: "Droplet ID entdecken" },
     ],
+    exemple: "Beispiel",
     finTexte: "An dem Tag, an dem das Netz ausfällt, ist es zu spät zum Herunterladen.",
     passer: "Diese Seite senden",
     copie: "Link kopiert",

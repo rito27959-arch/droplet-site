@@ -217,6 +217,7 @@ export const fr = {
       { nom: "SOS", ligne: "Votre appel à l’aide part vers les téléphones Droplet proches, qui le font passer.", limite: "Il ne prévient pas les services de secours.", lien: "Quand le réseau tombe" },
       { nom: "Droplet ID", ligne: "Connectez-vous à des sites sans numéro, sans e-mail et sans nom, avec un identifiant différent pour chacun.", limite: "Ce service demande Internet.", lien: "Découvrir Droplet ID" },
     ],
+    exemple: "exemple",
     finTexte: "Le jour où le réseau tombe, il sera trop tard pour le télécharger.",
     passer: "Envoyer cette page",
     copie: "Lien copié",
