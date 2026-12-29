@@ -1,12 +1,12 @@
 // Le passage : tout ce qui relie la table à la porte. Une seule toile légère : le tambour vu du dedans, la véranda, le noir à la lampe.
-// Trois petites images seulement ; elle reste en place pendant que les scènes lourdes se relaient.
-import { LinearFilter, LinearMipmapLinearFilter, Mesh, NearestFilter, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Texture, Vector2, Vector4, WebGLRenderer } from 'three';
+// Six images de taille moyenne ; elle reste en place pendant que les scènes lourdes se relaient.
+import { LinearFilter, LinearMipmapLinearFilter, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Texture, Vector2, Vector4, WebGLRenderer } from 'three';
 import { VERANDA } from './reglages';
 
 export async function creerPassage(toile: HTMLCanvasElement, vue: 'K' | 'M') {
   const r = new WebGLRenderer({ canvas: toile, antialias: false, powerPreference: 'high-performance' }), V = VERANDA[vue];
   const m = new ShaderMaterial({ blending: NoBlending, depthTest: false, depthWrite: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `
-precision highp float;uniform sampler2D uS,uN,uM;uniform vec2 uR,uFv;uniform vec4 uCadre,uFl;uniform float uT,uTun,uX,uPitch,uY,uLarge,uSoir,uBleu,uVer,uFlou,uVil[5],uMai,uCie,uNuit,uVac,uSerre,uHalo;
+precision highp float;uniform sampler2D uS,uV,uN,uNb,uCa,uCb;uniform vec2 uR,uFv;uniform vec4 uCadre,uFl;uniform float uBat,uT,uTun,uX,uPitch,uY,uLarge,uSoir,uBleu,uVer,uFlou,uVil[5],uMai,uNuit,uVac,uSerre,uHalo;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}
 const vec3 BLEU=vec3(.145,.175,.315);
@@ -28,29 +28,31 @@ vec3 tambour(vec2 p,vec3 soir){
   return mix(col,dehors,trou);}
 void main(){vec2 s=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y),p=(gl_FragCoord.xy-.5*uR)/uR.y*2.;vec3 c=vec3(0.);
   vec3 dehors=BLEU;
-  if(uVer>.001||uSoir>.001){vec2 a=(s-uCadre.xy)/uCadre.zw,uv=vec2(a.x,1.-a.y);vec3 S=texture2D(uS,uv,uFlou).rgb,N=texture2D(uN,uv,uFlou).rgb;float k=texture2D(uM,uv).r,n=k>.9?uMai:uCie;
-    for(int i=0;i<5;i++)if(k<.9&&abs(k-.3-.12*float(i))<.06)n=uVil[i];
+  if(uVer>.001||uSoir>.001){vec2 a=(s-uCadre.xy)/uCadre.zw,uv=vec2(a.x,1.-a.y);vec3 S=texture2D(uS,uv,uFlou).rgb,N=mix(texture2D(uN,uv,uFlou).rgb,texture2D(uNb,uv,uFlou).rgb,uBat),A=texture2D(uCa,uv).rgb,B=texture2D(uCb,uv).rgb;
+    // La coupure, en deux temps : chaque colline passe à la même image, ville éteinte ; puis toute l'image passe à la nuit. Le ciel, presque pareil dans les deux, suit la colline du fond, les objets la plus proche : aucune lueur ne reste sur la crête.
+    float eteint=(1.-uVil[0])*A.r+(1.-uVil[1])*A.g+(1.-uVil[2])*A.b+(1.-uVil[3])*B.r+(1.-uVil[4])*(B.g+B.b)+(1.-uVil[0])*max(0.,1.-A.r-A.g-A.b-B.r-B.g-B.b);S=mix(S,texture2D(uV,uv,uFlou).rgb,clamp(eteint,0.,1.));
     vec2 f=(a-uFv)*vec2(uCadre.z/uCadre.w,1.);float d=dot(f,f);N*=mix(uNuit,1.,exp(-d*60.))*(1.+uVac*exp(-d*30.));
-    vec3 q=mix(N,S,n);q*=mix(1.,exp(-d/max(.0004,.5*pow(1.-uSerre,3.))),smoothstep(0.,.25,uSerre))*(1.-smoothstep(.72,1.,uSerre));dehors=mix(BLEU,q,uBleu);}
+    vec3 q=mix(N,S,uMai);q*=mix(1.,exp(-d/max(.0004,.5*pow(1.-uSerre,3.))),smoothstep(0.,.25,uSerre))*(1.-smoothstep(.72,1.,uSerre));dehors=mix(BLEU,q,uBleu);}
   // Par la fente, on devine déjà la véranda et ses lumières ; puis elle prend tout l'écran.
   c=dehors*uVer;if(uTun>.001&&uVer<.999)c=mix(tambour(p,dehors)*uTun,dehors,uVer);
   // La flamme, seule dans le noir.
   if(uFl.w>.001){vec2 h=(s-uFl.xy)/uFl.z;h.x+=.10*sin(uT*5.+h.y*2.)*smoothstep(.3,-1.2,h.y);float w=mix(.40,.05,smoothstep(.25,-1.25,h.y))*smoothstep(.62,.25,h.y),b=smoothstep(w+.10,w-.12,abs(h.x))*smoothstep(-1.35,-1.,h.y)*smoothstep(.62,.35,h.y);
     float l=length(h*vec2(1.,.8)+vec2(0.,.25));vec3 fe=mix(vec3(1.,.50,.14),vec3(1.,.90,.66),smoothstep(-1.1,.1,h.y)*smoothstep(w,0.,abs(h.x)))*b+vec3(1.,.52,.18)*(.36*exp(-l*1.3)+.17*exp(-l*.30)*uHalo);c=c+fe*uFl.w*(1.+uVac)*(1.-c*.6);}
   c+=(h1(s+fract(uT)*61.)+h1(s+fract(uT)*37.+7.)-1.)*.012;gl_FragColor=vec4(c,1.);}`, uniforms: {
-    uS: { value: null }, uN: { value: null }, uM: { value: null }, uR: { value: new Vector2() }, uFv: { value: new Vector2(...(V.flamme as [number, number])) }, uCadre: { value: new Vector4(0, 0, 1, 1) }, uFl: { value: new Vector4(0, 0, 1, 0) }, uVil: { value: [1, 1, 1, 1, 1] },
-    ...Object.fromEntries(['uT', 'uTun', 'uX', 'uPitch', 'uY', 'uLarge', 'uSoir', 'uBleu', 'uVer', 'uFlou', 'uMai', 'uCie', 'uNuit', 'uVac', 'uSerre', 'uHalo'].map((n) => [n, { value: 0 }])) } });
+    uS: { value: null }, uV: { value: null }, uN: { value: null }, uNb: { value: null }, uCa: { value: null }, uCb: { value: null }, uR: { value: new Vector2() }, uFv: { value: new Vector2(...(V.flamme as [number, number])) }, uCadre: { value: new Vector4(0, 0, 1, 1) }, uFl: { value: new Vector4(0, 0, 1, 0) }, uVil: { value: [1, 1, 1, 1, 1] },
+    ...Object.fromEntries(['uBat', 'uT', 'uTun', 'uX', 'uPitch', 'uY', 'uLarge', 'uSoir', 'uBleu', 'uVer', 'uFlou', 'uMai', 'uNuit', 'uVac', 'uSerre', 'uHalo'].map((n) => [n, { value: 0 }])) } });
   const u = m.uniforms as Record<string, { value: any }>, sc = new Scene(), q = new Mesh(new PlaneGeometry(2, 2), m), cam = new OrthographicCamera(); q.frustumCulled = false; sc.add(q);
   let dpr = 1, k = 1, L = 1, H = 1;
   function taille() { L = innerWidth; H = toile.clientHeight || innerHeight; dpr = Math.min(devicePixelRatio || 1, 1.5, 2200 / L); r.setPixelRatio(dpr); r.setSize(L, H, false); u.uR.value.set(toile.width, toile.height); }
   /** Cadre de la véranda : couvre l'écran, avance de z autour du tambour. Rend la flamme en px CSS. */
   function cadrer(z: number, px: number, py: number) {
-    k = Math.max(L / V.ratio, H) * z; const w = k * V.ratio, x = (L - w) * (vue === 'K' ? 0.5 : 0.42) - px, y = (H - k) * 0.55 - py; u.uCadre.value.set(x * dpr, y * dpr, w * dpr, k * dpr); return [x + V.flamme[0] * w, y + V.flamme[1] * k, (k / 1080) * V.taille * (vue === 'K' ? 1 : 1.15)]; }
+    k = Math.max(L / V.ratio, H) * z; const w = k * V.ratio, x = (L - w) * V.garde - px, y = (H - k) * 0.55 - py; u.uCadre.value.set(x * dpr, y * dpr, w * dpr, k * dpr); return [x + V.flamme[0] * w, y + V.flamme[1] * k, (k / 1080) * V.taille]; }
   taille(); await r.compileAsync(sc, cam);
   let pret = false;
   async function charger() {
-    if (pret) return; const tex = async (f: string, proche = false) => { const x = await fetch(f); if (!x.ok) throw new Error(`${f} : ${x.status}`); const b = await createImageBitmap(await x.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new Texture(b as unknown as HTMLImageElement); t.flipY = false; t.generateMipmaps = !proche; t.minFilter = proche ? NearestFilter : LinearMipmapLinearFilter; t.magFilter = proche ? NearestFilter : LinearFilter; t.needsUpdate = true; r.initTexture(t); b.close(); return t; };
-    const v = vue.toLowerCase(), [a, b, c] = await Promise.all([tex(`/voyage/${v}-veranda-soir.avif`), tex(`/voyage/${v}-veranda-nuit.avif`), tex(`/voyage/${v}-veranda-masque.webp`, true)]); u.uS.value = a; u.uN.value = b; u.uM.value = c; pret = true;
+    if (pret) return; const tex = async (n: string, masque = false) => { const x = await fetch(`/voyage/${vue.toLowerCase()}-veranda-${n}`); if (!x.ok) throw new Error(`${n} : ${x.status}`); const b = await createImageBitmap(await x.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new Texture(b as unknown as HTMLImageElement); t.flipY = false; t.generateMipmaps = !masque; t.minFilter = masque ? LinearFilter : LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true; r.initTexture(t); b.close(); return t; };
+    // Les masques sont doux et sans perte, une colline par couleur : on peut les lisser sans traverser la valeur d'une autre.
+    const l = await Promise.all([tex('soir.avif'), tex('vallee.avif'), tex('nuit.avif'), tex('nuit-b.avif'), tex('collines-a.webp', true), tex('collines-b.webp', true)]); ['uS', 'uV', 'uN', 'uNb', 'uCa', 'uCb'].forEach((n, i) => { u[n].value = l[i]; }); pret = true;
   }
   return { u, taille, cadrer, charger, pret: () => pret, dpr: () => dpr, image: () => r.render(sc, cam), info: r.info };
 }
