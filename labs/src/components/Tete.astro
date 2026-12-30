@@ -1,0 +1,6 @@
+---
+// L'ouverture d'une page : un lieu du voyage, puis le titre.
+interface Props { image: string; alt?: string; pos?: string }
+const { image, alt = '', pos } = Astro.props;
+---
+<section class="scene-tete"><picture><source media="(max-aspect-ratio: 85/100)" srcset={`/fixe/m-${image}.avif`} /><img src={`/fixe/k-${image}.avif`} alt={alt} width="1600" height="900" fetchpriority="high" style={pos ? `object-position:${pos}` : undefined} /></picture><slot /></section>

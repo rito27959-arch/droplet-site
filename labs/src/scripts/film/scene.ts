@@ -162,7 +162,7 @@ void main(){float bV=flouV(uOV),bE=uPresOn>0.?flouV(uOE)*uFant:0.;`).replace('te
   let L = 1, H = 1, dpr = 1;
   /** Champ : celui des clés vaut pour le cadre de référence ; un écran plus étroit ou plus large garde le même sujet sans montrer le bord des rendus. */
   const REF = vue === 'M' ? 0.5625 : 16 / 9, champ = (c: number) => { const a = L / H; return vue === 'M' ? (a > 0.6 ? 2 * Math.atan(Math.tan(c / 2) * (0.6 / a)) : c) : a > REF ? 2 * Math.atan(Math.tan(c / 2) * (REF / a)) : c; };
-  const e = { px: 0, py: 0, lx: 0, ly: 0 };
+  const e = { px: 0, py: 0, lx: 0, ly: 0, /** Images fixes des pages : le lieu, sans ses titres. */ muet: false };
   /** La porte vue par son propre objectif : ouverture et décentrement de l'image validée, dans cette fenêtre. */
   const objPorte = () => { const C = CADRE[vue], F = vue === 'K' ? 2145 : 1990, k = Math.max(L / C.l, H / C.h), x = (L - C.l * k) * (vue === 'K' ? 0 : 0.5), y = vue === 'K' ? (H - C.h * k) * 0.4 : 0, f = F * k * C.large; return { tan: H / 2 / f, sx: ((x + k * (C.cx + C.dx)) / L) * 2 - 1, sy: 1 - (2 * (y + k * C.cy)) / H, fx: f / L, fy: f / H }; };
   const pPorte = (s: number) => doux(part(s, 30.5, 32)) * (1 - doux(part(s, 38.7, 39.7)));
@@ -247,6 +247,7 @@ void main(){float bV=flouV(uOV),bE=uPresOn>0.?flouV(uOE)*uFant:0.;`).replace('te
     }
     uKP.value = (H * dpr) / 900; uLaV.value = V ? mix(0.6, 1.3, doux(part(s, 12.2, 13.6))) : 1;
     const uf = mF.uniforms, kP = porteOk ? doux(part(s, 30.3, 30.9)) * (1 - doux(part(s, 40, 40.5))) : 0; uf.uPoK.value.set(kP, part(s, 32.02, 32.26) * (1 - part(s, 38.45, 38.7))); if (kP > 0) { const o = objPorte(); uf.uPoA.value.set(o.sx * 0.5 + 0.5, o.sy * 0.5 + 0.5, o.fx, o.fy); }
+    if (e.muet) [xT, xI, xF, xP].forEach((x) => { x.o.visible = false; });
     rendre(null, V ? scV : scT, cam, c0);
     // Le bois, vu par l'ouïe puis du dedans.
     uPI.value.copy(cam.projectionMatrixInverse); const u = mB.uniforms; (u.uO.value as Vector3).copy(lo); (u.uRotL.value as Matrix3).copy(rotN).multiply(new Matrix3().setFromMatrix4(cam.matrixWorld)); u.uActif.value = s < 7.45 ? 1 : 0; u.uFente.value = 0.0085 * doux(part(s, 2.3, 3.1)) + 0.0075 * doux(part(s, 5.2, 5.9)) - 0.016 * doux(part(s, 6.9, 7.4)); u.uLoin.value = V ? 400 : -400; u.uPoudre.value = dedans ? 0.085 : 0;

@@ -58,6 +58,7 @@
 .lignes > li { border-top: 1px solid rgb(243 238 230 / 0.2); padding: 22px 0; } .lignes > li:last-child { border-bottom: 1px solid rgb(243 238 230 / 0.2); }
 .trois { display: grid; gap: 44px 40px; margin-top: 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
 .frise { position: relative; padding-left: 40px; } .frise::before { content: ''; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(var(--or), rgb(255 176 103 / 0.15)); } .frise > li { position: relative; padding-bottom: clamp(30px, 4vw, 56px); } .frise > li:last-child { padding-bottom: 0; }
+@media (min-width: 62rem) { .quatre { grid-template-columns: repeat(4, 1fr); } }
 /* Les repères de la frise sont ceux du tambour : des triangles gravés. */
 .frise > li::before { content: ''; position: absolute; left: -40px; top: 0.3em; width: 17px; height: 15px; background: var(--or); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .anime.js .monte { opacity: 0; translate: 0 26px; transition: opacity 0.8s var(--r, 0ms), translate 1s var(--r, 0ms) var(--sortie); } .anime.js .monte.vu { opacity: 1; translate: 0 0; }

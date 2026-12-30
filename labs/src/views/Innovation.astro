@@ -1,106 +1,42 @@
 ---
 import Base from '../layouts/Base.astro';
-import Mots from '../components/Mots.astro';
+import Tete from '../components/Tete.astro';
 import Suivant from '../components/Suivant.astro';
 import { t, href, type Lang } from '../i18n';
-import { I } from '../trajet';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const n = t[lang].innovation, m = t[lang].mot, r = m.demoRelais, b = m.demoBlocs, h = t[lang].home;
 ---
-<Base lang={lang} title={n.title} description={n.description} page="innovation" ton="nuit">
-  <div class="voyage" style={`--total:${I.total}`} data-ton="nuit">
-    <div class="monde">
-      <section class="demo" id="jeu-relais" data-direct={r.direct} data-saute={r.saute} data-clair={r.clair} data-chiffre={r.chiffre}>
-        <div class="demo__plan arret arret--fixe" data-de="-1" data-ent="0" data-a={I.relais[1]} data-sor="0.35">
-          <h1 class="geant demo__t">{r.titre}</h1><p class="chapo demo__p">{r.texte}</p>
-          <div class="demo__tels">{[0, 1, 2, 3].map((i) => <button type="button" class={`mobile mobile--${i}`} data-tel={i} aria-label={`${r.envoyer} ${i + 1}`}><span></span></button>)}</div>
-          <div class="demo__cmd">
-            <button type="button" class="inter" id="r-reseau" role="switch" aria-checked="false"><i></i><span class="t">{r.reseau} : <b data-oui={r.actif} data-non={r.coupe}>{r.coupe}</b></span></button>
-            <button type="button" class="bouton" id="r-envoyer">{r.envoyer}</button>
-            <p id="r-etat" role="status">{r.saute}</p>
-          </div>
-        </div>
-      </section>
-      <section class="demo" id="jeu-blocs" data-etats={JSON.stringify(b.etats)} data-mots={JSON.stringify([b.couper, b.reprendre, b.recommencer])}>
-        <div class="demo__plan arret arret--fixe" data-de={I.reprise[0] - 0.25} data-a={I.reprise[1] + 0.1} data-ent="0.3">
-          <h2 class="geant demo__t">{b.titre}</h2><p class="chapo demo__p">{b.texte}</p>
-          <div class="blocs" aria-hidden="true">{Array.from({ length: 96 }, () => <i></i>)}</div>
-          <div class="demo__cmd"><button type="button" class="bouton" id="b-action">{b.couper}</button><p id="b-etat" role="status">{b.etats[0]}</p><p class="mono">{m.schema}</p></div>
-        </div>
-      </section>
-      <section class="domaines">
-        <div class="domaines__t arret arret--fixe" data-de={I.domaines[0][0] - 0.1} data-a="99"><h2 class="mono">{n.headline}</h2></div>
-        <ol>{n.areas.map((a, i) => <li class="domaine arret" data-de={I.domaines[i][0]} data-a={i === 3 ? 99 : I.domaines[i][1]} data-ent="0.3" data-sor="0.24"><h3 class="geant">{a.title}</h3><div class="domaine__d"><p class="chapo">{a.now}</p><p class="chapo domaine__aim">{a.aim}</p></div></li>)}</ol>
-      </section>
-    </div>
-  </div>
-  <section class="section" data-ton="jour"><p class="moyen t devant max-w-[30ch]">{n.lead}</p></section>
-  <section class="section" data-ton="nuit">
-    <Mots texte={h.philosophyTitle} class="grand devant" />
-    <div class="trois devant">{h.principles.map((x, i) => <article class="monte" data-vu style={`--r:${i * 90}ms`}><h3 class="moyen">{x.title}</h3><p class="mt-5 gris">{x.text}</p></article>)}</div>
+<Base lang={lang} title={n.title} description={n.description}>
+  <Tete image="bois"><h1 class="grand max-w-[14ch]">{n.headline}</h1><p class="chapo mt-6">{n.lead}</p></Tete>
+  <section class="section" id="jeu-relais" data-direct={r.direct} data-saute={r.saute} data-clair={r.clair} data-chiffre={r.chiffre}>
+    <h2 class="grand">{r.titre}</h2><p class="chapo mt-5">{r.texte}</p>
+    <div class="tels">{[0, 1, 2, 3].map((i) => <button type="button" class:list={['tel', i === 0 || i === 3 ? 'clair' : 'code']} aria-label={`${r.envoyer} ${i + 1}`}><span>{i === 0 || i === 3 ? r.clair : r.chiffre}</span></button>)}</div>
+    <div class="cmd"><button type="button" class="bouton" id="r-envoyer">{r.envoyer}</button><button type="button" class="bouton contour" id="r-reseau" role="switch" aria-checked="false">{r.reseau} : <b data-oui={r.actif} data-non={r.coupe}>{r.coupe}</b></button><p id="r-etat" role="status">{r.saute}</p></div>
   </section>
-  <Suivant href={href(lang, '/products')} sur={h.ctaProducts} nom={t[lang].nav.products} accent="#ff3b5c" />
+  <section class="section section--bois" id="jeu-blocs" data-etats={JSON.stringify(b.etats)} data-mots={JSON.stringify([b.couper, b.reprendre, b.recommencer])}>
+    <h2 class="grand">{b.titre}</h2><p class="chapo mt-5">{b.texte}</p><div class="blocs" aria-hidden="true">{Array.from({ length: 96 }, (_, i) => <i class:list={[i < 58 && 'la']}></i>)}</div>
+    <div class="cmd"><button type="button" class="bouton" id="b-action">{b.reprendre}</button><p id="b-etat" role="status">{b.etats[1]}</p></div><p class="mt-6 gris">{m.schema}</p>
+  </section>
+  {n.areas.map((a) => <section class="section !py-[clamp(36px,5vw,80px)] duo"><h2 class="grand">{a.title}</h2><div class="grid gap-5"><p class="chapo monte">{a.now}</p><p class="chapo monte" style="color:var(--or)">{a.aim}</p></div></section>)}
+  <section class="section"><h2 class="grand">{h.philosophyTitle}</h2><div class="trois">{h.principles.map((x, i) => <article class="monte" style={`--r:${i * 90}ms`}><h3 class="moyen">{x.title}</h3><p class="mt-4 gris">{x.text}</p></article>)}</div></section>
+  <Suivant href={href(lang, '/products')} sur={h.ctaProducts} nom={t[lang].nav.products} />
 </Base>
-<style is:global>
-  .demo, .domaines { padding: 100px var(--marge) 50px; } .demo__p { max-width: 27em; margin-top: 18px; }
-  .demo__cmd { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 22px; } .demo__cmd p { font-weight: 560; }
-  .demo__tels { display: flex; gap: 14px; margin-top: 24px; } .mobile { width: 78px; height: 150px; border-radius: 14px; border: 2px solid currentColor; } .mobile span { display: grid; place-items: center; height: 100%; font: 500 11px/1.25 var(--mono); text-align: center; padding: 4px; }
-  .mobile.clair span { background: #ff3b5c; color: var(--ebene); border-radius: 11px; } .mobile.code span { background: var(--bleu); color: #fff; border-radius: 11px; }
-  /* L'interrupteur : une barre de lumière sur le mur. */
-  .inter { display: grid; gap: 12px; text-align: left; } .inter i { display: block; width: 100%; height: 10px; border-radius: 9px; background: currentColor; opacity: 0.28; transition: opacity 0.15s, box-shadow 0.3s, background-color 0.3s; } .inter[aria-checked='true'] i { opacity: 1; background: var(--bleu); box-shadow: 0 0 50px 6px rgb(10 108 255 / 0.55); } .inter .t { font-size: 1.25rem; --wd: 88; } .inter:hover i { opacity: 0.6; }
-  .blocs { display: grid; grid-template-columns: repeat(24, 1fr); gap: min(0.7vw, 9px); margin-top: 26px; } .blocs i { aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 2px currentColor; } .blocs i.la { background: currentColor; }
-  .domaine__d { display: grid; gap: 20px 5vw; margin-top: 26px; } @media (min-width: 62rem) { .domaine__d { grid-template-columns: 1fr 1fr; } } .domaine { margin-top: 60px; }
-  .domaine__aim { padding-left: 1.1em; border-left: 3px solid var(--signal); }
-  .js:not([data-niveau='0']) {
-    .demo { padding: 0 !important; } .demo__plan { inset: 0; } .demo__plan[data-etat='la'] { pointer-events: none; } .demo__plan[data-etat='la'] button { pointer-events: auto; }
-    .demo__t { position: absolute; left: var(--marge); top: 88px; } .demo__p { position: absolute; right: var(--marge); top: 104px; margin: 0; width: min(30vw, 25em); }
-    .demo__cmd { position: absolute; left: var(--marge); right: var(--marge); bottom: 30px; margin: 0; } .inter { width: 34vw; margin-right: auto; } #jeu-blocs .mono { margin-left: auto; }
-    .demo__tels, .mobile { border: 0; margin: 0; } .mobile { position: absolute; height: var(--mh); width: calc(var(--mh) * 0.46); left: var(--mx); top: var(--my); transform: translate(-50%, -50%) rotateY(var(--mr)); border-radius: 9%; }
-    .mobile span { position: absolute; inset: 7% 6%; height: auto; font-size: clamp(11px, 1.05vw, 16px); border-radius: 8%; opacity: 0; transition: opacity 0.2s; } .mobile.clair span, .mobile.code span { opacity: 1; }
-    .mobile:hover::after { content: ''; position: absolute; inset: -8px; border-radius: 12%; border: 2px solid var(--signal); }
-    .mobile--0 { --mx: 17%; --my: 60%; --mh: 36svh; --mr: 24deg; } .mobile--1 { --mx: 39%; --my: 53%; --mh: 30svh; --mr: 9deg; } .mobile--2 { --mx: 61%; --my: 53%; --mh: 30svh; --mr: -9deg; } .mobile--3 { --mx: 83%; --my: 60%; --mh: 36svh; --mr: -24deg; }
-    .blocs { display: none; }
-    .domaines { padding: 0 !important; } .domaines__t { left: var(--marge); top: 92px; } .domaine { margin: 0; left: var(--marge); right: var(--marge); bottom: 60px; } .domaine .geant { max-width: 10ch; }
-  }
-  @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) {
-    .blocs { grid-template-columns: repeat(12, 1fr); }
-    .js:not([data-niveau='0']) {
-      .demo__t { top: 74px; } .demo__p { top: calc(74px + 4.1rem); left: var(--marge); right: var(--marge); width: auto; font-size: 0.98rem; line-height: 1.35; } .demo__cmd { gap: 10px 14px; bottom: 16px; } .inter { width: 100%; margin: 0; } .demo__cmd .bouton { min-height: 48px; }
-      .mobile--0 { --mx: 26%; --my: 36%; --mh: 17svh; --mr: 16deg; } .mobile--1 { --mx: 70%; --my: 44%; --mh: 17svh; --mr: -14deg; } .mobile--2 { --mx: 28%; --my: 55.5%; --mh: 17svh; --mr: 14deg; } .mobile--3 { --mx: 72%; --my: 63.5%; --mh: 17svh; --mr: -16deg; }
-      .mobile span { font-size: 10px; } .domaine .geant { font-size: 3.1rem; } .domaine .chapo { font-size: 1.02rem; }
-    }
-  }
+<style>
+  .tels { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 5vw, 90px); margin: 44px 0 30px; max-width: 1050px; } .tel { position: relative; aspect-ratio: 9 / 17; border: 0; border-radius: clamp(12px, 2vw, 26px); background: linear-gradient(#17120f, #0a0807); box-shadow: 0 0 0 2px rgb(243 238 230 / 0.28); display: grid; place-items: end center; padding: 0 6% 16%; color: #fff; transition: box-shadow 0.35s; }
+  .tel span { font-size: clamp(0.62rem, 1.3vw, 1.02rem); line-height: 1.2; padding: 0.5em 0.65em; border-radius: 0.8em; opacity: 0; translate: 0 8px; transition: opacity 0.3s, translate 0.3s; overflow-wrap: anywhere; } .tel:is(.clair, .code) { box-shadow: 0 0 0 2px var(--bleu-clair), 0 0 50px rgb(10 108 255 / 0.55); } .tel:is(.clair, .code) span { opacity: 1; translate: 0 0; } .clair span { background: var(--bleu); } .code span { background: #2b2521; font-family: var(--mono); }
+  .cmd { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; } .cmd p { flex: 1 1 16em; font-weight: 600; } html:not(.js) .cmd button { display: none; }
+  .blocs { display: grid; grid-template-columns: repeat(24, 1fr); gap: clamp(3px, 0.6vw, 8px); margin: 40px 0 28px; max-width: 1050px; } .blocs i { aspect-ratio: 1; border-radius: 22%; background: rgb(243 238 230 / 0.1); transition: background 0.2s; } .blocs i.la { background: #2e8bff; } @media (max-width: 47.99rem) { .blocs { grid-template-columns: repeat(16, 1fr); } }
 </style>
 <script>
-  import gsap from 'gsap';
-  import { demo, frapper } from '../scripts/bus';
-  document.addEventListener('labs:page', (ev) => {
-    Object.assign(demo, { reseau: false, arc: [0, 0, 0], eclat: [0, 0, 0], blocs: 0, fige: 0 });
-    const calme = (ev as CustomEvent).detail.niveau === 0, j = document.getElementById('jeu-relais'); if (!j) return;
-    const d = j.dataset, tels = [...j.querySelectorAll<HTMLElement>('.mobile')], etat = j.querySelector('#r-etat')!, inter = j.querySelector<HTMLButtonElement>('#r-reseau')!; let tl: gsap.core.Timeline | null = null;
-    const dire = (i: number, clair: boolean) => { tels[i].classList.add(clair ? 'clair' : 'code'); tels[i].querySelector('span')!.textContent = clair ? d.clair! : d.chiffre!; };
-    const envoyer = (de = 0) => {
-      tl?.kill(); tels.forEach((g) => { g.classList.remove('clair', 'code'); g.querySelector('span')!.textContent = ''; }); demo.arc = [0, 0, 0]; demo.eclat = [0, 0, 0];
-      etat.textContent = demo.reseau ? d.direct! : d.saute!; const but = de >= 2 ? 0 : 3, sens = but > de ? 1 : -1; dire(de, true); frapper({ voix: 'grave', force: 0.5 });
-      const sauts = Array.from({ length: Math.abs(but - de) }, (_, k) => ({ arc: sens > 0 ? de + k : de - k - 1, a: de + (k + 1) * sens }));
-      if (calme) { sauts.forEach((h) => { if (!demo.reseau || h.a === but) dire(h.a, h.a === but); }); return; }
-      tl = gsap.timeline({ delay: 0.3 }); const duree = demo.reseau ? 0.6 / sauts.length : 0.75;
-      // Vers la gauche, l'arc se retire : le message remonte le chemin.
-      if (sens < 0) sauts.forEach((h) => { demo.arc[h.arc] = 1; });
-      for (const h of sauts) { const o = { p: 0 }; tl.to(o, { p: 1, duration: duree, ease: demo.reseau ? 'none' : 'power2.inOut', onUpdate: () => { demo.arc[h.arc] = sens > 0 ? o.p : 1 - o.p; } });
-        if (!demo.reseau || h.a === but) { tl.add(() => { dire(h.a, h.a === but); frapper({ voix: h.a === but ? 'aigu' : 'grave', force: 0.4 }); if (sens > 0) { const q = { e: 0 }; gsap.to(q, { e: 1, duration: 1.2, ease: 'power1.out', onUpdate: () => { demo.eclat[h.arc] = q.e; } }); } }); if (!demo.reseau) tl.to({}, { duration: 0.15 }); } }
-    };
-    tels.forEach((g, i) => g.addEventListener('click', () => envoyer(i))); j.querySelector('#r-envoyer')!.addEventListener('click', () => envoyer(0));
-    inter.addEventListener('click', () => { demo.reseau = !demo.reseau; inter.setAttribute('aria-checked', String(demo.reseau)); const s = inter.querySelector('b')!; s.textContent = demo.reseau ? s.dataset.oui! : s.dataset.non!; envoyer(0); });
-    setTimeout(() => envoyer(0), calme ? 0 : 1600);
-
-    // Les blocs : on coupe, ceux qui volaient restent en l'air ; on reprend au même endroit.
-    const z = document.getElementById('jeu-blocs')!, blocs = [...z.querySelectorAll('.blocs i')], bt = z.querySelector<HTMLButtonElement>('#b-action')!, be = z.querySelector('#b-etat')!, et = JSON.parse(z.dataset.etats!), mo = JSON.parse(z.dataset.mots!), N = 111;
-    let tw: gsap.core.Tween | null = null, vu = false, auto = true; const peindre = () => blocs.forEach((x, i) => x.classList.toggle('la', demo.blocs - i > 14));
-    const partir = () => { if (demo.blocs >= N) demo.blocs = 0; demo.fige = 0; be.textContent = et[0]; bt.textContent = mo[0]; tw = gsap.to(demo, { blocs: N, duration: ((N - demo.blocs) / N) * 7, ease: 'none', onUpdate: () => { if (auto && demo.blocs > 48) { auto = false; couper(); gsap.delayedCall(2.4, () => { if (!tw) partir(); }); } }, onComplete: () => { tw = null; peindre(); be.textContent = et[2]; bt.textContent = mo[2]; frapper({ voix: 'aigu', force: 0.6 }); } }); };
-    const couper = () => { tw?.kill(); tw = null; demo.fige = 1; peindre(); be.textContent = et[1]; bt.textContent = mo[1]; };
-    bt.addEventListener('click', () => { auto = false; if (tw) couper(); else partir(); });
-    if (calme) { demo.blocs = 60; couper(); } else { const plan = z.querySelector<HTMLElement>('.demo__plan')!; new MutationObserver((_, o) => { if (plan.dataset.etat === 'la' && !vu) { vu = true; o.disconnect(); partir(); } }).observe(plan, { attributes: true, attributeFilter: ['data-etat'] }); }
-  });
+  const calme = !document.documentElement.classList.contains('anime'), j = document.getElementById('jeu-relais')!, d = j.dataset, tels = [...j.querySelectorAll<HTMLElement>('.tel')], etat = j.querySelector('#r-etat')!, inter = j.querySelector<HTMLButtonElement>('#r-reseau')!; let reseau = false, tour = 0;
+  const attendre = (ms: number) => new Promise((k) => setTimeout(k, calme ? 0 : ms)), dire = (i: number, clair: boolean) => { tels[i].classList.add(clair ? 'clair' : 'code'); tels[i].querySelector('span')!.textContent = clair ? d.clair! : d.chiffre!; };
+  // Le relais : le message saute d'un téléphone au suivant ; seuls le premier et le dernier peuvent le lire.
+  async function envoyer(de: number) { const moi = ++tour, but = de >= 2 ? 0 : 3, sens = but > de ? 1 : -1; tels.forEach((x) => x.classList.remove('clair', 'code')); etat.textContent = reseau ? d.direct! : d.saute!; dire(de, true); if (reseau) { await attendre(500); if (moi === tour) dire(but, true); return; } for (let i = de + sens; ; i += sens) { await attendre(650); if (moi !== tour) return; dire(i, i === but); if (i === but) return; } }
+  tels.forEach((x, i) => x.addEventListener('click', () => void envoyer(i))); j.querySelector('#r-envoyer')!.addEventListener('click', () => void envoyer(0));
+  inter.addEventListener('click', () => { reseau = !reseau; inter.setAttribute('aria-checked', String(reseau)); const b = inter.querySelector('b')!; b.textContent = reseau ? b.dataset.oui! : b.dataset.non!; void envoyer(0); });
+  // Les blocs : on coupe, rien de ce qui est arrivé n'est perdu ; on reprend au même endroit.
+  const z = document.getElementById('jeu-blocs')!, blocs = [...z.querySelectorAll('.blocs i')], bt = z.querySelector<HTMLButtonElement>('#b-action')!, be = z.querySelector('#b-etat')!, et = JSON.parse(z.dataset.etats!), mo = JSON.parse(z.dataset.mots!); let n = 58, h = 0;
+  const dessiner = () => blocs.forEach((x, i) => x.classList.toggle('la', i < n)), arreter = (k: number) => { clearInterval(h); h = 0; be.textContent = et[k]; bt.textContent = mo[k]; };
+  bt.addEventListener('click', () => { if (h) { arreter(1); return; } if (n >= blocs.length) n = 0; be.textContent = et[0]; bt.textContent = mo[0]; h = window.setInterval(() => { n++; dessiner(); if (n >= blocs.length) arreter(2); }, 60); });
 </script>
