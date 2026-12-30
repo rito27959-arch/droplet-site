@@ -475,7 +475,7 @@ const fr: typeof en = {
     ouvrir: 'Ouvrir le projet',
     fondateur: 'Derrière tout ça, une seule personne.',
     finTitre: 'Passe le mot.',
-    finTexte: 'Quelqu’un autour de vous perd souvent le réseau ? Envoyez-lui cette page.',
+    finTexte: 'Quelqu’un autour de vous perd souvent le réseau\u00a0? Envoyez-lui cette page.',
     passer: 'Passer le mot',
     copie: 'Lien copié',
     copier: 'Copier', copieFait: 'Copié',

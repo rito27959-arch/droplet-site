@@ -111,7 +111,7 @@ export const FINAL_F = /* glsl */ `
 precision highp float;uniform sampler2D uC,uD,uV;uniform mat4 uProjInv,uAvant;uniform mat3 uRotM;uniform vec3 uOeil;uniform vec2 uR;uniform vec4 uEtal,uFlou;uniform float uT,uGrain,uObt,uNoir,uAb;uniform sampler2D uPo;uniform mat3 uPoM;uniform vec4 uPoA;uniform vec2 uPoK;
 ${HAS}${AGX}${COC}
 vec3 lire(vec2 u){vec4 a=texture2D(uC,u),b=texture2D(uD,u);return mix(a.rgb,b.rgb,b.a);}
-void main(){vec2 u=gl_FragCoord.xy/uR;vec4 v=uProjInv*vec4(u*2.-1.,1.,1.);vec3 cd=v.xyz/v.w;cd/=-cd.z;float d=abs(texture2D(uC,u).a);vec4 q=uAvant*vec4(uOeil+uRotM*cd*min(d,400.),1.);vec2 m=(u-(q.xy/max(q.w,.001)*.5+.5))*uObt;if(q.w<=.001)m=vec2(0.);
+void main(){vec2 u=gl_FragCoord.xy/uR;vec4 v=uProjInv*vec4(u*2.-1.,1.,1.);vec3 cd=v.xyz/v.w;cd/=-cd.z;float d=abs(texture2D(uC,u).a);vec4 q=uAvant*vec4(uOeil+uRotM*cd*min(d,400.),1.);vec2 m=(u-(q.xy/max(q.w,.001)*.5+.5))*uObt;m*=.5*smoothstep(.003,.016,length(m*uR)/uR.y);// Rien sous une vitesse lente, puis un demi-temps de pose.if(q.w<=.001)m=vec2(0.);
   // Borné à 7 % de l'image : au-delà, on ne lit plus la direction.
   float l=length(m*uR)/uR.y;m*=min(1.,.07/max(l,1e-5));vec3 c;float px=length(m*uR);
   if(px<.7)c=lire(u);else{float h=hz(gl_FragCoord.xy+fract(uT)*53.)-.5,n=0.;c=vec3(0.);for(int i=0;i<13;i++){float k=(float(i)+h)/12.-.5;vec2 w=u+m*k;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)continue;float d2=abs(texture2D(uC,w).a),g=d2<d*1.02+.02||i==6?1.:.35;c+=lire(w)*g;n+=g;}c/=n;}

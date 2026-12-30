@@ -61,4 +61,5 @@ if os.environ.get('CONSTRUIRE2'): sys.exit()
 bg.inputs[1].default_value = .19; KA.outputs[0].default_value = 0; fl.hide_render = False
 for k_, os_ in L.items():
     for o in os_: o.hide_render = k_ != 'lampe'
+cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; cy.denoising_prefilter = 'ACCURATE'; cy.denoising_quality = 'HIGH'; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .02; cy.adaptive_min_samples = 8
 t0 = time.time(); F_ = f'{D}/{N}-{V}'; S.render.filepath = F_+'.exr'; bpy.ops.render.render(write_still=True); im = bpy.data.images.load(F_+'.exr'); W2, H2 = im.size; q = np.empty(W2*H2*4, np.float32); im.pixels.foreach_get(q); assert np.isfinite(q).all() and q.max() > 0; np.save(F_+'.npy', q.reshape(H2, W2, 4)[::-1].clip(0, 6e4).astype(np.float16)); os.remove(F_+'.exr'); print('RENDU', N, V, W2, H2, E_, round(time.time()-t0, 1), flush=True)

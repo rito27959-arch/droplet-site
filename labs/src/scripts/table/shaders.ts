@@ -3,9 +3,11 @@
 export const HDR = 'vec3 hdr(vec3 e,float a){vec3 q=pow(e,vec3(2.2));return a*q/max(vec3(1.)-q,vec3(.004));}';
 
 export const PEINT_V = /* glsl */ `
-uniform mat4 uProj,uRepos;uniform float uEnfle,uVib;uniform vec3 uFrappe;varying vec4 vP;varying vec3 vM,vN;
+uniform mat4 uProj,uRepos;uniform float uEnfle,uVib,uRentre;uniform vec3 uFrappe,uOP;varying vec4 vP;varying vec3 vM,vN;
 // uVib : la lèvre frappée vibre, l'image projetée reste collée au bois.
-void main(){vec3 p=position+normal*uEnfle;vP=uProj*uRepos*vec4(p,1.);vec4 m=modelMatrix*vec4(p,1.);vec3 df=m.xyz-uFrappe;m.y+=uVib*(exp(-dot(df,df)*28.)+.18);vM=m.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*m;}`;
+// Au bord de la silhouette, on lit l'image un peu à l'intérieur : sinon le bois prend un liseré de ce qui est derrière lui.
+float rentre(vec3 o){vec3 w=(uRepos*vec4(position,1.)).xyz,n=normalize(mat3(uRepos)*normal);return uRentre*pow(1.-clamp(dot(n,normalize(o-w)),0.,1.),3.);}
+void main(){vec3 p=position+normal*uEnfle;vP=uProj*uRepos*vec4(position+normal*(uEnfle-rentre(uOP)),1.);vec4 m=modelMatrix*vec4(p,1.);vec3 df=m.xyz-uFrappe;m.y+=uVib*(exp(-dot(df,df)*28.)+.18);vM=m.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*m;}`;
 
 export const PEINT_F = /* glsl */ `
 precision highp float;
@@ -24,8 +26,8 @@ void main(){
   if(uFris>0.){float g=smoothstep(.07,.03,length(vM.xz-uVerre.xz))*step(uVerre.y+.004,vM.y);uv.x+=g*uFris*.0022*sin(vM.y*260.+uFris*42.);}
   vec3 ci=hdr(texture2D(uCiel,uv).rgb,uA.x),po=hdr(texture2D(uPorte,uv).rgb,uA.y),la=hdr(texture2D(uLampe,uv).rgb,uA.z),l0=la;
   if(uFinOn>.5){vec2 z=(uv-uZone.xy)/(uZone.zw-uZone.xy);vec2 b=smoothstep(vec2(0.),vec2(.06),z)*smoothstep(vec2(1.),vec2(.94),z);float k=b.x*b.y;if(k>0.)la=mix(la,hdr(texture2D(uFin,z).rgb,uA.z),k);}
-  // La flamme bouge : deux rendus de la lampe, à deux places, et les ombres suivent.
-  vec3 lb=hdr(texture2D(uLampeB,uv).rgb,uA.z);la=max(la*.4,la+(lb-l0)*uB);
+  // La flamme bouge : le rapport entre deux rendus de la lampe, à deux places. Le détail reste entier, celui de la grande image.
+  la*=mix(1.,2.*texture2D(uLampeB,uv).r,uB);
   // Sous les mailloches levées, la table sans leur ombre ni leur silhouette.
   if(uSansOn>.5){float d0=seg(vM,uR0a,uR0b),d1=seg(vM,uR1a,uR1b);float s=mix(uLeves.y,uLeves.x,smoothstep(-.018,.018,d1-d0));if(s>0.)la=mix(la,hdr(texture2D(uSans,uv).rgb,uA.z),s);}
   float al=mix(texture2D(uAlpha,uv).r,1.,uOpaque);

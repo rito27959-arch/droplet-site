@@ -55,7 +55,7 @@ void main(){vec2 s=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y);
   const sc = new Scene(), q = new Mesh(new PlaneGeometry(2, 2), m); q.frustumCulled = false; sc.add(q); const cam = new OrthographicCamera(), u = m.uniforms;
   let dort = false, k = 1, x = 0, y = 0, descente = 0;
   function taille() {
-    if (dort) return; const l = toile.clientWidth, h = toile.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2, 2560 / l); r.setPixelRatio(dpr); r.setSize(l, h, false); const L = toile.width, H = toile.height;
+    if (dort) return; const l = toile.clientWidth, h = toile.clientHeight, dpr = Math.min(devicePixelRatio || 1, l < h ? 3.5 : 2, Math.sqrt((((navigator as { deviceMemory?: number }).deviceMemory ?? 6) >= 8 ? 4.8e6 : 2.6e6) / (l * h))); r.setPixelRatio(dpr); r.setSize(l, h, false); const L = toile.width, H = toile.height;
     // Le cadre couvre la toile. S'il faut couper : à droite sur ordinateur, où il n'y a que du mur ; en hauteur, un peu plus en bas.
     k = Math.max(L / C.l, H / C.h); x = (L - C.l * k) * (vue === 'K' ? 0 : 0.5); y = vue === 'K' ? (H - C.h * k) * 0.4 : 0;
     // Téléphone : la vue part du haut, puis descend juste assez pour que le tambour finisse au-dessus du texte.
