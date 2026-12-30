@@ -4,11 +4,13 @@ const PLEIN = 'void main(){gl_Position=vec4(position.xy,.99999,1.);}';
 const HAS = 'float hz(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}';
 export { PLEIN };
 
+/** Trois bandes par coup, au plus trois coups à la fois. uOn : origine (px), âge 0 à 1, force. */
+export const ONDES = `uniform vec4 uOn[3];uniform vec2 uTa;float ondes(vec2 p){float M=0.;for(int i=0;i<3;i++){vec4 w=uOn[i];if(w.w<=0.||w.z>=1.)continue;float U=uTa.y/720.,r=length(uTa)*.86*(1.-pow(1.-w.z,1.9)),x=r-distance(p,w.xy),t=max(78.*U*w.w*pow(1.-w.z,.9),1.5),a=1.1;float b=smoothstep(-a,a,x)*smoothstep(-a,a,t-x);b=max(b,smoothstep(-a,a,x-t*1.4)*smoothstep(-a,a,t*1.95-x));b=max(b,smoothstep(-a,a,x-t*2.35)*smoothstep(-a,a,t*2.55-x));M=max(M,b*smoothstep(1.,.8,w.z));}return M;}`;
 /** La ville de la véranda : seule la direction du regard compte. Chaque colline a son courant (uVil) et son front de message (uFr : place, force). */
 export const VILLE_V = 'varying vec4 vP;uniform mat4 uCamInv,uVille;void main(){vec4 w=uCamInv*vec4(position.xy,1.,1.);vP=uVille*vec4(w.xyz/w.w,0.);gl_Position=vec4(position.xy,.99999,1.);}';
 export const VILLE_F = /* glsl */ `
-precision highp float;uniform sampler2D uFond,uFeux,uCol,uRel;uniform vec3 uVilleT;uniform float uAv,uAf,uLu,uVil[5],uT;uniform vec2 uFr[5];varying vec4 vP;
-${HDR}${HAS}
+precision highp float;uniform sampler2D uFond,uFeux,uCol,uRel;uniform vec3 uVilleT;uniform float uAv,uAf,uLu,uVil[5],uT;uniform vec2 uFr[5];uniform vec3 uPhare;varying vec4 vP;
+${HDR}${HAS}${ONDES}
 float bande(float x,float l,float e){return smoothstep(-e,e,x)*exp(-max(x,0.)/l*2.6)*smoothstep(l*1.6,l,x);}
 void main(){if(vP.w<=0.){gl_FragColor=vec4(.004,.004,.006,0.);return;}vec2 uv=vP.xy/vP.w*.5+.5;uv=clamp(1.-abs(mod(uv,2.)-1.),.002,.998);
   vec3 a=texture2D(uCol,vec2(min(uv.x*.5,.4990),uv.y)).rgb,b=texture2D(uCol,vec2(max(.5010,.5+uv.x*.5),uv.y)).rgb,rl=texture2D(uRel,uv).rgb;float p[5];p[0]=a.r;p[1]=a.g;p[2]=a.b;p[3]=b.r;p[4]=b.g;
@@ -20,12 +22,16 @@ void main(){if(vP.w<=0.){gl_FragColor=vec4(.004,.004,.006,0.);return;}vec2 uv=vP
   // Le relief accroche le bleu ; les fenêtres le renvoient.
   float gr=clamp(dot(fo,vec3(.33))/max(dot(hdr(texture2D(uFond,uv,5.).rgb,uAv),vec3(.33)),.001),.35,1.9);
   vec3 c=fo*uVilleT+fe*uLu*on*v*(1.-.45*min(bl,1.))+bl*(vec3(.002,.055,.42)*(.22+.78*gr*gr)*.9+vec3(.03,.36,1.7)*min(dot(fe,vec3(.33))*2.2,2.));
+  // Un phare suit la route de la colline ; le même tracé avance à l'écran du portable.
+  if(uPhare.z>0.){vec2 e=(uv-uPhare.xy)*vec2(1.,1.6);float d=dot(e,e);c+=vec3(1.,.86,.6)*uPhare.z*(exp(-d*900000.)*9.+exp(-d*26000.)*.55+exp(-abs(e.y)*900.-max(-e.x,0.)*900.-max(e.x,0.)*46.)*.9);}
+  // La grande vague, dans le ciel : trois bandes franches, nées du coup.
+  float o=ondes(gl_FragCoord.xy)*b.b;c=mix(c,vec3(.012,.17,1.02),o*.92);
   gl_FragColor=vec4(c,0.);}`;
 
 /** Un texte posé dans le décor : lettres blanches sur fond transparent. uOnde : la frappe les bouscule. */
 export const TEXTE_V = 'varying vec2 vUv;varying vec4 vC;void main(){vUv=uv;vC=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=vC;}';
-export const TEXTE_F = `precision highp float;uniform sampler2D uX;uniform vec3 uC;uniform float uO,uMont,uChoc,uEf;varying vec2 vUv;void main(){vec2 u=vUv;u.y+=uChoc*sin(u.x*9.-uChoc*30.)*.06;float a=texture2D(uX,u).a;// Il se lève ligne à ligne, de gauche à droite, comme éclairé.
-  float l=smoothstep(0.,.35,uMont*1.45-vUv.x-(1.-vUv.y)*.1);float ef=vUv.x+.05*sin(vUv.y*7.),bo=uEf<0.?0.:smoothstep(.16,.0,abs(ef-uEf));a*=uO*l*smoothstep(uEf-.05,uEf,ef);gl_FragColor=vec4(mix(uC,vec3(.10,.55,2.4),bo)*a,a);}`;
+export const TEXTE_F = `precision highp float;uniform sampler2D uX;uniform vec3 uC;uniform float uO,uMont,uChoc,uEf;${ONDES}varying vec2 vUv;void main(){vec2 u=vUv;u.y+=uChoc*sin(u.x*9.-uChoc*30.)*.06;float a=texture2D(uX,u).a;// Il se lève ligne à ligne, de gauche à droite, comme éclairé.
+  float l=smoothstep(0.,.35,uMont*1.45-vUv.x-(1.-vUv.y)*.1);float ef=vUv.x+.05*sin(vUv.y*7.),bo=uEf<0.?0.:smoothstep(.16,.0,abs(ef-uEf));a*=uO*l*smoothstep(uEf-.05,uEf,ef);float in_=ondes(gl_FragCoord.xy);vec3 co=mix(uC,vec3(.10,.55,2.4),bo);co=mix(co,dot(uC,vec3(.33))>.6?vec3(.012,.02,.06):vec3(1.45,1.34,1.18),in_);a=mix(a,min(1.,texture2D(uX,u).a),in_);gl_FragColor=vec4(co*a,a);}`;
 
 /** Le bois. Rayons lancés dans le repère du tambour : cavité elliptique, fente et deux ouïes percées dans une paroi épaisse, lumière qui entre pour de vrai par ces trous. */
 export const BOIS_F = /* glsl */ `
@@ -101,7 +107,7 @@ export const VIF_F = `precision highp float;uniform sampler2D uC;uniform vec2 uP
 
 /** Le dernier passage : flou de mouvement d'après la vitesse réelle de chaque point, halo, vignettage, étalonnage, grain. */
 export const FINAL_F = /* glsl */ `
-precision highp float;uniform sampler2D uC,uD,uV;uniform mat4 uProjInv,uAvant;uniform mat3 uRotM;uniform vec3 uOeil;uniform vec2 uR;uniform vec4 uEtal,uFlou;uniform float uT,uGrain,uObt,uNoir,uAb;
+precision highp float;uniform sampler2D uC,uD,uV;uniform mat4 uProjInv,uAvant;uniform mat3 uRotM;uniform vec3 uOeil;uniform vec2 uR;uniform vec4 uEtal,uFlou;uniform float uT,uGrain,uObt,uNoir,uAb;uniform sampler2D uPo;uniform mat3 uPoM;uniform vec4 uPoA;uniform vec2 uPoK;
 ${HAS}${AGX}${COC}
 vec3 lire(vec2 u){vec4 a=texture2D(uC,u),b=texture2D(uD,u);return mix(a.rgb,b.rgb,b.a);}
 void main(){vec2 u=gl_FragCoord.xy/uR;vec4 v=uProjInv*vec4(u*2.-1.,1.,1.);vec3 cd=v.xyz/v.w;cd/=-cd.z;float d=abs(texture2D(uC,u).a);vec4 q=uAvant*vec4(uOeil+uRotM*cd*min(d,400.),1.);vec2 m=(u-(q.xy/max(q.w,.001)*.5+.5))*uObt;if(q.w<=.001)m=vec2(0.);
@@ -109,4 +115,33 @@ void main(){vec2 u=gl_FragCoord.xy/uR;vec4 v=uProjInv*vec4(u*2.-1.,1.,1.);vec3 c
   float l=length(m*uR)/uR.y;m*=min(1.,.07/max(l,1e-5));vec3 c;float px=length(m*uR);
   if(px<.7)c=lire(u);else{float h=hz(gl_FragCoord.xy+fract(uT)*53.)-.5,n=0.;c=vec3(0.);for(int i=0;i<13;i++){float k=(float(i)+h)/12.-.5;vec2 w=u+m*k;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)continue;float d2=abs(texture2D(uC,w).a),g=d2<d*1.02+.02||i==6?1.:.35;c+=lire(w)*g;n+=g;}c/=n;}
   c=max(c,0.)*uEtal.x;c+=texture2D(uV,u,1.).rgb*.055+texture2D(uV,u,3.).rgb*.055+texture2D(uV,u,5.).rgb*.045;
-  vec2 f=u-.5;c*=1.-uEtal.w*(f.x*f.x*1.1+f.y*f.y);vec3 o=agx(c);float y=(o.r+o.g+o.b)/3.;o+=(hz(gl_FragCoord.xy+fract(uT)*61.)+hz(gl_FragCoord.xy+fract(uT)*37.+7.)-1.)*2.2*uGrain*(.35+2.6*y*(1.-y));gl_FragColor=vec4(o*uNoir,1.);}`;
+  vec2 f=u-.5;c*=1.-uEtal.w*(f.x*f.x*1.1+f.y*f.y);vec3 o=agx(c);float y=(o.r+o.g+o.b)/3.;o+=(hz(gl_FragCoord.xy+fract(uT)*61.)+hz(gl_FragCoord.xy+fract(uT)*37.+7.)-1.)*2.2*uGrain*(.35+2.6*y*(1.-y));
+  // L'image de la porte, déjà étalonnée : une rotation pure, donc exacte pour tous ses pixels. Sa photo n'y est pas encore éclairée.
+  if(uPoK.x>0.){vec3 p=uPoM*(uRotM*cd);if(p.z>.05){vec2 w=uPoA.xy+p.xy/p.z*uPoA.zw,e=smoothstep(vec2(0.),vec2(.16,.05),w)*smoothstep(vec2(1.),vec2(.84,.95),w);float k=mix(e.x*e.y,1.,uPoK.y)*uPoK.x;if(k>0.){vec3 s=vec3(0.);for(int i=0;i<7;i++)s+=texture2D(uPo,clamp(w+m*(float(i)/6.-.5),.001,.999)).rgb;o=mix(o,s/7.,k);}}}
+  gl_FragColor=vec4(o*uNoir,1.);}`;
+
+/** Une image de nuit posée sur la véranda : projetée depuis sa caméra, ou en panorama. */
+export const NUIT = /* glsl */ `
+uniform sampler2D uN0,uN1,uN2;uniform mat4 uM0,uM1,uM2;uniform vec3 uNk,uPan;uniform float uNp,uNv,uHb;uniform vec3 uGlP,uGlN,uGlC;
+void poserN(inout vec3 c,inout float al,sampler2D t,vec2 z,float w,float a){vec2 b=smoothstep(vec2(0.),vec2(.05),z)*smoothstep(vec2(1.),vec2(.95),z);float k=b.x*b.y*w;if(k<=0.)return;vec4 x=texture2D(t,z);c=mix(c,hdr(x.rgb,a)*uNv,k);al=mix(al,x.a,k);}
+void nuit(inout vec3 c,inout float al,float a){
+  if(uNk.x>0.){if(uNp>.5){vec3 d=vM-uPan;float cap=atan(d.x,-d.z),si=atan(d.y,length(d.xz));poserN(c,al,uN0,vec2((cap+1.91986)/2.96706+.5,(si+.785398)/1.396263),uNk.x,a);}
+    else{vec4 q=uM0*vec4(vM,1.);if(q.w>0.)poserN(c,al,uN0,q.xy/q.w*.5+.5,uNk.x,a);}}
+  if(uNk.y>0.){vec4 q=uM1*vec4(vM,1.);if(q.w>0.)poserN(c,al,uN1,q.xy/q.w*.5+.5,uNk.y,a);}
+  if(uNk.z>0.){vec4 q=uM2*vec4(vM,1.);if(q.w>0.)poserN(c,al,uN2,q.xy/q.w*.5+.5,uNk.z,a);}
+  // L'écran allumé éclaire ce qui l'entoure, à la couleur du projet.
+  if(dot(uGlC,uGlC)>0.){vec3 d=uGlP-vM;float l=dot(d,d)+.004;vec3 L=d/sqrt(l);vec3 m=c/(max(c.r,max(c.g,c.b))+.02);c+=(m*.7+.3)*.35*uGlC*(.25+.75*max(dot(normalize(vN),L),0.))*max(dot(uGlN,-L)*.8+.2,0.)*.012/l;}}`;
+/** Un écran : la vraie capture, coins ronds, cadre noir du téléphone autour. uA, uB : deux images que l'on enchaîne. */
+export const ECRAN_V = 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+export const ECRAN_F = `precision highp float;varying vec2 u;uniform sampler2D uA,uB;uniform float uMel,uOn,uRa,uCo,uNet;uniform vec3 uK;
+void main(){vec2 k=vec2(1.,uRa),q=abs(u-.5)*k-(k*.5-uCo);float d=length(max(q,0.))+min(max(q.x,q.y),0.)-uCo,w=max(fwidth(d),.0005),a=1.-smoothstep(-w,w,d);if(a<.01)discard;
+  // Le nouvel écran arrive de bas en haut, comme un message.
+  vec3 c=mix(texture2D(uA,u,uNet).rgb,texture2D(uB,u,uNet).rgb,smoothstep(0.,.12,uMel*1.12-u.y));c=pow(c,vec3(2.2));c=c*(1.+.55*c*c)*uK;gl_FragColor=vec4((c*uOn+vec3(.0008,.001,.0015))*a,a);}`;
+/** Le projecteur : la lumière prend le grain du crépi. */
+export const PROJ_F = `precision highp float;varying vec2 u;uniform sampler2D uA,uMur;uniform mat4 uM1;uniform float uOn,uT;varying vec3 vW;
+void main(){vec4 q=uM1*vec4(vW,1.);vec2 z=q.xy/q.w*.5+.5;float r=dot(texture2D(uMur,z).rgb,vec3(.33))/max(dot(texture2D(uMur,z,4.5).rgb,vec3(.33)),.02);r=clamp(r*r*r,.25,1.8);
+  vec2 e=min(u,1.-u)*vec2(1.,1.2);float b=smoothstep(.0,.035,min(e.x,e.y)),v=1.-1.1*dot(u-.5,u-.5);vec3 c=pow(texture2D(uA,u).rgb,vec3(2.2))*vec3(1.,.90,.74);gl_FragColor=vec4(c*r*b*v*uOn*(1.+.025*sin(uT*31.)+.02*sin(uT*17.)),0.);}`;
+export const PROJ_V = 'varying vec2 u;varying vec3 vW;void main(){u=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+/** Les blocs de Drop : petites plaques de lumière, et leur reflet sur la table. aB : rang, hasard. */
+export const BLOC_V = 'attribute vec2 aB;uniform vec3 uDe,uVe;uniform float uQ,uTable;varying float vA;varying vec2 u;void main(){float k=clamp((uQ*1.6-aB.x*.6),0.,1.);k=k*k*(3.-2.*k);vec3 c=mix(uDe,uVe,k);float h=sin(k*3.1416)*(.13+.05*aB.y);vec3 r=normalize(cross(uVe-uDe,vec3(0.,1.,0.)));c+=r*(aB.y-.5)*.10*sin(k*3.1416);vA=smoothstep(0.,.06,k)*smoothstep(1.,.94,k);u=uv-.5;vec4 m;if(uTable>.5){c.y=.9222;m=viewMatrix*vec4(c+vec3(position.x,0.,-position.y)*(.05+h*.45),1.);vA*=.35/(1.+h*14.);}else{c.y+=h;m=viewMatrix*vec4(c,1.);m.xyz+=position*.0125;}gl_Position=projectionMatrix*m;}';
+export const BLOC_F = 'precision highp float;varying float vA;varying vec2 u;uniform float uTable;void main(){vec2 q=abs(u);float a=uTable>.5?smoothstep(.5,.0,length(u)):1.-smoothstep(.40,.44,max(q.x,q.y));gl_FragColor=vec4((uTable>.5?vec3(.05,.34,1.3):mix(vec3(.08,.42,1.9),vec3(.15,1.1,1.3),u.y+.5))*a*vA,0.);}';

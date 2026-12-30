@@ -4,6 +4,8 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 
 export type Vue = 'K' | 'M';
 export const DUREE = 15;
+/** Entrée (chargement, sur la frise) et fin du voyage complet, en secondes de film. */
+export const ENTREE = -2.4, FIN = 42;
 /** Instants, en secondes de la séquence. */
 export const S = {
   leve: [0.1, 0.98], contact: 1.4, retourMain: [1.62, 2.3],
@@ -51,7 +53,63 @@ export function camera(cles: Cle[], tambour: Matrix4, lisse = 0.13) {
     out.champ = 2 * Math.atan(Math.exp(moy(C, s, lisse * 1.5))); out.point = Math.exp(moy(F, s, 0.1)); out.ouv = Math.max(0, moy(O, s, 0.1)); return out;
   };
 }
+/** La porte est derrière nous, à gauche : son cap, celui de l'ouverture dans la maison. */
+export const CAP = -158;
 const dT = { K: cap([0.36, 1.6, 1.4], [-0.03, 1.178, -0.25]), M: cap([-0.98, 1.95, 0.62], [-0.085, 1.262, -0.355]) }, dV = { K: cap(PROJ.K.oeil, PROJ.K.cible), M: cap(PROJ.M.oeil, PROJ.M.cible) };
+/** De la lampe à la porte, puis aux collines. Toujours dans le repère de la véranda. */
+const Q0 = [-0.35, 1.5, 1.25];
+/** cap de la porte, écrit ici pour la courbe */
+const SUITE: Record<Vue, Cle[]> = {
+  M: [
+    { s: 15.5, p: [-0.47, 1.405, 1.03], d: [8, -13], c: 60, f: 1.05, o: 13 },
+    // Le long de la table, jusqu'au téléphone.
+    { s: 16.9, p: [0.232, 1.215, 0.225], d: [42, -71], r: 0, c: 60, f: 0.32, o: 7 },
+    { s: 18.6, p: [0.24, 1.205, 0.215], d: [42, -71], r: 0, c: 58.5, f: 0.31, o: 7 },
+    // Les blocs partent : on se relève et on les suit jusqu'au portable.
+    { s: 19.6, p: [0.24, 1.3, 0.28], d: [50, -36], c: 60, f: 0.6, o: 8 },
+    { s: 20.6, p: [0.46, 1.17, 0.27], d: [56.5, -21], c: 52, f: 0.72, o: 8 },
+    { s: 21.1, p: [0.48, 1.17, 0.26], d: [56.5, -21], c: 51.5, f: 0.7, o: 8 },
+    // Par-dessus la table, vers le garde-corps et la ville noire.
+    { s: 22.1, p: [0.7, 1.42, -0.5], d: [32, -8], r: 1.5, c: 60, f: 2, o: 8 },
+    { s: 23.4, p: [0.945, 1.25, -1.43], d: [7, -15], c: 56, f: 0.62, o: 9 },
+    { s: 24.2, p: [0.95, 1.245, -1.445], d: [6.7, -15], c: 55, f: 0.6, o: 9 },
+    // On se retourne vers le mur de la maison.
+    { s: 25.6, p: [0.35, 1.62, 0.35], d: [-28, -9], r: -3, c: 66, f: 2, o: 8 },
+    { s: 26.9, p: Q0, d: [-63, -1], c: 62, f: 1.9, o: 7 },
+    { s: 27.7, p: Q0, d: [-63.4, -1.5], c: 61, f: 1.9, o: 7 },
+    { s: 29.0, p: [-0.42, 1.46, 1.21], d: [-62.3, -35.6], c: 21, f: 1.36, o: 10 },
+    { s: 29.8, p: [-0.425, 1.458, 1.207], d: [-62.4, -35.7], c: 20, f: 1.35, o: 10 },
+    // On continue de tourner, sur place : la porte est là.
+    { s: 30.7, p: Q0, d: [-92, -14], r: -2, c: 50, f: 1.7, o: 5 },
+    { s: 32.1, p: Q0, d: [CAP, 0], c: 46, f: 2, o: 0 },
+    { s: 38.65, p: Q0, d: [CAP, 0], c: 46, f: 2, o: 0 },
+    { s: 39.5, p: Q0, d: [-75, -4], r: 2.5, c: 60, f: 2, o: 6 },
+    { s: 41, p: [-0.43, 1.775, 2.05], d: [6, -5.6], c: 67.5, f: 40, o: 8 },
+    { s: 42, p: [-0.43, 1.77, 2.03], d: [6.3, -5.7], c: 67.2, f: 40, o: 8 },
+  ],
+  K: [
+    { s: 15.5, p: [-0.44, 1.34, 0.98], d: [20, -10], c: 41, f: 1, o: 13 },
+    { s: 16.9, p: [0.2, 1.2, 0.27], d: [17, -57], r: 0, c: 42, f: 0.34, o: 7 },
+    { s: 18.6, p: [0.212, 1.185, 0.255], d: [17, -57.5], r: 0, c: 40.5, f: 0.32, o: 7 },
+    { s: 19.6, p: [0.2, 1.3, 0.36], d: [48, -30], c: 44, f: 0.7, o: 9 },
+    { s: 20.6, p: [0.45, 1.16, 0.3], d: [43, -13], c: 38, f: 0.7, o: 9 },
+    { s: 21.1, p: [0.47, 1.158, 0.29], d: [43, -13], c: 37.5, f: 0.68, o: 9 },
+    { s: 22.1, p: [0.66, 1.42, -0.45], d: [30, -7], r: 1.2, c: 45, f: 2, o: 8 },
+    { s: 23.4, p: [0.86, 1.2, -1.36], d: [-4, -5.5], c: 40, f: 0.7, o: 9 },
+    { s: 24.2, p: [0.865, 1.198, -1.375], d: [-4.3, -5.5], c: 39.5, f: 0.69, o: 9 },
+    { s: 25.6, p: [0.35, 1.62, 0.35], d: [-28, -8], r: -2, c: 48, f: 2, o: 8 },
+    { s: 26.9, p: Q0, d: [-58, -3], c: 44, f: 2.1, o: 7 },
+    { s: 27.7, p: Q0, d: [-58.4, -3.2], c: 43.5, f: 2.1, o: 7 },
+    { s: 29.0, p: [-0.42, 1.46, 1.21], d: [-70, -31], c: 21, f: 1.36, o: 10 },
+    { s: 29.8, p: [-0.425, 1.458, 1.207], d: [-70.3, -31.1], c: 20.5, f: 1.35, o: 10 },
+    { s: 30.7, p: Q0, d: [-95, -12], r: -2, c: 34, f: 1.7, o: 5 },
+    { s: 32.1, p: Q0, d: [CAP, 0], c: 30, f: 2, o: 0 },
+    { s: 38.65, p: Q0, d: [CAP, 0], c: 30, f: 2, o: 0 },
+    { s: 39.5, p: Q0, d: [-75, -3], r: 2.5, c: 42, f: 2, o: 6 },
+    { s: 41, p: [-0.53, 1.7, 1.96], d: [11, -4.4], c: 44.6, f: 40, o: 8 },
+    { s: 42, p: [-0.53, 1.697, 1.94], d: [11.2, -4.4], c: 44.4, f: 40, o: 8 },
+  ],
+};
 export const CLES: Record<Vue, Cle[]> = {
   M: [
     // La table : on avance à peine, on retient son souffle, le coup tombe.
@@ -82,6 +140,7 @@ export const CLES: Record<Vue, Cle[]> = {
     { s: 12.2, p: [-0.41, 1.715, 1.77], d: [dV.M[0], dV.M[1] - 1.2], c: 66.4, f: 12, o: 10 },
     { s: 14.3, p: [-0.53, 1.42, 1.13], d: [2.4, -9.3], c: 60, f: 1.14, o: 14 },
     { s: 15, p: [-0.532, 1.41, 1.105], d: [2.3, -9.4], c: 60, f: 1.12, o: 14 },
+    ...SUITE.M,
   ],
   K: [
     { s: 0, p: [0.36, 1.6, 1.4], d: dT.K, c: 31.2, f: 1.75, o: 5 },
@@ -106,5 +165,28 @@ export const CLES: Record<Vue, Cle[]> = {
     { s: 12.2, p: [-0.455, 1.635, 1.67], d: [dV.K[0] + 0.2, dV.K[1] - 0.5], c: 43.8, f: 12, o: 10 },
     { s: 14.3, p: [-0.5, 1.36, 1.08], d: [13, -5.5], c: 41, f: 1.05, o: 14 },
     { s: 15, p: [-0.499, 1.352, 1.055], d: [13.1, -5.6], c: 41, f: 1.03, o: 14 },
+    ...SUITE.K,
   ],
 };
+
+/** Instants de la suite. */
+export const V = {
+  tel: [17.3, 17.9], blocs: [18.75, 20.5], phare: [22.8, 24.6], kabi: [26.1, 28.3], parole: [28.4, 30.3],
+  /** Le raccord avec la porte : l'image validée entre dans le cadre, puis prend toute la place à l'instant exact où les deux coïncident. */
+  tourne: [30.2, 32.4], effi: [32.4, 38.4], retour: [38.4, 40.6], fin: 41,
+};
+/** La porte : [s, secondes de sa propre scène]. Elle s'éteint comme elle s'est allumée, puis on se retourne. */
+export const PORTE = [[30, 2.3], [32.4, 2.3], [34.2, 5], [35.8, 7.6], [37.2, 13], [38.4, 2.3], [42, 2.3]];
+/** Les vues de nuit : fenêtre d'entrée et de sortie de chaque image. */
+export const NUITS: Record<'A' | 'B' | 'C' | 'D' | 'P', [number, number, number, number][]> = { A: [[15, 15.9, 21.6, 22.6]], C: [[21.6, 22.8, 24.4, 25.4]], B: [[24.6, 26, 30, 30.8], [38.5, 39.2, 39.8, 40.7]], D: [[28.1, 28.7, 29.9, 30.5]], P: [[24.6, 26, 34, 35], [37, 37.5, 39.8, 40.7]] };
+/** Le défilement : [écrans, s, durée de lecture]. Pendant une phrase, le film avance à peine ; ailleurs il file. */
+export const DEROULE: [number, number, number][] = [
+  [0, 0, 0], [0.55, 0.9, 1.4], [1.5, 2.4, 1.5], [2.3, 4.17, 1.8], [3.2, 4.33, 3.6], [3.5, 4.75, 0.45], [4.4, 4.93, 3.6], [4.7, 5.2, 0.3], [5.6, 5.36, 3.6], [7, 8.3, 3], [7.9, 9.6, 1.6], [8.5, 10.9, 0.9], [9.3, 13.1, 2.3], [10.1, 15, 2.2],
+  [11, 16.9, 2], [12, 17.3, 4], [12.9, 18.55, 3.6], [14, 20.5, 2.2], [14.9, 21.1, 3.4], [16, 23.4, 2.4], [17, 24.2, 3.6], [18.1, 26.9, 2.8], [19, 27.7, 3.6], [19.8, 29, 1.6], [20.7, 29.8, 3.6], [21.9, 32.4, 2.8], [23, 35, 2.6], [24.2, 37.2, 4], [25.4, 41, 4], [26.1, 42, 1.5],
+];
+export const ECRANS = DEROULE[DEROULE.length - 1][0];
+const entre = (i: number, o: number) => (x: number) => { const D = DEROULE; let k = 0; while (k < D.length - 2 && x > D[k + 1][i]) k++; return D[k][o] + (D[k + 1][o] - D[k][o]) * Math.min(1, Math.max(0, (x - D[k][i]) / (D[k + 1][i] - D[k][i]))); };
+/** Écrans vers film, et l'inverse. */
+export const versS = entre(0, 1), versV = entre(1, 0);
+/** Vitesse de lecture à l'instant s. */
+export const cadence = (s: number) => { const D = DEROULE; let k = 0; while (k < D.length - 2 && s >= D[k + 1][1]) k++; return (D[k + 1][1] - D[k][1]) / D[k + 1][2]; };

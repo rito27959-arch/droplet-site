@@ -1,247 +1,61 @@
 ---
+// L'accueil est le voyage : un seul plan, de la table aux collines. Tous les textes sont dans la page, dans l'ordre ; le film ne fait que les montrer.
 import Base from '../layouts/Base.astro';
-import Kabi from '../components/Kabi.astro';
+import '../styles/porte.css';
+import '../styles/film.css';
+import { Image } from 'astro:assets';
+import kabi from '../assets/media/kabi.png';
 import { products } from '../products';
 import { t, href, sources, type Lang } from '../i18n';
 import { founder } from '../config';
-import { T, debutProjet } from '../trajet';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const d = t[lang], h = d.home, m = d.mot, fr = lang === 'fr';
-const reperes: [string, string, number][] = fr
-  ? [['tambour', 'Tambour', T.phrases[0][0] + 0.45], ['relais', 'Relais', T.relais[0] + 0.45], ['projets', 'Projets', T.projets + 0.4], ['effi', 'Fondateur', T.photo[1] + 0.2], ['passer', 'Passer le mot', T.total]]
-  : [['tambour', 'Drum', T.phrases[0][0] + 0.45], ['relais', 'Relay', T.relais[0] + 0.45], ['projets', 'Projects', T.projets + 0.4], ['effi', 'Founder', T.photo[1] + 0.2], ['passer', 'Pass it on', T.total]];
-// Les noms des projets autour de lui, en % de l'écran.
-const fixes: Record<string, string> = { 'droplet-messenger': '/fixe/tel-messenger.webp', 'droplet-drop': '/fixe/tel-drop.webp', parole: '/fixe/parole.webp', nexfleet: '/fixe/nexfleet.webp' };
-const places = [[3, 20], [3, 36], [97, 17], [97, 34], [97, 51]];
+const d = t[lang], h = d.home, m = d.mot, fr = lang === 'fr', p = (s: string) => products.find((x) => x.slug === s)!;
+const coupe = (s: string) => { const i = s.indexOf('. '); return i > 0 ? [s.slice(0, i + 1), s.slice(i + 2)] : [s]; }, textes = { titre: m.lignes, ici: coupe(m.ici), puis: [m.puis] };
+// L'ordre du trajet dans la véranda, et l'instant du film où chacun se lit.
+const projets: [string, string, string][] = [['droplet-messenger', '17.55,18.75', 'messenger'], ['droplet-drop', '20.1,21.35', 'drop'], ['nexfleet', '23.1,24.4', 'nexfleet'], ['kunfox', '26.6,27.95', 'kunfox'], ['parole', '28.9,30', 'parole']];
+const image = (n: string) => ({ m: `/fixe/m-${n}.avif`, k: `/fixe/k-${n}.avif` });
 ---
-<Base lang={lang} title={h.title} description={h.description} page="accueil">
-  <!-- Les repères : des liens directs vers chaque partie du voyage. -->
-  {reperes.map(([id, , v]) => <span id={id} class="repere" style={`--v:${v}`}></span>)}
-  <nav class="fil" aria-label={fr ? 'Parties de la page' : 'Parts of the page'}>{reperes.map(([id, nom]) => <a href={`#${id}`}><span>{nom}</span></a>)}</nav>
-  <div id="sol" aria-hidden="true"></div>
+<Base lang={lang} title={h.title} description={h.description} voyage>
+  <Fragment slot="tete"><link rel="preload" href="/table/charge-k.avif" as="image" type="image/avif" media="(min-aspect-ratio: 85/100)" fetchpriority="high" /><link rel="preload" href="/table/charge-m.avif" as="image" type="image/avif" media="(max-aspect-ratio: 85/100)" fetchpriority="high" /></Fragment>
+  <div class="f-piste"><div class="f-scene">
+    <canvas id="film" data-textes={JSON.stringify(textes)} aria-hidden="true"></canvas><canvas id="toile-porte" class="porte__toile" aria-hidden="true"></canvas>
+    <div id="charge" aria-hidden="true"><div class="grav grav--k"><u class="tris"></u></div><div class="grav grav--m"><u class="tris"></u></div><b class="lueur"></b><b class="feu"></b></div>
 
-  <div class="voyage" style={`--total:${T.total}`}>
-    <div class="monde">
-      <!-- 1 ── Le tambour, entre les deux moitiés du titre -->
-      <section class="heros" id="tambour-haut">
-        <h1 class="heros__titre" data-titre-onde="heros">
-          {m.lignes.map((l, i) => <span class={`heros__l heros__l${i}`} data-mot>{l.toUpperCase()}</span>)}
-        </h1>
-        <div class="heros__cadre" data-zone="heros-cadre">
-          <picture class="heros__fixe"><source media="(max-aspect-ratio: 85/100)" srcset="/fixe/heros-mobile.webp" /><img src="/fixe/heros.webp" alt="" width="1500" height="1000" fetchpriority="high" /></picture>
-        </div>
-        <div class="heros__plan arret arret--pres" data-de="-1" data-ent="0" data-a={T.plonge + 0.3} data-sor="0.45">
-          <button type="button" class="heros__frapper" data-action="frapper" aria-label={m.frapper}></button>
-          <div class="heros__sous" data-zone="heros-texte" data-calme>
-            <p class="chapo">{m.sous}</p>
-            <p class="mt-4 flex items-center gap-4"><span class="puce"></span><strong class="font-[650]">{m.statut}</strong></p>
-          </div>
-          <p class="heros__indice mono" aria-hidden="true">{m.touchez}</p>
-        </div>
-      </section>
+    <section class="f-t f-ouv" data-s="-0.6,1.25">
+      <picture class="f-img"><source media="(max-aspect-ratio: 85/100)" srcset="/table/fixe-m.avif" /><img src="/table/fixe-k.avif" alt={m.table.alt} width="1600" height="900" loading="lazy" /></picture>
+      <h1 class="geant">{m.lignes.join(' ')}</h1>
+      <div class="f-bas"><p class="f-sous">{m.sous}</p><p class="f-statut">{m.statut}</p><button type="button" class="bouton" id="lire" aria-pressed="false" data-lire={fr ? 'Lire le film' : 'Play the film'} data-pause="Pause"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="va" d="M7 4.5v15l12.5-7.5z" /><path class="pa" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z" /></svg><span>{fr ? 'Lire le film' : 'Play the film'}</span></button></div>
+    </section>
 
-      <!-- 2 ── À l'intérieur du nkul : on passe à côté des phrases -->
-      <section class="avant" aria-labelledby="avant-t">
-        <h2 id="avant-t" class="avant__titre mono arret arret--fixe" data-de={T.dedans} data-a={T.lumiere + 0.3}>{m.avantTitre}</h2>
-        {m.avant.map((p, i) => <p class={`avant__p t arret arret--passe arret--${i % 2 ? 'd' : 'g'}`} data-de={T.phrases[i][0]} data-a={T.phrases[i][1]} data-ent="0.34" data-sor="0.26"><span>{p}</span></p>)}
-        <p class="avant__src mono arret arret--fixe" data-de={T.dedans + 0.2} data-a={T.lumiere + 0.3}>{m.sources} : {sources.map((s, i) => <>{i > 0 && ', '}<a class="underline underline-offset-4" href={s.url} rel="noopener">{s.nom.split(',')[0]}</a></>)}</p>
-      </section>
+    <h2 class="sr-only">{m.avantTitre}</h2>
+    {m.avant.map((x, i) => <section class="f-t f-phrase" data-s={['4.1,4.36', '4.72,4.955', '5.17,5.4'][i]}><p class="t">{x}</p>{i === 2 && <p class="f-src">{m.sources}{fr ? ' :' : ':'} {sources.map((s, j) => <><a class="underline underline-offset-4" href={s.url} rel="noopener">{s.nom.split(',')[0]}</a>{j < sources.length - 1 ? ', ' : ''}</>)}</p>}</section>)}
 
-      <!-- 3 ── La nuit : le message vole de téléphone en téléphone -->
-      <section class="relais">
-        <h2 class="relais__t relais__t1 grand arret" data-de={T.chute[0] + 0.12} data-a={T.chute[1]}><span>{m.puis}</span></h2>
-        <p class="relais__reseau mono arret arret--fixe" data-de={T.chute[0]} data-a={T.chute[1] + 0.1} aria-hidden="true"><span class="barres">{[0, 1, 2, 3].map((i) => <i style={`--i:${i}`}></i>)}</span><span>{m.pasDeReseau}</span></p>
-        <h2 class="relais__t relais__t2 grand arret" data-de={T.relais[0]} data-a={T.relais[1]}><span>{m.relais}</span></h2>
-        <p class="relais__txt chapo arret arret--fixe" data-de={T.relais[0] + 0.22} data-a={T.relais[1]}><span>{m.relaisTexte}</span></p>
-        <div class="relais__fixe" aria-hidden="true"><img src="/fixe/relais.webp" alt="" loading="lazy" width="1500" height="900" /></div>
-      </section>
+    <section class="f-t f-dit"><picture class="f-img"><source media="(max-aspect-ratio: 85/100)" srcset="/voyage/m-veranda-soir.avif" /><img src="/voyage/k-veranda-soir.avif" alt="" width="1714" height="964" loading="lazy" /></picture><p class="t grand">{m.ici}</p></section>
+    <section class="f-t f-dit"><picture class="f-img"><source media="(max-aspect-ratio: 85/100)" srcset="/voyage/m-veranda-nuit.avif" /><img src="/voyage/k-veranda-nuit.avif" alt="" width="1714" height="964" loading="lazy" /></picture><h2 class="grand">{m.puis}</h2></section>
 
-      <!-- 4 ── Les projets : cinq lieux, l'onde mène de l'un à l'autre -->
-      <section class="projets" aria-label={m.projets}>
-        {products.map((p, i) => (
-          <article class={`lieu lieu--${p.slug}`} style={`--accent:${p.accent};--long:${p.name.length}`}>
-            <h2 class="lieu__nom t" data-titre-onde={`p${i}`}>{p.name.split(' ').map((w) => <><span data-mot>{w}</span>{' '}</>)}</h2>
-            <div class="lieu__media" aria-hidden={p.slug !== 'kunfox'}>
-              {p.slug === 'kunfox' ? <div class="lieu__kabi" data-de={debutProjet(i) - 0.3} data-ent="0.42" data-a={debutProjet(i) + 1.12} data-sor="0.4"><Kabi lang={lang} /></div> : <img src={fixes[p.slug]} alt="" loading="lazy" width="800" height="1100" />}
-            </div>
-            <div class="lieu__plan" data-de={debutProjet(i) - 0.1} data-ent="0.3" data-a={i === 4 ? T.trame[0] + 0.25 : debutProjet(i) + 0.86} data-sor="0.22">
-              <div class="lieu__haut mono"><span>{String(i + 1).padStart(2, '0')} / 05</span><span>{p.stage[lang]}</span></div>
-              <div class="lieu__texte">
-                <p class="petit t">{p.line[lang]}</p>
-                <a class="bouton mt-6" href={href(lang, `/products/${p.slug}`)} data-accent={p.accent} data-nom={p.name} aria-label={`${m.ouvrir} : ${p.name}`}>{m.ouvrir}</a>
-              </div>
-            </div>
-          </article>
-        ))}
-      </section>
+    <section class="f-t f-carte f-relais" data-s="16.5,17.42"><h2 class="moyen">{m.relais}</h2><p>{m.relaisTexte}</p></section>
+    <h2 class="sr-only">{m.projets}</h2>
+    {projets.map(([slug, s, img], i) => { const x = p(slug); return (
+      <article class="f-t f-carte" data-s={s} style={`--accent:${x.accent}`}>
+        <picture class="f-img"><source media="(max-aspect-ratio: 85/100)" srcset={image(img).m} /><img src={image(img).k} alt="" width="1600" height="900" loading="lazy" /></picture>
+        <div><p class="mono f-num"><span>{String(i + 1).padStart(2, '0')} / 05</span><span>{x.stage[lang]}</span></p><h3 class="f-nom">{x.name}</h3><p>{x.line[lang]}</p><a class="bouton" href={href(lang, `/products/${slug}`)} aria-label={`${m.ouvrir} : ${x.name}`}>{m.ouvrir}</a></div>
+      </article>); })}
 
-      <!-- 5 ── Effi : les cinq couleurs se défont, et le voici -->
-      <section class="effi" aria-labelledby="effi-t">
-        <p class="effi__nom" data-titre-onde="effi" aria-hidden="true"><span data-mot data-etire="0.86">EFFI</span></p>
-        <img class="effi__fixe" src="/portrait/effi-buste.webp" alt={founder.name ? `${fr ? 'Portrait de' : 'Portrait of'} ${founder.name}` : d.portraitAlt} width="1040" height="945" loading="lazy" />
-        <div class="effi__plan" data-de={T.liens[0]} data-a={T.recul[0] + 0.2} data-ent="0.6" data-sor="0.3">
-          <svg class="effi__liens" aria-hidden="true">{products.map((p, i) => <path pathLength="1" style={`--c:${p.accent};--i:${i}`} />)}<circle r="7" /><circle r="15" /></svg>
-          <ul class="effi__projets">{products.map((p, i) => <li style={`--c:${p.accent};--x:${places[i][0]}%;--y:${places[i][1]}%;--i:${i}`} class={places[i][0] > 50 ? 'dr' : ''}><a class="t" href={href(lang, `/products/${p.slug}`)} data-accent={p.accent} data-nom={p.name}>{p.name}</a></li>)}</ul>
-          <div class="effi__txt">
-            <h2 id="effi-t" class="moyen">{m.fondateur}</h2>
-            <p class="mt-4">{h.founderText}</p>
-            <a class="bouton mt-6" href={href(lang, '/founder')} data-nom={d.nav.founder}>{h.founderLink}</a>
-          </div>
-        </div>
-      </section>
+    <section class="f-t f-effi joue" data-s="34,38">
+      <picture class="f-img"><source media="(max-aspect-ratio: 85/100)" srcset="/porte/m-fixe.avif" /><img class="porte__fixe" src="/porte/k-fixe.avif" alt={`${fr ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`} width="1920" height="1080" loading="lazy" /></picture>
+      <div class="porte__txt"><h2 class="moyen">{m.fondateur}</h2><p>{founder.name && <>{founder.name}<br /></>}{d.roleTitle}</p><a class="bouton" href={href(lang, '/founder')}>{h.founderLink}</a><p class="porte__statut">{m.statut}</p></div>
+    </section>
 
-      <!-- 6 ── La caméra recule : le tambour, de loin, et le mot à passer -->
-      <section class="finale">
-        <h2 class="finale__t t" data-titre-onde="fin">{m.lignes.map((l) => <><span data-mot>{l.toUpperCase()}</span>{' '}</>)}</h2>
-        <div class="finale__cadre" data-zone="finale-cadre"><img class="fixe0" src="/fixe/dessus.webp" alt="" loading="lazy" width="1200" height="1000" /></div>
-        <div class="finale__bas arret arret--fixe" data-de={T.recul[0] + 0.7} data-a="99">
-          <p class="petit t max-w-[20ch]">{m.finTexte}</p>
-          <div class="flex flex-wrap gap-3">
-            <button type="button" class="bouton" data-action="passer" data-url={href(lang, '/')} data-fait={m.copie}><span data-dit>{m.passer}</span></button>
-            <a class="bouton contour" href={href(lang, '/contact')} data-nom={d.nav.contact}>{d.nav.contact}</a>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
+    <section class="f-t f-fin" data-s="41.2,99">
+      <picture class="f-img"><source media="(max-aspect-ratio: 85/100)" srcset="/fixe/m-fin.avif" /><img src="/fixe/k-fin.avif" alt="" width="1600" height="900" loading="lazy" /></picture>
+      <h2 class="sr-only">{m.fin.titre}</h2>
+      <div class="f-voix"><button type="button" data-voix="grave" aria-label={`${m.frapper}, ${m.table.grave}`}></button><button type="button" data-voix="aigu" aria-label={`${m.frapper}, ${m.table.aigu}`}></button></div>
+      <div class="f-fin__bas"><p id="consigne" class="moyen t" role="status" data-battez={m.fin.battez} data-relais={m.fin.relais} data-encore={m.fin.encore} data-plein={m.fin.plein}>{m.fin.battez}</p>
+        <p class="f-finTexte">{m.finTexte}</p>
+        <div class="f-actes"><button type="button" class="bouton" data-action="passer" data-url={href(lang, '/')} data-fait={m.copie}><span data-dit>{m.passer}</span></button><a class="bouton contour" href={href(lang, '/contact')}>{d.nav.contact}</a><button type="button" class="bouton contour" id="avec-son" hidden>{m.fin.son}</button><button type="button" class="bouton contour" id="eteindre" hidden>{m.fin.eteindre}</button></div></div>
+    </section>
+    <div class="f-kabi" aria-hidden="true"><Image src={kabi} alt="" id="kabi-fixe" width={500} height={600} loading="lazy" /><canvas id="kabi-vif" width="500" height="600"></canvas></div>
+  </div></div>
+  <script>import '../scripts/film/voyage';</script>
 </Base>
-<script>
-  // Les tracés de relais partent de sa poitrine et rejoignent chaque nom en contournant son visage.
-  function tracer() {
-    const svg = document.querySelector<SVGSVGElement>('.effi__liens'); if (!svg) return;
-    const b = svg.getBoundingClientRect(), haut = b.width < b.height * 0.85, x0 = b.width * (haut ? 0.5 : 0.566), y0 = b.height * (haut ? 0.545 : 0.93);
-    const li = document.querySelectorAll('.effi__projets a');
-    svg.querySelectorAll('path').forEach((p, i) => {
-      const r = li[i].getBoundingClientRect(), dr = !haut && r.left > x0, x = haut ? r.left + r.width / 2 : dr ? r.left - 10 : r.right + 10, y = r.top - b.top + (haut ? 4 : r.height / 2);
-      p.setAttribute('d', haut ? `M${x0} ${y0}Q${x} ${y0} ${x} ${y}` : `M${x0} ${y0}C${x0 + (dr ? 1 : -1) * b.width * 0.26} ${y0 - b.height * 0.03} ${x + (x0 - x) * 0.22} ${y} ${x} ${y}`);
-    });
-    svg.querySelectorAll('circle').forEach((c) => { c.setAttribute('cx', String(x0)); c.setAttribute('cy', String(y0)); });
-  }
-  document.addEventListener('labs:page', () => { tracer(); void document.fonts.ready.then(tracer); }); addEventListener('resize', tracer);
-</script>
-<style is:global>
-  /* Sans le voyage (pas de WebGL, mouvement réduit), la page se lit de haut en bas.
-     Avec lui, .monde reste à l'écran et chaque arrêt traverse la profondeur. */
-  .heros { position: relative; height: 100svh; min-height: 560px; }
-  .heros__titre { position: absolute; inset: 0; font-size: min(27.5vw, 47svh); line-height: 0.8; letter-spacing: -0.05em; --wd: 75; }
-  .heros__l { position: absolute; white-space: nowrap; line-height: 0.8; }
-  .heros__l0 { left: calc(var(--marge) * 0.7); top: 78px; }
-  .heros__l1 { right: calc(var(--marge) * 0.9); bottom: 10px; }
-  .heros__cadre { position: absolute; left: 50%; top: 51%; width: min(76vw, 118svh); aspect-ratio: 3 / 2; transform: translate(-50%, -50%); }
-  .heros__fixe img { width: 100%; height: 100%; object-fit: contain; transition: opacity 0.3s 0.15s; }
-  .heros__frapper { position: absolute; inset: 24% 14%; border-radius: 40%; }
-  .heros__sous { position: absolute; right: var(--marge); top: 100px; width: min(24vw, 23em); }
-  .heros__indice { position: absolute; left: var(--marge); bottom: 26px; }
-  .avant, .relais { padding: 90px var(--marge); }
-  .avant__p { font-size: clamp(2.5rem, 6.2vw, 6.2rem); line-height: 0.95; --wd: 80; max-width: 17ch; margin: 0.6em 0; }
-  .relais__t { max-width: 18ch; margin-bottom: 0.4em; font-size: clamp(2.7rem, 6.1vw, 6rem); }
-  .relais__reseau { display: none; }
-  .barres { display: flex; align-items: flex-end; gap: 6px; }
-  .barres i { width: 13px; height: calc(16px + var(--i) * 14px); border-radius: 3px; background: currentColor; transform-origin: 50% 100%; }
-  .lieu { position: relative; background: var(--accent); color: var(--ebene); overflow: clip; min-height: 100svh; }
-  .lieu .bouton { background: var(--ebene); color: #fff; --signal-b: #fff; --texte-b: var(--ebene); }
-  .lieu__plan { position: absolute; inset: 0; }
-  .lieu__haut { position: absolute; inset: 82px var(--marge) auto; display: flex; gap: 1.6em; }
-  .lieu__nom { position: absolute; inset: 0 0 auto; height: 76svh; padding: 112px 0 0 calc(var(--marge) * 0.8); display: flex; flex-direction: column; align-items: flex-start; font-size: min(15.2vw, 30svh); line-height: 0.86; letter-spacing: -0.05em; --wd: 75; white-space: nowrap; }
-  .lieu__nom span { display: block; }
-  .lieu--droplet-drop .lieu__nom { font-size: min(18vw, 34svh); } .lieu--kunfox .lieu__nom { font-size: 37svh; } .lieu--parole .lieu__nom { font-size: min(18vw, 31svh); } .lieu--nexfleet .lieu__nom { font-size: min(17.5vw, 30svh); }
-  .lieu__texte { position: absolute; left: var(--marge); bottom: 40px; width: min(29vw, 24em); }
-  .lieu__media { position: absolute; right: 6vw; bottom: 2svh; height: 84svh; }
-  .lieu__media img { height: 100%; width: auto; max-width: 60vw; object-fit: contain; }
-  .lieu--kunfox .lieu__media { right: 9vw; bottom: 6svh; height: auto; width: min(34vw, 62svh); }
-  .lieu .kabi::before { inset: auto; left: 50%; top: 50%; width: 118%; background: radial-gradient(circle, rgb(243 238 230 / 0.95) 38%, transparent 70%); box-shadow: none; }
-  .lieu .kabi::after { content: ''; position: absolute; left: 10%; right: 6%; bottom: -1.5%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(21 17 14 / 0.5), transparent); z-index: -1; }
-  .effi { position: relative; height: 100svh; min-height: 620px; overflow: clip; background: var(--ebene); color: var(--ivoire); }
-  .effi__plan { position: absolute; inset: 0; }
-  .effi__liens { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .effi__liens path { fill: none; stroke: var(--c); stroke-width: 2.5; } .effi__liens circle { fill: none; stroke: var(--bleu-clair); stroke-width: 2; }
-  .effi__projets li { position: absolute; left: var(--x); top: var(--y); } .effi__projets li.dr { left: auto; right: calc(100% - var(--x)); }
-  .effi__projets a { display: flex; align-items: center; gap: 0.35em; min-height: 44px; color: var(--c); font-size: clamp(1.5rem, 2.7vw, 2.7rem); line-height: 1; --wd: 80; }
-  .effi__projets a::before { content: ''; width: 0.4em; height: 0.4em; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 0.18em var(--ebene), 0 0 0 0.24em var(--c); transition: box-shadow 0.5s var(--sortie); margin: 0 0.25em; } .effi__projets .dr a { flex-direction: row-reverse; }
-  .effi__projets a:hover::before { box-shadow: 0 0 0 0.4em var(--ebene), 0 0 0 0.48em var(--c); }
-  .effi__txt { position: absolute; left: var(--marge); bottom: 38px; width: min(27vw, 25em); font-size: 0.98rem; }
-  .effi .bouton { background: var(--ivoire); color: var(--ebene); }
-  .finale { position: relative; height: 100svh; min-height: 640px; background: var(--bleu); color: #fff; }
-  .finale__t { position: absolute; inset: 0 0 auto; height: 60svh; --wd: 75; font-size: min(17.6vw, 40svh); line-height: 0.8; letter-spacing: -0.05em; white-space: nowrap; }
-  .finale__t { display: flex; justify-content: center; align-items: flex-start; gap: 0.2em; padding-top: 96px; } .finale__t span { display: block; }
-  .finale__cadre { position: absolute; left: 50%; top: 59%; width: min(66vw, 88svh); aspect-ratio: 6 / 5; transform: translate(-50%, -50%); }
-  .finale__bas { position: absolute; inset: auto var(--marge) 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; }
-  .finale .bouton { background: #fff; color: var(--bleu); --signal-b: var(--ebene); } .finale .contour { background: none; color: #fff; }
-
-  /* ── Le voyage ── */
-  .js:not([data-niveau='0']) {
-    main { position: relative; }
-    .relais__fixe { display: none; }
-    .relais__reseau { display: flex; }
-
-    /* Un arrêt : --e 0→1 il arrive du fond, --s 0→1 il passe derrière nous. */
-    &.toile.titre-onde .heros__titre { opacity: 0; }
-    &.nkul-pret .heros__fixe img { opacity: 0; }
-    .avant__titre { left: var(--marge); top: 88px; }
-    .avant__src { left: var(--marge); right: var(--marge); bottom: 26px; text-shadow: 0 0 8px var(--ebene), 0 0 3px var(--ebene); }
-    .avant__p { bottom: 84px; max-width: 14ch; font-size: clamp(2.5rem, 5.7vw, 5.7rem); text-shadow: 0 0 60px rgb(21 17 14 / 0.9), 0 0 18px rgb(21 17 14 / 0.6); }
-    .avant__p.arret--g { left: 7vw; } .avant__p.arret--d { right: 7vw; }
-    .relais__t1 { left: var(--marge); top: 30svh; max-width: 8ch; }
-    .relais__t2 { left: var(--marge); top: 96px; max-width: min(21ch, 64vw); --wd: 80; }
-    .relais__reseau { left: var(--marge); bottom: 38px; flex-direction: column; gap: 10px; }
-    .relais__reseau .barres i { transform: scaleY(clamp(0.09, calc(1 - (var(--e) - (3 - var(--i)) * 0.18) * 3.2), 1)); }
-    .relais__txt { right: var(--marge); top: 104px; max-width: min(21em, 27vw); }
-    .lieu { position: absolute; inset: 0; min-height: 0; background: none; overflow: visible; }
-    &.toile .lieu__nom { opacity: 0; }
-    &:not(.toile) .lieu__nom { visibility: hidden; }
-    .lieu__media { display: none; } .lieu--kunfox .lieu__media { display: block; }
-    .lieu__kabi { --e: 0; --s: 0; opacity: calc(var(--e) * 5 - clamp(0, (var(--s) - 0.8) * 30, 6)); transform: translate(calc((1 - var(--e)) * -18vw + var(--s) * 92vw), calc((1 - var(--e)) * -8svh)) scale(calc(0.22 + var(--e) * 0.78 + var(--s) * 1.7)) rotate(calc(var(--s) * 9deg)); }
-    .lieu__kabi[data-etat='la'] .kabi { pointer-events: auto; }
-    .lieu__plan { --e: 0; --s: 0; } .lieu__plan[data-etat='la'] a { pointer-events: auto; }
-    .lieu__texte, .lieu__haut { opacity: calc(var(--e) - var(--s) * 1.6); transform: translate3d(calc(var(--s) * -8vw), calc((1 - var(--e)) * 40px), 0); }
-    .effi__plan { --e: 0; --s: 0; }
-    .effi__plan[data-etat='la'] a { pointer-events: auto; }
-    .effi__liens { opacity: calc(var(--e) * 6 - var(--s) * 7); }
-    .effi__liens path { stroke-dasharray: 1 1.1; stroke-dashoffset: calc(1 - clamp(0, var(--e) * 1.9 - var(--i) * 0.17, 1)); }
-    .effi__projets li { opacity: calc(clamp(0, (var(--e) * 1.9 - var(--i) * 0.17 - 0.6) * 4, 1) - var(--s) * 1.4); }
-    .effi__txt { opacity: calc(clamp(0, var(--e) * 3 - 1.6, 1) - var(--s) * 1.4); transform: translateY(calc((1 - var(--e)) * 40px)); }
-    .finale { color: #fff; } &.toile .finale__t { opacity: 0; } &:not(.toile) .finale__t { visibility: hidden; }
-    .fil { position: fixed; right: 12px; top: 50%; z-index: 40; display: grid; gap: 2px; transform: translateY(-50%); }
-    .fil a { position: relative; display: grid; place-items: center; width: 28px; height: 28px; }
-    .fil a::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; transition: transform 0.3s; }
-    .fil a:hover::before, .fil a:focus-visible::before { transform: scale(1.8); }
-    .fil span { position: absolute; right: 100%; padding: 4px 10px; border-radius: 99px; background: var(--ebene); color: var(--ivoire); font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-    .fil a:hover span, .fil a:focus-visible span { opacity: 1; }
-  }
-  @media (max-width: 47.99rem), (max-aspect-ratio: 85/100) {
-    .heros__titre { font-size: 27.5vw; }
-    .heros__l0 { top: 74px; font-size: 1.28em; left: 10px; }
-    .heros__l1 { bottom: 184px; right: 12px; }
-    .heros__cadre { width: 108vw; aspect-ratio: 1; top: 42%; }
-    .heros__fixe img { transform: scale(1.14); }
-    .heros__sous { right: auto; left: var(--marge); top: auto; bottom: 22px; width: calc(100% - 2 * var(--marge)); }
-    .heros__sous .chapo { font-size: 1.06rem; line-height: 1.35; }
-    .heros__indice { display: none; }
-    .lieu .lieu__nom { flex-direction: row; gap: 0.2em; font-size: min(calc(240vw / var(--long)), 32vw); }
-    .lieu__texte { width: auto; right: var(--marge); bottom: 26px; }
-    .lieu .lieu__media { right: 0; left: 0; top: 24svh; bottom: 236px; height: auto; width: auto; display: grid; place-items: center; }
-    .lieu .lieu__media img { max-height: 100%; max-width: 92vw; } .lieu .kabi { width: 74vw; }
-    .effi__nom { top: 78px; font-size: 47vw; } .effi__fixe { height: auto; width: 124vw; top: calc(21.5svh - 14vw); }
-    .effi__projets { position: absolute; left: var(--marge); right: var(--marge); bottom: 268px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-    .effi__projets li, .effi__projets li.dr { position: static; } .effi__projets .dr a { flex-direction: row; }
-    .effi__projets a { padding: 0 14px 0 8px; min-height: 40px; border-radius: 99px; background: var(--ebene); box-shadow: inset 0 0 0 1.5px var(--c); font-size: 1.15rem; } .effi__projets a::before { box-shadow: none; }
-    .effi__plan::before { content: ''; position: absolute; inset: 48% 0 0; background: linear-gradient(transparent, var(--ebene) 24%); opacity: calc(var(--e, 1) - var(--s, 0)); }
-    .effi__txt { width: auto; right: var(--marge); bottom: 20px; font-size: 0.92rem; line-height: 1.4; } .effi__txt .moyen { font-size: 1.7rem; } .effi__txt p { margin-top: 8px; } .effi__txt .bouton { margin-top: 12px; }
-    .finale__t { font-size: 27vw; flex-direction: column; justify-content: flex-start; align-items: center; gap: 0; padding-top: 84px; } .finale__cadre { width: 104vw; top: 51%; }
-    .finale__bas { flex-direction: column; align-items: flex-start; bottom: 28px; }
-    .js:not([data-niveau='0']) {
-      .avant__p { bottom: 74px; max-width: 15ch; font-size: 2.15rem; }
-      .avant::before { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(21 17 14 / 0.7)); opacity: 0; transition: opacity 0.4s; } .avant:has([data-etat='la'])::before { opacity: 1; } .avant__p.arret--d { right: auto; left: var(--marge); } .avant__p.arret--g { left: var(--marge); }
-      .avant__src { font-size: 11px; bottom: 20px; }
-      .relais__t1 { top: 84px; max-width: 9ch; } .relais__t2 { top: 84px; max-width: 11ch; } .relais__t { font-size: 2.6rem; }
-      .relais__reseau { left: auto; right: var(--marge); top: 88px; bottom: auto; align-items: flex-end; }
-      .relais__txt { top: auto; bottom: 22px; left: var(--marge); max-width: none; font-size: 1rem; line-height: 1.4; }
-      .fil { display: none; }
-      .lieu:not(.lieu--kunfox) .lieu__media { display: none; }
-      .lieu__kabi { transform: translateY(calc((1 - var(--e)) * -4svh - var(--s) * 90svh)) scale(calc(0.22 + var(--e) * 0.78 + var(--s) * 1.1)); }
-    }
-  }
-  /* Petit écran bas : le paragraphe attend la page du fondateur, et les projets restent sous son visage. */
-  @media (max-aspect-ratio: 85/100) and (max-height: 740px) { .js:not([data-niveau='0']) { .effi__txt p { display: none; } .effi__projets { bottom: 142px; gap: 6px; } .effi__plan::before { inset: 56% 0 0; } } }
-</style>

@@ -25,7 +25,7 @@ export async function creerPorte(toile: HTMLCanvasElement, dossier = '/porte') {
   const [fc, fl, fh, fo, dc, dl, da, photo] = await Promise.all([...['fond-calme', 'fond-lampe', 'fond-halo', 'fond-ombre', 'devant-calme', 'devant-lampe', 'devant-alpha'].map((n) => tex(`${dossier}/${v}-${n}.avif`)), tex(PHOTO.fichier, 'premultiply')]);
   const r = new WebGLRenderer({ canvas: toile, antialias: false, powerPreference: 'high-performance' });
 
-  const e = { px: 0, py: 0, lx: 0, ly: 0, t: 0, /** L'image fixe : cadre validé par le fondateur, sans parallaxe ni flamme qui vacille. Vaut l'agrandissement, 0 si la scène vit. */ fige: 0, /** Dans le voyage, le défilement conduit t ; la flamme garde sa propre horloge. */ conduit: false, h: 0, /** Hauteur prise par le texte en bas de l'écran, en px CSS (téléphone). */ texte: 0 };
+  const e = { px: 0, py: 0, lx: 0, ly: 0, t: 0, /** L'image fixe : cadre validé par le fondateur, sans parallaxe ni flamme qui vacille. Vaut l'agrandissement, 0 si la scène vit. */ fige: 0, /** Dans le voyage, la lampe éclaire déjà le mur quand on se retourne : avance de sa lumière sur lui, en secondes. */ avanceL: 0, /** Dans le voyage, le défilement conduit t ; la flamme garde sa propre horloge. */ conduit: false, h: 0, /** Hauteur prise par le texte en bas de l'écran, en px CSS (téléphone). */ texte: 0 };
   const m = new ShaderMaterial({ blending: NoBlending, depthTest: false, depthWrite: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `
 precision highp float;uniform sampler2D uFC,uFL,uFH,uFO,uDC,uDL,uAl,uP;uniform vec3 uA,uRMur,uRDev;uniform vec4 uEtal,uCadre,uMur,uDev,uLui;uniform vec2 uR,uL,uFl,uOmb,uFront;uniform float uSur,uGrain,uPhoto,uT,uVac,uBraise,uSouffle;
 ${HDR}${AGX}
@@ -64,7 +64,7 @@ void main(){vec2 s=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y);
   const onde = (t: number) => (Math.sin(t * 1.7) + Math.sin(t * 2.9 + 1.3) + Math.sin(t * 5.3 + 0.7) * 0.6) / 2.6;
   function image(dt: number) {
     if (dort) return; if (e.conduit) e.h += dt; else e.h = e.t += dt; if (e.fige) { e.lx = e.ly = 0; } else { e.lx += (e.px - e.lx) * (1 - Math.exp(-dt * 3)); e.ly += (e.py - e.ly) * (1 - Math.exp(-dt * 3)); }
-    const t = e.t, h = e.h, T = TEMPS, av = doux(part(t, T.avance)), le = doux(part(t, T.leve)), vit = e.fige ? 0 : 1;
+    const t = e.t, h = e.h, T = TEMPS, av = doux(part(t, T.avance)), le = doux(part(t + e.avanceL, T.leve)), vit = e.fige ? 0 : 1;
     // Chaque plan : agrandi autour du centre optique, puis décalé. Résultat : où tombe le cadre de référence.
     const de = e.fige ? 0 : descente * doux(part(t, T.descend)), plan = (z1: number, p: number) => { const z = e.fige || C.large * (1 + (z1 - 1) * av), n = p * C.bouge; return { z: z * k, x: x + k * (C.cx * (1 - z) - e.lx * n + C.dx + (e.fige ? 0 : C.glisse * av)), y: y + de + k * (C.cy * (1 - z) - e.ly * n * 0.4) }; };
     const a = plan(AVANCE.mur, PARALLAXE.mur), l = plan(AVANCE.lui, PARALLAXE.lui), d = plan(AVANCE.devant, PARALLAXE.devant), g = C.echelle * l.z;
@@ -73,7 +73,7 @@ void main(){vec2 s=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y);
     // La flamme vacille ; l'ombre lui répond, et glisse à sa place pendant que la lampe se lève.
     u.uVac.value = (0.75 + 0.25 * le) * (1 + vit * (0.035 * onde(h) + 0.02 * onde(h * 3.1 + 4) + 0.1 * Math.sin(Math.PI * le) * le));
     u.uOmb.value.set((1 - le) * 26 + vit * 5 * onde(h * 0.8 + 2), (1 - le) * -14 + vit * 3 * onde(h * 1.1 + 5)); u.uSouffle.value = vit * 3.4 * onde(h * 1.6 + 9);
-    u.uBraise.value = doux(part(t, T.braise)) * (0.5 + 0.5 * le) * (1 + vit * 0.1 * onde(h * 2.2)); const net = C.portee * 0.11; u.uFront.value.set(le ** 1.35 * (C.portee * 2.5 + net * 2), net); u.uPhoto.value = doux(part(t, T.lui));
+    u.uBraise.value = doux(part(t + e.avanceL, T.braise)) * (0.5 + 0.5 * le) * (1 + vit * 0.1 * onde(h * 2.2)); const net = C.portee * 0.11; u.uFront.value.set(le ** 1.35 * (C.portee * 2.5 + net * 2), net); u.uPhoto.value = doux(part(t, T.lui));
     const re = doux(part(t, T.retrait)), ret = (c: Vector3, [R, V, B]: number[]) => c.set(1 + (R - 1) * re, 1 + (V - 1) * re, 1 + (B - 1) * re); ret(u.uRMur.value, RETRAIT.mur); ret(u.uRDev.value, RETRAIT.devant);
     u.uT.value = e.fige ? 0 : h % 97; r.render(sc, cam);
   }
