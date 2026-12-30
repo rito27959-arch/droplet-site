@@ -117,7 +117,7 @@ void main(){vec2 u=gl_FragCoord.xy/uR;vec4 v=uProjInv*vec4(u*2.-1.,1.,1.);vec3 c
   c=max(c,0.)*uEtal.x;c+=texture2D(uV,u,1.).rgb*.055+texture2D(uV,u,3.).rgb*.055+texture2D(uV,u,5.).rgb*.045;
   vec2 f=u-.5;c*=1.-uEtal.w*(f.x*f.x*1.1+f.y*f.y);vec3 o=agx(c);float y=(o.r+o.g+o.b)/3.;o+=(hz(gl_FragCoord.xy+fract(uT)*61.)+hz(gl_FragCoord.xy+fract(uT)*37.+7.)-1.)*2.2*uGrain*(.35+2.6*y*(1.-y));
   // L'image de la porte, déjà étalonnée : une rotation pure, donc exacte pour tous ses pixels. Sa photo n'y est pas encore éclairée.
-  if(uPoK.x>0.){vec3 p=uPoM*(uRotM*cd);if(p.z>.05){vec2 w=uPoA.xy+p.xy/p.z*uPoA.zw,e=smoothstep(vec2(0.),vec2(.16,.05),w)*smoothstep(vec2(1.),vec2(.84,.95),w);float k=mix(e.x*e.y,1.,uPoK.y)*uPoK.x;if(k>0.){vec3 s=vec3(0.);for(int i=0;i<7;i++)s+=texture2D(uPo,clamp(w+m*(float(i)/6.-.5),.001,.999)).rgb;o=mix(o,s/7.,k);}}}
+  if(uPoK.x>0.){vec3 p=uPoM*(uRotM*cd);if(p.z>.05){vec2 w=uPoA.xy+p.xy/p.z*uPoA.zw,e=smoothstep(vec2(0.),vec2(.10),w)*smoothstep(vec2(1.),vec2(.90),w);float k=mix(e.x*step(-.4,w.y)*step(w.y,1.4),1.,uPoK.y)*uPoK.x;if(k>0.){vec3 s=vec3(0.);for(int i=0;i<7;i++)s+=texture2D(uPo,clamp(w+m*(float(i)/6.-.5),.001,.999)).rgb;o=mix(o,s/7.,k);}}}
   gl_FragColor=vec4(o*uNoir,1.);}`;
 
 /** Une image de nuit posée sur la véranda : projetée depuis sa caméra, ou en panorama. */

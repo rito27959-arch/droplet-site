@@ -165,7 +165,7 @@ void main(){float bV=flouV(uOV),bE=uPresOn>0.?flouV(uOE)*uFant:0.;`).replace('te
   const e = { px: 0, py: 0, lx: 0, ly: 0, /** Images fixes des pages : le lieu, sans ses titres. */ muet: false };
   /** La porte vue par son propre objectif : ouverture et décentrement de l'image validée, dans cette fenêtre. */
   const objPorte = () => { const C = CADRE[vue], F = vue === 'K' ? 2145 : 1990, k = Math.max(L / C.l, H / C.h), x = (L - C.l * k) * (vue === 'K' ? 0 : 0.5), y = vue === 'K' ? (H - C.h * k) * 0.4 : 0, f = F * k * C.large; return { tan: H / 2 / f, sx: ((x + k * (C.cx + C.dx)) / L) * 2 - 1, sy: 1 - (2 * (y + k * C.cy)) / H, fx: f / L, fy: f / H }; };
-  const pPorte = (s: number) => doux(part(s, 30.5, 32)) * (1 - doux(part(s, 38.7, 39.7)));
+  const pPorte = (s: number) => doux(part(s, 29.95, 31.25)) * (1 - doux(part(s, 39.25, 40.1)));
   const DE = R0[vue], but0 = V3(DE.cible).applyMatrix4(matN), ptE = new Vector3(), Pr = 1600 / 900;
   function viser(c: PerspectiveCamera, s: number, t: number, q: Pose) {
     courbe(s, q); const k = s - S.contact, wP = pPorte(s), libre = (1 - doux(part(s, 1.7, 2.4)) * (1 - doux(part(s, 7, 8.4)))) * (1 - wP);
