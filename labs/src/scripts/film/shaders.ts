@@ -39,7 +39,8 @@ precision highp float;uniform sampler2D uW,uBois,uRelief;uniform highp sampler2D
 ${HAS}
 const float YI=.112,YO=.137,RZ=.150,LO=.545;
 // Le contour réel de l'instrument : fente de 22 mm, ouïes de 34 mm de rayon. uFente l'écarte quand la caméra y passe.
-float trou(vec2 p){float w=.011+uFente,r=.034+uFente*.75;p.x=abs(p.x);return min(max(p.x-.40,abs(p.y)-w),length(p-vec2(.40,0.))-r);}
+float trou(vec2 p){float w=.011+uFente,r=.034+uFente*.75;p.x=abs(p.x);// L'angle entre l'ouïe et la fente est usé, donc rond.
+  float a=max(p.x-.40,abs(p.y)-w),b=length(p-vec2(.40,0.))-r,k=.020,h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 float n1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hz(i),hz(i+vec2(1.,0.)),f.x),mix(hz(i+vec2(0.,1.)),hz(i+vec2(1.,1.)),f.x),f.y);}
 // Une lampe du dehors, vue à travers les trous : part visible, avec une pénombre qui grandit avec la distance.
 float jour(vec3 q,vec3 l,float r){vec3 d=l-q;if(d.y<=.001)return 0.;float t=(YO-q.y)/d.y,t1=(YI-q.y)/d.y;float a=trou((q+d*t).xz),b=trou((q+d*max(t1,0.)).xz);float e=.0016+r*(YO-q.y);return smoothstep(e,-e,a)*smoothstep(e,-e,b);}
@@ -52,7 +53,7 @@ vec3 lumiere(vec3 q,vec3 n,vec3 rd,float gl){
   return c;}
 // Le message : une lueur qui court dans l'axe, et un front fin qui suit les fibres.
 vec3 message(vec3 q,vec3 n,float fil,float creux){if(uMsgF<=0.)return vec3(0.);vec3 d=uMsg-q;float l2=dot(d,d)+.0016;d/=sqrt(l2);float x=uMsg.x-q.x+.010*(fil-.5);
-  float f=exp(-x*x*9000.)+.5*exp(-pow(x-.030,2.)*7000.)+.25*exp(-pow(x-.062,2.)*5200.)+.10*exp(-max(x,0.)*11.)*step(0.,x);
+  float f=exp(-x*x*9000.)+.5*exp(-pow(x-.030,2.)*7000.)+.25*exp(-pow(x-.062,2.)*5200.)+.10*exp(-max(x,0.)*11.)*smoothstep(-.004,.03,x);
   return uMsgF*(vec3(.008,.115,.72)*(max(dot(n,d),0.)+.05)*.0075/l2+vec3(.03,.34,1.55)*f*(.25+1.3*fil*fil)*creux*.55);}
 vec3 matiere(vec3 q,float th,vec3 n0,vec3 tx,vec3 tt,vec3 rd,float t,vec2 u){float g=clamp(log2(t*uPix/.00054/sqrt(max(abs(dot(rd,n0)),.06))),0.,6.);
   vec3 a=textureLod(uBois,u,g).rgb,r=textureLod(uRelief,u,max(g-.4,0.)).rgb;a=pow(a,vec3(2.2));vec2 p=(r.rg-.5)/.9;
@@ -79,7 +80,7 @@ void main(){vec2 uv=gl_FragCoord.xy/uR;vec4 v=uProjInv*vec4(uv*2.-1.,1.,1.);vec3
     if(etat==2){// Paroi elliptique et fonds.
       vec3 s=vec3(0.,1./YI,1./RZ);vec2 O=o.yz*s.yz,D=rd.yz*s.yz;float A=dot(D,D),B=dot(O,D),C=dot(O,O)-1.,tt=(-B+sqrt(max(B*B-A*C,0.)))/max(A,1e-6),bt=0.;vec3 cc=vec3(0.);
       // Les bouts sont arrondis, comme les laisse l'herminette.
-      if(abs(o.x+rd.x*tt)>.40){cc.x=rd.x>0.?.40:-.40;s.x=1./.155;vec3 Q=(o-cc)*s,E=rd*s;float a3=dot(E,E),b3=dot(Q,E),c3=dot(Q,Q)-1.;tt=(-b3+sqrt(max(b3*b3-a3*c3,0.)))/a3;bt=1.;}
+      if(abs(o.x+rd.x*tt)>.4004){cc.x=rd.x>0.?.40:-.40;s.x=1./.155;vec3 Q=(o-cc)*s,E=rd*s;float a3=dot(E,E),b3=dot(Q,E),c3=dot(Q,Q)-1.;tt=(-b3+sqrt(max(b3*b3-a3*c3,0.)))/a3;bt=1.;}
       float ty=monte?(YI-.0015-o.y)/rd.y:-1.;vec3 pt=o+rd*ty;
       if(ty>0.&&ty<tt+.02&&trou(pt.xz)<0.){float b=(YO-pt.y)/rd.y;vec3 p=pt+rd*b;if(trou(p.xz)<0.)etat=0;else{o=pt;t+=ty;touche=b;}}
       else{vec3 q=o+rd*tt;vec3 n=normalize(-vec3(0.,q.y/(YI*YI),q.z/(RZ*RZ)));float th=atan(q.z/RZ,-q.y/YI);if(bt>.5)n=-normalize((q-cc)*s*s);float po=smoothstep(.35,.80,abs(n.x));col=vec3(0.);if(po<1.)col+=(1.-po)*matiere(q,th,n,vec3(1.,0.,0.),normalize(vec3(0.,-n.z,n.y)*-1.),rd,t+tt,vec2(q.x/1.1+.5,th/6.2831853));if(po>0.)col+=po*matiere(q,th,n,vec3(0.,0.,1.),vec3(0.,1.,0.),rd,t+tt,vec2(q.z*.9+.33,q.y*1.2+.4));t+=tt;dist=t*ck;}}
