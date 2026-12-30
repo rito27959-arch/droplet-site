@@ -29,7 +29,7 @@ const titre = founder.name ? (fr ? `${founder.name}, fondateur` : `${founder.nam
 <Base lang={lang} title={titre} description={f.description} jsonLd={jsonLd} image={{ url: photo, l: 960, h: 960 }}>
   <!-- La porte, telle qu'elle a été validée : l'image entière, jamais recadrée sur lui. -->
   <section class="lieu lieu--porte" data-lieu="porte" style="--course:230svh">
-    <div class="cadre"><picture><source media="(max-aspect-ratio: 85/100)" srcset="/porte/m-fixe.avif" width="780" height="1688" /><img src="/porte/k-fixe.avif" alt={`${fr ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`} width="1920" height="1080" fetchpriority="high" /></picture><canvas class="porte__toile" aria-hidden="true"></canvas>
+    <div class="cadre"><picture><source media="(max-aspect-ratio: 85/100)" srcset="/porte/m-fixe.avif" width="1365" height="2954" /><img src="/porte/k-fixe.avif" alt={`${fr ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`} width="1920" height="1080" fetchpriority="high" /></picture><canvas class="porte__toile" aria-hidden="true"></canvas>
       <div class="porte__txt"><h1 class="moyen">{founder.name ?? f.title}</h1><p>{d.roleTitle}<br />{site.city}, {fr ? 'Cameroun' : site.country}</p><p class="porte__statut">{d.mot.statut}</p></div></div>
   </section>
   <section class="section duo"><h2 class="grand">{f.bioTitle}</h2><div class="grid gap-7">{f.bio.map((p, i) => <p class:list={[i ? 'chapo' : 'moyen t']}>{p}</p>)}</div></section>

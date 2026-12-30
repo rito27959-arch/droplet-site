@@ -1,0 +1,5 @@
+// porte_fixe.mjs SORTIE.png [m|k] : l'image fixe de la porte, au cadre validé (sans parallaxe ni flamme qui vacille). Prend le module construit dans labs/dist.
+import { ouvrir, root } from './commun_vrai.mjs'; import fs from 'node:fs'; const [S, v = 'm'] = process.argv.slice(2), M = v === 'm';
+const f = fs.readdirSync(root + '/_astro').find((x) => x.endsWith('.js') && fs.readFileSync(`${root}/_astro/${x}`, 'utf8').includes('décor de la porte pas encore livré')), { pg, fin } = await ouvrir({ W: M ? 390 : 1920, H: M ? 844 : 1080, DPR: M ? 3.6 : 1, page: '/404' });
+const u = await pg.evaluate(async ([f, z]) => { const m = await import(/* @vite-ignore */ '/_astro/' + f), creer = Object.values(m).find((x) => typeof x === 'function' && x.toString().includes('fond-calme')), c = document.body.appendChild(document.createElement('canvas')); c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh'; const p = await creer(c); p.e.fige = z; p.taille(); p.pose(p.fin); return [c.width, c.height, c.toDataURL('image/png')]; }, [f, M ? 0.925 : 1]);
+console.log(u[0], u[1]); fs.writeFileSync(S, Buffer.from(u[2].split(',')[1], 'base64')); await fin();
