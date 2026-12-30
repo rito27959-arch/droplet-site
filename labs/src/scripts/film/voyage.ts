@@ -26,7 +26,8 @@ async function lancer() {
   piste.style.setProperty('--ecrans', String(ECRANS + 1));
   const avance = await frise(charge); let reel = 0, film: Awaited<ReturnType<typeof creerFilm>>;
   try { film = await creerFilm(toile, JSON.parse(toile.dataset.textes!), (p) => { reel = p; avance(p); }, html.lang); } catch (e) { console.warn('film indisponible', e); fixe(); return; }
-  void reel; avance(1); const perdu = (e: Event) => { e.preventDefault(); fixe(); }; toile.addEventListener('webglcontextlost', perdu); toileP.addEventListener('webglcontextlost', perdu);
+  void reel; avance(1); // La carte a manqué de mémoire : on recharge au niveau en dessous, à la même place. Au plus léger, la page fixe.
+  const perdu = (e: Event) => { e.preventDefault(); const bas = film.gamme.nom === 'haut' ? 'moyen' : film.gamme.nom === 'moyen' ? 'leger' : ''; if (!bas) { fixe(); return; } try { sessionStorage.setItem('gamme', bas); location.reload(); } catch { fixe(); } }; toile.addEventListener('webglcontextlost', perdu); toileP.addEventListener('webglcontextlost', perdu);
 
   // ── Le son : coupé tant qu'on ne le demande pas ──
   let ctx: AudioContext | null = null, bande: ReturnType<typeof creerBande> | null = null, actif = false;

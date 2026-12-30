@@ -3,7 +3,7 @@ import type { Vue } from './reglages';
 
 export type Gamme = { nom: 'haut' | 'moyen' | 'leger'; /** Part gardée des grandes images. */ image: number; ville: number; /** Définition, caméra posée : départ et plancher. */ repos: number; reposMin: number; /** Définition en mouvement : départ, plafond, plancher. */ vif: number; vifMax: number; vifMin: number };
 export function gamme(vue: Vue): Gamme {
-  const n = navigator as Navigator & { deviceMemory?: number }, d = devicePixelRatio || 1, l = Math.max(innerWidth, 1), h = Math.max(innerHeight, 1), force = new URLSearchParams(location.search).get('gamme');
+  const n = navigator as Navigator & { deviceMemory?: number }, d = devicePixelRatio || 1, l = Math.max(innerWidth, 1), h = Math.max(innerHeight, 1), force = new URLSearchParams(location.search).get('gamme') ?? (() => { try { return sessionStorage.getItem('gamme'); } catch { return null; } })();
   // Safari et Firefox ne disent pas leur mémoire : niveau du milieu. Chrome la dit, plafonnée à 8 Go.
   const nom: Gamme['nom'] = force === 'haut' || force === 'moyen' || force === 'leger' ? force : (n.deviceMemory ?? 6) >= 8 ? 'haut' : (n.deviceMemory ?? 6) >= 4 ? 'moyen' : 'leger';
   // Jamais plus de 4,8 millions de points : un Pixel 6 Pro entier, ou un écran d'ordinateur en 2880 × 1620.

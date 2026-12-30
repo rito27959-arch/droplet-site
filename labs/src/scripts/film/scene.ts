@@ -38,7 +38,7 @@ export async function creerFilm(toile: HTMLCanvasElement, textes: Textes, avance
   const charger = async (g: Groupe) => { if (g.etat) return; g.etat = 1; try { for (const m of g.l) await lire1(m); g.etat = 2; } catch (e) { g.etat = 0; throw e; } }, rendreG = (g: Groupe) => { if (g.etat !== 2) return; g.l.forEach((m) => { m.t.dispose(); m.t.version = 0; m.t.source.version = 0; }); g.etat = 0; }, dans = (x: number, l: number[][], j = 0) => l.some(([a, b]) => x >= a - j && x <= b + j);
   // La table et la véranda ne sont jamais ensemble sur la carte : dans le bois, rien du dehors ne se voit avant 5,3.
   const gT = groupe('table', [[-9, 3.45]], [[-9, S.bascule + 0.01]]), gB = groupe('bois', [[-9, 8.3]], [[0.5, 7.46]]), gV = groupe('veranda', [[3.8, 99]], [[5.2, 99]]), gC = groupe('ville', [[3.8, 26.8], [36.6, 99]], [[5.2, 26.3], [39, 99]]), gR = groupe('pres', [[8, 24]], [[12.4, 22.6]]);
-  const nT = (n: string) => ({ petit: /alpha/.test(n) && GA.nom !== 'haut' ? 0.6 : 0 });
+  const nT = (n: string) => ({ petit: /alpha/.test(n) && GA.nom !== 'haut' ? 0.6 : /^table-(soir|lampe)$/.test(n) && GA.nom === 'haut' && vue === 'M' ? 0.8 : 0 });
   // « soir » : ciel et porte dans une seule image, déjà dosés. « vac » : ce que change la seconde place de la flamme, en tout petit.
   const nomsT = ['tout-soir', 'tout-lampe', 'tout-vac', 'tout-alpha', 'table-soir', 'table-lampe', 'table-vac', 'table-alpha', 'table0-lampe', 'fin-lampe'], nomsV = ['ciel', 'maison', 'lampe', 'vac', 'alpha'], v0 = (n: string) => (/vac|table0|amp-|collines|relief/.test(n) ? vb : v);
   const T = Object.fromEntries(nomsT.map((n) => [n, gT(`/table/${v0(n)}-${n}.avif`, nT(n))])), villeT = gT(`/table/ville${xm}.avif`), haloT = gT(`/table/halo${xm}.avif`);

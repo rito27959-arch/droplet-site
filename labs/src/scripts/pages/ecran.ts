@@ -12,7 +12,7 @@ const coins = (n: string, L: number, H: number, ra: number, ay = 0.5) => { const
 export function ecrans() {
   document.querySelectorAll<HTMLElement>('[data-ecran]').forEach((z) => {
     const e = z.querySelector<HTMLElement>('.ecran'), cadre = z.querySelector<HTMLElement>('.cadre') ?? z; if (!e) return; const leve = z.dataset.ecran === 'leve' && anime(), ra0 = +e.dataset.ratio!; let L = 0, H = 0, de: number[][] = [], vers: number[][] = [], l = 0, h = 0;
-    const taille = () => { L = cadre.clientWidth; H = cadre.clientHeight; const v = z.dataset.vue ?? vue(); de = coins(e.dataset[v]!, L, H, v === 'm' ? 0.5 : 16 / 9, v === 'm' ? 1 : 0.5);
+    const taille = () => { L = cadre.clientWidth; H = cadre.clientHeight; const v = z.dataset.vue ?? vue(); de = coins(e.dataset[v]!, L, H, v === 'm' ? 0.5 : 16 / 9, v === 'm' ? 0.75 : 0.5);
       if (leve) { const haut = ra0 < 1, y0 = 84, bas = L < 700 ? 150 : 120; h = Math.min(H - y0 - bas, haut ? (Math.min(L * 0.8, 430)) / ra0 : (L - (L < 700 ? 28 : 160)) / ra0); l = h * ra0; const x = (L - l) / 2, y = haut || L >= 700 ? y0 + (H - y0 - bas - h) / 2 : H * 0.40 - h / 2; vers = [[x, y], [x + l, y], [x + l, y + h], [x, y + h]]; } else { l = Math.max(Math.hypot(de[1][0] - de[0][0], de[1][1] - de[0][1]), Math.hypot(de[2][0] - de[3][0], de[2][1] - de[3][1])); h = l / ra0; vers = de; }
       e.style.width = `${l}px`; e.style.height = `${h}px`; e.style.fontSize = `${l / 100}px`; };
     let p = -1; const placer = (n: number, joue: number) => { e.style.setProperty('--q', joue.toFixed(4)); if (n === p) return; p = n; z.style.setProperty('--p', n.toFixed(4)); e.style.transform = pose(l, h, de.map((a, i) => a.map((x, j) => x + (vers[i][j] - x) * n))); };
