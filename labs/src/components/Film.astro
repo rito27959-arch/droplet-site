@@ -1,0 +1,5 @@
+---
+interface Props { nom: string; ratio: string; label: string }
+const { nom, ratio, label } = Astro.props;
+---
+<video class="w-full rounded-2xl" controls muted playsinline preload="none" poster={`/media/${nom}.jpg`} src={`/media/${nom}.mp4`} aria-label={label} style={`aspect-ratio:${ratio}`}></video>

@@ -1,0 +1,2 @@
+import {ouvrir} from './commun.mjs';const {pg,fin}=await ouvrir({W:180,H:320,page:'/fr/essai-film',attend:()=>!!window.__f});
+console.log(await pg.evaluate(()=>{const p=document.querySelector('.f-piste'),c=p.offsetHeight-innerHeight,r=[];for(const [x,d] of [[1.1,3],[9.5,6],[11.2,4],[11.4,1],[14,3],[15,2],[11.5,3],[8,3],[0,5]]){scrollTo(0,c*x/15);let m=0;for(let i=0;i<60*d;i++){const [s,v]=__f.avancer(1/60);m=Math.max(m,s);if(i===60*d-1)r.push(`vers ${x}: ${s.toFixed(2)} (max ${m.toFixed(2)}, v ${v.toFixed(2)})`)}}return r.join('\n')}));await fin();

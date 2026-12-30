@@ -1,0 +1,6 @@
+---
+// Le lien vers la page suivante, dans la lumière de la lampe.
+interface Props { href: string; sur: string; nom: string }
+const { href, sur, nom } = Astro.props;
+---
+<a class="suivant" href={href}><span>{sur}</span><span class="t geant">{nom}</span></a>

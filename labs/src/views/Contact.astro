@@ -1,53 +1,37 @@
 ---
-import { Mail } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
+import Tete from '../components/Tete.astro';
 import { t, type Lang } from '../i18n';
-import { contact, social } from '../config';
-
+import { contact, founder, social } from '../config';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const c = t[lang].contact;
-type Key = keyof typeof contact;
-const address = (k: Key) => contact[k] ?? contact.general;
-const mailto = (k: Key) => {
-  const a = address(k);
-  return a ? `mailto:${a}?subject=${encodeURIComponent(c.subject[k] + ' | Droplet Labs')}` : null;
-};
-const hues = ['#22b4cb', '#8e7bff', '#2e8bff', '#12b68a'];
+const c = t[lang].contact, m = t[lang].mot; type Key = keyof typeof contact;
+const adresse = (k: Key) => contact[k] ?? contact.general ?? '', [avant, apres] = (contact.general ?? '@').split('@');
 ---
 <Base lang={lang} title={c.title} description={c.description}>
-  <PageHead title={c.headline} lead={c.lead}>
-    {contact.general && (
-      <a class="mt-12 inline-flex items-center gap-4 break-all text-[clamp(1.6rem,1rem+2.6vw,3.4rem)] tracking-[-0.035em] text-ice link" href={`mailto:${contact.general}`} data-reveal style="--d:450ms">
-        <Mail class="size-[0.8em] shrink-0" stroke-width={1.4} aria-hidden="true" />{contact.general}
-      </a>
-    )}
-  </PageHead>
-
-  <section class="wrap pb-28 md:pb-36">
-    <div class="grid gap-5 md:grid-cols-2">
-      {c.topics.map((topic, i) => {
-        const k = topic.key as Key;
-        const link = mailto(k);
-        return (
-          <article class="glass group relative isolate overflow-hidden rounded-[32px] p-8 md:p-10" data-reveal style={`--d:${(i % 2) * 120}ms`}>
-            <div class="glow -z-10 -right-20 -top-20 h-64 w-64 opacity-25 transition-opacity duration-700 group-hover:opacity-55" style={`background:${hues[i]}`}></div>
-            <h2 class="text-[clamp(1.6rem,1.2rem+1.2vw,2.3rem)] leading-tight tracking-[-0.03em]">{topic.title}</h2>
-            <p class="mt-4 max-w-[44ch] text-haze">{topic.text}</p>
-            {link ? <a class="btn btn-glass mt-8" href={link} data-magnet>{c.write}</a> : <p class="mt-8 text-haze">{c.noAddress}</p>}
-          </article>
-        );
-      })}
-    </div>
-
-    {social.length > 0 && (
-      <div class="mt-20" data-reveal>
-        <h2 class="text-[0.95rem] text-haze">{c.elsewhere}</h2>
-        <ul class="mt-4 flex flex-wrap gap-x-10 gap-y-2">
-          {social.map((s) => <li><a class="link text-[clamp(1.4rem,1.1rem+1vw,2rem)] tracking-[-0.02em]" href={s.url} rel="me noopener">{s.label}</a></li>)}
-        </ul>
-      </div>
-    )}
+  <Tete image="contact">
+    <h1 class="geant">{c.headline}</h1>
+    <p class="mt-6 flex items-center gap-4"><img class="size-14 rounded-full" src="/portrait/effi-rond.webp" alt={founder.name ? `${lang === 'fr' ? 'Portrait de' : 'Portrait of'} ${founder.name}` : t[lang].portraitAlt} width="288" height="288" /><span class="max-w-[28em]">{c.lead}</span></p>
+    {contact.general && <p class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3"><a class="moyen t lien" href={`mailto:${contact.general}`}>{avant}<wbr />@{apres}</a><button type="button" class="bouton contour" data-action="copier" data-texte={contact.general} data-fait={m.copieFait}><span data-dit>{m.copier}</span></button></p>}
+  </Tete>
+  <!-- Le site n'envoie rien : il prépare l'e-mail dans l'application du visiteur, et le dit. -->
+  <section class="section ecrire"><form id="mot">
+    <fieldset><legend>{c.sujet}</legend>{c.topics.map((x, i) => <label class="choix"><input type="radio" name="sujet" value={c.subject[x.key as Key]} data-a={adresse(x.key as Key)} checked={i === 0} /><span>{x.title}</span></label>)}</fieldset>
+    <label class="ligne"><span>{c.votre}</span><input type="text" name="mot" maxlength="80" required placeholder={c.exemple} autocomplete="off" enterkeyhint="done" /></label>
+    <button class="bouton">{c.write}</button>
+    <div id="pret" role="status" hidden><p class="moyen t">{c.pret}</p><p class="mt-3">{c.suite}</p><a class="bouton contour mt-5" id="rouvrir" href="#">{c.rouvrir}</a></div>
+  </form></section>
+  <section class="section section--bois"><ul class="lignes">{c.topics.map((x) => { const k = x.key as Key, a = adresse(k); return <li class="sujet"><h2 class="moyen">{x.title}</h2><p>{x.text}</p>{a ? <a class="bouton contour" href={`mailto:${a}?subject=${encodeURIComponent(c.subject[k] + ' | Droplet Labs')}`} aria-label={`${c.write} : ${x.title}`}>{c.write}</a> : <p>{c.noAddress}</p>}</li>; })}</ul>
+    {social.length > 0 && <div class="mt-20"><h2 class="petit">{c.elsewhere}</h2><ul class="mt-3">{social.map((s) => <li><a class="grand t lien" href={s.url} rel="me noopener">{s.label}</a></li>)}</ul></div>}
   </section>
 </Base>
+<style>
+  html:not(.js) .ecrire { display: none; } form { display: grid; gap: 26px; max-width: 780px; } fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; } legend, .ligne > span { font-weight: 650; margin-bottom: 10px; display: block; }
+  .choix input { position: absolute; opacity: 0; } .choix span { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px rgb(243 238 230 / 0.4); cursor: pointer; } .choix input:checked + span { background: var(--or); color: var(--ebene); box-shadow: none; font-weight: 650; } .choix input:focus-visible + span { outline: 3px solid var(--or); outline-offset: 3px; }
+  .ligne input { width: 100%; min-height: 62px; padding: 0 20px; border: 0; border-radius: 16px; background: #241a12; color: var(--ivoire); font: inherit; font-size: 1.2rem; box-shadow: inset 0 0 0 1.5px rgb(243 238 230 / 0.3); } .ligne input::placeholder { color: var(--gris); opacity: 1; } form > .bouton { justify-self: start; }
+  .sujet { display: grid; gap: 12px 30px; align-items: center; justify-items: start; } @media (min-width: 62rem) { .sujet { grid-template-columns: 4fr 5fr auto; } }
+</style>
+<script>
+  const f = document.getElementById('mot') as HTMLFormElement, pret = document.getElementById('pret')!, re = document.getElementById('rouvrir') as HTMLAnchorElement;
+  f.addEventListener('submit', (e) => { e.preventDefault(); const s = f.querySelector<HTMLInputElement>('[name=sujet]:checked')!, mot = (f.elements.namedItem('mot') as HTMLInputElement).value.trim(); if (!mot) return; const lien = `mailto:${s.dataset.a}?subject=${encodeURIComponent(s.value + ' | Droplet Labs')}&body=${encodeURIComponent(mot)}`; re.href = lien; pret.hidden = false; location.href = lien; });
+</script>

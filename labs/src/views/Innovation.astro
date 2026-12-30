@@ -1,37 +1,42 @@
 ---
-import { CodeXml, Brain, Network, FlaskConical } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
-import { t, type Lang } from '../i18n';
-
+import Tete from '../components/Tete.astro';
+import Suivant from '../components/Suivant.astro';
+import { t, href, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const n = t[lang].innovation;
-const icons = { code: CodeXml, brain: Brain, network: Network, flask: FlaskConical } as const;
-const hues = ['#22b4cb', '#8e7bff', '#2e8bff', '#12b68a'];
-const nowWord = lang === 'fr' ? 'Aujourd’hui' : 'Today';
-const aimWord = lang === 'fr' ? 'Objectif' : 'Aim';
+const n = t[lang].innovation, m = t[lang].mot, r = m.demoRelais, b = m.demoBlocs, h = t[lang].home;
 ---
 <Base lang={lang} title={n.title} description={n.description}>
-  <PageHead title={n.headline} lead={n.lead} />
-  <section class="wrap pb-28 md:pb-36">
-    <div class="grid gap-5 md:grid-cols-2">
-      {n.areas.map((a, i) => {
-        const Icon = icons[a.icon as keyof typeof icons];
-        const [, now] = a.now.split(/:\s/);
-        const [, aim] = a.aim.split(/:\s/);
-        return (
-          <article class="glass group relative isolate overflow-hidden rounded-[32px] p-8 md:p-12" data-reveal style={`--d:${(i % 2) * 120}ms`}>
-            <div class="glow -z-10 -right-24 -top-24 h-72 w-72 opacity-30 transition-opacity duration-700 group-hover:opacity-60" style={`background:${hues[i]}`}></div>
-            <Icon class="size-9" stroke-width={1.4} style={`color:${hues[i]}`} aria-hidden="true" />
-            <h2 class="mt-10 text-[clamp(1.8rem,1.3rem+1.6vw,2.8rem)] leading-[1.05] tracking-[-0.035em]">{a.title}</h2>
-            <dl class="mt-8 space-y-6">
-              <div><dt class="text-[0.88rem] text-haze">{nowWord}</dt><dd class="mt-1 max-w-[44ch] text-foam/85">{now ?? a.now}</dd></div>
-              <div><dt class="text-[0.88rem] text-haze">{aimWord}</dt><dd class="mt-1 max-w-[44ch]">{aim ?? a.aim}</dd></div>
-            </dl>
-          </article>
-        );
-      })}
-    </div>
+  <Tete image="bois"><h1 class="grand max-w-[14ch]">{n.headline}</h1><p class="chapo mt-6">{n.lead}</p></Tete>
+  <section class="section" id="jeu-relais" data-direct={r.direct} data-saute={r.saute} data-clair={r.clair} data-chiffre={r.chiffre}>
+    <h2 class="grand">{r.titre}</h2><p class="chapo mt-5">{r.texte}</p>
+    <div class="tels">{[0, 1, 2, 3].map((i) => <button type="button" class:list={['tel', i === 0 || i === 3 ? 'clair' : 'code']} aria-label={`${r.envoyer} ${i + 1}`}><span>{i === 0 || i === 3 ? r.clair : r.chiffre}</span></button>)}</div>
+    <div class="cmd"><button type="button" class="bouton" id="r-envoyer">{r.envoyer}</button><button type="button" class="bouton contour" id="r-reseau" role="switch" aria-checked="false">{r.reseau} : <b data-oui={r.actif} data-non={r.coupe}>{r.coupe}</b></button><p id="r-etat" role="status">{r.saute}</p></div>
   </section>
+  <section class="section section--bois" id="jeu-blocs" data-etats={JSON.stringify(b.etats)} data-mots={JSON.stringify([b.couper, b.reprendre, b.recommencer])}>
+    <h2 class="grand">{b.titre}</h2><p class="chapo mt-5">{b.texte}</p><div class="blocs" aria-hidden="true">{Array.from({ length: 96 }, (_, i) => <i class:list={[i < 58 && 'la']}></i>)}</div>
+    <div class="cmd"><button type="button" class="bouton" id="b-action">{b.reprendre}</button><p id="b-etat" role="status">{b.etats[1]}</p></div><p class="mt-6 gris">{m.schema}</p>
+  </section>
+  {n.areas.map((a) => <section class="section !py-[clamp(36px,5vw,80px)] duo"><h2 class="grand">{a.title}</h2><div class="grid gap-5"><p class="chapo monte">{a.now}</p><p class="chapo monte" style="color:var(--or)">{a.aim}</p></div></section>)}
+  <section class="section"><h2 class="grand">{h.philosophyTitle}</h2><div class="trois">{h.principles.map((x, i) => <article class="monte" style={`--r:${i * 90}ms`}><h3 class="moyen">{x.title}</h3><p class="mt-4 gris">{x.text}</p></article>)}</div></section>
+  <Suivant href={href(lang, '/products')} sur={h.ctaProducts} nom={t[lang].nav.products} />
 </Base>
+<style>
+  .tels { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 5vw, 90px); margin: 44px 0 30px; max-width: 1050px; } .tel { position: relative; aspect-ratio: 9 / 17; border: 0; border-radius: clamp(12px, 2vw, 26px); background: linear-gradient(#17120f, #0a0807); box-shadow: 0 0 0 2px rgb(243 238 230 / 0.28); display: grid; place-items: end center; padding: 0 6% 16%; color: #fff; transition: box-shadow 0.35s; }
+  .tel span { font-size: clamp(0.62rem, 1.3vw, 1.02rem); line-height: 1.2; padding: 0.5em 0.65em; border-radius: 0.8em; opacity: 0; translate: 0 8px; transition: opacity 0.3s, translate 0.3s; overflow-wrap: anywhere; } .tel:is(.clair, .code) { box-shadow: 0 0 0 2px var(--bleu-clair), 0 0 50px rgb(10 108 255 / 0.55); } .tel:is(.clair, .code) span { opacity: 1; translate: 0 0; } .clair span { background: var(--bleu); } .code span { background: #2b2521; font-family: var(--mono); }
+  .cmd { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; } .cmd p { flex: 1 1 16em; font-weight: 600; } html:not(.js) .cmd button { display: none; }
+  .blocs { display: grid; grid-template-columns: repeat(24, 1fr); gap: clamp(3px, 0.6vw, 8px); margin: 40px 0 28px; max-width: 1050px; } .blocs i { aspect-ratio: 1; border-radius: 22%; background: rgb(243 238 230 / 0.1); transition: background 0.2s; } .blocs i.la { background: #2e8bff; } @media (max-width: 47.99rem) { .blocs { grid-template-columns: repeat(16, 1fr); } }
+</style>
+<script>
+  const calme = !document.documentElement.classList.contains('anime'), j = document.getElementById('jeu-relais')!, d = j.dataset, tels = [...j.querySelectorAll<HTMLElement>('.tel')], etat = j.querySelector('#r-etat')!, inter = j.querySelector<HTMLButtonElement>('#r-reseau')!; let reseau = false, tour = 0;
+  const attendre = (ms: number) => new Promise((k) => setTimeout(k, calme ? 0 : ms)), dire = (i: number, clair: boolean) => { tels[i].classList.add(clair ? 'clair' : 'code'); tels[i].querySelector('span')!.textContent = clair ? d.clair! : d.chiffre!; };
+  // Le relais : le message saute d'un téléphone au suivant ; seuls le premier et le dernier peuvent le lire.
+  async function envoyer(de: number) { const moi = ++tour, but = de >= 2 ? 0 : 3, sens = but > de ? 1 : -1; tels.forEach((x) => x.classList.remove('clair', 'code')); etat.textContent = reseau ? d.direct! : d.saute!; dire(de, true); if (reseau) { await attendre(500); if (moi === tour) dire(but, true); return; } for (let i = de + sens; ; i += sens) { await attendre(650); if (moi !== tour) return; dire(i, i === but); if (i === but) return; } }
+  tels.forEach((x, i) => x.addEventListener('click', () => void envoyer(i))); j.querySelector('#r-envoyer')!.addEventListener('click', () => void envoyer(0));
+  inter.addEventListener('click', () => { reseau = !reseau; inter.setAttribute('aria-checked', String(reseau)); const b = inter.querySelector('b')!; b.textContent = reseau ? b.dataset.oui! : b.dataset.non!; void envoyer(0); });
+  // Les blocs : on coupe, rien de ce qui est arrivé n'est perdu ; on reprend au même endroit.
+  const z = document.getElementById('jeu-blocs')!, blocs = [...z.querySelectorAll('.blocs i')], bt = z.querySelector<HTMLButtonElement>('#b-action')!, be = z.querySelector('#b-etat')!, et = JSON.parse(z.dataset.etats!), mo = JSON.parse(z.dataset.mots!); let n = 58, h = 0;
+  const dessiner = () => blocs.forEach((x, i) => x.classList.toggle('la', i < n)), arreter = (k: number) => { clearInterval(h); h = 0; be.textContent = et[k]; bt.textContent = mo[k]; };
+  bt.addEventListener('click', () => { if (h) { arreter(1); return; } if (n >= blocs.length) n = 0; be.textContent = et[0]; bt.textContent = mo[0]; h = window.setInterval(() => { n++; dessiner(); if (n >= blocs.length) arreter(2); }, 60); });
+</script>

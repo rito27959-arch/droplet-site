@@ -1,20 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import MeshCanvas from '../components/MeshCanvas.astro';
+import Tete from '../components/Tete.astro';
 import { t, href, type Lang } from '../i18n';
-
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const n = t[lang].notFound;
+const n = t[lang].notFound, m = t[lang].mot;
 ---
-<Base lang={lang} title={n.title} description={n.description}>
-  <section class="relative isolate flex min-h-[90svh] items-center overflow-hidden">
-    <div class="absolute inset-0 -z-10 bg-[radial-gradient(90%_70%_at_50%_0%,var(--color-deep)_0%,var(--color-abyss)_70%)]"></div>
-    <MeshCanvas />
-    <div class="wrap relative">
-      <h1 class="max-w-[14ch] text-mega font-[500]">{n.headline}</h1>
-      <p class="mt-8 text-lead text-haze">{n.text}</p>
-      <a class="btn btn-light mt-10" href={href(lang, '/')}>{n.back}</a>
-    </div>
-  </section>
+<Base lang={lang} title={n.title} description={n.description} absente>
+  <Tete image="lampe"><h1 class="geant">{m.perdu.map((l) => <>{l} </>)}</h1><p class="chapo mt-6">{n.headline} {n.text}</p><a class="bouton mt-6 self-start" href={href(lang, '/')}>{n.back}</a>
+    {/* Une seule page 404 est servie pour les deux langues. */}
+    <p class="mt-6" lang="fr">{t.fr.mot.perdu.join(' ')} {t.fr.notFound.headline} <a class="lien" href="/fr">{t.fr.notFound.back}</a></p></Tete>
 </Base>

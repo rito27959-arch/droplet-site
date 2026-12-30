@@ -1,178 +1,68 @@
 ---
 import '../styles/global.css';
-import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Liquide from '../components/Liquide.astro';
+import police from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
 import { cleanPath, t, switchHref, type Lang } from '../i18n';
 import { founder, site } from '../config';
 
 interface Props {
-  lang: Lang;
-  title: string;
-  description: string;
+  lang: Lang; title: string; description: string;
   /** Extra JSON-LD, only for facts that can be checked. */
   jsonLd?: Record<string, unknown>;
-  /** The home page: the drop splits into the five projects. */
-  accueil?: boolean;
-  /** The colour of the drop on this page (#rrggbb). */
-  goutte?: string;
+  /** L'accueil porte le voyage : son propre en-tête de contrôle, et le son. */
+  voyage?: boolean;
+  /** Image de partage propre à la page (adresse complète, largeur, hauteur). */
+  image?: { url: string; l: number; h: number };
+  /** Page absente : ni canonique, ni indexation. */
+  absente?: boolean;
 }
-const { lang, title, description, jsonLd, accueil = false, goutte } = Astro.props;
-const d = t[lang];
-const path = cleanPath(Astro.url.pathname);
-const canonical = new URL(path, Astro.site).href;
-const other = new URL(switchHref(lang, path), Astro.site).href;
-const enUrl = lang === 'en' ? canonical : other;
-const frUrl = lang === 'fr' ? canonical : other;
-const og = new URL('/og.png', Astro.site).href;
+const { lang, title, description, jsonLd, voyage = false, image, absente = false } = Astro.props;
+const d = t[lang], path = cleanPath(Astro.url.pathname);
+const canonical = new URL(path, Astro.site).href, other = new URL(switchHref(lang, path), Astro.site).href;
+const enUrl = lang === 'en' ? canonical : other, frUrl = lang === 'fr' ? canonical : other;
+const og = image ?? { url: new URL('/og.jpg', Astro.site).href, l: 1200, h: 630 };
 const fullTitle = path === '/' || path === '/fr' ? title : `${title} | ${site.name}`;
-
-const website = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: site.name,
-  url: new URL('/', Astro.site).href,
-  inLanguage: lang,
-  ...(founder.name ? { author: { '@type': 'Person', name: founder.name, jobTitle: d.roleTitle } } : {}),
-};
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: new URL('/', Astro.site).href, inLanguage: lang, ...(founder.name ? { author: { '@type': 'Person', name: founder.name, jobTitle: d.roleTitle } } : {}) };
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} class:list={[voyage && 'film']}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="en" href={enUrl} />
-    <link rel="alternate" hreflang="fr" href={frUrl} />
-    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    {absente ? <meta name="robots" content="noindex" /> : <><link rel="canonical" href={canonical} /><link rel="alternate" hreflang="en" href={enUrl} /><link rel="alternate" hreflang="fr" href={frUrl} /><link rel="alternate" hreflang="x-default" href={enUrl} /></>}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#000000" />
-
+    <meta name="theme-color" content="#0d0a08" />
+    <link rel="preload" href={police} as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={og} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image" content={og.url} />
+    <meta property="og:image:width" content={String(og.l)} />
+    <meta property="og:image:height" content={String(og.h)} />
     <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'fr_FR'} />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content={og.l > og.h ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={og} />
-
+    <meta name="twitter:image" content={og.url} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd ? [website, jsonLd] : website)} />
     <script is:inline>
-      // Dark by default. Light only if this visitor chose it (kept in this browser only),
-      // applied before the first paint, and again after every page change.
-      (function () {
-        var apply = function () {
-          var t = null;
-          try { t = localStorage.getItem('theme'); } catch (e) {}
-          var el = document.documentElement;
-          if (t === 'light') el.dataset.theme = 'light'; else delete el.dataset.theme;
-          var m = document.querySelector('meta[name="theme-color"]');
-          if (m) m.setAttribute('content', t === 'light' ? '#eef5f7' : '#000000');
-        };
-        document.documentElement.classList.add('js');
-        apply();
-        document.addEventListener('astro:after-swap', function () { document.documentElement.classList.add('js'); apply(); });
-        window.__applyTheme = apply;
-      })();
+      // « anime » : le visiteur accepte le mouvement. Son réglage d'abord, puis celui de son appareil.
+      (function () { var h = document.documentElement, c = null; h.classList.add('js'); try { c = localStorage.getItem('mouvement'); } catch (e) {} if (c ? c !== 'non' : !matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('anime'); })();
     </script>
-    <ClientRouter fallback="swap" />
+    <slot name="tete" />
   </head>
-  <body class="min-h-dvh flex flex-col overflow-x-clip">
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn btn-light">{d.skip}</a>
-    <div id="progress" aria-hidden="true"></div>
-    <Liquide />
-    <Header lang={lang} />
-    <main id="main" class="flex-1" data-accueil={accueil ? 'oui' : 'non'} data-goutte={goutte}>
-      <slot />
-    </main>
+  <body>
+    <a href="#main" class="bouton sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60]">{d.skip}</a>
+    <Header lang={lang} son={voyage} />
+    <main id="main"><slot /></main>
     <Footer lang={lang} />
-
-    <script>
-      // ── Motion for every page ────────────────────────────────────────
-      // Reveals, the lit manifesto, videos that play only when seen, and
-      // buttons that lean towards the pointer. Re-run after each page swap.
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let cleanups: (() => void)[] = [];
-
-      function init() {
-        cleanups.forEach((f) => f());
-        cleanups = [];
-        document.documentElement.classList.add('js');
-
-        // Reveal once, when 15% of the element is visible.
-        const io = new IntersectionObserver(
-          (entries) => entries.forEach((e) => {
-            if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-          }),
-          { threshold: 0.15, rootMargin: '0px 0px -5% 0px' },
-        );
-        document.querySelectorAll('[data-reveal],[data-lift],[data-rise]').forEach((el) => io.observe(el));
-        cleanups.push(() => io.disconnect());
-
-        // Videos: play when on screen, pause when not (battery, data).
-        const vids = new IntersectionObserver(
-          (entries) => entries.forEach((e) => {
-            const v = e.target as HTMLVideoElement;
-            if (e.isIntersecting && !calm) v.play().catch(() => {}); else v.pause();
-          }),
-          { threshold: 0.35 },
-        );
-        document.querySelectorAll('video[data-auto]').forEach((v) => vids.observe(v));
-        cleanups.push(() => vids.disconnect());
-
-        // The manifesto: each word lights up as it crosses 65% of the screen.
-        const lit = document.querySelectorAll<HTMLElement>('.lit-words .w');
-        if (lit.length && !calm) {
-          let raf = 0;
-          const tick = () => {
-            raf = 0;
-            const line = innerHeight * 0.68;
-            lit.forEach((w) => w.classList.toggle('on', w.getBoundingClientRect().top < line));
-          };
-          const onScroll = () => { if (!raf) raf = requestAnimationFrame(tick); };
-          addEventListener('scroll', onScroll, { passive: true });
-          tick();
-          cleanups.push(() => removeEventListener('scroll', onScroll));
-        }
-
-        // Buttons lean a few pixels towards the pointer (fine pointers only).
-        if (!calm && matchMedia('(pointer: fine)').matches) {
-          document.querySelectorAll<HTMLElement>('[data-magnet]').forEach((b) => {
-            const move = (e: PointerEvent) => {
-              const r = b.getBoundingClientRect();
-              const x = (e.clientX - r.left - r.width / 2) * 0.18;
-              const y = (e.clientY - r.top - r.height / 2) * 0.28;
-              b.style.transform = `translate(${x}px, ${y}px)`;
-            };
-            const leave = () => { b.style.transform = ''; };
-            b.addEventListener('pointermove', move);
-            b.addEventListener('pointerleave', leave);
-            cleanups.push(() => { b.removeEventListener('pointermove', move); b.removeEventListener('pointerleave', leave); });
-          });
-        }
-      }
-      // Header: hide when scrolling down past the hero, show when scrolling up.
-      // Progress: the hairline grows with the page.
-      let lastY = scrollY;
-      addEventListener('scroll', () => {
-        const y = scrollY, header = document.querySelector('header');
-        if (header) header.dataset.hidden = String(y > 400 && y > lastY && !calm);
-        lastY = y;
-        const max = document.documentElement.scrollHeight - innerHeight;
-        document.getElementById('progress')?.style.setProperty('--p', String(max > 0 ? y / max : 0));
-      }, { passive: true });
-      document.addEventListener('astro:page-load', init);
-    </script>
+    <script>import '../scripts/site';</script>
   </body>
 </html>

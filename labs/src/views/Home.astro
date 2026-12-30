@@ -1,293 +1,61 @@
 ---
+// L'accueil est le voyage : un seul plan, de la table aux collines. Tous les textes sont dans la page, dans l'ordre ; le film ne fait que les montrer.
 import Base from '../layouts/Base.astro';
-import Story from '../components/Story.astro';
-import Rise from '../components/Rise.astro';
-import Portrait from '../components/Portrait.astro';
+import '../styles/porte.css';
+import '../styles/film.css';
+import { Image } from 'astro:assets';
+import kabi from '../assets/media/kabi.png';
 import { products } from '../products';
-import { t, href, type Lang } from '../i18n';
-import { site, contact, founder } from '../config';
-
+import { t, href, sources, type Lang } from '../i18n';
+import { founder } from '../config';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const d = t[lang];
-const h = d.home;
-const country = lang === 'fr' ? 'Cameroun' : site.country;
+const d = t[lang], h = d.home, m = d.mot, fr = lang === 'fr', p = (s: string) => products.find((x) => x.slug === s)!;
+const coupe = (s: string) => { const i = s.indexOf('. '); return i > 0 ? [s.slice(0, i + 1), s.slice(i + 2)] : [s]; }, textes = { titre: m.lignes, ici: coupe(m.ici), puis: [m.puis] };
+// L'ordre du trajet dans la véranda, et l'instant du film où chacun se lit.
+const projets: [string, string, string][] = [['droplet-messenger', '17.55,18.75', 'messenger'], ['droplet-drop', '20.1,21.35', 'drop'], ['nexfleet', '23.1,24.4', 'nexfleet'], ['kunfox', '26.6,27.95', 'kunfox'], ['parole', '28.9,30', 'parole']];
+const image = (n: string) => ({ m: `/fixe/m-${n}.avif`, k: `/fixe/k-${n}.avif` });
 ---
-<Base lang={lang} title={h.title} description={h.description} accueil>
-  <!-- ── Hero: one drop of liquid, the name seen through it ───────────
-       The giant « Droplet Labs » is drawn by the WebGL scene behind the
-       page (scripts/liquide.ts), bent and split into colours by the drop.
-       Without WebGL, the same words are set in HTML.                  -->
-  <section class="relative flex min-h-[100svh] flex-col justify-between overflow-hidden" data-scene="heros">
-    <div class="wrap flex items-start justify-between pt-28 text-[0.85rem] text-haze md:pt-32">
-      <p data-reveal class="flex items-center gap-2.5">
-        <span class="relative flex size-2"><span class="absolute inset-0 animate-ping rounded-full bg-ice/60 motion-reduce:animate-none"></span><span class="relative size-2 rounded-full bg-ice"></span></span>
-        {site.city}, {country}
-      </p>
-      <p data-reveal style="--d:120ms" class="text-right tabular-nums">{site.coordinates.lat}<br />{site.coordinates.lon}</p>
-    </div>
+<Base lang={lang} title={h.title} description={h.description} voyage>
+  <Fragment slot="tete"><link rel="preload" href="/table/charge-k.avif" as="image" type="image/avif" media="(min-aspect-ratio: 85/100)" fetchpriority="high" /><link rel="preload" href="/table/charge-m.avif" as="image" type="image/avif" media="(max-aspect-ratio: 85/100)" fetchpriority="high" /></Fragment>
+  <div class="f-piste"><div class="f-scene">
+    <canvas id="film" data-textes={JSON.stringify(textes)} aria-hidden="true"></canvas><canvas id="toile-porte" class="porte__toile" aria-hidden="true"></canvas>
+    <div id="charge" aria-hidden="true"><div class="grav grav--k"><u class="tris"></u></div><div class="grav grav--m"><u class="tris"></u></div><b class="lueur"></b><b class="feu"></b></div>
 
-    <p class="marque-secours" aria-hidden="true">Droplet<br />Labs</p>
+    <section class="f-t f-ouv" data-s="-0.6,1.25">
+      <picture class="f-img"><source media="(max-aspect-ratio: 85/100)" srcset="/table/fixe-m.avif" /><img src="/table/fixe-k.avif" alt={m.table.alt} width="1600" height="900" loading="lazy" /></picture>
+      <h1 class="geant">{m.lignes.join(' ')}</h1>
+      <div class="f-bas"><p class="f-sous">{m.sous}</p><p class="f-statut">{m.statut}</p><button type="button" class="bouton" id="lire" aria-pressed="false" data-lire={fr ? 'Lire le film' : 'Play the film'} data-pause="Pause"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="va" d="M7 4.5v15l12.5-7.5z" /><path class="pa" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z" /></svg><span>{fr ? 'Lire le film' : 'Play the film'}</span></button></div>
+    </section>
 
-    <div class="wrap mt-[40svh] grid gap-8 pb-12 md:mt-0 md:grid-cols-12 md:items-end md:pb-16">
-      <div class="md:col-span-6">
-        <Rise as="h1" text={h.headline} class="max-w-[16ch] text-[clamp(2rem,1.2rem+2.6vw,3.6rem)] leading-[1.02] tracking-[-0.035em] font-[600]" />
-      </div>
-      <div class="md:col-span-5 md:col-start-8">
-        <p class="max-w-[44ch] text-haze" data-reveal style="--d:400ms">{h.lead}</p>
-        <p class="mt-4 max-w-[44ch] text-[0.85rem] text-haze/70" data-reveal style="--d:480ms">{d.status}</p>
-        <div class="mt-7 flex flex-wrap gap-3" data-reveal style="--d:550ms">
-          <a class="btn btn-light" href="#projets" data-magnet>{h.ctaProducts}</a>
-          <a class="btn btn-glass" href={href(lang, '/founder')} data-magnet>{h.ctaFounder}</a>
-        </div>
-      </div>
-    </div>
-    <span class="defile" aria-hidden="true"></span>
-  </section>
+    <h2 class="sr-only">{m.avantTitre}</h2>
+    {m.avant.map((x, i) => <section class="f-t f-phrase" data-s={['4.1,4.36', '4.72,4.955', '5.17,5.4'][i]}><p class="t">{x}</p>{i === 2 && <p class="f-src">{m.sources}{fr ? ' :' : ':'} {sources.map((s, j) => <><a class="underline underline-offset-4" href={s.url} rel="noopener">{s.nom.split(',')[0]}</a>{j < sources.length - 1 ? ', ' : ''}</>)}</p>}</section>)}
 
-  <!-- ── Manifesto: words light up as you read ─────────────────────── -->
-  <section class="wrap py-28 md:py-44" data-scene="manifeste">
-    <p class="lit-words max-w-[24ch] text-[clamp(1.9rem,1.1rem+3.4vw,4.4rem)] leading-[1.08] tracking-[-0.035em] font-[480]">
-      {h.manifesto.split(' ').map((w) => <><span class="w">{w}</span>{' '}</>)}
-    </p>
-  </section>
+    <section class="f-t f-dit"><picture class="f-img"><source media="(max-aspect-ratio: 85/100)" srcset="/voyage/m-veranda-soir.avif" /><img src="/voyage/k-veranda-soir.avif" alt="" width="1714" height="964" loading="lazy" /></picture><p class="t grand">{m.ici}</p></section>
+    <section class="f-t f-dit"><picture class="f-img"><source media="(max-aspect-ratio: 85/100)" srcset="/voyage/m-veranda-nuit.avif" /><img src="/voyage/k-veranda-nuit.avif" alt="" width="1714" height="964" loading="lazy" /></picture><h2 class="grand">{m.puis}</h2></section>
 
-  <!-- ── The story, pinned to the screen as you scroll ─────────────── -->
-  <div data-scene="histoire"><Story lang={lang} /></div>
+    <section class="f-t f-carte f-relais" data-s="16.5,17.42"><h2 class="moyen">{m.relais}</h2><p>{m.relaisTexte}</p></section>
+    <h2 class="sr-only">{m.projets}</h2>
+    {projets.map(([slug, s, img], i) => { const x = p(slug); return (
+      <article class="f-t f-carte" data-s={s} style={`--accent:${x.accent}`}>
+        <picture class="f-img"><source media="(max-aspect-ratio: 85/100)" srcset={image(img).m} /><img src={image(img).k} alt="" width="1600" height="900" loading="lazy" /></picture>
+        <div><p class="mono f-num"><span>{String(i + 1).padStart(2, '0')} / 05</span><span>{x.stage[lang]}</span></p><h3 class="f-nom">{x.name}</h3><p>{x.line[lang]}</p><a class="bouton" href={href(lang, `/products/${slug}`)} aria-label={`${m.ouvrir} : ${x.name}`}>{m.ouvrir}</a></div>
+      </article>); })}
 
-  <!-- ── The projects: five drops, one per project ─────────────────────
-       The section is pinned while it scrolls; the drop of the project being
-       read grows and lights up in its brand colour, the others orbit it. -->
-  <section id="projets" aria-labelledby="projects-title" class="specimens relative" data-scene="specimens" data-actif="0" style={`--n:${products.length}`}>
-    <div class="specimens__scene">
-      <div class="wrap grid h-full items-center gap-10 md:grid-cols-12">
-        <div class="md:col-span-5">
-          <p class="text-[0.85rem] text-haze" data-reveal>{h.productsLead}</p>
-          <h2 id="projects-title" class="mt-4 text-[clamp(2.2rem,1.4rem+2.6vw,4rem)] leading-[0.95] tracking-[-0.04em] font-[650]" data-reveal>{h.productsTitle}</h2>
-          <ol class="specimens__noms mt-10">
-            {products.map((p, i) => (
-              <li style={`--accent:${p.accent}`}>
-                <a href={href(lang, `/products/${p.slug}`)} data-aller-specimen={i} class="specimens__nom">
-                  <span class="specimens__point" aria-hidden="true"></span>{p.name}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div class="specimens__fiches md:col-span-4 md:col-start-9">
-          {products.map((p, i) => (
-            <article class="specimens__fiche" data-specimen={i} data-accent={p.accent} style={`--accent:${p.accent}`}>
-              <p class="text-[0.85rem] text-haze">{p.stage[lang]}</p>
-              <h3 class="mt-3 text-[clamp(1.8rem,1.3rem+1.6vw,2.8rem)] leading-[1] tracking-[-0.035em] font-[650] display">{p.name}</h3>
-              <p class="mt-4 text-haze">{p.line[lang]}</p>
-              <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <a class="btn btn-glass" href={href(lang, `/products/${p.slug}`)}>{h.discover} {p.name}</a>
-                {p.website && <a class="link text-[0.92rem] text-haze hover:text-foam" href={p.website} rel="noopener">{new URL(p.website).host}</a>}
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
+    <section class="f-t f-effi joue" data-s="34,38">
+      <picture class="f-img"><source media="(max-aspect-ratio: 85/100)" srcset="/porte/m-fixe.avif" /><img class="porte__fixe" src="/porte/k-fixe.avif" alt={`${fr ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`} width="1920" height="1080" loading="lazy" /></picture>
+      <div class="porte__txt"><h2 class="moyen">{m.fondateur}</h2><p>{founder.name && <>{founder.name}<br /></>}{d.roleTitle}</p><a class="bouton" href={href(lang, '/founder')}>{h.founderLink}</a><p class="porte__statut">{m.statut}</p></div>
+    </section>
 
-  <!-- ── Real numbers ──────────────────────────────────────────────── -->
-  <section class="border-t border-foam/[0.08] bg-trench/70" data-scene="chiffres">
-    <div class="wrap py-24 md:py-32">
-      <Rise text={h.statsTitle} class="text-title max-w-[14ch]" />
-      <dl class="mt-16 grid gap-px overflow-hidden rounded-[28px] bg-foam/[0.08] sm:grid-cols-2 lg:grid-cols-4">
-        {h.stats.map((s, i) => (
-          <div class="bg-abyss/90 p-8 md:p-10" data-reveal style={`--d:${i * 90}ms`}>
-            <dt class="sr-only">{s.label}</dt>
-            <dd>
-              <span class="block text-[clamp(3.2rem,2rem+3vw,5rem)] leading-none tracking-[-0.05em] font-[500] tabular-nums" data-count={s.value} data-suffix={s.suffix}>{s.value}{s.suffix}</span>
-              <span class="mt-5 block max-w-[24ch] text-[0.95rem] text-haze">{s.label}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p class="mt-6 text-[0.85rem] text-haze/70">{h.statsNote}</p>
-    </div>
-  </section>
-
-  <!-- ── The founder ───────────────────────────────────────────────── -->
-  <section class="relative isolate overflow-hidden border-t border-foam/[0.08]">
-    <div class="glow -z-10 left-[5%] top-[20%] h-[34rem] w-[34rem] bg-current/30"></div>
-    <div class="wrap grid gap-14 py-24 md:grid-cols-12 md:items-center md:gap-10 md:py-36">
-      <div class="md:col-span-5" data-lift>
-        <div class="relative">
-          <Portrait lang={lang} sizes="(min-width: 48rem) 40vw, 100vw" class="!rounded-[40px]" />
-          <div class="pointer-events-none absolute inset-0 rounded-[40px] ring-1 ring-inset ring-foam/15"></div>
-          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 rounded-b-[40px] bg-gradient-to-t from-abyss/80 to-transparent"></div>
-          <p class="absolute bottom-6 left-6 right-6 text-[0.95rem]">{founder.name ?? d.TheFounder}<span class="block text-haze">{d.roleTitle}</span></p>
-        </div>
-      </div>
-      <div class="md:col-span-6 md:col-start-7">
-        <Rise text={h.founderTitle} class="text-title" />
-        <p class="mt-8 max-w-[42ch] text-[clamp(1.25rem,1.05rem+0.8vw,1.75rem)] leading-[1.4] tracking-[-0.015em]" data-reveal>{h.founderText}</p>
-
-        <h3 class="mt-14 text-[0.95rem] text-haze" data-reveal>{h.timelineTitle}</h3>
-        <ol class="relative mt-6 border-l border-foam/15 pl-7">
-          {h.timeline.map((e, i) => (
-            <li class="relative pb-6 last:pb-0" data-reveal style={`--d:${i * 80}ms`}>
-              <span class:list={['absolute -left-[calc(1.75rem+5px)] top-[0.45rem] size-[9px] rounded-full', i === h.timeline.length - 1 ? 'bg-ice shadow-[0_0_16px_#8eeaf5]' : 'bg-foam/40']}></span>
-              <p class="text-[0.9rem] text-haze">{e.when}</p>
-              <p>{e.what}</p>
-            </li>
-          ))}
-        </ol>
-        <a class="btn btn-light mt-12" href={href(lang, '/founder')} data-magnet>{h.founderLink}</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Vision and contact ────────────────────────────────────────── -->
-  <section class="border-t border-foam/[0.08]" data-scene="fin">
-    <div class="wrap grid gap-20 py-24 md:grid-cols-2 md:gap-10 md:py-32">
-      <div>
-        <Rise text={h.visionTitle} class="text-title max-w-[12ch]" />
-        <p class="mt-8 max-w-[42ch] text-lead text-haze" data-reveal>{h.visionText}</p>
-        <a class="mt-8 inline-block link text-lead" href={href(lang, '/vision')} data-reveal>{h.visionLink}</a>
-      </div>
-      <div class="glass rounded-[32px] p-8 md:p-12" data-lift>
-        <h2 class="text-title">{h.contactTitle}</h2>
-        <p class="mt-6 max-w-[38ch] text-haze">{h.contactText}</p>
-        {contact.general && (
-          <a class="mt-10 block break-all text-[clamp(1.5rem,1rem+1.8vw,2.4rem)] tracking-[-0.025em] text-ice link" href={`mailto:${contact.general}`}>{contact.general}</a>
-        )}
-        <a class="mt-8 inline-block link text-haze hover:text-foam" href={href(lang, '/contact')}>{h.contactLink}</a>
-      </div>
-    </div>
-  </section>
-
-  <script>
-    // Numbers count up once, when they come into view.
-    function counters() {
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const els = document.querySelectorAll<HTMLElement>('[data-count]');
-      if (calm) return;
-      const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        const el = e.target as HTMLElement;
-        const end = Number(el.dataset.count), suffix = el.dataset.suffix ?? '';
-        const t0 = performance.now(), dur = 1400;
-        const step = (now: number) => {
-          const k = Math.min(1, (now - t0) / dur), ease = 1 - Math.pow(1 - k, 4);
-          el.textContent = Math.round(end * ease) + suffix;
-          if (k < 1) requestAnimationFrame(step);
-        };
-        el.textContent = '0' + suffix;
-        requestAnimationFrame(step);
-      }), { threshold: 0.6 });
-      els.forEach((el) => io.observe(el));
-    }
-    document.addEventListener('astro:page-load', counters);
-  </script>
-<style>
-  /* Sans WebGL : le nom en très grand, en HTML. */
-  .marque-secours {
-    display: none;
-    margin: auto;
-    text-align: center;
-    font-family: var(--font-display);
-    font-variation-settings: 'opsz' 96, 'wdth' 84;
-    font-weight: 800;
-    font-size: clamp(4rem, 2rem + 14vw, 17rem);
-    line-height: 0.86;
-    letter-spacing: -0.05em;
-  }
-  :global(html.sans-liquide) .marque-secours,
-  :global(html:not(.js)) .marque-secours { display: block; }
-
-  .defile {
-    position: absolute;
-    left: 50%;
-    bottom: 18px;
-    width: 1px;
-    height: 44px;
-    background: linear-gradient(transparent, var(--color-foam));
-    animation: defile 2.2s ease-in-out infinite;
-  }
-  @keyframes defile {
-    0% { transform: scaleY(0); transform-origin: top; }
-    50% { transform: scaleY(1); transform-origin: top; }
-    51% { transform-origin: bottom; }
-    100% { transform: scaleY(0); transform-origin: bottom; }
-  }
-
-  /* Les projets : la section reste à l'écran pendant qu'on lit les cinq. */
-  .specimens { height: calc(var(--n) * 90svh + 100svh); }
-  .specimens__scene { position: sticky; top: 0; height: 100svh; }
-  .specimens__noms { list-style: none; padding: 0; display: grid; gap: 4px; }
-  .specimens__nom {
-    display: inline-flex;
-    align-items: center;
-    gap: 14px;
-    padding: 6px 0;
-    font-family: var(--font-display);
-    font-variation-settings: 'opsz' 96, 'wdth' 84;
-    font-weight: 600;
-    font-size: clamp(1.3rem, 1rem + 1vw, 1.9rem);
-    letter-spacing: -0.03em;
-    color: color-mix(in oklab, var(--color-foam) 32%, transparent);
-    transition: color 0.4s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .specimens__nom:hover { color: var(--color-foam); }
-  .specimens__point {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--accent);
-    opacity: 0.35;
-    transition: opacity 0.4s, box-shadow 0.4s, transform 0.4s;
-  }
-  .specimens__fiches { position: relative; min-height: 18rem; }
-  .specimens__fiche {
-    position: absolute;
-    inset: 0 0 auto 0;
-    opacity: 0;
-    transform: translateY(24px);
-    filter: blur(8px);
-    pointer-events: none;
-    transition: opacity 0.6s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s;
-  }
-  .specimens__fiche h3 { color: color-mix(in oklab, var(--accent) 35%, var(--color-foam)); }
-  /* Le projet lu : son nom s'allume, sa fiche apparaît. */
-  .specimens[data-actif='0'] .specimens__fiche[data-specimen='0'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='0'] li:nth-child(1) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='0'] li:nth-child(1) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='1'] .specimens__fiche[data-specimen='1'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='1'] li:nth-child(2) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='1'] li:nth-child(2) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='2'] .specimens__fiche[data-specimen='2'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='2'] li:nth-child(3) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='2'] li:nth-child(3) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='3'] .specimens__fiche[data-specimen='3'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='3'] li:nth-child(4) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='3'] li:nth-child(4) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='4'] .specimens__fiche[data-specimen='4'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='4'] li:nth-child(5) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='4'] li:nth-child(5) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='5'] .specimens__fiche[data-specimen='5'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='5'] li:nth-child(6) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='5'] li:nth-child(6) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='6'] .specimens__fiche[data-specimen='6'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='6'] li:nth-child(7) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='6'] li:nth-child(7) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  .specimens[data-actif='7'] .specimens__fiche[data-specimen='7'] { opacity: 1; transform: none; filter: none; pointer-events: auto; }
-  .specimens[data-actif='7'] li:nth-child(8) .specimens__nom { color: var(--color-foam); transform: translateX(10px); }
-  .specimens[data-actif='7'] li:nth-child(8) .specimens__point { opacity: 1; transform: scale(1.3); box-shadow: 0 0 18px var(--accent); }
-  @media (max-width: 47.99rem) {
-    .specimens__scene .wrap { align-content: end; padding-bottom: 7svh; }
-    .specimens__noms { display: none; }
-    .specimens__fiches { min-height: 15rem; }
-  }
-  :global(html.sans-liquide) .specimens,
-  :global(html:not(.js)) .specimens { height: auto; }
-  :global(html.sans-liquide) .specimens__scene,
-  :global(html:not(.js)) .specimens__scene { position: relative; height: auto; padding: 6rem 0; }
-  :global(html.sans-liquide) .specimens__fiche,
-  :global(html:not(.js)) .specimens__fiche { position: relative; opacity: 1; transform: none; filter: none; pointer-events: auto; margin-bottom: 3rem; }
-</style>
+    <section class="f-t f-fin" data-s="41.2,99">
+      <picture class="f-img"><source media="(max-aspect-ratio: 85/100)" srcset="/fixe/m-fin.avif" /><img src="/fixe/k-fin.avif" alt="" width="1600" height="900" loading="lazy" /></picture>
+      <h2 class="sr-only">{m.fin.titre}</h2>
+      <div class="f-voix"><button type="button" data-voix="grave" aria-label={`${m.frapper}, ${m.table.grave}`}></button><button type="button" data-voix="aigu" aria-label={`${m.frapper}, ${m.table.aigu}`}></button></div>
+      <div class="f-fin__bas"><p id="consigne" class="moyen t" role="status" data-battez={m.fin.battez} data-relais={m.fin.relais} data-encore={m.fin.encore} data-plein={m.fin.plein}>{m.fin.battez}</p>
+        <p class="f-finTexte">{m.finTexte}</p>
+        <div class="f-actes"><button type="button" class="bouton" data-action="passer" data-url={href(lang, '/')} data-fait={m.copie}><span data-dit>{m.passer}</span></button><a class="bouton contour" href={href(lang, '/contact')}>{d.nav.contact}</a><button type="button" class="bouton contour" id="avec-son" hidden>{m.fin.son}</button><button type="button" class="bouton contour" id="eteindre" hidden>{m.fin.eteindre}</button></div></div>
+    </section>
+    <div class="f-kabi" aria-hidden="true"><Image src={kabi} alt="" id="kabi-fixe" width={500} height={600} loading="lazy" /><canvas id="kabi-vif" width="500" height="600"></canvas></div>
+  </div></div>
+  <script>import '../scripts/film/voyage';</script>
 </Base>

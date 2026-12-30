@@ -1,201 +1,71 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/schibsted-grotesk';
-@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import '@fontsource-variable/bricolage-grotesque/wdth.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
 
-/* ── The black of a laboratory, and one drop of light ─────────────────
-   Deep black everywhere. The only light comes from the liquid drawn
-   behind the pages (scripts/liquide.ts): studio reflections, a rainbow
-   film on its edge, and each project glowing in its own brand colour.  */
-@theme {
-  --color-abyss: #000000;
-  --color-trench: #07080b;
-  --color-shelf: #101218;
-  --color-foam: #f2f4f8;
-  --color-haze: #8b919e;
-  --color-ice: #9fe8ff;
-  --color-current: #5ccfe6;
-
-  /* The depths of the hero gradients, and the colours the canvases draw
-     with (as r,g,b so they can take an opacity). Swapped in light mode. */
-  --color-deep: #0b1220;
-  --color-deeper: #05070b;
-  --color-lit: #142033;
-  --color-photo: #0e1622;
-
-  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-
-  --text-hero: clamp(3.1rem, 1.2rem + 8.4vw, 10.5rem);
-  --text-hero--line-height: 0.9;
-  --text-hero--letter-spacing: -0.045em;
-  --text-mega: clamp(2.6rem, 1.3rem + 5.6vw, 7rem);
-  --text-mega--line-height: 0.95;
-  --text-mega--letter-spacing: -0.04em;
-  --text-title: clamp(2.1rem, 1.3rem + 3.2vw, 4.25rem);
-  --text-title--line-height: 1;
-  --text-title--letter-spacing: -0.035em;
-  --text-lead: clamp(1.15rem, 1.02rem + 0.55vw, 1.45rem);
-  --text-lead--line-height: 1.5;
+/* ── « Passe le mot » ──────────────────────────────────────────────────
+   Une véranda, la nuit. Bois et ébène, texte ivoire, or de la lampe.
+   Le bleu Droplet est rare : c'est le message, et rien d'autre.        */
+:root {
+  --ivoire: #f3eee6; --ebene: #0d0a08; --bois: #1b130d; --or: #ffb067; --bleu: #0a6cff; --bleu-clair: #6ea4ff; --gris: #c2b6a8;
+  --marge: clamp(1.1rem, 3.4vw, 3.4rem); --sortie: cubic-bezier(0.16, 1, 0.3, 1);
+  --titres: 'Bricolage Grotesque Variable', 'Arial Narrow', ui-sans-serif, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace; --wd: 84;
 }
-
-:root { --rgb-ice: 159, 232, 255; --rgb-foam: 242, 244, 248; --rgb-glint: 242, 244, 248; --rgb-abyss: 0, 0, 0; --grain: 0.05; }
-
-/* ── Surface water ─────────────────────────────────────────────────────
-   Light mode, for reading in full sun: the same water seen from the
-   surface. Every colour above has its counterpart here; nothing else
-   changes. Chosen in the header, remembered in this browser only.       */
-:root[data-theme='light'] {
-  --color-abyss: #eef5f7;
-  --color-trench: #e1ecf0;
-  --color-shelf: #d2e2e8;
-  --color-foam: #08212d;
-  --color-haze: #4a6470;
-  --color-ice: #00788a;
-  --color-current: #5cc8d8;
-  --color-deep: #c7e5ee;
-  --color-deeper: #dcedf2;
-  --color-lit: #bfe2ec;
-  --color-photo: #cfe8ef;
-  --rgb-ice: 0, 120, 138;
-  --rgb-foam: 8, 33, 45;
-  --rgb-glint: 8, 52, 66;
-  --rgb-abyss: 238, 245, 247;
-  --grain: 0.03;
-  color-scheme: light;
-}
-
 @layer base {
-  html {
-    background: var(--color-abyss);
-    color: var(--color-foam);
-    font-family: var(--font-sans);
-    font-size: 17px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-    color-scheme: dark;
-  }
-  ::selection { background: var(--color-ice); color: var(--color-abyss); }
-  :focus-visible { outline: 2px solid var(--color-ice); outline-offset: 3px; border-radius: 6px; }
-  h1, h2, h3 { font-weight: 480; text-wrap: balance; }
-  /* The display face: Bricolage, narrowed and set at its largest optical size. */
-  h1, h2, .text-hero, .text-mega, .text-title, .display {
-    font-family: var(--font-display);
-    font-variation-settings: 'opsz' 96, 'wdth' 84;
-  }
-  p { text-wrap: pretty; }
-  img, video { display: block; max-width: 100%; }
+  html { background: var(--ebene); color: var(--ivoire); font-family: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif; font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  body { min-height: 100dvh; overflow-x: clip; }
+  h1, h2, h3, .t { font-family: var(--titres); font-weight: 780; font-stretch: calc(var(--wd) * 1%); letter-spacing: -0.03em; line-height: 0.94; text-wrap: balance; }
+  p { text-wrap: pretty; } img, video, canvas { display: block; max-width: 100%; } button { cursor: pointer; }
+  ::selection { background: var(--or); color: var(--ebene); } :focus-visible { outline: 3px solid var(--or); outline-offset: 3px; border-radius: 4px; }
 }
-
 @layer components {
-  .wrap { width: min(100% - 2rem, 80rem); margin-inline: auto; }
-  @media (min-width: 48rem) { .wrap { width: min(100% - 5rem, 80rem); } }
-
-  .link {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.24em;
-    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
-    transition: text-decoration-color 0.25s;
-  }
-  .link:hover { text-decoration-color: currentColor; }
-
-  .btn {
-    position: relative; isolation: isolate;
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
-    height: 3.25rem; padding-inline: 1.6rem; border-radius: 999px;
-    font-weight: 560; font-size: 1rem; letter-spacing: -0.005em;
-    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s, color 0.25s, box-shadow 0.25s;
-    will-change: transform;
-  }
-  .btn-light { background: var(--color-foam); color: var(--color-abyss); }
-  .btn-light:hover { background: color-mix(in oklab, var(--color-foam) 88%, var(--color-ice)); box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-ice) 18%, transparent), 0 18px 50px -12px color-mix(in oklab, var(--color-ice) 55%, transparent); }
-  .btn-glass {
-    color: var(--color-foam);
-    background: color-mix(in oklab, var(--color-foam) 6%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-foam) 18%, transparent);
-    backdrop-filter: blur(12px);
-  }
-  .btn-glass:hover { background: color-mix(in oklab, var(--color-foam) 12%, transparent); }
-
-  .hairline { border-color: color-mix(in oklab, var(--color-foam) 11%, transparent); }
-
-  /* A panel of glass under water: used sparingly, for media and status. */
-  .glass {
-    background: linear-gradient(160deg, color-mix(in oklab, var(--color-foam) 7%, transparent), color-mix(in oklab, var(--color-foam) 2%, transparent));
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-foam) 10%, transparent), 0 40px 120px -40px rgba(var(--rgb-abyss), 0.7);
-    backdrop-filter: blur(14px);
-  }
-
-  /* Light falling through water: a soft glow in a given colour. */
-  .glow { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; opacity: 0.55; }
+  .mono { font-family: var(--mono); font-weight: 500; font-size: 0.8rem; line-height: 1.5; }
+  .geant { font-size: clamp(3.1rem, 11vw, 10.5rem); line-height: 0.86; letter-spacing: -0.045em; --wd: 76; }
+  .grand { font-size: clamp(2.4rem, 6vw, 5.8rem); line-height: 0.92; --wd: 80; }
+  .moyen { font-size: clamp(1.6rem, 3vw, 2.9rem); line-height: 1.04; font-weight: 700; }
+  .petit { font-size: clamp(1.25rem, 1.75vw, 1.6rem); line-height: 1.15; letter-spacing: -0.02em; --wd: 90; font-weight: 700; }
+  .chapo { font-size: clamp(1.1rem, 1.4vw, 1.32rem); line-height: 1.5; max-width: 40em; } .gris { color: var(--gris); }
+  .lien { color: var(--or); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; } .lien:hover { text-decoration-thickness: 3px; }
+  .bouton { display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-height: 50px; padding: 0.65em 1.4em; border: 0; border-radius: 99px; font-weight: 680; font-size: 1.02rem; line-height: 1.1; background: var(--ivoire); color: var(--ebene); text-decoration: none; transition: background 0.25s, color 0.25s, box-shadow 0.25s; }
+  .bouton:hover { background: var(--or); } .bouton:active { scale: 0.98; }
+  .contour { background: rgb(13 10 8 / 0.35); color: var(--ivoire); box-shadow: inset 0 0 0 1.5px currentColor; } .contour:hover { color: var(--ebene); }
 }
 
-/* ── Motion ────────────────────────────────────────────────────────────
-   Everything below waits for `.js` (scripts on) and stops for people who
-   ask for less motion: the content is always there without it.          */
-
-/* Lines of a headline rise out of a mask, one after the other. */
-.rise > .line { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
-.js .rise > .line > span { display: inline-block; transform: translateY(105%); transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: calc(var(--i, 0) * 90ms + var(--d, 0ms)); }
-.js .rise.in > .line > span { transform: none; }
-
-/* A block surfaces: fades up from slightly below, slightly blurred. */
-.js [data-reveal] { opacity: 0; transform: translateY(28px); filter: blur(6px); transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1), filter 1s; transition-delay: var(--d, 0ms); }
-.js [data-reveal].in { opacity: 1; transform: none; filter: none; }
-
-/* Media comes up to the glass: scales from 0.92 as it enters. */
-.js [data-lift] { transform: scale(0.92) translateY(40px); opacity: 0.4; transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s; }
-.js [data-lift].in { transform: none; opacity: 1; }
-
-/* The manifesto: words light up as they scroll past (set by script). */
-.js .lit-words .w { color: color-mix(in oklab, var(--color-foam) 22%, transparent); transition: color 0.4s; }
-.js .lit-words .w.on { color: var(--color-foam); }
-
-@media (prefers-reduced-motion: reduce) {
-  .js .rise > .line > span, .js [data-reveal], .js [data-lift] { transform: none !important; opacity: 1 !important; filter: none !important; transition: none !important; }
-  .js .lit-words .w { color: var(--color-foam); }
-  .btn { transition: none; }
+/* ── D'une page à l'autre : la nouvelle s'ouvre comme une lumière ── */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: baisse 0.7s both; } ::view-transition-new(root) { animation: ouvre 0.75s cubic-bezier(0.5, 0, 0.1, 1) both; mix-blend-mode: normal; }
+  @keyframes baisse { to { filter: brightness(0.25); } } @keyframes ouvre { from { clip-path: circle(0 at 18% 82%); } to { clip-path: circle(150% at 18% 82%); } }
 }
 
-/* The phone menu sheet. */
-#menu-panel { transition: opacity 0.3s, visibility 0.3s; }
-#menu-panel[data-open='false'] { opacity: 0; visibility: hidden; }
-#menu-panel[data-open='true'] { opacity: 1; visibility: visible; }
-#menu-panel li { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s; transition-delay: calc(var(--i) * 45ms); }
-#menu-panel[data-open='false'] li { transform: translateY(16px); opacity: 0; }
+/* ── Tête et menu ── */
+.tete { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: max(10px, env(safe-area-inset-top)) var(--marge) 10px; transition: translate 0.5s var(--sortie), background 0.4s; }
+.tete[data-cachee='true']:not(:focus-within) { translate: 0 -110%; } .tete[data-fond='true'] { background: linear-gradient(rgb(13 10 8 / 0.92), rgb(13 10 8 / 0.74)); }
+.tete a { text-decoration: none; } .tete__nav { display: flex; gap: 0.2rem; } .tete__nav a { padding: 0.6rem 0.8rem; font-size: 0.95rem; font-weight: 600; text-shadow: 0 0 10px var(--ebene); } .tete__nav a:hover, .tete__nav a[aria-current] { color: var(--or); }
+.rond { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: inherit; }
+.ondeson { display: inline-flex; gap: 3px; align-items: center; height: 20px; } .ondeson i { width: 3px; height: 5px; border-radius: 2px; background: currentColor; opacity: 0.75; transition: height 0.25s; } [aria-pressed='true'] .ondeson i { height: calc(7px + 4px * var(--i)); opacity: 1; } .anime [aria-pressed='true'] .ondeson i { animation: ondeson 0.8s calc(var(--i) * -0.17s) ease-in-out infinite alternate; } @keyframes ondeson { to { height: 6px; } }
+.menu { position: fixed; inset: 0; z-index: 80; border: 0; margin: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; background: radial-gradient(120% 70% at 18% 100%, #4a2a12, #1b110a 52%, var(--ebene)); color: var(--ivoire); padding: 10px var(--marge) 24px; overflow: auto; } .menu[open] { display: flex; flex-direction: column; }
+.menu li a { display: block; padding: 0.06em 0; font-size: min(15vw, 10dvh, 5.6rem); line-height: 1; text-decoration: none; --wd: 76; } .menu li a:is(:hover, [aria-current]) { color: var(--or); }
+.anime .menu[open] { animation: ouvre 0.55s cubic-bezier(0.5, 0, 0.1, 1); } html:not(.js) :is([data-menu], [data-action]) { display: none; }
+@media (max-width: 61.99rem) { .tete__nav { display: none; } }
 
-/* Page changes: a short crossfade. */
-@keyframes fade-out { to { opacity: 0; } }
-@keyframes fade-in { from { opacity: 0; } }
-::view-transition-old(root) { animation: 180ms ease-in both fade-out; }
-::view-transition-new(root) { animation: 320ms ease-out both fade-in; }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-}
+/* ── Pages : une image du lieu, puis le texte, sur le bois ── */
+.scene-tete { position: relative; min-height: min(100svh, 980px); display: flex; flex-direction: column; justify-content: flex-end; padding: 110px var(--marge) clamp(36px, 6svh, 72px); overflow: clip; isolation: isolate; }
+.scene-tete > picture, .scene-tete > picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; } .scene-tete::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 34%, rgb(13 10 8 / 0.62) 68%, var(--ebene)); }
+.anime .scene-tete > picture img { scale: 1.07; animation: approche 9s var(--sortie) forwards; } @keyframes approche { to { scale: 1; } }
+.section { position: relative; padding: clamp(64px, 9vw, 140px) var(--marge); } .section--bois { background: linear-gradient(var(--ebene), var(--bois) 18%, var(--bois) 82%, var(--ebene)); }
+.duo { display: grid; gap: 34px clamp(24px, 6vw, 100px); } @media (min-width: 62rem) { .duo { grid-template-columns: 5fr 7fr; } }
+.lignes > li { border-top: 1px solid rgb(243 238 230 / 0.2); padding: 22px 0; } .lignes > li:last-child { border-bottom: 1px solid rgb(243 238 230 / 0.2); }
+.trois { display: grid; gap: 44px 40px; margin-top: 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.frise { position: relative; padding-left: 40px; } .frise::before { content: ''; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(var(--or), rgb(255 176 103 / 0.15)); } .frise > li { position: relative; padding-bottom: clamp(30px, 4vw, 56px); } .frise > li:last-child { padding-bottom: 0; }
+@media (min-width: 62rem) { .quatre { grid-template-columns: repeat(4, 1fr); } }
+/* Les repères de la frise sont ceux du tambour : des triangles gravés. */
+.frise > li::before { content: ''; position: absolute; left: -40px; top: 0.3em; width: 17px; height: 15px; background: var(--or); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.anime.js .monte { opacity: 0; translate: 0 26px; transition: opacity 0.8s var(--r, 0ms), translate 1s var(--r, 0ms) var(--sortie); } .anime.js .monte.vu { opacity: 1; translate: 0 0; }
+.suivant { display: grid; gap: 18px; padding: clamp(60px, 9vw, 130px) var(--marge); text-decoration: none; background: radial-gradient(80% 120% at 12% 110%, rgb(255 138 46 / 0.30), transparent 70%); } .suivant:hover .geant { color: var(--or); }
+.triangles { height: 22px; background: linear-gradient(135deg, transparent 50%, rgb(255 176 103 / 0.32) 50%) 0 0 / 22px 22px repeat-x, linear-gradient(225deg, transparent 50%, rgb(255 176 103 / 0.32) 50%) 11px 0 / 22px 22px repeat-x; opacity: 0.6; }
 
-/* Film grain over everything: the depth of a photograph, not a flat screen. */
-body::after {
-  content: ''; position: fixed; inset: -50%; z-index: 70; pointer-events: none; opacity: var(--grain);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* The header slips away while reading down, comes back when going up. */
-header[data-hidden='true'] > div:first-child { transform: translateY(-140%); }
-header > div:first-child { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s; }
-
-/* Reading progress: a hairline of light under the header. */
-#progress { position: fixed; left: 0; top: 0; height: 2px; width: 100%; z-index: 80; transform-origin: 0 50%; transform: scaleX(var(--p, 0));
-  background: linear-gradient(90deg, transparent, var(--color-ice)); box-shadow: 0 0 12px var(--color-ice); pointer-events: none; }
-
-/* The theme switch shows the mode it leads to. */
-.theme-moon { display: none; }
-:root[data-theme='light'] .theme-sun { display: none; }
-:root[data-theme='light'] .theme-moon { display: block; }
-
-/* Glows are drawn in `currentColor`: in light mode, sunlit water rather than ink. */
-:root[data-theme='light'] .glow { color: var(--color-current); opacity: 0.5; }
-
-/* With the drop drawn behind the page, the old header washes step back:
-   they would otherwise hide it. */
-html.liquide-actif main .absolute.inset-0.\-z-10 { opacity: 0.35; }
+/* ── Pied de page ── */
+.pied { position: relative; z-index: 2; background: var(--ebene); padding: clamp(50px, 7vw, 100px) var(--marge) 28px; } .pied a { text-decoration: none; } .pied a:hover { color: var(--or); } .pied a.lien { text-decoration: underline; }
+[data-action='mouvement'][aria-pressed='true'] .non, [data-action='mouvement'][aria-pressed='false'] .oui { display: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

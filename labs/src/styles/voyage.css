@@ -1,0 +1,22 @@
+/* Le voyage. Sans la classe « anime » (mouvement réduit, pas de WebGL, pas de script), la page est une suite d'images et de textes. */
+/* Tailwind donne un affichage à la classe « table » : la page, elle, reste un bloc. */
+html.voyage { display: block; height: auto; overflow: visible; } .voyage body { height: auto; overflow: visible; overflow-x: clip; }
+.voyage.anime:not(.vivante) { overflow: hidden; }
+.voyage .t-regl #courant { display: none; }
+.voyage canvas { pointer-events: none; } #toile-passage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; visibility: hidden; } #toile-porte { z-index: 2; visibility: hidden; }
+.voyage .t-tete { z-index: 6; }
+.anime.parti :is(.t-bas, #consigne, .t-titre, .t-tambour, #bulle) { opacity: 0 !important; visibility: hidden; transition: opacity 0.35s, visibility 0s 0.35s; }
+/* Animée : une piste haute, une scène épinglée, et le défilement naturel de la page. */
+.anime .v-piste { height: calc(var(--ecrans, 9.8) * 100svh); } .anime .v-scene { position: sticky; top: 0; height: 100svh; z-index: 4; pointer-events: none; }
+.anime .v-t { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 0 var(--marge); text-align: center; } .anime .v-t > * { opacity: 0; translate: 0 14px; transition: opacity 0.45s, translate 0.6s var(--sortie); } .anime .v-t.la > * { opacity: 1; translate: 0 0; } .anime .v-t.la a { pointer-events: auto; }
+.anime .v-ciel { align-content: start; padding-top: 21svh; gap: 8px; } .anime .v-effi.dit { pointer-events: auto; } .anime .v-img { display: none; }
+.v-t p, .v-t h2 { margin: 0; text-wrap: balance; text-shadow: 0 0 22px rgb(13 10 8 / 0.75), 0 0 6px rgb(13 10 8 / 0.55); } .v-phrase { max-width: 15em; font-size: clamp(1.75rem, 4.3vw, 4rem) !important; line-height: 1.06 !important; } .v-ciel .moyen { font-size: clamp(1.6rem, 3.4vw, 3.1rem); }
+.v-src { font-size: 0.85rem; max-width: 46em; } .v-src a { display: inline-block; padding: 6px 0; } .v-reseau { display: inline-flex; align-items: center; gap: 9px; font-weight: 650; } .v-reseau svg { flex: none; }
+/* Fixe : chaque étape à sa place, dans l'ordre. */
+.voyage:not(.anime) :is(#charge, #toile, #toile-passage, #toile-porte, #consigne, .t-tambour, #bulle) { display: none; } .voyage:not(.anime) .quand { opacity: 1; visibility: visible; }
+.voyage:not(.anime) .v-ouv { position: relative; height: 100svh; overflow: hidden; } .voyage:not(.anime) .v-ouv .t-fixe { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .voyage:not(.anime) :is(.t-titre, .t-bas) { position: absolute; opacity: 1; }
+.voyage:not(.anime) .v-t { position: relative; display: grid; justify-items: center; align-content: center; gap: 16px; padding: 12svh var(--marge); text-align: center; } .voyage:not(.anime) .v-ciel { min-height: 100svh; align-content: start; padding-top: 21svh; overflow: hidden; }
+.voyage:not(.anime) .v-ciel .v-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; } .voyage:not(.anime) .v-ciel > :not(picture) { position: relative; }
+.voyage:not(.anime) .v-effi { position: relative; min-height: 100svh; overflow: hidden; } .voyage:not(.anime) .v-effi :is(.porte__fixe, .porte__txt) { position: absolute; }
+@media (max-aspect-ratio: 85/100) { .anime .v-ciel { padding-top: 34.5svh; } .voyage:not(.anime) .v-ciel { padding-top: 34.5svh; } .voyage:not(.anime) .v-effi { height: calc(100vw * 1688 / 780); min-height: 0; } }
+.voyage:not(.anime) .joue .porte__txt > * { opacity: 1; translate: 0 0; }
