@@ -1,0 +1,6 @@
+# porte_net.sh DOSSIER : la porte au téléphone, en 1600 px. Même scène, mêmes réglages (24 échantillons, débruitage guidé). Attend la fin des passes de téléphone de net_file.sh. Reprenable.
+# Ensuite : porte_prep.py M DOSSIER logo (doit dire CACHE), controle, ecrire, puis effi_web_pack.mjs.
+D=$1; R=/home/claude/outils/scripts; mkdir -p "$D"; export PYTHONPATH=/home/claude/outils/bpy313; exec 9> "$D/verrou"; flock -n 9 || exit 1; until [ -f "$2" ]; do sleep 10; done
+sed "s/^t0 = time.time()/&/; s/ims.file_format = 'OPEN_EXR_MULTILAYER'/cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; cy.denoising_prefilter = 'ACCURATE'; cy.denoising_quality = 'HIGH'; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .02; cy.adaptive_min_samples = 8; &/" $R/porte_passes.py > "$D/passes.py"; grep -q ACCURATE "$D/passes.py" || exit 2
+for N in devant-lampe devant-ciel devant-porte fond-lampe fond-ombre fond-ciel fond-porte; do [ -f "$D/M-$N.fait" ] && continue; [ "$(df --output=avail -m / | tail -1)" -gt 330 ] || { echo ARRET disque >> "$D/journal.txt"; exit 1; }
+  nice -n 15 python3.13 "$D/passes.py" "$D" M $N ${W:-1600} ${E:-24} > "$D/dernier.log" 2>&1 9>&-; echo "$(date +%H:%M) $(grep -E '^RENDU|Error' "$D/dernier.log" | tail -1)" >> "$D/journal.txt"; done; echo FINI >> "$D/journal.txt"

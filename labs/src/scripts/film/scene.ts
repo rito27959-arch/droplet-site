@@ -75,7 +75,7 @@ export async function creerFilm(toile: HTMLCanvasElement, textes: Textes, avance
   // La table.
   const lisse = new PlaneGeometry(14, 5.4); { const m = peindre(cT, { ...tB, sans: undefined }); m.depthWrite = false; poser(scT, lisse, new Matrix4().makeTranslation(0, 0.3, -2.05), m, 1); }
   const fT = forme('Table'), fN = forme('Nkul'), fO = forme('Objets'); poser(scT, fT.ge, fT.mat, peindre(cT, tB), 2);
-  const nkT = poser(scT, fN.ge, fN.mat, peindre(cT, tT, { uEnfle: 0.0012, uRentre: 0.005 }), 3); poser(scT, fO.ge, fO.mat, peindre(cT, tT, { uEnfle: 0.0009 }), 4);
+  const nkT = poser(scT, fN.ge, fN.mat, peindre(cT, tT, { uEnfle: 0.0012, uRentre: 0.0022 }), 3); poser(scT, fO.ge, fO.mat, peindre(cT, tT, { uEnfle: 0.0009 }), 4);
   const vib = { value: 0 }; (nkT.material as ShaderMaterial).uniforms.uVib = vib;
   const mail = [J.m0, J.m1].map((m, i) => { const mt = peindre(cT, tT, { uMob: 1, uEnfle: 0.0004 }); mt.uniforms.uLeve = { value: 0 }; mt.uniforms.uPrec = { value: new Matrix4() }; const f = forme(`Mailloche${i}`), repos = new Matrix4().fromArray(m), base = repos.clone().multiply(f.mat), o = poser(scT, f.ge, base, mt, 5 + i); return { o, mt, loc: f.mat, repos, p: new Vector3().setFromMatrixPosition(repos), q: new Quaternion().setFromRotationMatrix(repos) }; });
   // Le bois de la mailloche s'étire dans son sillage pendant le temps de pose : le flou d'un objet qui bouge, sans passe de plus.
