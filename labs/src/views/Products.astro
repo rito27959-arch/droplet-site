@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import Tete from '../components/Tete.astro';
+import Lieu from '../components/Lieu.astro';
+import Ecran from '../components/Ecran.astro';
+import coins from '../coins.json';
 import { products } from '../products';
 import { t, href, type Lang } from '../i18n';
 interface Props { lang: Lang }
@@ -8,11 +10,12 @@ const { lang } = Astro.props;
 const p = t[lang].products, vue: Record<string, string> = { 'droplet-messenger': 'messenger', 'droplet-drop': 'drop', kunfox: 'kunfox', parole: 'parole', nexfleet: 'nexfleet' };
 ---
 <Base lang={lang} title={p.title} description={p.description}>
-  <Tete image="projets"><h1 class="geant">{t[lang].mot.projets}</h1><p class="chapo mt-6">{p.lead}</p></Tete>
-  <ul class="section projets">{products.map((x) => <li><a href={href(lang, `/products/${x.slug}`)}><img src={`/fixe/k-${vue[x.slug]}.avif`} alt="" width="1600" height="900" loading="lazy" /><span class="mono gris">{x.stage[lang]}</span><span class="grand t">{x.name}</span><span class="chapo">{x.line[lang]}</span></a></li>)}</ul>
+  <!-- Un fichier part du téléphone, bloc par bloc, et arrive sur le portable : le défilement le porte. -->
+  <Lieu image="projets" course="190svh" blocs={JSON.stringify({ m: [coins.m.projets, coins.m.projets2], k: [coins.k.projets, coins.k.projets2] })}><div slot="cadre" class="blocs-vol" aria-hidden="true">{Array.from({ length: 22 }, () => <i></i>)}</div><h1 class="geant">{t[lang].mot.projets}</h1><p class="chapo mt-6">{p.lead}</p></Lieu>
+  <ul class="section projets">{products.map((x) => <li><a href={href(lang, `/products/${x.slug}`)}><span class="carte" data-ecran="joue" data-vue="k"><span class="cadre"><img src={`/fixe/k-${vue[x.slug]}.avif`} alt="" width="2240" height="1260" loading="lazy" /><Ecran slug={x.slug} lang={lang} /></span></span><span class="mono gris">{x.stage[lang]}</span><span class="grand t">{x.name}</span><span class="chapo">{x.line[lang]}</span></a></li>)}</ul>
   <p class="gris px-[var(--marge)] pb-20">{p.checked}</p>
 </Base>
 <style>
   .projets { display: grid; gap: clamp(46px, 6vw, 90px) clamp(20px, 3vw, 48px); } @media (min-width: 52rem) { .projets { grid-template-columns: 1fr 1fr; } .projets li:first-child { grid-column: 1 / -1; } }
-  .projets a { display: grid; gap: 10px; text-decoration: none; } .projets img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; margin-bottom: 8px; transition: filter 0.4s; } .projets a:hover img { filter: brightness(1.18); } .projets a:hover .grand { color: var(--or); }
+  .projets a { display: grid; gap: 10px; text-decoration: none; } .projets .cadre { display: block; } .projets .cadre > img { width: 100%; height: 100%; object-fit: cover; } .projets a:hover .grand { color: var(--or); }
 </style>

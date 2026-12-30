@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/pages.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import police from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
@@ -54,7 +55,9 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: si
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd ? [website, jsonLd] : website)} />
     <script is:inline>
       // « anime » : le visiteur accepte le mouvement. Son réglage d'abord, puis celui de son appareil.
-      (function () { var h = document.documentElement, c = null; h.classList.add('js'); try { c = localStorage.getItem('mouvement'); } catch (e) {} if (c ? c !== 'non' : !matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('anime'); })();
+      (function () { var h = document.documentElement, c = null; h.classList.add('js'); try { c = localStorage.getItem('mouvement'); } catch (e) {} if (c ? c !== 'non' : !matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('anime');
+        // La page s'ouvre à l'endroit qu'on a touché sur la précédente.
+        try { var o = JSON.parse(sessionStorage.getItem('onde') || 'null'); sessionStorage.removeItem('onde'); if (o && Date.now() - o[2] < 6000) { h.style.setProperty('--vx', o[0] + '%'); h.style.setProperty('--vy', o[1] + '%'); } } catch (e) {} })();
     </script>
     <slot name="tete" />
   </head>
@@ -64,5 +67,6 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: si
     <main id="main"><slot /></main>
     <Footer lang={lang} />
     <script>import '../scripts/site';</script>
+    {!voyage && <script>import '../scripts/pages/index';</script>}
   </body>
 </html>

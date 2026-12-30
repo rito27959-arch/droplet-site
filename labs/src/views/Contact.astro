@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import Tete from '../components/Tete.astro';
+import Lieu from '../components/Lieu.astro';
+import Ecran from '../components/Ecran.astro';
 import { t, type Lang } from '../i18n';
 import { contact, founder, social } from '../config';
 interface Props { lang: Lang }
@@ -9,18 +10,19 @@ const c = t[lang].contact, m = t[lang].mot; type Key = keyof typeof contact;
 const adresse = (k: Key) => contact[k] ?? contact.general ?? '', [avant, apres] = (contact.general ?? '@').split('@');
 ---
 <Base lang={lang} title={c.title} description={c.description}>
-  <Tete image="contact">
+  <!-- Le téléphone attend sur la table : ce qu'on écrit s'y affiche, en brouillon. Rien ne part d'ici. -->
+  <Lieu image="contact" course="240svh" ecran="pose"><Ecran slot="cadre" slug="contact" lang={lang}><div class="brouillon"><b>{lang === 'fr' ? 'Brouillon' : 'Draft'}</b><span id="b-sujet">{c.topics[0].title}</span><p id="b-mot" data-vide={lang === 'fr' ? 'Votre message s’écrira ici' : 'Your message will show up here'}></p></div></Ecran>
     <h1 class="geant">{c.headline}</h1>
     <p class="mt-6 flex items-center gap-4"><img class="size-14 rounded-full" src="/portrait/effi-rond.webp" alt={founder.name ? `${lang === 'fr' ? 'Portrait de' : 'Portrait of'} ${founder.name}` : t[lang].portraitAlt} width="288" height="288" /><span class="max-w-[28em]">{c.lead}</span></p>
     {contact.general && <p class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3"><a class="moyen t lien" href={`mailto:${contact.general}`}>{avant}<wbr />@{apres}</a><button type="button" class="bouton contour" data-action="copier" data-texte={contact.general} data-fait={m.copieFait}><span data-dit>{m.copier}</span></button></p>}
-  </Tete>
   <!-- Le site n'envoie rien : il prépare l'e-mail dans l'application du visiteur, et le dit. -->
-  <section class="section ecrire"><form id="mot">
+  <div slot="suite" class="ecrire"><form id="mot">
     <fieldset><legend>{c.sujet}</legend>{c.topics.map((x, i) => <label class="choix"><input type="radio" name="sujet" value={c.subject[x.key as Key]} data-a={adresse(x.key as Key)} checked={i === 0} /><span>{x.title}</span></label>)}</fieldset>
     <label class="ligne"><span>{c.votre}</span><input type="text" name="mot" maxlength="80" required placeholder={c.exemple} autocomplete="off" enterkeyhint="done" /></label>
     <button class="bouton">{c.write}</button>
     <div id="pret" role="status" hidden><p class="moyen t">{c.pret}</p><p class="mt-3">{c.suite}</p><a class="bouton contour mt-5" id="rouvrir" href="#">{c.rouvrir}</a></div>
-  </form></section>
+  </form></div>
+  </Lieu>
   <section class="section section--bois"><ul class="lignes">{c.topics.map((x) => { const k = x.key as Key, a = adresse(k); return <li class="sujet"><h2 class="moyen">{x.title}</h2><p>{x.text}</p>{a ? <a class="bouton contour" href={`mailto:${a}?subject=${encodeURIComponent(c.subject[k] + ' | Droplet Labs')}`} aria-label={`${c.write} : ${x.title}`}>{c.write}</a> : <p>{c.noAddress}</p>}</li>; })}</ul>
     {social.length > 0 && <div class="mt-20"><h2 class="petit">{c.elsewhere}</h2><ul class="mt-3">{social.map((s) => <li><a class="grand t lien" href={s.url} rel="me noopener">{s.label}</a></li>)}</ul></div>}
   </section>
@@ -33,5 +35,9 @@ const adresse = (k: Key) => contact[k] ?? contact.general ?? '', [avant, apres] 
 </style>
 <script>
   const f = document.getElementById('mot') as HTMLFormElement, pret = document.getElementById('pret')!, re = document.getElementById('rouvrir') as HTMLAnchorElement;
+  // L'aperçu sur le téléphone de la table : le sujet et la ligne, tels qu'on les tape.
+  const bm = document.getElementById('b-mot')!, bs = document.getElementById('b-sujet')!, champ = f.elements.namedItem('mot') as HTMLInputElement; let coup = 0, court = false;
+  const battre = () => { coup *= 0.9; bm.style.setProperty('--coup', coup.toFixed(3)); if (coup > 0.01) requestAnimationFrame(battre); else court = false; }, ecrire = () => { bm.textContent = champ.value; bs.textContent = f.querySelector<HTMLInputElement>('[name=sujet]:checked')!.nextElementSibling!.textContent; if (document.documentElement.classList.contains('anime')) { coup = 1; if (!court) { court = true; requestAnimationFrame(battre); } } };
+  f.addEventListener('input', ecrire);
   f.addEventListener('submit', (e) => { e.preventDefault(); const s = f.querySelector<HTMLInputElement>('[name=sujet]:checked')!, mot = (f.elements.namedItem('mot') as HTMLInputElement).value.trim(); if (!mot) return; const lien = `mailto:${s.dataset.a}?subject=${encodeURIComponent(s.value + ' | Droplet Labs')}&body=${encodeURIComponent(mot)}`; re.href = lien; pret.hidden = false; location.href = lien; });
 </script>

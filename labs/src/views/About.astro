@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Tete from '../components/Tete.astro';
+import Lieu from '../components/Lieu.astro';
 import Suivant from '../components/Suivant.astro';
 import { t, href, type Lang } from '../i18n';
 interface Props { lang: Lang }
@@ -8,11 +8,12 @@ const { lang } = Astro.props;
 const d = t[lang], a = d.about, h = d.home;
 ---
 <Base lang={lang} title={a.title} description={a.description}>
-  <Tete image="frise"><h1 class="grand max-w-[17ch]">{a.headline}</h1></Tete>
-  <section class="section duo"><h2 class="grand">{a.originTitle}</h2><div class="grid gap-7">{a.origin.map((p) => <p class="chapo monte">{p}</p>)}</div></section>
-  <section class="section section--bois"><h2 class="grand">{h.statsTitle}</h2><ul class="trois quatre">{h.stats.map((s) => <li class="monte"><p class="geant t" style="color:var(--or)">{s.value}{s.suffix}</p><p class="petit t mt-3">{s.label}</p></li>)}</ul><p class="mt-10 gris">{h.statsNote}</p></section>
-  <section class="section duo"><h2 class="grand">{a.motivationTitle}</h2><p class="moyen t monte">{a.motivation}</p></section>
-  <section class="section duo"><h2 class="grand">{a.philosophyTitle}</h2><ul class="lignes">{a.philosophy.map((p) => <li class="petit t monte">{p}</li>)}</ul></section>
+  <!-- La frise gravée s'allume, triangle après triangle, et la caméra recule jusqu'à la ville. -->
+  <Lieu nom="tambour" image="frise" course="260svh"><h1 class="grand max-w-[17ch]">{a.headline}</h1></Lieu>
+  <section class="section duo"><h2 class="grand">{a.originTitle}</h2><div class="grid gap-7">{a.origin.map((p) => <p class="chapo">{p}</p>)}</div></section>
+  <section class="section section--bois"><h2 class="grand">{h.statsTitle}</h2><ul class="trois quatre">{h.stats.map((s) => <li><p class="geant t" style="color:var(--or)">{s.value}{s.suffix}</p><p class="petit t mt-3">{s.label}</p></li>)}</ul><p class="mt-10 gris">{h.statsNote}</p></section>
+  <section class="section duo"><h2 class="grand">{a.motivationTitle}</h2><p class="moyen t">{a.motivation}</p></section>
+  <section class="section duo"><h2 class="grand">{a.philosophyTitle}</h2><ul class="lignes">{a.philosophy.map((p) => <li class="petit t">{p}</li>)}</ul></section>
   <section class="section section--bois duo"><h2 class="grand">{a.ambitionsTitle}</h2><div><p class="chapo">{a.ambitions}</p><a class="bouton mt-8" href={href(lang, '/vision')}>{a.visionLink}</a></div></section>
   <section class="section duo"><h2 class="grand">{a.founderTitle}</h2><p class="chapo">{a.founder}</p></section>
   <Suivant href={href(lang, '/founder')} sur={a.founderLink} nom="Effi" />

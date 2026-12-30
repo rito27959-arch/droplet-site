@@ -31,11 +31,15 @@
   .contour { background: rgb(13 10 8 / 0.35); color: var(--ivoire); box-shadow: inset 0 0 0 1.5px currentColor; } .contour:hover { color: var(--ebene); }
 }
 
+@property --rayon { syntax: '<length>'; inherits: true; initial-value: 0vmax; }
 /* ── D'une page à l'autre : la nouvelle s'ouvre comme une lumière ── */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: baisse 0.7s both; } ::view-transition-new(root) { animation: ouvre 0.75s cubic-bezier(0.5, 0, 0.1, 1) both; mix-blend-mode: normal; }
-  @keyframes baisse { to { filter: brightness(0.25); } } @keyframes ouvre { from { clip-path: circle(0 at 18% 82%); } to { clip-path: circle(150% at 18% 82%); } }
+  ::view-transition-old(root) { animation: baisse 0.7s both; } ::view-transition-new(root) { animation: ouvre 0.8s cubic-bezier(0.45, 0, 0.15, 1) both; mix-blend-mode: normal; }
+  /* Au bord de l'ouverture court l'onde : trois bandes bleues, une seule fois, à l'arrivée. */
+  .anime.js:not(.film) body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0; animation: bandes 0.85s cubic-bezier(0.45, 0, 0.15, 1); background: radial-gradient(circle at var(--vx, 18%) var(--vy, 82%), transparent calc(var(--rayon) - 17vmax), rgb(28 111 255 / 0.55) calc(var(--rayon) - 16.9vmax) calc(var(--rayon) - 15.4vmax), transparent calc(var(--rayon) - 15.3vmax) calc(var(--rayon) - 12.6vmax), rgb(28 111 255 / 0.7) calc(var(--rayon) - 12.5vmax) calc(var(--rayon) - 9vmax), transparent calc(var(--rayon) - 8.9vmax) calc(var(--rayon) - 6.6vmax), rgb(20 100 255 / 0.85) calc(var(--rayon) - 6.5vmax) var(--rayon), transparent calc(var(--rayon) + 0.1vmax)); }
+  @keyframes bandes { from { --rayon: 0vmax; opacity: 1; } 75% { opacity: 1; } to { --rayon: 150vmax; opacity: 0; } }
+  @keyframes baisse { to { filter: brightness(0.25); } } @keyframes ouvre { from { clip-path: circle(0 at var(--vx, 18%) var(--vy, 82%)); } to { clip-path: circle(150vmax at var(--vx, 18%) var(--vy, 82%)); } }
 }
 
 /* ── Tête et menu ── */
@@ -44,15 +48,12 @@
 .tete a { text-decoration: none; } .tete__nav { display: flex; gap: 0.2rem; } .tete__nav a { padding: 0.6rem 0.8rem; font-size: 0.95rem; font-weight: 600; text-shadow: 0 0 10px var(--ebene); } .tete__nav a:hover, .tete__nav a[aria-current] { color: var(--or); }
 .rond { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: inherit; }
 .ondeson { display: inline-flex; gap: 3px; align-items: center; height: 20px; } .ondeson i { width: 3px; height: 5px; border-radius: 2px; background: currentColor; opacity: 0.75; transition: height 0.25s; } [aria-pressed='true'] .ondeson i { height: calc(7px + 4px * var(--i)); opacity: 1; } .anime [aria-pressed='true'] .ondeson i { animation: ondeson 0.8s calc(var(--i) * -0.17s) ease-in-out infinite alternate; } @keyframes ondeson { to { height: 6px; } }
-.menu { position: fixed; inset: 0; z-index: 80; border: 0; margin: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; background: radial-gradient(120% 70% at 18% 100%, #4a2a12, #1b110a 52%, var(--ebene)); color: var(--ivoire); padding: 10px var(--marge) 24px; overflow: auto; } .menu[open] { display: flex; flex-direction: column; }
+.menu { --vx: 92%; --vy: 4%; position: fixed; inset: 0; z-index: 80; border: 0; margin: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; background: radial-gradient(120% 70% at 18% 100%, #4a2a12, #1b110a 52%, var(--ebene)); color: var(--ivoire); padding: 10px var(--marge) 24px; overflow: auto; } .menu[open] { display: flex; flex-direction: column; }
 .menu li a { display: block; padding: 0.06em 0; font-size: min(15vw, 10dvh, 5.6rem); line-height: 1; text-decoration: none; --wd: 76; } .menu li a:is(:hover, [aria-current]) { color: var(--or); }
 .anime .menu[open] { animation: ouvre 0.55s cubic-bezier(0.5, 0, 0.1, 1); } html:not(.js) :is([data-menu], [data-action]) { display: none; }
 @media (max-width: 61.99rem) { .tete__nav { display: none; } }
 
 /* ── Pages : une image du lieu, puis le texte, sur le bois ── */
-.scene-tete { position: relative; min-height: min(100svh, 980px); display: flex; flex-direction: column; justify-content: flex-end; padding: 110px var(--marge) clamp(36px, 6svh, 72px); overflow: clip; isolation: isolate; }
-.scene-tete > picture, .scene-tete > picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; } .scene-tete::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 34%, rgb(13 10 8 / 0.62) 68%, var(--ebene)); }
-.anime .scene-tete > picture img { scale: 1.07; animation: approche 9s var(--sortie) forwards; } @keyframes approche { to { scale: 1; } }
 .section { position: relative; padding: clamp(64px, 9vw, 140px) var(--marge); } .section--bois { background: linear-gradient(var(--ebene), var(--bois) 18%, var(--bois) 82%, var(--ebene)); }
 .duo { display: grid; gap: 34px clamp(24px, 6vw, 100px); } @media (min-width: 62rem) { .duo { grid-template-columns: 5fr 7fr; } }
 .lignes > li { border-top: 1px solid rgb(243 238 230 / 0.2); padding: 22px 0; } .lignes > li:last-child { border-bottom: 1px solid rgb(243 238 230 / 0.2); }
@@ -61,7 +62,6 @@
 @media (min-width: 62rem) { .quatre { grid-template-columns: repeat(4, 1fr); } }
 /* Les repères de la frise sont ceux du tambour : des triangles gravés. */
 .frise > li::before { content: ''; position: absolute; left: -40px; top: 0.3em; width: 17px; height: 15px; background: var(--or); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.anime.js .monte { opacity: 0; translate: 0 26px; transition: opacity 0.8s var(--r, 0ms), translate 1s var(--r, 0ms) var(--sortie); } .anime.js .monte.vu { opacity: 1; translate: 0 0; }
 .suivant { display: grid; gap: 18px; padding: clamp(60px, 9vw, 130px) var(--marge); text-decoration: none; background: radial-gradient(80% 120% at 12% 110%, rgb(255 138 46 / 0.30), transparent 70%); } .suivant:hover .geant { color: var(--or); }
 .triangles { height: 22px; background: linear-gradient(135deg, transparent 50%, rgb(255 176 103 / 0.32) 50%) 0 0 / 22px 22px repeat-x, linear-gradient(225deg, transparent 50%, rgb(255 176 103 / 0.32) 50%) 11px 0 / 22px 22px repeat-x; opacity: 0.6; }
 

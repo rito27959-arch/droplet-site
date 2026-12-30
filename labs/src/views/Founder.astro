@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import '../styles/porte.css';
 import Suivant from '../components/Suivant.astro';
 import { products } from '../products';
 import { t, href, type Lang } from '../i18n';
@@ -27,20 +28,19 @@ const titre = founder.name ? (fr ? `${founder.name}, fondateur` : `${founder.nam
 ---
 <Base lang={lang} title={titre} description={f.description} jsonLd={jsonLd} image={{ url: photo, l: 960, h: 960 }}>
   <!-- La porte, telle qu'elle a été validée : l'image entière, jamais recadrée sur lui. -->
-  <section class="lui">
-    <picture><source media="(max-aspect-ratio: 85/100)" srcset="/porte/m-fixe.avif" width="780" height="1688" /><img src="/porte/k-fixe.avif" alt={`${fr ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`} width="1920" height="1080" fetchpriority="high" /></picture>
-    <div><h1 class="grand">{founder.name ?? f.title}</h1><p class="chapo mt-4">{d.roleTitle}. {site.city}, {fr ? 'Cameroun' : site.country}</p></div>
+  <section class="lieu lieu--porte" data-lieu="porte" style="--course:230svh">
+    <div class="cadre"><picture><source media="(max-aspect-ratio: 85/100)" srcset="/porte/m-fixe.avif" width="780" height="1688" /><img src="/porte/k-fixe.avif" alt={`${fr ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`} width="1920" height="1080" fetchpriority="high" /></picture><canvas class="porte__toile" aria-hidden="true"></canvas>
+      <div class="porte__txt"><h1 class="moyen">{founder.name ?? f.title}</h1><p>{d.roleTitle}<br />{site.city}, {fr ? 'Cameroun' : site.country}</p><p class="porte__statut">{d.mot.statut}</p></div></div>
   </section>
-  <section class="section duo"><h2 class="grand">{f.bioTitle}</h2><div class="grid gap-7">{f.bio.map((p, i) => <p class:list={['monte', i ? 'chapo' : 'moyen t']}>{p}</p>)}</div></section>
-  <section class="section section--bois duo"><h2 class="grand">{f.pathTitle}</h2><ol class="frise">{f.path.map((e) => <li class="monte"><p class="mono" style="color:var(--or)">{e.when}</p><p class="petit t mt-2">{e.what}</p></li>)}</ol></section>
+  <section class="section duo"><h2 class="grand">{f.bioTitle}</h2><div class="grid gap-7">{f.bio.map((p, i) => <p class:list={[i ? 'chapo' : 'moyen t']}>{p}</p>)}</div></section>
+  <section class="section section--bois duo"><h2 class="grand">{f.pathTitle}</h2><ol class="frise">{f.path.map((e) => <li><p class="mono" style="color:var(--or)">{e.when}</p><p class="petit t mt-2">{e.what}</p></li>)}</ol></section>
   <figure class="section parole-de"><img src="/portrait/effi-nuit.webp" alt="" width="960" height="1200" loading="lazy" /><div><blockquote class="grand t">{fr ? `« ${f.quote} »` : `“${f.quote}”`}</blockquote><figcaption class="mt-6 gris">{f.quoteBy}</figcaption></div></figure>
-  <section class="section duo"><h2 class="grand">{f.philosophyTitle}</h2><ol class="lignes">{f.philosophy.map((p) => <li class="petit t monte">{p}</li>)}</ol></section>
-  <section class="section section--bois duo"><h2 class="grand">{h.timelineTitle}</h2><ol class="frise">{h.timeline.map((e) => <li class="monte"><p class="mono" style="color:var(--or)">{e.when}</p><p class="petit t mt-2">{e.what}</p></li>)}</ol></section>
+  <section class="section duo"><h2 class="grand">{f.philosophyTitle}</h2><ol class="lignes">{f.philosophy.map((p) => <li class="petit t">{p}</li>)}</ol></section>
+  <section class="section section--bois duo"><h2 class="grand">{h.timelineTitle}</h2><ol class="frise">{h.timeline.map((e) => <li><p class="mono" style="color:var(--or)">{e.when}</p><p class="petit t mt-2">{e.what}</p></li>)}</ol></section>
   <section class="section duo"><h2 class="grand">{f.projectsTitle}</h2><ul class="lignes">{products.map((p) => <li><a class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 no-underline hover:text-[var(--or)]" href={href(lang, `/products/${p.slug}`)}><span class="moyen t">{p.name}</span><span class="mono gris">{p.stage[lang]}</span></a></li>)}</ul></section>
-  <section class="section duo"><h2 class="grand">{f.ambitionsTitle}</h2><p class="chapo monte">{f.ambitions}</p></section>
+  <section class="section duo"><h2 class="grand">{f.ambitionsTitle}</h2><p class="chapo">{f.ambitions}</p></section>
   <Suivant href={href(lang, '/vision')} sur={h.visionLink} nom={d.nav.vision} />
 </Base>
 <style>
-  .lui { position: relative; } .lui img { width: 100%; height: auto; } .lui picture { display: block; } .lui > div { position: relative; margin-top: clamp(-150px, -9vw, -40px); padding: 60px var(--marge) 0; background: linear-gradient(transparent, var(--ebene) 60px); }
   .parole-de { display: grid; gap: 34px; align-items: center; margin: 0; } .parole-de img { width: min(100%, 460px); border-radius: 18px; } @media (min-width: 62rem) { .parole-de { grid-template-columns: 5fr 7fr; } }
 </style>

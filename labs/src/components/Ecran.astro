@@ -1,0 +1,22 @@
+---
+// L'écran d'un projet : la vraie capture, et ce qui y bouge. --q va de 0 à 1 et conduit tout. Décoratif : la page dit la même chose en texte.
+import { Image } from 'astro:assets';
+import kabi from '../assets/media/kabi.png';
+import coins from '../coins.json';
+import type { Lang } from '../i18n';
+interface Props { slug: string; lang: Lang; vif?: boolean }
+const { slug, lang, vif = false } = Astro.props;
+const n = ({ 'droplet-messenger': 'messenger', 'droplet-drop': 'drop' } as Record<string, string>)[slug] ?? slug, ratio = ({ messenger: 640 / 1434, drop: 1.6, nexfleet: 1.6, parole: 560 / 1244, kunfox: 1, contact: 640 / 1434 } as Record<string, number>)[n];
+const q = (v: 'm' | 'k') => (coins[v] as Record<string, number[][]>)[n].flat().join(',');
+---
+<div class:list={['ecran', `ecran--${n}`]} data-m={q('m')} data-k={q('k')} data-ratio={ratio} aria-hidden="true">
+  <div class="verre">
+    {n === 'messenger' && <><img src={`/ecrans/msg-vide-${lang}.webp`} alt="" /><img class="vient" style="--a:0.02;--b:0.42" src={`/ecrans/msg-trois-${lang}.webp`} alt="" /><img class="vient" style="--a:0.5;--b:0.9" src={`/ecrans/msg-tout-${lang}.webp`} alt="" /></>}
+    {n === 'drop' && <><img src="/ecrans/drop-bureau.webp" alt="" /><svg viewBox="0 0 1920 1200"><circle class="fond" cx="489" cy="507" r="29" /><circle class="tour" cx="489" cy="507" r="29" pathLength="100" /></svg></>}
+    {n === 'nexfleet' && <><img src="/ecrans/nexfleet.webp" alt="" /><svg viewBox="0 0 1280 800"><path class="route" pathLength="100" d="M738 150 726 170 712 172 700 184 690 186 672 204 664 218 650 232 632 238 616 248 599 253" /><circle class="halo" cx="599" cy="253" r="7" /><circle class="mobile" r="7.5" /></svg></>}
+    {n === 'parole' && <><img src="/ecrans/parole-1.webp" alt="" /><div class="vient" style="--a:0.05;--b:0.4"><img src="/ecrans/parole-2.webp" alt="" /><div class="voix"><img src="/ecrans/parole-2.webp" alt="" /></div></div></>}
+    {n === 'kunfox' && <div class="mur"><i></i><i></i><i></i><Image src={kabi} alt="" width={500} height={600} />{vif && <canvas data-rive width="900" height="900"></canvas>}</div>}
+    <slot />
+  </div>
+  {n === 'drop' && <div class="vol">{Array.from({ length: 16 }, (_, i) => <i style={`--i:${i};--h:${((i * 0.618) % 1).toFixed(3)}`}></i>)}</div>}
+</div>

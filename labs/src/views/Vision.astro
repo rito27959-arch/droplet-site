@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Tete from '../components/Tete.astro';
+import Lieu from '../components/Lieu.astro';
 import Suivant from '../components/Suivant.astro';
 import { products } from '../products';
 import { t, href, type Lang } from '../i18n';
@@ -9,16 +9,18 @@ const { lang } = Astro.props;
 const v = t[lang].vision, accent = (n: string) => products.find((p) => p.name === n)?.accent ?? '#ff3b5c';
 ---
 <Base lang={lang} title={v.title} description={v.description}>
-  <Tete image="ville"><h1 class="geant max-w-[13ch]">{v.motto}</h1><p class="chapo mt-6">{v.lead}</p></Tete>
-  <section class="section duo"><p class="geant t" style="color:var(--or)">{v.targetValue}</p><div class="self-end"><p class="moyen t">{v.targetText}</p><p class="mt-4 gris">{v.targetWhere} <strong>{v.targetNote}</strong></p></div></section>
-  <section class="section section--bois duo"><h2 class="grand">{v.neverTitle}</h2><ul class="lignes">{v.never.map((n) => <li class="moyen t monte">{n}</li>)}</ul></section>
+  <!-- La vallée est éteinte ; en descendant, ses cinq collines se rallument, et l'objectif se lit sur la ville entière. -->
+  <Lieu nom="collines" image="ville" course="330svh"><h1 class="geant max-w-[13ch]">{v.motto}</h1><p class="chapo mt-6">{v.lead}</p>
+    <div slot="suite" class="duo"><p class="geant t" style="color:var(--or)">{v.targetValue}</p><div class="self-end"><p class="moyen t">{v.targetText}</p><p class="mt-4 gris">{v.targetWhere} <strong>{v.targetNote}</strong></p></div></div>
+  </Lieu>
+  <section class="section section--bois duo"><h2 class="grand">{v.neverTitle}</h2><ul class="lignes">{v.never.map((n) => <li class="moyen t">{n}</li>)}</ul></section>
   <section class="section duo">
     <div><h2 class="grand">{v.idTitle}</h2><p class="mt-3 gris">{v.idCenterSub}</p><p class="petit t mt-7">{v.idLead}</p><p class="mt-5 gris">{v.idNote}</p></div>
     <ul class="lignes self-end">{v.apps.map((a) => <li class="flex items-center justify-between gap-4"><span class="petit t flex items-center gap-4"><i class="pastille" style={`--c:${accent(a.name)}`} data-pret={a.state === 'today'}></i>{a.name}</span><span class="mono">{a.state === 'today' ? v.today : v.planned}</span></li>)}</ul>
   </section>
-  <section class="section"><h2 class="grand max-w-[16ch]">{v.howTitle}</h2><ol class="trois quatre">{v.how.map((h, i) => <li class="monte" style={`--r:${i * 90}ms`}><span class="moyen t" style="color:var(--or)">{i + 1}</span><h3 class="petit mt-4">{h.title}</h3><p class="mt-3 gris">{h.text}</p></li>)}</ol></section>
-  <section class="section section--bois duo"><div><h2 class="grand">{v.accessTitle}</h2><p class="chapo mt-6">{v.accessLead}</p></div><div><ol class="frise">{v.access.map((a) => <li class="monte"><p class="mono" style="color:var(--or)">{a.when}</p><h3 class="petit mt-2">{a.title}</h3><p class="mt-3 max-w-[34em] gris">{a.text}</p></li>)}</ol><p class="mt-10 max-w-[34em] font-[650]">{v.accessNote}</p></div></section>
-  <section class="section"><h2 class="grand">{v.valuesTitle}</h2><div class="trois">{v.values.map((x, i) => <article class="monte" style={`--r:${i * 90}ms`}><h3 class="moyen">{x.title}</h3><p class="mt-4">{x.text}</p><p class="mt-3 gris text-[0.92rem]">{x.proof}</p></article>)}</div></section>
+  <section class="section"><h2 class="grand max-w-[16ch]">{v.howTitle}</h2><ol class="trois quatre">{v.how.map((h, i) => <li><span class="moyen t" style="color:var(--or)">{i + 1}</span><h3 class="petit mt-4">{h.title}</h3><p class="mt-3 gris">{h.text}</p></li>)}</ol></section>
+  <section class="section section--bois duo"><div><h2 class="grand">{v.accessTitle}</h2><p class="chapo mt-6">{v.accessLead}</p></div><div><ol class="frise">{v.access.map((a) => <li><p class="mono" style="color:var(--or)">{a.when}</p><h3 class="petit mt-2">{a.title}</h3><p class="mt-3 max-w-[34em] gris">{a.text}</p></li>)}</ol><p class="mt-10 max-w-[34em] font-[650]">{v.accessNote}</p></div></section>
+  <section class="section"><h2 class="grand">{v.valuesTitle}</h2><div class="trois">{v.values.map((x, i) => <article><h3 class="moyen">{x.title}</h3><p class="mt-4">{x.text}</p><p class="mt-3 gris text-[0.92rem]">{x.proof}</p></article>)}</div></section>
   <section class="section">
     <h2 class="grand max-w-[16ch]">{v.roadmapTitle}</h2><p class="chapo mt-6 gris">{v.roadmapLead}</p>
     <ol class="frise mt-14">{v.phases.map((p, i) => <li class="duo">

@@ -1,0 +1,10 @@
+---
+// L'ouverture d'une page : un lieu du voyage. L'image d'abord, complète sans script ; la scène vivante se pose dessus quand elle est prête, et joue avec le défilement.
+interface Props { nom?: string; image: string; alt?: string; course?: string; ecran?: string; blocs?: string }
+const { nom, image, alt = '', course = '200svh', ecran, blocs } = Astro.props;
+---
+<section class="lieu" data-lieu={nom} data-ecran={ecran} data-blocs={blocs} style={`--course:${course}`}>
+  <div class="cadre"><picture><source media="(max-aspect-ratio: 85/100)" srcset={`/fixe/m-${image}.avif`} width="1442" height="2884" /><img src={`/fixe/k-${image}.avif`} alt={alt} width="2240" height="1260" fetchpriority="high" /></picture>{nom && <canvas aria-hidden="true"></canvas>}<slot name="cadre" /></div>
+  <div class="lieu__txt"><slot /></div>
+  {Astro.slots.has('suite') && <div class="lieu__suite"><slot name="suite" /></div>}
+</section>
