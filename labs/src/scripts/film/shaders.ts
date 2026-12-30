@@ -110,12 +110,14 @@ export const VIF_F = `precision highp float;uniform sampler2D uC;uniform vec2 uP
 export const FINAL_F = /* glsl */ `
 precision highp float;uniform sampler2D uC,uD,uV;uniform mat4 uProjInv,uAvant;uniform mat3 uRotM;uniform vec3 uOeil;uniform vec2 uR;uniform vec4 uEtal,uFlou;uniform float uT,uGrain,uObt,uNoir,uAb;uniform sampler2D uPo;uniform mat3 uPoM;uniform vec4 uPoA;uniform vec2 uPoK;
 ${HAS}${AGX}${COC}
+// Le halo : chaque niveau lu en croix, sinon la lampe se dessine en carré.
+vec3 halo(vec2 u,float l){l=max(0.,l-2.+log2(uR.y/1500.));vec2 e=vec2(4.*exp2(l)*.6)/uR,f=vec2(e.x,-e.y);return (textureLod(uV,u,l).rgb*2.+textureLod(uV,u+e,l).rgb+textureLod(uV,u-e,l).rgb+textureLod(uV,u+f,l).rgb+textureLod(uV,u-f,l).rgb+(textureLod(uV,u+vec2(e.x*1.6,0.),l).rgb+textureLod(uV,u-vec2(e.x*1.6,0.),l).rgb+textureLod(uV,u+vec2(0.,e.y*1.6),l).rgb+textureLod(uV,u-vec2(0.,e.y*1.6),l).rgb)*.7)/8.8;}
 vec3 lire(vec2 u){vec4 a=texture2D(uC,u),b=texture2D(uD,u);return mix(a.rgb,b.rgb,b.a);}
 void main(){vec2 u=gl_FragCoord.xy/uR;vec4 v=uProjInv*vec4(u*2.-1.,1.,1.);vec3 cd=v.xyz/v.w;cd/=-cd.z;float d=abs(texture2D(uC,u).a);vec4 q=uAvant*vec4(uOeil+uRotM*cd*min(d,400.),1.);vec2 m=(u-(q.xy/max(q.w,.001)*.5+.5))*uObt;m*=.5*smoothstep(.003,.016,length(m*uR)/uR.y);// Rien sous une vitesse lente, puis un demi-temps de pose.if(q.w<=.001)m=vec2(0.);
   // Borné à 7 % de l'image : au-delà, on ne lit plus la direction.
   float l=length(m*uR)/uR.y;m*=min(1.,.07/max(l,1e-5));vec3 c;float px=length(m*uR);
   if(px<.7)c=lire(u);else{float h=hz(gl_FragCoord.xy+fract(uT)*53.)-.5,n=0.;c=vec3(0.);for(int i=0;i<13;i++){float k=(float(i)+h)/12.-.5;vec2 w=u+m*k;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)continue;float d2=abs(texture2D(uC,w).a),g=d2<d*1.02+.02||i==6?1.:.35;c+=lire(w)*g;n+=g;}c/=n;}
-  c=max(c,0.)*uEtal.x;c+=texture2D(uV,u,1.).rgb*.055+texture2D(uV,u,3.).rgb*.055+texture2D(uV,u,5.).rgb*.045;
+  c=max(c,0.)*uEtal.x;c+=texture2D(uV,u,1.).rgb*.055+halo(u,3.)*.055+halo(u,5.)*.045;
   vec2 f=u-.5;c*=1.-uEtal.w*(f.x*f.x*1.1+f.y*f.y);vec3 o=agx(c);float y=(o.r+o.g+o.b)/3.;o+=(hz(gl_FragCoord.xy+fract(uT)*61.)+hz(gl_FragCoord.xy+fract(uT)*37.+7.)-1.)*2.2*uGrain*(.35+2.6*y*(1.-y));
   // L'image de la porte, déjà étalonnée : une rotation pure, donc exacte pour tous ses pixels. Sa photo n'y est pas encore éclairée.
   if(uPoK.x>0.){vec3 p=uPoM*(uRotM*cd);if(p.z>.05){vec2 w=uPoA.xy+p.xy/p.z*uPoA.zw,e=smoothstep(vec2(0.),vec2(.10),w)*smoothstep(vec2(1.),vec2(.90),w);float k=mix(e.x*step(-.4,w.y)*step(w.y,1.4),1.,uPoK.y)*uPoK.x;if(k>0.){vec3 s=vec3(0.);for(int i=0;i<7;i++)s+=texture2D(uPo,clamp(w+m*(float(i)/6.-.5),.001,.999)).rgb;o=mix(o,s/7.,k);}}}

@@ -1,0 +1,4 @@
+# net_une.sh DOSSIER SCENE VUE PASSE LARGEUR ECH : une seule passe nette, du calcul à l'image du site. Mêmes noms que net_file.sh ; SCENE « vue » pour les vues de nuit.
+D=$1; S=$2; V=$3; P=$4; W=$5; E=$6; R=$(cd "$(dirname "$0")" && pwd); N=$S-$V-$P; [ "$S" = vue ] && N=$P-$V; [ -f "$D/$N.fait" ] && { echo "déjà fait"; exit 0; }; [ "$(df --output=avail -m / | tail -1)" -gt 330 ] || { echo "ARRET disque"; exit 1; }
+if [ "$S" = vue ]; then set -- "$R/vues.py" $P $V "$D" $W $E; else set -- "$R/net.py" $S $V $P "$D" $W $E; fi; PYTHONPATH=/home/claude/outils/bpy313 nice -n 15 python3.13 "$@" > "$D/dernier.log" 2>&1
+[ -f "$D/$N.npy" ] && python3 "$R/net_encoder.py" "$D/$N.npy" "$D/png" && node "$R/net_avif.mjs" "$D/png" "$D" | tee "$D/poids.log" && rm -f "$D/$N.npy" && touch "$D/$N.fait"; echo "$(date +%H:%M) $N $(grep '^RENDU' "$D/dernier.log" | tail -1 | awk '{print $NF" s"}') | $(tr '\n' ';' < "$D/poids.log")" >> "$D/journal.txt"
