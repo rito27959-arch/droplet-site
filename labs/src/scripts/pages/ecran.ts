@@ -7,12 +7,12 @@ function pose(l: number, h: number, q: number[][]) {
   return `matrix3d(${[(x1 - x0 + g * x1) / l, (y1 - y0 + g * y1) / l, 0, g / l, (x3 - x0 + k * x3) / h, (y3 - y0 + k * y3) / h, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1].map((n) => +n.toFixed(8)).join(',')})`;
 }
 /** Les coins, en pixels du cadre, pour une image en « cover » centrée. */
-const coins = (n: string, L: number, H: number, ra: number) => { const l = Math.max(L, H * ra), h = l / ra, q = n.split(',').map(Number); return [0, 1, 2, 3].map((i) => [(L - l) / 2 + q[i * 2] * l, (H - h) / 2 + q[i * 2 + 1] * h]); };
+const coins = (n: string, L: number, H: number, ra: number, ay = 0.5) => { const l = Math.max(L, H * ra), h = l / ra, q = n.split(',').map(Number); return [0, 1, 2, 3].map((i) => [(L - l) / 2 + q[i * 2] * l, (H - h) * ay + q[i * 2 + 1] * h]); };
 
 export function ecrans() {
   document.querySelectorAll<HTMLElement>('[data-ecran]').forEach((z) => {
     const e = z.querySelector<HTMLElement>('.ecran'), cadre = z.querySelector<HTMLElement>('.cadre') ?? z; if (!e) return; const leve = z.dataset.ecran === 'leve' && anime(), ra0 = +e.dataset.ratio!; let L = 0, H = 0, de: number[][] = [], vers: number[][] = [], l = 0, h = 0;
-    const taille = () => { L = cadre.clientWidth; H = cadre.clientHeight; const v = z.dataset.vue ?? vue(); de = coins(e.dataset[v]!, L, H, v === 'm' ? 0.5 : 16 / 9);
+    const taille = () => { L = cadre.clientWidth; H = cadre.clientHeight; const v = z.dataset.vue ?? vue(); de = coins(e.dataset[v]!, L, H, v === 'm' ? 0.5 : 16 / 9, v === 'm' ? 1 : 0.5);
       if (leve) { const haut = ra0 < 1, y0 = 84, bas = L < 700 ? 150 : 120; h = Math.min(H - y0 - bas, haut ? (Math.min(L * 0.8, 430)) / ra0 : (L - (L < 700 ? 28 : 160)) / ra0); l = h * ra0; const x = (L - l) / 2, y = haut || L >= 700 ? y0 + (H - y0 - bas - h) / 2 : H * 0.40 - h / 2; vers = [[x, y], [x + l, y], [x + l, y + h], [x, y + h]]; } else { l = Math.max(Math.hypot(de[1][0] - de[0][0], de[1][1] - de[0][1]), Math.hypot(de[2][0] - de[3][0], de[2][1] - de[3][1])); h = l / ra0; vers = de; }
       e.style.width = `${l}px`; e.style.height = `${h}px`; e.style.fontSize = `${l / 100}px`; };
     let p = -1; const placer = (n: number, joue: number) => { e.style.setProperty('--q', joue.toFixed(4)); if (n === p) return; p = n; z.style.setProperty('--p', n.toFixed(4)); e.style.transform = pose(l, h, de.map((a, i) => a.map((x, j) => x + (vers[i][j] - x) * n))); };
@@ -21,8 +21,8 @@ export function ecrans() {
     taille(); creuser(); placer(0, 0); e.classList.add('la'); let tour = 0; const refaire = () => { const q = p; p = -1; taille(); creuser(); placer(q, +e.style.getPropertyValue('--q')); }; addEventListener('resize', refaire);
     if (!anime()) { placer(0, 1); return; }
     if (leve) { // Au défilement : l'écran quitte la scène, vient en face, puis joue.
-      let but = 0, s = 0, court = false, avant = 0; const lire = () => { but = borne((scrollY - z.offsetTop) / Math.max(1, z.offsetHeight - innerHeight)); if (!court) { court = true; avant = 0; requestAnimationFrame(pas); } }, txt = z.querySelector<HTMLElement>('.leve__txt');
-      const pas = (q: number) => { const dt = avant ? Math.min(0.1, (q - avant) / 1000) : 0.016; avant = q; s += (but - s) * (1 - Math.exp(-dt * 10)); if (Math.abs(but - s) < 0.0004) s = but; placer(doux(part(s, 0.15, 0.54)), part(s, 0.46, 0.95)); if (txt) txt.style.opacity = String(1 - part(scrollY - z.offsetTop, innerHeight * 0.06, innerHeight * 0.27)); if (s !== but) requestAnimationFrame(pas); else court = false; };
+      let but = 0, s = 0, court = false, avant = 0, seul = -0.7; /* À l'arrivée, l'écran commence à vivre tout seul ; le défilement fait le reste. */ const lire = () => { but = borne((scrollY - z.offsetTop) / Math.max(1, z.offsetHeight - innerHeight)); if (!court) { court = true; avant = 0; requestAnimationFrame(pas); } }, txt = z.querySelector<HTMLElement>('.leve__txt');
+      const pas = (q: number) => { const dt = avant ? Math.min(0.1, (q - avant) / 1000) : 0.016; avant = q; seul = Math.min(1, seul + dt / 2.2); s += (but - s) * (1 - Math.exp(-dt * 10)); if (Math.abs(but - s) < 0.0004) s = but; placer(doux(part(s, 0.15, 0.54)), 0.45 * part(seul, 0, 1) + 0.55 * part(s, 0.46, 0.95)); if (txt) txt.style.opacity = String(1 - part(scrollY - z.offsetTop, innerHeight * 0.06, innerHeight * 0.27)); if (s !== but || seul < 1) requestAnimationFrame(pas); else court = false; };
       addEventListener('scroll', lire, { passive: true }); lire(); return; }
     // Tout seul, quand on le regarde ; encore une fois quand on le survole ou le touche.
     const jouer = () => { const moi = ++tour, t0 = performance.now(), pas = (q: number) => { if (moi !== tour) return; const k = Math.min(1, Math.max(0, (q - t0) / 3200)); placer(0, k); if (k < 1) requestAnimationFrame(pas); }; requestAnimationFrame(pas); };

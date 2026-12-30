@@ -14,6 +14,9 @@
 
 @media (min-width: 62rem) { .leve__txt h1 { max-width: 46vw; } }
 
+/* Écran court : la scène monte, le titre garde sa place. */
+@media (max-aspect-ratio: 85/100) { :is(.leve, [data-ecran='pose']) > .cadre > picture img { object-position: 50% 100%; } .leve__txt::before { inset-block-start: 26%; } }
+
 /* ── Un écran posé dans la scène ── */
 .ecran { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: 0; z-index: 1; } .ecran.la { opacity: 1; } .verre { position: absolute; inset: 0; overflow: hidden; border-radius: 1.1em; background: #05070c; } .ecran:is(.ecran--messenger, .ecran--parole, .ecran--contact) .verre { border-radius: 12em; } .ecran--kunfox .verre { border-radius: 0; }
 .verre > img, .vient, .vient > img, .verre > svg, .mur { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: fill; } .vient { --k: clamp(0, (var(--q, 0) - var(--a)) / (var(--b) - var(--a)), 1); clip-path: inset(calc(100% - var(--k) * 100%) 0 0); }
