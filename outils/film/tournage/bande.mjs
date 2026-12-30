@@ -1,0 +1,5 @@
+// bande.mjs M|K SORTIE.jpg s0 s1 pas [colonnes] : une bande d'images en mouvement (flou compris), sans textes de page.
+import {ouvrir} from './commun.mjs';import {execFileSync} from 'node:child_process';import fs from 'node:fs';
+const [V,OUT,A,B,P,C]=process.argv.slice(2),M=V==='M',W=M?234:480,H=M?506:300;const {pg,fin}=await ouvrir({W,H,mob:M,page:'/fr',attend:()=>!!window.__f});const n=[];fs.mkdirSync('/tmp/film/b',{recursive:true});
+for(let s=+A,i=0;s<=+B+1e-6;s+=+P,i++){const u=await pg.evaluate(async s=>{await __f.prete(s);__f.image(s,.03);const porte=document.querySelector('#toile-porte');return (porte.style.visibility==='visible'?porte:document.querySelector('#film')).toDataURL('image/jpeg',.85)},s);const f=`/tmp/film/b/${String(i).padStart(3,'0')}.jpg`;fs.writeFileSync(f,Buffer.from(u.split(',')[1],'base64'));n.push('-label',s.toFixed(2),f)}
+await fin();execFileSync('montage',[...n,'-tile',(C||14)+'x','-geometry',`${M?140:260}x+2+2`,'-background','#222','-fill','white','-pointsize','10','-quality','82',OUT]);
