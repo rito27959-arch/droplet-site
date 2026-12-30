@@ -196,7 +196,7 @@ void main(){float bV=flouV(uOV),bE=uPresOn>0.?flouV(uOE)*uFant:0.;`).replace('te
   function suite(s: number, t: number, dt: number) {
     const w = { A: poids(s, NUITS.A), B: poids(s, NUITS.B), C: poids(s, NUITS.C), D: poids(s, NUITS.D), P: poids(s, NUITS.P) }, pan = w.P > 0; nu.uNp.value = pan ? 1 : 0; nu.uN0.value = pan ? nuitT.P : nuitT.A; nu.uM0.value = Mn.A; nu.uN1.value = s < 24.55 || (w.C > 0 && s < 25.41) ? nuitT.C : nuitT.B; const c1 = nu.uN1.value === nuitT.C; nu.uM1.value = c1 ? Mn.C : Mn.B; nu.uN2.value = nuitT.D; nu.uM2.value = Mn.D;
     nu.uNk.value.set(pan ? w.P : w.A, c1 ? w.C : w.B, w.D); // En tournant le dos à la lampe, notre ombre gagne le mur ; celle de la porte prendra le relais.
-    const dosL = doux(part(s, 30, 31.4)) * (1 - doux(part(s, 39, 40.2))); nu.uNv.value = (1 + 0.035 * n1(t * 1.7) + 0.02 * n1(t * 5.3)) * mix(1.2, 0.62, dosL);
+    const dosL = doux(part(s, 30, 31.4)) * (1 - doux(part(s, 39, 40.2))); nu.uNv.value = (1 + 0.035 * n1(t * 1.7) + 0.02 * n1(t * 5.3)) * mix(1.2, 0.95, dosL);
     parN.A.forEach((o) => { o.visible = s > 15.35 && s < 23.2; }); parN.C.forEach((o) => { o.visible = s > 21.2 && s < 26; });
     const on = (o: typeof tel, a: number, b: number, c: number, d: number) => { const k = doux(part(s, a, b)) * (1 - doux(part(s, c, d))); o.u.uOn.value = k; o.o.visible = s > 15.35 && s < 32 && k > 0; return k; };
     const kT = on(tel, 16.4, 16.75, 22, 22.6), kA = on(eA, 19, 19.4, 22.2, 22.9), kC = on(eC, 21.9, 22.4, 25.2, 25.8), kB = on(eB, 28.1, 28.6, 30.2, 30.7);

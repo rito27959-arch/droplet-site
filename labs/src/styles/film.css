@@ -15,7 +15,7 @@
 /* Les textes, sur le film */
 .f-t p, .f-t :is(h1, h2, h3) { margin: 0; }
 .anime {
-  .f-t { position: absolute; inset: 0; z-index: 3; pointer-events: none; visibility: hidden; transition: visibility 0s 0.4s; } .f-t.la, .f-t:focus-within { visibility: visible; transition: visibility 0s; } .f-t:not(.f-effi) > :not(.f-img) { opacity: 0; transition: opacity 0.4s; } .f-t:not(.f-effi).la > :not(.f-img), .f-t:not(.f-effi):focus-within > :not(.f-img) { opacity: 1; transition: opacity 0.6s 0.1s; }
+  .f-t { position: absolute; inset: 0; z-index: 3; pointer-events: none; } .f-t:not(.f-effi) > :not(.f-img) { opacity: 0; transition: opacity 0.4s; } .f-t:not(.f-effi).la > :not(.f-img), .f-t:not(.f-effi):focus-within > :not(.f-img) { opacity: 1; transition: opacity 0.6s 0.1s; }
   .f-t.la :is(a, button) { pointer-events: auto; } .f-img { display: none; } .f-dit { display: none; } .f-ouv h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .f-ouv .f-bas { position: absolute; inset: auto 0 max(20px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 27em) auto auto; align-items: end; justify-content: space-between; gap: 8px 28px; padding: 60px var(--marge) 0; } .f-ouv .f-sous { font-weight: 560; } .f-ouv .f-statut { align-self: center; }
   .f-ouv::before, .f-fin::before { content: ''; position: absolute; inset: 72% 0 0; background: linear-gradient(transparent, rgb(13 10 8 / 0.8)); opacity: 0; transition: opacity 0.5s; } :is(.f-ouv, .f-fin).la::before { opacity: 1; }
