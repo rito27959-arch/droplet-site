@@ -1,6 +1,6 @@
 /* Le voyage. Avec « anime » : une piste haute, une scène épinglée, les textes montrés à leur tour. Sans : chaque lieu en image, avec son texte, dans l'ordre. */
 .film body { background: var(--ebene); }
-.anime .f-piste { height: calc(var(--ecrans, 27) * 100svh); } .anime .f-scene { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.anime .f-piste { height: calc(var(--ecrans, 27) * 100svh + var(--pied, 0px)); } .anime .f-scene { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 #film { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .pret #film { opacity: 1; } .f-scene #toile-porte { position: absolute; visibility: hidden; }
 /* Kabi se dessine ici, derrière la toile, puis il est projeté sur le mur. */ .f-kabi { position: absolute; left: 0; top: 0; z-index: -1; opacity: 0; pointer-events: none; } .f-kabi > * { position: absolute; width: 250px; height: 300px; max-width: none; } html.film:not(.anime) .f-kabi { display: none; }
 
@@ -12,6 +12,7 @@
 .feu { position: absolute; left: var(--fx, 20%); top: var(--fy, 70%); width: 2.6vh; height: 7vh; margin: -4.2vh 0 0 -1.3vh; opacity: calc(1 - 2 * var(--p, 0)); border-radius: 50% 50% 46% 46% / 78% 78% 26% 26%; background: radial-gradient(ellipse at 50% 74%, #fff3d2 12%, #ffb350 42%, rgb(255 110 25 / 0.75) 66%, transparent 74%); transform-origin: 50% 92%; filter: blur(0.25vh); animation: vaciller 1.7s ease-in-out infinite; }
 @keyframes prendre { to { opacity: 1; } } @keyframes vaciller { 0%, 100% { rotate: -2deg; } 35% { rotate: 2.4deg; scale: 0.94 1.06; } 70% { rotate: -1deg; scale: 1.04 0.95; } }
 
+@keyframes ici { from { scale: 0.3; opacity: 0.95; } to { scale: 1.25; opacity: 0; } }
 /* Les textes, sur le film */
 .f-t p, .f-t :is(h1, h2, h3) { margin: 0; }
 .anime {
@@ -22,11 +23,13 @@
   .f-ouv #lire { grid-row: 1; grid-column: 3; }
   .f-phrase { display: grid; align-content: end; justify-items: center; gap: 12px; padding: 0 var(--marge) 13svh; text-align: center; } .f-phrase .t { max-width: 17em; font-size: clamp(1.7rem, 3.5vw, 3.4rem); line-height: 1.04; }
   .f-carte { display: grid; align-content: center; justify-items: start; gap: 14px; padding: 90px var(--marge) 40px; } .f-carte > div { display: grid; gap: 14px; justify-items: start; } .f-carte > * { max-width: min(30vw, 27em); }
-  .f-fin__bas { position: absolute; inset: auto 0 max(20px, env(safe-area-inset-bottom)); padding: 0 var(--marge); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px 24px; } .f-actes { grid-column: 2; grid-row: 1 / 3; }
+  .f-finTitre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .f-fin__bas { position: absolute; inset: auto 0 max(24px, env(safe-area-inset-bottom)); padding: 0 var(--marge); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px 24px; } .f-actes { grid-column: 2; grid-row: 1 / 3; }
+  .f-ici { position: absolute; left: var(--tx, 30%); top: var(--ty, 62%); width: 92px; height: 92px; margin: -46px; border-radius: 50%; border: 2px solid #6ea4ff; animation: ici 1.8s ease-out infinite; } .f-fin.battu .f-ici { display: none; }
   .f-voix { position: absolute; inset: 58% 18% 20% 30%; display: grid; grid-template-columns: 1fr 1fr; } .f-voix button { background: none; border: 0; border-radius: 30px; }
 }
 .f-t { text-shadow: 0 0 20px rgb(13 10 8 / 0.8), 0 0 5px rgb(13 10 8 / 0.65); } .f-t .bouton { text-shadow: none; } .f-src { font-size: 0.85rem; max-width: 46em; } .f-src a { display: inline-block; padding: 5px 0; }
-.f-nom { font-size: clamp(2.6rem, 5.6vw, 5.6rem); --wd: 76; line-height: 0.88; } .f-num { display: flex; flex-wrap: wrap; gap: 2px 1.4em; } .f-num span:first-child { color: color-mix(in srgb, var(--accent) 55%, #fff); } .f-carte p:not(.mono) { font-size: clamp(1.02rem, 1.3vw, 1.25rem); } .f-actes { display: flex; flex-wrap: wrap; gap: 10px; }
+.f-nom { font-size: clamp(2.6rem, 5.6vw, 5.6rem); --wd: 76; line-height: 0.88; } .f-num { display: flex; flex-wrap: wrap; gap: 2px 1.4em; } .f-num span:first-child { color: color-mix(in srgb, var(--accent) 55%, #fff); } .f-carte p:not(.mono) { font-size: clamp(1.02rem, 1.3vw, 1.25rem); } .f-actes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; } .f-second { display: inline-flex; align-items: center; min-height: 48px; font-weight: 640; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.25em; } .f-second:hover { color: var(--or); } .f-finTexte .lien { background: none; border: 0; padding: 6px 0; font: inherit; color: var(--or); }
 .va, .pa { transition: none; } #lire .pa, #lire[aria-pressed='true'] .va { display: none; } #lire[aria-pressed='true'] .pa { display: block; }
 
 @media (max-aspect-ratio: 85/100) {
@@ -36,7 +39,7 @@
     .f-phrase { padding-bottom: 9svh; } .f-phrase .t { font-size: clamp(1.6rem, 7.2vw, 2.3rem); }
     .f-carte { align-content: end; padding: 0 var(--marge) max(22px, env(safe-area-inset-bottom)); gap: 10px; } .f-carte > * { max-width: none; } .f-carte > div { gap: 9px; width: 100%; } .f-carte::before { content: ''; position: absolute; z-index: -1; inset: 46% 0 0; background: linear-gradient(transparent, rgb(13 10 8 / 0.86) 46%); opacity: 0; transition: opacity 0.5s; } .f-carte.la::before { opacity: 1; }
     .f-nom { font-size: clamp(2.3rem, 12vw, 3.6rem); }
-    .f-fin__bas { grid-template-columns: 1fr; } .f-fin__bas .f-finTexte { font-size: 0.95rem; } .f-actes { grid-column: 1; grid-row: auto; } .f-actes .bouton { min-height: 46px; font-size: 0.95rem; padding-inline: 1.1em; } .f-voix { inset: 56% 0 26%; }
+    .f-fin__bas { grid-template-columns: 1fr; } .f-fin__bas .f-finTexte { font-size: 0.95rem; } .f-actes { grid-column: 1; grid-row: auto; } .f-fin::before { inset-block-start: 58%; background: linear-gradient(transparent, rgb(13 10 8 / 0.74) 46%, rgb(13 10 8 / 0.86)); } .f-actes { gap: 4px 16px; } .f-actes .bouton { min-height: 52px; font-size: clamp(0.94rem, 4vw, 1.02rem); padding-inline: 1.25em; } .f-second { font-size: clamp(0.9rem, 3.9vw, 1rem); } .f-voix { inset: 56% 0 26%; }
   }
 }
 /* Écran bas en largeur : tout tient encore. */
@@ -44,8 +47,11 @@
 
 /* Sans le film */
 html.film:not(.anime) {
-  :is(#film, #toile-porte, #charge, #lire, #son, .f-voix, #consigne, #avec-son, #eteindre) { display: none; }
+  :is(#film, #toile-porte, #charge, #lire, #son, .f-voix, .f-ici, #consigne) { display: none; }
   .f-t { position: relative; display: grid; align-content: end; justify-items: start; gap: 14px; min-height: 92svh; padding: 60svh var(--marge) 34px; overflow: clip; isolation: isolate; } .f-t > :not(picture) { max-width: 40em; } .f-img, .f-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; } .f-t:has(> .f-img)::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 45%, rgb(13 10 8 / 0.85) 82%); }
   .f-phrase { min-height: 0; padding-block: 34px; } .f-phrase:first-of-type { padding-top: 90px; } .f-phrase .t { font-size: clamp(1.6rem, 4vw, 3.2rem); } .f-relais { min-height: 0; padding-block: 60px; } .f-carte > div { display: grid; gap: 12px; justify-items: start; } .f-bas { display: grid; gap: 10px; }
   .porte__txt { position: static; display: grid; gap: 12px; } .porte__txt > * { opacity: 1; translate: 0 0; } .porte__txt::before { display: none; } .porte__fixe { object-position: 60% 20%; } .f-effi { padding-top: 74svh; min-height: 120svh; } .f-effi .f-img img { height: 100%; }
 }
+
+/* Sans script, l'invitation reste une phrase. */
+html:not(.js) .f-finTexte .lien { display: inline !important; color: inherit; text-decoration: none; padding: 0; cursor: auto; }

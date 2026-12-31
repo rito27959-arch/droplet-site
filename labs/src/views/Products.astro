@@ -9,7 +9,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const p = t[lang].products, vue: Record<string, string> = { 'droplet-messenger': 'messenger', 'droplet-drop': 'drop', kunfox: 'kunfox', parole: 'parole', nexfleet: 'nexfleet' };
 ---
-<Base lang={lang} title={p.title} description={p.description}>
+<Base lang={lang} title={p.title} description={p.description} suite={{ href: href(lang, '/about'), sur: t[lang].about.originTitle, nom: t[lang].nav.about }}>
   <!-- Un fichier part du téléphone, bloc par bloc, et arrive sur le portable : le défilement le porte. -->
   <Lieu image="projets" course="190svh" blocs={JSON.stringify({ m: [coins.m.projets, coins.m.projets2], k: [coins.k.projets, coins.k.projets2] })}><div slot="cadre" class="blocs-vol" aria-hidden="true">{Array.from({ length: 22 }, () => <i></i>)}</div><h1 class="geant">{t[lang].mot.projets}</h1><p class="chapo mt-6">{p.lead}</p></Lieu>
   <ul class="section projets">{products.map((x) => <li><a href={href(lang, `/products/${x.slug}`)}><span class="carte" data-ecran="joue" data-vue="k"><span class="cadre"><img src={`/fixe/k-${vue[x.slug]}.avif`} alt="" width="2240" height="1260" loading="lazy" /><Ecran slug={x.slug} lang={lang} /></span></span><span class="mono gris">{x.stage[lang]}</span><span class="grand t">{x.name}</span><span class="chapo">{x.line[lang]}</span></a></li>)}</ul>

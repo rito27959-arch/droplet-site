@@ -1,7 +1,7 @@
 // Le pupitre du voyage : le défilement tire le film par un ressort, les temps forts se jouent à l'horloge, ou le film se lit tout seul.
 import { calme } from '../niveau';
 import type { creerPorte } from '../porte/scene';
-import { cadence, DUREE, ECRANS, ENTREE, FIN, PORTE, S, V as I, versS, versV } from './reglages';
+import { APRES, cadence, DUREE, ECRANS, ENTREE, FIN, PORTE, S, V as I, versS, versV } from './reglages';
 import { creerFilm } from './scene';
 import { creerBande } from './son';
 import { creerJeu } from './jeu';
@@ -23,7 +23,7 @@ async function frise(charge: HTMLElement) {
 async function lancer() {
   if (calme()) { fixe(); return; }
   const scene = $('.f-scene'), piste = $('.f-piste'), toile = $<HTMLCanvasElement>('#film'), toileP = $<HTMLCanvasElement>('#toile-porte'), lire = $<HTMLButtonElement>('#lire'), son = $<HTMLButtonElement>('#son'), charge = $('#charge'), textes = [...document.querySelectorAll<HTMLElement>('[data-s]')].map((e) => ({ e, l: e.dataset.s!.split(' ').map((x) => x.split(',').map(Number)) })), effi = $('.f-effi');
-  piste.style.setProperty('--ecrans', String(ECRANS + 1));
+  piste.style.setProperty('--ecrans', String(ECRANS + 1)); const pied = $('.pied'), mesurer = () => document.documentElement.style.setProperty('--pied', `${pied.offsetHeight}px`); new ResizeObserver(mesurer).observe(pied); mesurer();
   const avance = await frise(charge); let reel = 0, film: Awaited<ReturnType<typeof creerFilm>>;
   try { film = await creerFilm(toile, JSON.parse(toile.dataset.textes!), (p) => { reel = p; avance(p); }, html.lang); } catch (e) { console.warn('film indisponible', e); fixe(); return; }
   void reel; avance(1); // La carte a manqué de mémoire : on recharge au niveau en dessous, à la même place. Au plus léger, la page fixe.
@@ -51,7 +51,7 @@ async function lancer() {
   }
 
   // ── Le ressort ──
-  let dAvant = 0, plancher = 0, repere = 0, s = ENTREE, vs = 0, joue = false, t = 0, entree = true; const ecran = () => scene.offsetHeight, voulu = () => borne(versS(borne((scrollY - piste.offsetTop) / ecran(), 0, ECRANS)), 0, FIN);
+  let saut = 0, dAvant = 0, plancher = 0, repere = 0, s = ENTREE, vs = 0, joue = false, t = 0, entree = true; const ecran = () => scene.offsetHeight, voulu = () => { const v = (scrollY - piste.offsetTop) / ecran(); return v > ECRANS ? FIN + (APRES - FIN) * borne((v - ECRANS) / 0.85, 0, 1) : borne(versS(borne(v, 0, ECRANS)), 0, FIN); };
   const bouton = () => { lire.setAttribute('aria-pressed', String(joue)); lire.querySelector('span')!.textContent = joue ? lire.dataset.pause! : lire.dataset.lire!; html.classList.toggle('lit', joue); }, aller = (x: number, doux = false) => scrollTo({ top: Math.round(piste.offsetTop + versV(x) * ecran()), behavior: (doux ? 'smooth' : 'instant') as ScrollBehavior });
   lire.addEventListener('click', () => { joue = !joue; if (joue) vs = 0; bouton(); }); const lacher = () => { if (joue) { joue = false; vs = 0; bouton(); } };
   addEventListener('wheel', lacher, { passive: true }); addEventListener('touchmove', lacher, { passive: true }); addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) lacher(); });
@@ -67,19 +67,22 @@ async function lancer() {
     else {
       const v0 = voulu(); if (plancher && (v0 < repere - 0.35 || v0 >= plancher)) plancher = 0; else if (plancher) repere = Math.max(repere, v0);
       if (!plancher && vs >= 0) for (const [a, b] of S.forts) if (s >= a && s < b && v0 >= a && v0 < b && (sAvant < a || v0 > s + 0.1)) { plancher = b; repere = v0; }
+      // Un grand saut (tout en bas, d'un geste) : on ne rembobine pas quarante secondes, l'image passe par le noir et reprend juste avant.
+      if (Math.abs(v0 - s) > 13) saut = Math.max(saut, 0.001); if (saut) { saut += dt; film.e.noir = saut < 0.14 ? 1 - saut / 0.14 : 0; if (saut >= 0.14) { plancher = 0; vs = 0; s = borne(v0 - Math.sign(v0 - s) * 0.9, 0, APRES); saut = 0; } return s0; } if (film.e.noir < 1 && (!film.libreA(s) || (s > 30.2 && s < 40.6 && !porteLa))) { film.e.noir = 0; return s0; } // On ne rouvre les yeux que lorsque le lieu est là.
+      film.e.noir = Math.min(1, film.e.noir + dt / 0.35);
       const c = Math.max(v0, plancher), pousse = vs >= 0 && S.forts.some(([a, b]) => s >= a && s < b && c >= b), loin = Math.abs(c - s) > 9 ? 2.4 : 1;
-      const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n; for (let i = 0; i < n; i++) { vs += (34 * (c - s) - 10 * vs) * h; vs = borne(vs, -4 * loin, 2.6 * loin); if (pousse) vs = borne(vs, 0.95, loin > 1 ? 5 : 1.25); s = borne(s + vs * h, 0, FIN); } if (Math.abs(c - s) < 0.0008 && Math.abs(vs) < 0.004) { s = c; vs = 0; }
+      const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n; for (let i = 0; i < n; i++) { vs += (34 * (c - s) - 10 * vs) * h; vs = borne(vs, -4 * loin, 2.6 * loin); if (pousse) vs = borne(vs, 0.95, loin > 1 ? 5 : 1.25); s = borne(s + vs * h, 0, APRES); } if (Math.abs(c - s) < 0.0008 && Math.abs(vs) < 0.004) { s = c; vs = 0; }
     }
     // On n'entre jamais dans un lieu dont l'image n'est pas là : la caméra attend sur le seuil.
     if (!film.libreA(s) || (s > 30.2 && s < 40.6 && !porteLa)) { s = s0; vs = 0; }
     return s0;
   }
-  const jeu = creerJeu(film, { coup: (i, force, loin) => { if (actif && ctx?.state === 'running') bande!.coup(i, force, loin); }, avecSon: () => { if (!actif) reglerSon(true); }, son: () => actif });
+  const jeu = creerJeu(film, { coup: (i, force, loin) => { if (actif && ctx?.state === 'running') bande!.coup(i, force, loin); } });
   /** Une image du film à l'instant s, avec la porte et les textes. */
   function image(s: number, t: number, dt: number, v: number, obt: number) {
     if (!film.memoire(s)) { fixe(); return; } void garderPorte(s); void garderKabi(s); const surP = porteLa && s >= 32.4 && s <= 38.4; toileP.style.visibility = surP ? 'visible' : 'hidden';
     if (surP) { porte!.e.px = film.e.px * Math.min(1, Math.max(0, Math.min((s - 32.4) / 1.2, (38.4 - s) / 1))); porte!.e.py = film.e.py * Math.min(1, Math.max(0, Math.min((s - 32.4) / 1.2, (38.4 - s) / 1))); porte!.e.t = temps(s); porte!.image(dt); } else { if (s > 38.4 && porteLa && !remise) { porte!.e.px = porte!.e.py = porte!.e.lx = porte!.e.ly = 0; porte!.e.t = 2.3; porte!.image(0.001); film.prendrePorte(toileP); remise = true; } if (s < 38.4) remise = false; film.image(s, t, dt, v, obt); }
-    jeu.pas(dt, s); textes.forEach(({ e, l }) => { let la = l.some(([a, b]) => s >= a && s <= b); if (e === effi) la = surP && s > 34 && s < 38 && porte!.e.t >= porte!.dit(); e.classList.toggle('la', la); e.classList.toggle('dit', la); });
+    jeu.pas(dt, s); textes.forEach(({ e, l }) => { let la = film.e.noir > 0.5 && l.some(([a, b]) => s >= a && s <= b); if (e === effi) la = surP && s > 34 && s < 38 && porte!.e.t >= porte!.dit(); e.classList.toggle('la', la); e.classList.toggle('dit', la); });
   }
   // ── La définition : deux réglages, un pour le mouvement (60 images par seconde), un pour la caméra posée (l'image entière de l'écran). ──
   const gm = film.gamme, vif = reglette(gm.vif, gm.vifMax, gm.vifMin, 14.5), pose = reglette(gm.repos, gm.repos, gm.reposMin, 30); let remise = false, repos = false, calmeDepuis = 0, muet = 0, intervalle = 16.7, unSurDeux = false, passe = false; film.taille(filme ? 1 : vif.d);

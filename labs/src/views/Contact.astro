@@ -2,14 +2,14 @@
 import Base from '../layouts/Base.astro';
 import Lieu from '../components/Lieu.astro';
 import Ecran from '../components/Ecran.astro';
-import { t, type Lang } from '../i18n';
+import { t, href, type Lang } from '../i18n';
 import { contact, founder, social } from '../config';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = t[lang].contact, m = t[lang].mot; type Key = keyof typeof contact;
 const adresse = (k: Key) => contact[k] ?? contact.general ?? '', [avant, apres] = (contact.general ?? '@').split('@');
 ---
-<Base lang={lang} title={c.title} description={c.description}>
+<Base lang={lang} title={c.title} description={c.description} suite={{ href: href(lang, '/products'), sur: t[lang].home.ctaProducts, nom: t[lang].nav.products }}>
   <!-- Le téléphone attend sur la table : ce qu'on écrit s'y affiche, en brouillon. Rien ne part d'ici. -->
   <Lieu image="contact" course="240svh" ecran="pose"><Ecran slot="cadre" slug="contact" lang={lang}><div class="brouillon"><b>{lang === 'fr' ? 'Brouillon' : 'Draft'}</b><span id="b-sujet">{c.topics[0].title}</span><p id="b-mot" data-vide={lang === 'fr' ? 'Votre message s’écrira ici' : 'Your message will show up here'}></p></div></Ecran>
     <h1 class="geant">{c.headline}</h1>

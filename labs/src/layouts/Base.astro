@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import '../styles/pages.css';
 import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import Footer, { type Suite } from '../components/Footer.astro';
 import police from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
 import { cleanPath, t, switchHref, type Lang } from '../i18n';
 import { founder, site } from '../config';
@@ -17,8 +17,10 @@ interface Props {
   image?: { url: string; l: number; h: number };
   /** Page absente : ni canonique, ni indexation. */
   absente?: boolean;
+  /** La page proposée ensuite, au-dessus du pied de page. */
+  suite?: Suite;
 }
-const { lang, title, description, jsonLd, voyage = false, image, absente = false } = Astro.props;
+const { lang, title, description, jsonLd, voyage = false, image, absente = false, suite } = Astro.props;
 const d = t[lang], path = cleanPath(Astro.url.pathname);
 const canonical = new URL(path, Astro.site).href, other = new URL(switchHref(lang, path), Astro.site).href;
 const enUrl = lang === 'en' ? canonical : other, frUrl = lang === 'fr' ? canonical : other;
@@ -65,7 +67,7 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: si
     <a href="#main" class="bouton sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60]">{d.skip}</a>
     <Header lang={lang} son={voyage} />
     <main id="main"><slot /></main>
-    <Footer lang={lang} />
+    <Footer lang={lang} voyage={voyage} suite={suite} />
     <script>import '../scripts/site';</script>
     {!voyage && <script>import '../scripts/pages/index';</script>}
   </body>

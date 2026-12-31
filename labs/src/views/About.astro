@@ -1,13 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import Lieu from '../components/Lieu.astro';
-import Suivant from '../components/Suivant.astro';
 import { t, href, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t[lang], a = d.about, h = d.home;
 ---
-<Base lang={lang} title={a.title} description={a.description}>
+<Base lang={lang} title={a.title} description={a.description} suite={{ href: href(lang, '/founder'), sur: a.founderLink, nom: 'Effi' }}>
   <!-- La frise gravée s'allume, triangle après triangle, et la caméra recule jusqu'à la ville. -->
   <Lieu nom="tambour" image="frise" course="260svh"><h1 class="grand max-w-[17ch]">{a.headline}</h1></Lieu>
   <section class="section duo"><h2 class="grand">{a.originTitle}</h2><div class="grid gap-7">{a.origin.map((p) => <p class="chapo">{p}</p>)}</div></section>
@@ -16,5 +15,4 @@ const d = t[lang], a = d.about, h = d.home;
   <section class="section duo"><h2 class="grand">{a.philosophyTitle}</h2><ul class="lignes">{a.philosophy.map((p) => <li class="petit t">{p}</li>)}</ul></section>
   <section class="section section--bois duo"><h2 class="grand">{a.ambitionsTitle}</h2><div><p class="chapo">{a.ambitions}</p><a class="bouton mt-8" href={href(lang, '/vision')}>{a.visionLink}</a></div></section>
   <section class="section duo"><h2 class="grand">{a.founderTitle}</h2><p class="chapo">{a.founder}</p></section>
-  <Suivant href={href(lang, '/founder')} sur={a.founderLink} nom="Effi" />
 </Base>

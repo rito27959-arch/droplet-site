@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import Ecran from '../components/Ecran.astro';
 import Film from '../components/Film.astro';
-import Suivant from '../components/Suivant.astro';
 import { products, type Product } from '../products';
 import { t, href, type Lang } from '../i18n';
 interface Props { lang: Lang; product: Product }
@@ -22,7 +21,7 @@ const captures = ({
 const dit = p.slug === 'droplet-drop' ? (fr ? 'Droplet Drop sur ordinateur : deux fichiers en route vers trois appareils' : 'Droplet Drop on a computer: two files on their way to three devices') : p.slug === 'kunfox' ? (fr ? 'Kabi, le compagnon de Kunfox. Touchez-le.' : 'Kabi, the Kunfox companion. Tap him.') : p.slug === 'parole' ? captures[1][1] : captures[0][1];
 const films = ({ 'droplet-messenger': [[h.story[0], '16/9'], [h.story[1], '1280/534']], 'droplet-drop': [[h.story[2], '1280/466'], [h.story[3], '1280/466']] } as Record<string, [(typeof h.story)[0], string][]>)[p.slug] ?? [];
 ---
-<Base lang={lang} title={p.name} description={p.description[lang]} jsonLd={jsonLd}>
+<Base lang={lang} title={p.name} description={p.description[lang]} jsonLd={jsonLd} suite={{ href: href(lang, `/products/${next.slug}`), sur: d.next, nom: next.name }}>
   <!-- L'écran quitte la scène, vient en face, et joue. Sans script : la scène, puis la capture plus bas. -->
   <section class="leve" data-ecran="leve" style={`--accent:${p.accent}`}>
     <div class="cadre"><picture><source media="(max-aspect-ratio: 85/100)" srcset={`/fixe/m-${vue}.avif`} width="1442" height="2884" /><img src={`/fixe/k-${vue}.avif`} alt="" width="2240" height="1260" fetchpriority="high" /></picture><div class="voile"></div><Ecran slug={p.slug} lang={lang} vif /><p class="leve__dit">{dit}</p></div>
@@ -33,7 +32,6 @@ const films = ({ 'droplet-messenger': [[h.story[0], '16/9'], [h.story[1], '1280/
   {films.length > 0 && <section class="section grid gap-16">{films.map(([f, r]) => <article class="duo items-center"><div><h2 class="moyen">{f.title}</h2><p class="chapo mt-4 gris">{f.text}</p></div><Film nom={f.media} ratio={r} label={f.title} /></article>)}<p class="gris">{h.storyNote}</p></section>}
   <section class="section duo"><div><h2 class="grand">{d.statusTitle}</h2><p class="chapo mt-6">{p.status[lang]}</p><p class="gris mt-5">{fr ? 'Commencé en' : 'Started in'} {fr ? p.started[lang].toLowerCase() : p.started[lang]}. {d.checked}</p>{!p.website && <p class="mt-3 gris">{d.noWebsite}</p>}</div><div><h2 class="petit">{d.technologiesTitle}</h2><ul class="tech mt-5">{p.technologies.map((x) => <li>{x}</li>)}</ul></div></section>
   <section class="section section--bois duo"><h2 class="grand">{d.roadmapTitle}</h2><ol class="frise">{p.roadmap[lang].map((r) => <li><p class="petit t">{r}</p><p class="mono gris mt-2">{t[lang].vision.planned}</p></li>)}</ol></section>
-  <Suivant href={href(lang, `/products/${next.slug}`)} sur={d.next} nom={next.name} />
 </Base>
 <style>
   .captures { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 60px; } .captures li { width: min(76vw, 320px); } .captures .large { width: min(100%, 1100px); } .captures img { width: 100%; height: auto; border-radius: 26px; box-shadow: 0 0 0 7px #050404, 0 0 0 8px rgb(243 238 230 / 0.2), 0 30px 90px rgb(255 138 46 / 0.12); } .captures .large img { border-radius: 12px; }

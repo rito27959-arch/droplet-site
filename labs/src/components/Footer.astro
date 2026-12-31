@@ -1,27 +1,29 @@
 ---
-import { t, href, sources, type Lang } from '../i18n';
+// La fin de page. Accueil : elle glisse sur le film, revenu à la lampe et au bois de la table. Ailleurs, et sans film : la même table, en image.
+import { t, href, sources, switchHref, cleanPath, type Lang } from '../i18n';
 import { site, social, contact } from '../config';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const d = t[lang];
+export interface Suite { href: string; sur: string; nom: string }
+interface Props { lang: Lang; voyage?: boolean; suite?: Suite }
+const { lang, voyage = false, suite } = Astro.props;
+const d = t[lang], fr = lang === 'fr', autre = fr ? 'en' : 'fr';
 const liens = [['/products', d.nav.products], ['/innovation', d.nav.innovation], ['/vision', d.nav.vision], ['/about', d.nav.about], ['/founder', d.nav.founder], ['/contact', d.nav.contact]];
 ---
-<footer class="pied">
-  <div class="triangles mb-14" aria-hidden="true"></div>
-  <div class="grid gap-10 md:grid-cols-12">
-    <div class="md:col-span-6"><p class="t moyen max-w-[16ch]">{d.footer.tagline}</p><p class="mt-5"><strong>{d.mot.statut}</strong></p></div>
-    <nav class="md:col-span-2" aria-label={lang === 'fr' ? 'Pied de page' : 'Footer'}><ul>{liens.map(([to, l]) => <li><a class="inline-block py-2" href={href(lang, to)}>{l}</a></li>)}</ul></nav>
-    <div class="md:col-span-4 [overflow-wrap:anywhere]">
-      <p class="py-2">{site.city}, {lang === 'fr' ? 'Cameroun' : site.country}</p>
-      {contact.general && <p class="py-2"><a class="lien" href={`mailto:${contact.general}`}>{contact.general}</a></p>}
-      {social.map((s) => <p class="py-2"><a class="lien" href={s.url} rel="me noopener">{s.label}</a></p>)}
+<footer class:list={['pied', voyage && 'pied--film']}>
+  <picture class="pied__lieu"><source media="(max-aspect-ratio: 85/100)" srcset="/fixe/m-pied.avif" /><img src="/fixe/k-pied.avif" alt="" width="1760" height="990" loading="lazy" /></picture>
+  {suite && <a class="suivant" href={suite.href}><span>{suite.sur}</span><span class="t geant">{suite.nom}</span></a>}
+  <div class="pied__fond">
+    <div class="pied__dit"><p class="t moyen">{d.footer.tagline}</p><p class="pied__statut">{d.mot.statut}</p></div>
+    <nav class="pied__nav" aria-label={fr ? 'Pied de page' : 'Footer'}><ul>{liens.map(([to, l]) => <li><a class="t" href={href(lang, to)}>{l}</a></li>)}</ul></nav>
+    <ul class="pied__bloc">
+      <li><span>{site.city}, {fr ? 'Cameroun' : site.country}</span></li>
+      {social.map((s) => <li><a href={s.url} rel="me noopener">{s.label}</a></li>)}
+      {contact.general && <li class="large"><a href={`mailto:${contact.general}`}>{contact.general}</a></li>}
+      <li class="large"><details><summary>{d.mot.legende} : {d.mot.sources.toLowerCase()}</summary><ul>{sources.map((s) => <li><a class="lien" href={s.url} rel="noopener">{s.nom}</a></li>)}</ul><p>{d.mot.sourcesNote}</p></details></li>
+    </ul>
+    <div class="pied__menus">
+      <button type="button" data-action="mouvement" aria-pressed="true">{d.mot.mouvement} : <span class="oui">{d.mot.oui}</span><span class="non">{d.mot.non}</span></button>
+      <a href={href(lang, '/legal')}>{d.nav.legal}</a><a href={href(lang, '/privacy')}>{d.nav.privacy}</a><a class="pied__langue" href={switchHref(lang, cleanPath(Astro.url.pathname))} hreflang={autre} lang={autre} aria-label={d.otherLang}>{autre.toUpperCase()}</a>
     </div>
-  </div>
-  <div class="mt-12 grid gap-6 text-[0.9rem] md:grid-cols-12">
-    <details class="gris md:col-span-6"><summary class="cursor-pointer py-2.5">{d.mot.legende} : {d.mot.sources.toLowerCase()}</summary><ul class="mt-2 space-y-1.5">{sources.map((s) => <li><a class="lien" href={s.url} rel="noopener">{s.nom}</a></li>)}</ul><p class="mt-3 max-w-[56ch]">{d.mot.sourcesNote}</p></details>
-    <div class="flex flex-wrap items-center gap-x-6 gap-y-1 md:col-span-6 md:justify-end">
-      <button type="button" class="min-h-11 hover:underline" data-action="mouvement" aria-pressed="true">{d.mot.mouvement} : <span class="oui">{d.mot.oui}</span><span class="non">{d.mot.non}</span></button>
-      <a class="py-2.5" href={href(lang, '/legal')}>{d.nav.legal}</a><a class="py-2.5" href={href(lang, '/privacy')}>{d.nav.privacy}</a><span>© 2026 Droplet Labs</span>
-    </div>
+    <p class="grave" aria-hidden="true">Droplet Labs</p><p class="pied__c">© 2026 Droplet Labs</p>
   </div>
 </footer>

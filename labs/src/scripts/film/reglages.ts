@@ -5,7 +5,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 export type Vue = 'K' | 'M';
 export const DUREE = 15;
 /** Entrée (chargement, sur la frise) et fin du voyage complet, en secondes de film. */
-export const ENTREE = -2.4, FIN = 42;
+export const ENTREE = -2.4, FIN = 42, /** Le pied de page glisse sur la table : la caméra redescend vers la lampe. */ APRES = 45;
 /** Instants, en secondes de la séquence. */
 export const S = {
   leve: [0.1, 0.98], contact: 1.4, retourMain: [1.62, 2.3],
@@ -86,6 +86,8 @@ const SUITE: Record<Vue, Cle[]> = {
     { s: 39.5, p: Q0, d: [-75, -3], r: 1.5, c: 60, f: 2, o: 6 },
     { s: 41, p: [-0.43, 1.775, 2.05], d: [6, -5.6], c: 67.5, f: 40, o: 8 },
     { s: 42, p: [-0.43, 1.77, 2.03], d: [6.3, -5.7], c: 67.2, f: 40, o: 8 },
+    { s: 44.6, p: [-0.54, 1.412, 0.86], d: [-2, -12.9], c: 60, f: 0.95, o: 9 },
+    { s: 45, p: [-0.54, 1.41, 0.85], d: [-2, -13], c: 60, f: 0.95, o: 9 },
   ],
   K: [
     { s: 15.5, p: [-0.44, 1.34, 0.98], d: [20, -10], c: 41, f: 1, o: 13 },
@@ -108,6 +110,8 @@ const SUITE: Record<Vue, Cle[]> = {
     { s: 39.5, p: Q0, d: [-75, -2], r: 1.5, c: 42, f: 2, o: 6 },
     { s: 41, p: [-0.53, 1.7, 1.96], d: [11, -4.4], c: 44.6, f: 40, o: 8 },
     { s: 42, p: [-0.53, 1.697, 1.94], d: [11.2, -4.4], c: 44.4, f: 40, o: 8 },
+    { s: 44.6, p: [-0.42, 1.4, 0.95], d: [14.5, -16], c: 41, f: 1.0, o: 9 },
+    { s: 45, p: [-0.418, 1.396, 0.94], d: [14.5, -16.2], c: 41, f: 1.0, o: 9 },
   ],
 };
 export const CLES: Record<Vue, Cle[]> = {

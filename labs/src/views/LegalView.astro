@@ -1,11 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import type { LegalPage } from '../legal';
-import type { Lang } from '../i18n';
+import { t, href, type Lang } from '../i18n';
 interface Props { lang: Lang; page: LegalPage }
 const { lang, page } = Astro.props;
 ---
-<Base lang={lang} title={page.title} description={page.description}>
+<Base lang={lang} title={page.title} description={page.description} suite={{ href: href(lang, '/contact'), sur: t[lang].contact.headline, nom: t[lang].nav.contact }}>
   <article class="section !pt-[140px]"><h1 class="grand max-w-[14ch]">{page.title}</h1><p class="chapo mt-8">{page.intro}</p><p class="gris mt-5">{page.updated}</p>
     <div class="lignes mt-14">{page.blocks.map((b) => <section class="duo border-t border-current/20 py-8 !gap-y-4"><h2 class="petit">{b.h}</h2><div class="grid gap-4 [overflow-wrap:anywhere]">{b.p.map((x) => <p class="max-w-[60ch]">{x}</p>)}</div></section>)}</div></article>
 </Base>

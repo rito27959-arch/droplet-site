@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import '../styles/porte.css';
-import Suivant from '../components/Suivant.astro';
 import { products } from '../products';
 import { t, href, type Lang } from '../i18n';
 import { founder, site, social } from '../config';
@@ -26,7 +25,7 @@ const jsonLd = founder.name ? {
 } : undefined;
 const titre = founder.name ? (fr ? `${founder.name}, fondateur` : `${founder.name}, founder`) : f.title;
 ---
-<Base lang={lang} title={titre} description={f.description} jsonLd={jsonLd} image={{ url: photo, l: 960, h: 960 }}>
+<Base lang={lang} title={titre} description={f.description} jsonLd={jsonLd} image={{ url: photo, l: 960, h: 960 }} suite={{ href: href(lang, '/vision'), sur: h.visionLink, nom: d.nav.vision }}>
   <!-- La porte, telle qu'elle a été validée : l'image entière, jamais recadrée sur lui. -->
   <section class="lieu lieu--porte" data-lieu="porte" style="--course:230svh">
     <div class="cadre"><picture><source media="(max-aspect-ratio: 85/100)" srcset="/porte/m-fixe.avif" width="1365" height="2954" /><img src="/porte/k-fixe.avif" alt={`${fr ? 'Portrait de' : 'Portrait of'} ${founder.name ?? d.theFounder}`} width="1920" height="1080" fetchpriority="high" /></picture><canvas class="porte__toile" aria-hidden="true"></canvas>
@@ -39,7 +38,6 @@ const titre = founder.name ? (fr ? `${founder.name}, fondateur` : `${founder.nam
   <section class="section section--bois duo"><h2 class="grand">{h.timelineTitle}</h2><ol class="frise">{h.timeline.map((e) => <li><p class="mono" style="color:var(--or)">{e.when}</p><p class="petit t mt-2">{e.what}</p></li>)}</ol></section>
   <section class="section duo"><h2 class="grand">{f.projectsTitle}</h2><ul class="lignes">{products.map((p) => <li><a class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 no-underline hover:text-[var(--or)]" href={href(lang, `/products/${p.slug}`)}><span class="moyen t">{p.name}</span><span class="mono gris">{p.stage[lang]}</span></a></li>)}</ul></section>
   <section class="section duo"><h2 class="grand">{f.ambitionsTitle}</h2><p class="chapo">{f.ambitions}</p></section>
-  <Suivant href={href(lang, '/vision')} sur={h.visionLink} nom={d.nav.vision} />
 </Base>
 <style>
   .parole-de { display: grid; gap: 34px; align-items: center; margin: 0; } .parole-de img { width: min(100%, 460px); border-radius: 18px; } @media (min-width: 62rem) { .parole-de { grid-template-columns: 5fr 7fr; } }

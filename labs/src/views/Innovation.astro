@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Lieu from '../components/Lieu.astro';
-import Suivant from '../components/Suivant.astro';
 import { t, href, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -9,7 +8,7 @@ const n = t[lang].innovation, m = t[lang].mot, r = m.demoRelais, b = m.demoBlocs
 // Les deux bouts lisent ; les relais portent sans lire.
 const bouts = [{ n: fr ? 'Vous' : 'You', o: fr ? 'Hors réseau' : 'Off the grid' }, { n: fr ? 'Relais' : 'Relay', o: fr ? 'Ne peut pas lire' : 'Cannot read it' }, { n: fr ? 'Relais' : 'Relay', o: fr ? 'Ne peut pas lire' : 'Cannot read it' }, { n: 'Amina', o: fr ? 'À portée, par Bluetooth' : 'In range over Bluetooth' }];
 ---
-<Base lang={lang} title={n.title} description={n.description}>
+<Base lang={lang} title={n.title} description={n.description} suite={{ href: href(lang, '/products'), sur: h.ctaProducts, nom: t[lang].nav.products }}>
   <!-- On avance dans le tambour, derrière le message. -->
   <Lieu nom="bois" image="bois" course="270svh"><h1 class="grand max-w-[14ch]">{n.headline}</h1><p class="chapo mt-6">{n.lead}</p></Lieu>
   <section class="section" id="jeu-relais" data-direct={r.direct} data-saute={r.saute} data-clair={r.clair} data-chiffre={r.chiffre}>
@@ -24,7 +23,6 @@ const bouts = [{ n: fr ? 'Vous' : 'You', o: fr ? 'Hors réseau' : 'Off the grid'
   </section>
   {n.areas.map((a) => <section class="section !py-[clamp(36px,5vw,80px)] duo"><h2 class="grand">{a.title}</h2><div class="grid gap-5"><p class="chapo">{a.now}</p><p class="chapo" style="color:var(--or)">{a.aim}</p></div></section>)}
   <section class="section"><h2 class="grand">{h.philosophyTitle}</h2><div class="trois">{h.principles.map((x, i) => <article><h3 class="moyen">{x.title}</h3><p class="mt-4 gris">{x.text}</p></article>)}</div></section>
-  <Suivant href={href(lang, '/products')} sur={h.ctaProducts} nom={t[lang].nav.products} />
 </Base>
 <style>
   /* Quatre téléphones, chacun à portée du suivant. En hauteur : en quinconce, le message descend avec la page. En largeur : une rangée. */

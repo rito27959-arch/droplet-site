@@ -14,6 +14,8 @@ const d = t[lang], h = d.home, m = d.mot, fr = lang === 'fr', p = (s: string) =>
 const coupe = (s: string) => { const i = s.indexOf('. '); return i > 0 ? [s.slice(0, i + 1), s.slice(i + 2)] : [s]; }, textes = { titre: m.lignes, ici: coupe(m.ici), puis: [m.puis] };
 // L'ordre du trajet dans la véranda, et l'instant du film où chacun se lit.
 const projets: [string, string, string][] = [['droplet-messenger', '17.55,18.75', 'messenger'], ['droplet-drop', '20.1,21.35', 'drop'], ['nexfleet', '23.1,24.4', 'nexfleet'], ['kunfox', '26.6,27.95', 'kunfox'], ['parole', '28.9,30', 'parole']];
+// « Quelqu'un autour de vous… ? » puis l'invitation, qui est aussi le geste : partager l'adresse.
+const iq = m.finTexte.indexOf('?') + 1, finA = m.finTexte.slice(0, iq), finB = m.finTexte.slice(iq).trim();
 const image = (n: string) => ({ m: `/fixe/m-${n}.avif`, k: `/fixe/k-${n}.avif` });
 ---
 <Base lang={lang} title={h.title} description={h.description} voyage>
@@ -47,13 +49,13 @@ const image = (n: string) => ({ m: `/fixe/m-${n}.avif`, k: `/fixe/k-${n}.avif` }
       <div class="porte__txt"><h2 class="moyen">{m.fondateur}</h2><p>{founder.name && <>{founder.name}<br /></>}{d.roleTitle}</p><a class="bouton" href={href(lang, '/founder')}>{h.founderLink}</a><p class="porte__statut">{m.statut}</p></div>
     </section>
 
-    <section class="f-t f-fin" data-s="41.2,99">
+    <section class="f-t f-fin" data-s="41.2,42.35">
       <picture class="f-img"><source media="(max-aspect-ratio: 85/100)" srcset="/fixe/m-fin.avif" /><img src="/fixe/k-fin.avif" alt="" width="1600" height="900" loading="lazy" /></picture>
-      <h2 class="sr-only">{m.fin.titre}</h2>
-      <div class="f-voix"><button type="button" data-voix="grave" aria-label={`${m.frapper}, ${m.table.grave}`}></button><button type="button" data-voix="aigu" aria-label={`${m.frapper}, ${m.table.aigu}`}></button></div>
-      <div class="f-fin__bas"><p id="consigne" class="moyen t" role="status" data-battez={m.fin.battez} data-relais={m.fin.relais} data-encore={m.fin.encore} data-plein={m.fin.plein}>{m.fin.battez}</p>
-        <p class="f-finTexte">{m.finTexte}</p>
-        <div class="f-actes"><button type="button" class="bouton" data-action="passer" data-url={href(lang, '/')} data-fait={m.copie}><span data-dit>{m.passer}</span></button><a class="bouton contour" href={href(lang, '/contact')}>{d.nav.contact}</a><button type="button" class="bouton contour" id="avec-son" hidden>{m.fin.son}</button><button type="button" class="bouton contour" id="eteindre" hidden>{m.fin.eteindre}</button></div></div>
+      <h2 class="f-finTitre geant">{m.lignes.join(' ')}</h2>
+      <div class="f-voix"><button type="button" data-voix="grave" aria-label={`${m.frapper}, ${m.table.grave}`}></button><button type="button" data-voix="aigu" aria-label={`${m.frapper}, ${m.table.aigu}`}></button></div><i class="f-ici" aria-hidden="true"></i>
+      <div class="f-fin__bas"><p id="consigne" class="moyen t" role="status" data-battez={m.fin.battez} data-relais={m.fin.relais} data-plein={m.fin.plein}>{m.fin.battez}</p>
+        <p class="f-finTexte">{finA} <button type="button" class="lien" data-action="passer" data-url={href(lang, '/')} data-fait={m.copie}><span data-dit>{finB}</span></button></p>
+        <div class="f-actes"><a class="bouton" href={href(lang, '/contact')}>{d.contact.headline}</a><a class="f-second" href={href(lang, '/products')}>{h.ctaProducts}</a></div></div>
     </section>
     <div class="f-kabi" aria-hidden="true"><Image src={kabi} alt="" id="kabi-fixe" width={500} height={600} loading="lazy" /><canvas id="kabi-vif" width="500" height="600"></canvas></div>
   </div></div>
